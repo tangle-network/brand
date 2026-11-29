@@ -53,7 +53,7 @@ interface FrameOptions {
   /** Heading level of `title`. */
   titleAs?: "h2" | "h3" | "h4";
   /**
-   * Rows are being read. The card keeps its title and header, tells assistive tech it is busy, and draws a progress line
+   * Rows are being read. The card keeps its title and header, marks its table body busy, and draws a progress line
    * along its top edge; rows already drawn stay readable. A `DataTable` with no rows yet shows skeleton rows in place of its
    * empty state; a frame's caller writes `DataTableLoading` in its `<tbody>`. Pass `false` once read, not `undefined`, so the
    * table's live region stays in place.
@@ -103,6 +103,7 @@ const DataTableFrame = React.forwardRef<HTMLDivElement, DataTableFrameProps>(
           ref={scrollRef}
           role="table"
           aria-label={label}
+          aria-busy={loading || undefined}
           tabIndex={0}
           className={cn(part.scroll, part.table, tableClassName)}
           {...(tableAttributes as React.HTMLAttributes<HTMLDivElement>)}
@@ -110,7 +111,7 @@ const DataTableFrame = React.forwardRef<HTMLDivElement, DataTableFrameProps>(
           {children}
         </div>
       ) : (
-        <div ref={scrollRef} className={part.scroll} role="region" aria-label={label} tabIndex={0}>
+        <div ref={scrollRef} className={part.scroll} role="region" aria-label={label} aria-busy={loading || undefined} tabIndex={0}>
           <table aria-label={label} className={cn(part.table, tableClassName)} {...(tableAttributes as React.TableHTMLAttributes<HTMLTableElement>)}>
             {children}
           </table>
@@ -124,14 +125,14 @@ const DataTableFrame = React.forwardRef<HTMLDivElement, DataTableFrameProps>(
         data-layout={layout}
         data-surface={surface}
         data-loading={loading || undefined}
-        aria-busy={loading || undefined}
         className={cn(part.root, className)}
         {...props}
       >
         <FrameHead title={title} meta={meta} actions={actions} titleAs={titleAs} />
         {body}
-        {/* A table that reads its rows (`loading` given, true or false) keeps one live region, present before it speaks, so a
-            reader hears the read start; a table that never loads adds none. */}
+        {/* A table that reads its rows (`loading` given, true or false) keeps one live region, present before it speaks and
+            outside the busy table body (a reader may hold a busy subtree's changes until it settles), so the read start is
+            heard; a table that never loads adds none. */}
         {loading !== undefined && (
           <span role="status" className={part.srOnly}>
             {loading ? `Loading ${label}` : ""}
