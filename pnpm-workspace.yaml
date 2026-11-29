@@ -5,4 +5,6 @@ allowBuilds:
   esbuild: true
 
 minimumReleaseAgeExclude:
-  - "@tangle-network/agent-interface@5.10.3"
+  # Our own scope installs as soon as it publishes: only our gated, provenance-signed
+  # release workflow publishes it.
+  - "@tangle-network/*"
