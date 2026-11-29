@@ -107,8 +107,10 @@ try {
         // value will sit; its rows land in the place the skeleton held. A table that already shows rows keeps them while it reads.
         const frameOf = (name) => page.locator('[data-slot="data-table"]', { has: page.getByRole("region", { name, exact: true }) });
         const queued = frameOf("Queued runs"), queuedRegion = page.getByRole("region", { name: "Queued runs", exact: true });
-        assert.equal(await queued.getAttribute("aria-busy"), "true", "a table reading its rows is busy");
+        assert.equal(await queuedRegion.getAttribute("aria-busy"), "true", "a table reading its rows marks its body busy");
+        assert.equal(await queued.getAttribute("aria-busy"), null, "the card itself is not busy, so its announcement is not held");
         assert.equal(await queued.getByRole("status").textContent(), "Loading Queued runs");
+        assert.equal(await queued.getByRole("status").evaluate((status) => status.closest('[aria-busy="true"]')), null, "the loading announcement sits outside every busy subtree");
         assert.equal(await queued.getByText("No runs yet").count(), 0, "a table still reading never says it is empty");
         assert.equal(await queuedRegion.getByRole("row").count(), 1, "skeleton rows are hidden from assistive tech; only the header row is read");
         const skeleton = await queued.evaluate((frame) => {
@@ -139,7 +141,7 @@ try {
         }
         await queued.getByRole("button", { name: "Finish reading" }).click();
         await queuedRegion.getByRole("row").nth(3).waitFor();
-        const landed = await queued.evaluate((frame) => ({ busy: frame.getAttribute("aria-busy"), status: frame.querySelector('[role="status"]').textContent, line: getComputedStyle(frame, "::after").content,
+        const landed = await queued.evaluate((frame) => ({ busy: frame.querySelector('[role="region"]').getAttribute("aria-busy"), status: frame.querySelector('[role="status"]').textContent, line: getComputedStyle(frame, "::after").content,
           skeletons: frame.querySelectorAll(".tangle-data-loading").length, rows: frame.querySelectorAll("tbody tr").length, height: frame.querySelector("tbody tr").getBoundingClientRect().height }));
         assert.equal(landed.busy, null, "a read table is no longer busy");
         assert.equal(landed.status, "");
@@ -148,10 +150,11 @@ try {
         assert.equal(landed.rows, 3);
         if (width > 390) assert.ok(Math.abs(landed.height - skeleton.height) <= 1, `a row lands at its skeleton's height (${landed.height} vs ${skeleton.height}), so the table does not jump`);
         const recent = frameOf("Recent runs");
-        assert.equal(await recent.getAttribute("aria-busy"), "true");
+        assert.equal(await page.getByRole("region", { name: "Recent runs", exact: true }).getAttribute("aria-busy"), "true");
         assert.equal(await queuedGrid.getByRole("row").count(), 4, "a table read again keeps the rows it shows");
         assert.equal(await recent.locator(".tangle-data-loading").count(), 0);
         const hours = page.getByRole("table", { name: "Hours read", exact: true });
+        assert.equal(await hours.getAttribute("aria-busy"), "true", "a virtual list's ARIA table is the busy body");
         const gridSkeleton = await hours.evaluate((table) => [...table.querySelectorAll("[data-row].tangle-data-loading")].map((row) => { const [a, b] = row.children, bar = b.querySelector(".tangle-data-skeleton").getBoundingClientRect(); return { hidden: row.getAttribute("aria-hidden"), side: b.getBoundingClientRect().left > a.getBoundingClientRect().right, end: Math.abs(b.getBoundingClientRect().right - parseFloat(getComputedStyle(b).paddingInlineEnd) - bar.right) }; }));
         assert.equal(gridSkeleton.length, 3, "a virtual list's frame draws its skeleton rows as ARIA-table rows");
         assert.ok(gridSkeleton.every((row) => row.hidden === "true" && row.side && row.end <= 1.5), `a grid skeleton row takes its row's column template and end alignment: ${JSON.stringify(gridSkeleton)}`);
