@@ -88,7 +88,10 @@ function FrameHead({ title, meta, actions, titleAs: Title = "h3" }: Pick<FrameOp
 /** The card, its title row and the named scroll region around a table the caller writes in native elements. */
 const DataTableFrame = React.forwardRef<HTMLDivElement, DataTableFrameProps>(
   (
-    { label, title, meta, actions, density = "default", layout = "scroll", surface = "card", titleAs, loading, children, tableProps, as = "table", scrollRef, className, ...props },
+    {
+      label, title, meta, actions, density = "default", layout = "scroll", surface = "card", titleAs, loading,
+      children, tableProps, as = "table", scrollRef, className, ...props
+    },
     ref,
   ) => {
     const { className: tableClassName, ...tableAttributes } = tableProps ?? {};
@@ -381,7 +384,14 @@ function DataTableLoading({ columns, rows = 5, as = "table", className, ...props
   return (
     <>
       {Array.from({ length: rows }, (_, row) => (
-        <Row key={row} aria-hidden="true" data-row={as === "grid" ? "" : undefined} role={as === "grid" ? "row" : undefined} className={cn(part.loading, className)} {...props}>
+        <Row
+          key={row}
+          aria-hidden="true"
+          data-row={as === "grid" ? "" : undefined}
+          role={as === "grid" ? "row" : undefined}
+          className={cn(part.loading, className)}
+          {...props}
+        >
           {shape.map((column, index) => (
             <Cell
               key={index}
