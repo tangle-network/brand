@@ -131,6 +131,7 @@ export {
   DataTableBar,
   DataTableMoney,
   DataTableEmpty,
+  DataTableLoading,
 } from "./data-table";
 export type {
   DataTableProps,
@@ -143,6 +144,8 @@ export type {
   DataTableBarProps,
   DataTableMoneyProps,
   DataTableEmptyProps,
+  DataTableLoadingProps,
+  DataTableLoadingColumn,
 } from "./data-table";
 
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs";
