@@ -1,5 +1,5 @@
 /** The data table in a real browser, on Brand's tokens and UI's presentation CSS with no Tailwind: its card, header,
- * rows, numbers, states, bars, money, empty row, hover and sort, in light and dark, at phone and desktop width. */
+ * rows, numbers, states, bars, money, empty row, loading rows, hover and sort, in light and dark, at phone and desktop width. */
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -102,6 +102,59 @@ try {
         const ledgerOpen = await ledger.locator('[data-row][data-state="selected"]').evaluate((row) => ({ row: getComputedStyle(row).backgroundColor, cell: getComputedStyle(row.firstElementChild).backgroundColor }));
         assert.equal(ledgerOpen.row, facts.selected, "an ARIA row, a grid with gaps, takes the selected tint as one block");
         assert.equal(ledgerOpen.cell, "rgba(0, 0, 0, 0)");
+
+        // Loading: a table that opens before its rows keeps its card and header, says it is busy, and draws a bar where each
+        // value will sit; its rows land in the place the skeleton held. A table that already shows rows keeps them while it reads.
+        const frameOf = (name) => page.locator('[data-slot="data-table"]', { has: page.getByRole("region", { name, exact: true }) });
+        const queued = frameOf("Queued runs"), queuedRegion = page.getByRole("region", { name: "Queued runs", exact: true });
+        assert.equal(await queued.getAttribute("aria-busy"), "true", "a table reading its rows is busy");
+        assert.equal(await queued.getByRole("status").textContent(), "Loading Queued runs");
+        assert.equal(await queued.getByText("No runs yet").count(), 0, "a table still reading never says it is empty");
+        assert.equal(await queuedRegion.getByRole("row").count(), 1, "skeleton rows are hidden from assistive tech; only the header row is read");
+        const skeleton = await queued.evaluate((frame) => {
+          const rows = [...frame.querySelectorAll("tbody tr.tangle-data-loading")], line = getComputedStyle(frame, "::after");
+          const bars = rows.flatMap((row) => [...row.querySelectorAll(".tangle-data-skeleton")].map((bar) => { const box = bar.getBoundingClientRect(), cell = bar.parentElement.getBoundingClientRect(), pad = parseFloat(getComputedStyle(bar.parentElement).paddingInlineEnd); return { width: box.width, height: box.height, column: [...row.children].indexOf(bar.parentElement), endGap: cell.right - pad - box.right, cell: cell.width, animation: getComputedStyle(bar).animationName, color: getComputedStyle(bar).backgroundColor }; }));
+          return { rows: rows.length, hidden: rows.every((row) => row.getAttribute("aria-hidden") === "true"), height: rows[0].getBoundingClientRect().height, display: getComputedStyle(rows[0]).display,
+            labels: [...rows[0].children].map((cell) => getComputedStyle(cell, "::before").content), header: frame.querySelector("thead th").textContent,
+            line: { content: line.content, height: line.height, top: line.top }, bars, card: getComputedStyle(frame).backgroundColor };
+        });
+        assert.equal(skeleton.rows, 5, "five skeleton rows by default");
+        assert.equal(skeleton.hidden, true);
+        assert.equal(skeleton.header, "Run", "the header keeps its column names while rows are read");
+        assert.notEqual(skeleton.line.content, "none", "a busy card draws its progress line");
+        assert.equal(skeleton.line.height, "2px");
+        assert.equal(skeleton.line.top, "0px", "the progress line runs along the card's top edge");
+        assert.ok(skeleton.bars.every((bar) => bar.width > 8 && bar.height >= 9 && bar.height <= 11), `each skeleton draws a visible bar: ${JSON.stringify(skeleton.bars.slice(0, 4))}`);
+        assert.ok(new Set(skeleton.bars.filter((bar) => bar.column === 0).map((bar) => Math.round(bar.width))).size >= 3, "neighbouring rows draw values of different lengths");
+        assert.ok(skeleton.bars.every((bar) => bar.animation === "none"), "a reader who asked for reduced motion sees still bars");
+        assert.ok(skeleton.bars.every((bar) => bar.color !== "rgba(0, 0, 0, 0)" && bar.color !== skeleton.card), "a skeleton bar steps off the card");
+        const queuedGrid = page.getByRole("region", { name: "Recent runs", exact: true });
+        if (width === 390) {
+          assert.equal(skeleton.display, "grid", "skeleton rows stack like the rows they stand for");
+          assert.deepEqual(skeleton.labels, ["none", '"Ending"', '"Tries"', '"API-equiv."'], "a stacked skeleton names each value it stands for");
+          for (const bar of skeleton.bars.filter((bar) => bar.column > 0)) assert.ok(bar.width <= bar.cell / 2 + 0.5, `a stacked skeleton leaves its label room (${bar.width} of ${bar.cell})`);
+        } else {
+          assert.equal(skeleton.display, "table-row");
+          for (const bar of skeleton.bars.filter((bar) => bar.column >= 2)) assert.ok(Math.abs(bar.endGap) <= 1.5, `a number's skeleton sits at the end of its cell (${bar.endGap}px)`);
+        }
+        await queued.getByRole("button", { name: "Finish reading" }).click();
+        await queuedRegion.getByRole("row").nth(3).waitFor();
+        const landed = await queued.evaluate((frame) => ({ busy: frame.getAttribute("aria-busy"), status: frame.querySelector('[role="status"]').textContent, line: getComputedStyle(frame, "::after").content,
+          skeletons: frame.querySelectorAll(".tangle-data-loading").length, rows: frame.querySelectorAll("tbody tr").length, height: frame.querySelector("tbody tr").getBoundingClientRect().height }));
+        assert.equal(landed.busy, null, "a read table is no longer busy");
+        assert.equal(landed.status, "");
+        assert.equal(landed.line, "none");
+        assert.equal(landed.skeletons, 0);
+        assert.equal(landed.rows, 3);
+        if (width > 390) assert.ok(Math.abs(landed.height - skeleton.height) <= 1, `a row lands at its skeleton's height (${landed.height} vs ${skeleton.height}), so the table does not jump`);
+        const recent = frameOf("Recent runs");
+        assert.equal(await recent.getAttribute("aria-busy"), "true");
+        assert.equal(await queuedGrid.getByRole("row").count(), 4, "a table read again keeps the rows it shows");
+        assert.equal(await recent.locator(".tangle-data-loading").count(), 0);
+        const hours = page.getByRole("table", { name: "Hours read", exact: true });
+        const gridSkeleton = await hours.evaluate((table) => [...table.querySelectorAll("[data-row].tangle-data-loading")].map((row) => { const [a, b] = row.children, bar = b.querySelector(".tangle-data-skeleton").getBoundingClientRect(); return { hidden: row.getAttribute("aria-hidden"), side: b.getBoundingClientRect().left > a.getBoundingClientRect().right, end: Math.abs(b.getBoundingClientRect().right - parseFloat(getComputedStyle(b).paddingInlineEnd) - bar.right) }; }));
+        assert.equal(gridSkeleton.length, 3, "a virtual list's frame draws its skeleton rows as ARIA-table rows");
+        assert.ok(gridSkeleton.every((row) => row.hidden === "true" && row.side && row.end <= 1.5), `a grid skeleton row takes its row's column template and end alignment: ${JSON.stringify(gridSkeleton)}`);
 
         if (width === 390) {
           const stacked = await runs.evaluate((region) => {

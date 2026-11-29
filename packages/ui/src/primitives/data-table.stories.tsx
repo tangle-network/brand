@@ -25,4 +25,6 @@ const columns: DataTableColumn<Run>[] = [
 
 export const Runs: Story = { render: () => <DataTable label="Runs" title="Runs" meta="$14.59 · $14.59 per step passed" columns={columns} rows={runs} rowKey={(run) => run.id} /> }
 export const Compact: Story = { render: () => <DataTable label="Runs" density="compact" columns={columns} rows={runs} rowKey={(run) => run.id} /> }
+export const Loading: Story = { render: () => <DataTable label="Runs" title="Runs" meta="reading" columns={columns} rows={[]} rowKey={(run) => run.id} loading empty="No runs yet" /> }
+export const Refreshing: Story = { render: () => <DataTable label="Runs" title="Runs" meta="reading again" columns={columns} rows={runs} rowKey={(run) => run.id} loading /> }
 export const Empty: Story = { render: () => <DataTable label="Runs" title="Runs" columns={columns} rows={[]} rowKey={(run) => run.id} empty="No runs yet" /> }

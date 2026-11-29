@@ -6,7 +6,7 @@ import { runStatus, statusMeta, type RunStatus } from "../run/status-meta";
 
 /**
  * A table of records on its own card: header, rows, hover, density, numbers aligned on their digits, and cells for a
- * state, a bar, money and no rows. `styles/presentation.css` owns every value, so a Hono page that writes
+ * state, a bar, money, no rows and rows still being read. `styles/presentation.css` owns every value, so a Hono page that writes
  * `dataTablePresentation` renders the same table. Under 40rem of its own width a `stack` table shows each row as a block
  * of label and value pairs; a `scroll` table scrolls inside its named region instead.
  */
@@ -52,6 +52,13 @@ interface FrameOptions {
   surface?: "card" | "none";
   /** Heading level of `title`. */
   titleAs?: "h2" | "h3" | "h4";
+  /**
+   * Rows are being read. The card keeps its title and header, tells assistive tech it is busy, and draws a progress line
+   * along its top edge; rows already drawn stay readable. A `DataTable` with no rows yet shows skeleton rows in place of its
+   * empty state; a frame's caller writes `DataTableLoading` in its `<tbody>`. Pass `false` once read, not `undefined`, so the
+   * table's live region stays in place.
+   */
+  loading?: boolean;
 }
 
 export interface DataTableFrameProps
@@ -81,7 +88,7 @@ function FrameHead({ title, meta, actions, titleAs: Title = "h3" }: Pick<FrameOp
 /** The card, its title row and the named scroll region around a table the caller writes in native elements. */
 const DataTableFrame = React.forwardRef<HTMLDivElement, DataTableFrameProps>(
   (
-    { label, title, meta, actions, density = "default", layout = "scroll", surface = "card", titleAs, children, tableProps, as = "table", scrollRef, className, ...props },
+    { label, title, meta, actions, density = "default", layout = "scroll", surface = "card", titleAs, loading, children, tableProps, as = "table", scrollRef, className, ...props },
     ref,
   ) => {
     const { className: tableClassName, ...tableAttributes } = tableProps ?? {};
@@ -113,11 +120,20 @@ const DataTableFrame = React.forwardRef<HTMLDivElement, DataTableFrameProps>(
         data-density={density}
         data-layout={layout}
         data-surface={surface}
+        data-loading={loading || undefined}
+        aria-busy={loading || undefined}
         className={cn(part.root, className)}
         {...props}
       >
         <FrameHead title={title} meta={meta} actions={actions} titleAs={titleAs} />
         {body}
+        {/* A table that reads its rows (`loading` given, true or false) keeps one live region, present before it speaks, so a
+            reader hears the read start; a table that never loads adds none. */}
+        {loading !== undefined && (
+          <span role="status" className={part.srOnly}>
+            {loading ? `Loading ${label}` : ""}
+          </span>
+        )}
       </div>
     );
   },
@@ -134,6 +150,8 @@ export interface DataTableProps<Row> extends FrameOptions, Omit<React.HTMLAttrib
   rowProps?: (row: Row, index: number) => React.HTMLAttributes<HTMLTableRowElement> & { [key: `data-${string}`]: string | number | boolean | undefined };
   /** Shown in place of rows when there are none. A string becomes the empty state's title. */
   empty?: React.ReactNode;
+  /** Skeleton rows drawn while `loading` and no rows are read yet; 5 by default. */
+  loadingRows?: number;
   /** A `<tfoot>` row, such as totals; one node per column or one spanning node. */
   footer?: React.ReactNode;
 }
@@ -142,7 +160,7 @@ const sortGlyph = (direction?: "asc" | "desc") => (direction === "asc" ? "↑" :
 const ariaSort = (direction?: "asc" | "desc") => (direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none");
 
 /** A table of records from its columns and rows. Rows stack under 40rem unless `layout="scroll"`. */
-function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, footer, layout = "stack", ...frame }: DataTableProps<Row>) {
+function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, loadingRows = 5, footer, layout = "stack", ...frame }: DataTableProps<Row>) {
   const columns = given.filter((column): column is DataTableColumn<Row> => Boolean(column));
   const hasWidths = columns.some((column) => column.width);
   return (
@@ -184,7 +202,16 @@ function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, footer,
         </tr>
       </thead>
       <tbody role="rowgroup">
-        {rows.length === 0 ? (
+        {rows.length === 0 && frame.loading ? (
+          <DataTableLoading
+            rows={loadingRows}
+            columns={columns.map((column) => ({
+              align: column.align,
+              primary: column.primary,
+              label: column.primary ? undefined : column.label ?? (typeof column.header === "string" ? column.header : undefined),
+            }))}
+          />
+        ) : rows.length === 0 ? (
           <DataTableEmpty colSpan={columns.length} {...(typeof empty === "string" || empty == null ? { title: (empty as string | undefined) ?? "Nothing here yet" } : { children: empty })} />
         ) : (
           rows.map((row, index) => {
@@ -323,4 +350,56 @@ const DataTableEmpty = React.forwardRef<HTMLTableRowElement, DataTableEmptyProps
 ));
 DataTableEmpty.displayName = "DataTableEmpty";
 
-export { DataTable, DataTableFrame, DataTableStatus, DataTableBar, DataTableMoney, DataTableEmpty };
+export interface DataTableLoadingColumn {
+  align?: "start" | "end" | "center";
+  /** The column's name beside the skeleton when rows stack. */
+  label?: string;
+  /** The row's title when it stacks. */
+  primary?: boolean;
+}
+
+export interface DataTableLoadingProps extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
+  /** The column count, or each column's alignment and stacked label, so a skeleton sits where its value will. */
+  columns: number | ReadonlyArray<DataTableLoadingColumn>;
+  /** Skeleton rows; 5 by default. */
+  rows?: number;
+  /** `grid` writes `data-row` divs for a frame with `as="grid"`; `className` and `style` go on each row, so a grid row's
+   * column template applies to its skeleton too. */
+  as?: "table" | "grid";
+}
+
+// Lengths a value might have, cycled so neighbouring rows and columns differ without changing between renders.
+const SKELETON_WIDTHS = [72, 48, 60, 84, 40, 66, 54, 78];
+
+/** Rows still being read: a bar where each value will sit, numbers at the end, hidden from assistive tech (the frame's
+ * `loading` speaks for them). */
+function DataTableLoading({ columns, rows = 5, as = "table", className, ...props }: DataTableLoadingProps) {
+  const shape: ReadonlyArray<DataTableLoadingColumn> =
+    typeof columns === "number" ? Array.from({ length: columns }, (_, index) => ({ primary: index === 0 })) : columns;
+  const Row = as === "grid" ? "div" : "tr";
+  const Cell = as === "grid" ? "div" : "td";
+  return (
+    <>
+      {Array.from({ length: rows }, (_, row) => (
+        <Row key={row} aria-hidden="true" data-row={as === "grid" ? "" : undefined} role={as === "grid" ? "row" : undefined} className={cn(part.loading, className)} {...props}>
+          {shape.map((column, index) => (
+            <Cell
+              key={index}
+              role={as === "grid" ? "cell" : undefined}
+              data-align={column.align === "start" ? undefined : column.align}
+              data-label={column.primary ? undefined : column.label}
+              data-primary={column.primary || undefined}
+            >
+              <span
+                className={part.skeleton}
+                style={{ ["--tangle-dt-skeleton" as string]: `${SKELETON_WIDTHS[(row * 3 + index * 5) % SKELETON_WIDTHS.length]}%` }}
+              />
+            </Cell>
+          ))}
+        </Row>
+      ))}
+    </>
+  );
+}
+
+export { DataTable, DataTableFrame, DataTableStatus, DataTableBar, DataTableMoney, DataTableEmpty, DataTableLoading };

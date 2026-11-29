@@ -122,6 +122,8 @@ export const dataTablePresentation = {
   emptyTitle: "tangle-data-empty-title",
   emptyDescription: "tangle-data-empty-description",
   emptyAction: "tangle-data-empty-action",
+  loading: "tangle-data-loading",
+  skeleton: "tangle-data-skeleton",
   srOnly: "tangle-data-sr",
 } as const;
 

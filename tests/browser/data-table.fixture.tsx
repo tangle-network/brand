@@ -4,6 +4,7 @@ import {
   DataTable,
   DataTableBar,
   DataTableFrame,
+  DataTableLoading,
   DataTableMoney,
   DataTableStatus,
   type DataTableColumn,
@@ -53,6 +54,24 @@ function Runs() {
     rowProps={(run, index) => ({ "data-run": run.id, ...(index === 1 ? { "aria-current": "true" as const } : {}) })} />;
 }
 
+// Read state: a table that opens before its rows arrive, then draws them in the place its skeleton held; and a table whose
+// drawn rows stay while they are read again.
+const READ_COLUMNS: DataTableColumn<Run>[] = [
+  { key: "run", header: "Run", primary: true, cell: (run) => <a href={`#${run.id}`}>{run.id.slice(0, 24)}</a> },
+  { key: "state", header: "Ending", nowrap: true, cell: (run) => <DataTableStatus status={run.state}>{run.word}</DataTableStatus> },
+  { key: "tries", header: "Tries", align: "end", cell: (run) => run.tries ?? "—" },
+  { key: "usd", header: "API-equiv.", align: "end", cell: (run) => <DataTableMoney value={run.usd} qualifier={run.qualifier} /> },
+];
+
+function QueuedRuns() {
+  const [rows, setRows] = useState<Run[] | null>(null);
+  return (
+    <DataTable label="Queued runs" title="Queued runs" meta={rows ? `${rows.length} runs` : "reading"} columns={READ_COLUMNS} rows={rows ?? []}
+      rowKey={(run) => run.id} loading={rows === null} empty="No runs yet"
+      actions={<button type="button" onClick={() => setRows(RUNS.slice(1, 4))}>Finish reading</button>} />
+  );
+}
+
 const BOARD_COLUMNS = ["Board", "Kind", "Published best", "Best rival", "Plain solver", "Disco best", "Gap", "Pressed", "Checker", "Updated"];
 
 createRoot(document.getElementById("root")!).render(
@@ -65,6 +84,12 @@ createRoot(document.getElementById("root")!).render(
       <tbody>{["Circle Packing in a Square", "Barnard-Steinerberger autocorrelation constant C_1c (lower bound)", "Covering design C(17,7,3)"].map((board) => (
         <tr key={board}>{BOARD_COLUMNS.map((name, i) => <td key={name} data-primary={i === 0 || undefined} data-align={i >= 4 && i <= 6 ? "end" : undefined}>{i === 0 ? board : i === 1 ? "live" : i >= 4 && i <= 6 ? "2.635983085" : "AlphaEvolve, 2026-03-24"}</td>)}</tr>
       ))}</tbody>
+    </DataTableFrame>
+    <QueuedRuns />
+    <DataTable label="Recent runs" title="Recent runs" meta="reading again" columns={READ_COLUMNS} rows={RUNS.slice(4, 7)} rowKey={(run) => run.id} loading />
+    <DataTableFrame label="Hours read" title="Hours" as="grid" loading>
+      <div role="rowgroup"><div role="row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr" }}><div role="columnheader">Run</div><div role="columnheader" data-align="end">Hours</div></div></div>
+      <div role="rowgroup"><DataTableLoading as="grid" rows={3} columns={[{ primary: true }, { align: "end" }]} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 12 }} /></div>
     </DataTableFrame>
     <DataTableFrame label="Ledger" title="Ledger" as="grid">
       <div role="rowgroup"><div role="row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr" }}><div role="columnheader">Run</div><div role="columnheader" data-align="end">Hours</div></div></div>

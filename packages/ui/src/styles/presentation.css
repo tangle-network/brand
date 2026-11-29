@@ -161,6 +161,21 @@
 .tangle-data-empty-description { margin: 0.25rem auto 0; max-width: 40ch; font-size: var(--font-size-sm); color: hsl(var(--muted-foreground)); }
 .tangle-data-empty-action { margin-top: 1rem; }
 
+/* Loading: the card, its title and its header keep their place while rows are read. With no rows yet, a bar sits where each
+   value will, numbers at the end; rows already drawn stay readable while a line sweeps the card's top edge. */
+.tangle-data-table { --tangle-dt-skeleton-base: color-mix(in oklab, hsl(var(--card)), hsl(var(--foreground)) 9%); --tangle-dt-skeleton-glint: color-mix(in oklab, hsl(var(--card)), hsl(var(--foreground)) 16%); }
+.tangle-data-skeleton { display: inline-block; width: var(--tangle-dt-skeleton, 60%); max-width: 100%; height: 0.625rem; border-radius: 999px; vertical-align: middle; background: linear-gradient(90deg, var(--tangle-dt-skeleton-base) 25%, var(--tangle-dt-skeleton-glint) 50%, var(--tangle-dt-skeleton-base) 75%) 0 0 / 200% 100%; animation: tangle-data-shimmer 1.6s linear infinite; }
+.tangle-data-table-table :is(td, [role="cell"], div)[data-align="end"] > .tangle-data-skeleton { width: min(var(--tangle-dt-skeleton, 60%), 4.5rem); }
+.tangle-data-table-table .tangle-data-loading:hover > :is(td, th, div), .tangle-data-table-table [data-row].tangle-data-loading:hover { background: none; }
+.tangle-data-table-table .tangle-data-loading { cursor: default; }
+.tangle-data-table[data-loading]::after { content: ""; position: absolute; inset-inline: 0; top: 0; z-index: 1; height: 2px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--accent-text), transparent) 0 0 / 40% 100% no-repeat; animation: tangle-data-progress 1.4s ease-in-out infinite; }
+@keyframes tangle-data-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes tangle-data-progress { from { background-position: -67% 0; } to { background-position: 167% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tangle-data-skeleton { animation: none; background: var(--tangle-dt-skeleton-base); }
+  .tangle-data-table[data-loading]::after { animation: none; background: color-mix(in oklab, var(--accent-text) 55%, transparent); }
+}
+
 /* Narrow container: a stack table turns each row into its own block, the primary cell as its title and every other cell as
    its column's label beside its value. Table semantics stay on the explicit roles the React table writes. */
 @container tangle-data-table (max-width: 40rem) {
@@ -184,4 +199,7 @@
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-empty { display: block; padding: 0; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-empty > td { display: block; padding: 2rem var(--tangle-dt-pad-x); text-align: center; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tfoot { display: block; }
+  /* A stacked skeleton row keeps its label beside a bar no wider than the value's half of the row. */
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-loading > td:not([data-primary]) > .tangle-data-skeleton { width: min(var(--tangle-dt-skeleton, 60%), 50%); }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-loading:hover { background: none; }
 }
