@@ -97,7 +97,8 @@ export const tablePresentation = {
  * `data-*` attributes below; React uses `DataTable`. On the root: `data-density="compact"`, `data-surface="none"` inside
  * a card, `data-layout="stack"` (default for column tables) or `"scroll"`. On a cell: `data-align="end"` for numbers,
  * `data-primary` for the row's title, `data-label` for its column's name when the row stacks. On a row: `aria-current` or `data-state="selected"` for the open one, `data-href` or `data-clickable` when it opens or selects something. On a status:
- * `data-run-status` from `statusMeta`. On a bar: `--tangle-dt-bar` as its fill width and `data-tone`.
+ * `data-run-status` from `statusMeta`. A value's note (`note`) is its own wrapping line under the value, in a numeric
+ * cell too. On a bar: `--tangle-dt-bar` as its fill width and `data-tone`.
  * `--tangle-dt-font` and `--tangle-dt-font-small` on the root set the body and the small text (header, meta, stacked
  * labels), for a product with its own type floor.
  */
@@ -112,6 +113,7 @@ export const dataTablePresentation = {
   faint: "tangle-data-table-faint",
   mono: "tangle-data-table-mono",
   status: "tangle-data-status",
+  note: "tangle-data-note",
   bar: "tangle-data-bar",
   barTrack: "tangle-data-bar-track",
   barFill: "tangle-data-bar-fill",

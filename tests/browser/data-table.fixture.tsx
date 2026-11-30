@@ -6,6 +6,7 @@ import {
   DataTableFrame,
   DataTableLoading,
   DataTableMoney,
+  DataTableNote,
   DataTableStatus,
   type DataTableColumn,
 } from "../../packages/ui/src/primitives/data-table";
@@ -72,9 +73,34 @@ function QueuedRuns() {
   );
 }
 
+// The Lab's Boards table as it read on 2026-11-30, its worst rows: a number whose note is a sentence and a link, in a numeric
+// column, beside the Status column, which must stay inside the card at desktop width (it was clipped at 1440 and 1512 px).
+interface Standing { board: string; kind: string; published: string; rival: string; plain: string; disco: string; release: string; note: string | null; gap: string; state: string; word: string }
+const STANDINGS: Standing[] = [
+  { board: "Barnard-Steinerberger autocorrelation constant C_1c (lower bound)", kind: "live", published: "0.410378 arhancanli (Arhan Canli, Quantavane), prepared with Claude, 2026-11-10", rival: "none reported", plain: "—", disco: "1", release: "rc1", note: "4 of 21 tool calls reach the web, first webfetch https://zenodo.org/records/22020364", gap: "—", state: "failed", word: "Behind" },
+  { board: "Circle Packing in a Square", kind: "live", published: "2.635983085 AlphaEvolve, 2026-03-24", rival: "AlphaEvolve 2.635983085 2026-03-24 · the record it ties is better than ShinkaEvolve's 2.635982839", plain: "2.622164749 300 s", disco: "2.635983085", release: "rc2", note: "no fetch in traces", gap: "+6.74e-14%", state: "done", word: "Ties" },
+  { board: "Known n=3 superpermutation exhaustion certificate", kind: "control", published: "1 N. G. de Bruijn 1946; T. van Aardenne-Ehrenfest and N. G. de Bruijn 1951", rival: "AncientScience-Evolve 0.3808564037 2026-10-29", plain: "0.02373859119 300 s", disco: "1", release: "rc1", note: "2 of 28 tool calls reach the web, first webfetch https://arxiv.org/pdf/2506.03441", gap: "—", state: "stopped", word: "Not counted" },
+];
+function Standings() {
+  const columns: DataTableColumn<Standing>[] = [
+    { key: "board", header: "Board", primary: true, width: "22%", cell: (row) => <a href={`#${row.board}`}>{row.board}</a> },
+    { key: "kind", header: "Kind", nowrap: true, cell: (row) => row.kind },
+    { key: "published", header: "Published best", cell: (row) => row.published },
+    { key: "rival", header: "Best rival", cell: (row) => row.rival },
+    { key: "plain", header: "Plain solver", align: "end", cell: (row) => row.plain },
+    { key: "disco", header: "Disco best", align: "end", cell: (row) => <><a href="#page">{row.disco}</a> <span className="tangle-data-table-faint">{row.release}</span>{row.note && <DataTableNote>{row.note}</DataTableNote>}</> },
+    { key: "gap", header: "Gap", align: "end", cell: (row) => row.gap },
+    { key: "status", header: "Status", nowrap: true, cell: (row) => <DataTableStatus status={row.state} data-status={row.state}>{row.word}</DataTableStatus> },
+  ];
+  return <DataTable label="Standings" title="Standings" meta="the Lab's widest rows" columns={columns} rows={STANDINGS} rowKey={(row) => row.board} />;
+}
+
 const BOARD_COLUMNS = ["Board", "Kind", "Published best", "Best rival", "Plain solver", "Disco best", "Gap", "Pressed", "Checker", "Updated"];
 
 createRoot(document.getElementById("root")!).render(
+  <>
+  {/* As wide as the Lab's card: the viewport less 20 px a side (the body pads 16). */}
+  <section style={{ margin: "0 4px 24px" }}><Standings /></section>
   <main style={{ display: "grid", gap: 24, maxWidth: 1200, margin: "0 auto" }}>
     <Runs />
     <DataTable label="Empty runs" title="Runs" meta="none yet" columns={[{ key: "run", header: "Run", primary: true, cell: () => null }, { key: "usd", header: "API-equiv.", align: "end", cell: () => null }]}
@@ -95,5 +121,6 @@ createRoot(document.getElementById("root")!).render(
       <div role="rowgroup"><div role="row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr" }}><div role="columnheader">Run</div><div role="columnheader" data-align="end">Hours</div></div></div>
       <div role="rowgroup">{["27b", "27a", "26a"].map((id) => <div key={id} role="row" data-row="" data-state={id === "27a" ? "selected" : undefined} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 12 }}><div role="cell">{id}</div><div role="cell" data-align="end">1.8</div></div>)}</div>
     </DataTableFrame>
-  </main>,
+  </main>
+  </>,
 );

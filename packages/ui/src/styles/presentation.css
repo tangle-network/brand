@@ -138,6 +138,10 @@
 .tangle-data-status[data-run-status="running"] > svg { animation: tangle-breathe var(--motion-ambient, 2s) infinite; }
 @media (prefers-reduced-motion: reduce) { .tangle-data-status > svg { animation: none !important; } }
 
+/* A value's note: its own line under the value, small and muted. It wraps even in a numeric cell, which keeps the number on
+   one line, and a link breaks anywhere, so a reason beside a number never widens the table past its card. */
+.tangle-data-note { display: block; margin-top: 0.125rem; font-size: var(--tangle-dt-font-small); line-height: 1rem; font-variant-numeric: normal; color: hsl(var(--muted-foreground)); white-space: normal; overflow-wrap: anywhere; }
+
 /* A quantity against the column's largest: a track, its fill, and the value it draws. */
 .tangle-data-bar { display: grid; grid-template-columns: minmax(3rem, 1fr) auto; align-items: center; gap: 0.5rem; min-width: 7.5rem; }
 .tangle-data-bar-track { position: relative; height: 0.375rem; overflow: hidden; border-radius: 999px; background: color-mix(in oklab, hsl(var(--card)), hsl(var(--foreground)) 10%); }
