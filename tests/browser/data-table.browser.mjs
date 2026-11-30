@@ -46,7 +46,7 @@ try {
 
         const facts = await page.evaluate(() => {
           const probe = (property, value) => { const el = document.createElement("i"); el.style[property] = value; document.body.append(el); const read = getComputedStyle(el)[property]; el.remove(); return read; };
-          const frame = document.querySelector('[data-slot="data-table"]'), style = getComputedStyle(frame), th = frame.querySelector("thead th");
+          const frame = document.querySelector('[data-slot="data-table"]:has([role="region"][aria-label="Runs"])'), style = getComputedStyle(frame), th = frame.querySelector("thead th");
           const numeric = frame.querySelector('td[data-column="usd"]'), tries = frame.querySelector('td[data-column="tries"]');
           const statuses = [...frame.querySelectorAll(".tangle-data-status")].map((el) => ({ state: el.dataset.runStatus, mark: el.querySelector("svg").innerHTML, ink: getComputedStyle(el.querySelector("svg")).color }));
           const bars = [...frame.querySelectorAll(".tangle-data-bar")].map((el) => ({ track: el.querySelector(".tangle-data-bar-track").getBoundingClientRect().width, fill: el.querySelector(".tangle-data-bar-fill").getBoundingClientRect().width, share: parseFloat(el.style.getPropertyValue("--tangle-dt-bar")) / 100, empty: el.querySelector(".tangle-data-bar-fill").hasAttribute("data-empty") }));
@@ -87,6 +87,17 @@ try {
         assert.equal(facts.money[2].unknown, true, "an unpriced run is unknown, not zero");
         if (width > 390) assert.equal(facts.current, facts.selected, "the open row takes the selected wash");
         assert.equal(facts.pageFits, true, "no horizontal page scroll");
+
+        // The Lab's widest board rows: a sentence and a link beside a number in a numeric column never push the Status
+        // column out of the card (at 1440 and 1512 px the table needed 1528 px and hid Status behind a sideways scroll).
+        const standings = await page.getByRole("region", { name: "Standings", exact: true }).evaluate((region) => {
+          const card = region.closest('[data-slot="data-table"]').getBoundingClientRect();
+          const statuses = [...region.querySelectorAll("[data-status]")].map((el) => el.getBoundingClientRect());
+          return { over: region.scrollWidth - region.clientWidth, statuses: statuses.length, outside: statuses.filter((box) => box.right > card.right - 1 || box.left < card.left).length };
+        });
+        assert.equal(standings.statuses, 3);
+        assert.ok(standings.over <= 1, `the board rows fit their card at ${width} px; ${standings.over} px scroll out of sight`);
+        assert.equal(standings.outside, 0, "every status sits inside the card");
 
         const empty = page.getByRole("region", { name: "Empty runs" });
         assert.equal(await empty.getByRole("row").count(), 2);
