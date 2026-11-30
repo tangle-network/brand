@@ -98,6 +98,15 @@ try {
         assert.equal(standings.statuses, 3);
         assert.ok(standings.over <= 1, `the board rows fit their card at ${width} px; ${standings.over} px scroll out of sight`);
         assert.equal(standings.outside, 0, "every status sits inside the card");
+        const note = await page.getByRole("region", { name: "Standings", exact: true }).locator(".tangle-data-note").first().evaluate((el) => {
+          const value = el.parentElement.querySelector("a").getBoundingClientRect(), box = el.getBoundingClientRect(), cell = el.parentElement.getBoundingClientRect();
+          const probe = document.createElement("i"); probe.style.color = "hsl(var(--muted-foreground))"; document.body.append(probe); const muted = getComputedStyle(probe).color; probe.remove();
+          return { below: box.top >= value.bottom - 1, lines: Math.round(box.height / parseFloat(getComputedStyle(el).lineHeight)), inside: box.right <= cell.right + 0.5 && box.left >= cell.left - 0.5, color: getComputedStyle(el).color, muted };
+        });
+        assert.equal(note.below, true, "a value's note is its own line under the value");
+        assert.ok(note.lines >= 2, `the note wraps inside its numeric cell (${note.lines} lines)`);
+        assert.equal(note.inside, true, "the note stays inside its cell");
+        assert.equal(note.color, note.muted, "the note is muted");
 
         const empty = page.getByRole("region", { name: "Empty runs" });
         assert.equal(await empty.getByRole("row").count(), 2);

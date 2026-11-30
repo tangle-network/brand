@@ -6,6 +6,7 @@ import {
   DataTableFrame,
   DataTableLoading,
   DataTableMoney,
+  DataTableNote,
   DataTableStatus,
   type DataTableColumn,
 } from "../../packages/ui/src/primitives/data-table";
@@ -87,7 +88,7 @@ function Standings() {
     { key: "published", header: "Published best", cell: (row) => row.published },
     { key: "rival", header: "Best rival", cell: (row) => row.rival },
     { key: "plain", header: "Plain solver", align: "end", cell: (row) => row.plain },
-    { key: "disco", header: "Disco best", align: "end", cell: (row) => <><a href="#page">{row.disco}</a> <small className="tangle-data-table-faint">{row.release}{row.note ? ` · ${row.note}` : ""}</small></> },
+    { key: "disco", header: "Disco best", align: "end", cell: (row) => <><a href="#page">{row.disco}</a> <span className="tangle-data-table-faint">{row.release}</span>{row.note && <DataTableNote>{row.note}</DataTableNote>}</> },
     { key: "gap", header: "Gap", align: "end", cell: (row) => row.gap },
     { key: "status", header: "Status", nowrap: true, cell: (row) => <DataTableStatus status={row.state} data-status={row.state}>{row.word}</DataTableStatus> },
   ];

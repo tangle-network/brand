@@ -6,7 +6,7 @@ import { runStatus, statusMeta, type RunStatus } from "../run/status-meta";
 
 /**
  * A table of records on its own card: header, rows, hover, density, numbers aligned on their digits, and cells for a
- * state, a bar, money, no rows and rows still being read. `styles/presentation.css` owns every value, so a Hono page that writes
+ * state, a value's note, a bar, money, no rows and rows still being read. `styles/presentation.css` owns every value, so a Hono page that writes
  * `dataTablePresentation` renders the same table. Under 40rem of its own width a `stack` table shows each row as a block
  * of label and value pairs; a `scroll` table scrolls inside its named region instead.
  */
@@ -29,7 +29,7 @@ export interface DataTableColumn<Row> {
   label?: string;
   /** Column width as CSS, e.g. `"8rem"` or `"30%"`. */
   width?: string;
-  /** Keep the cell on one line. Numbers (`align: "end"`) already do. */
+  /** Keep the cell on one line. Numbers (`align: "end"`) already do; a `DataTableNote` in the cell still wraps. */
   nowrap?: boolean;
   /** A controlled sort: the caller keeps the row order. */
   sort?: { direction?: "asc" | "desc"; onSort: () => void; label?: string };
@@ -266,6 +266,15 @@ const DataTableStatus = React.forwardRef<HTMLSpanElement, DataTableStatusProps>(
 });
 DataTableStatus.displayName = "DataTableStatus";
 
+export type DataTableNoteProps = React.HTMLAttributes<HTMLSpanElement>;
+
+/** A value's note on its own line under it: a release, a reason, a link. It wraps, in a numeric column too, so a sentence
+ * beside a number never widens the table past its card (an end-aligned cell otherwise keeps everything on one line). */
+const DataTableNote = React.forwardRef<HTMLSpanElement, DataTableNoteProps>(({ className, ...props }, ref) => (
+  <span ref={ref} className={cn(part.note, className)} {...props} />
+));
+DataTableNote.displayName = "DataTableNote";
+
 export interface DataTableBarProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> {
   /** The row's value; null draws an empty track. */
   value: number | null | undefined;
@@ -413,4 +422,4 @@ function DataTableLoading({ columns, rows = 5, as = "table", className, ...props
   );
 }
 
-export { DataTable, DataTableFrame, DataTableStatus, DataTableBar, DataTableMoney, DataTableEmpty, DataTableLoading };
+export { DataTable, DataTableFrame, DataTableStatus, DataTableNote, DataTableBar, DataTableMoney, DataTableEmpty, DataTableLoading };
