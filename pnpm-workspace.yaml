@@ -8,3 +8,7 @@ minimumReleaseAgeExclude:
   # Our own scope installs as soon as it publishes: only our gated, provenance-signed
   # release workflow publishes it.
   - "@tangle-network/*"
+
+overrides:
+  'glob@>=13.0.5 <14.0.6': 14.0.6
+  'katex@<0.18.2': 0.18.2
