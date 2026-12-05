@@ -671,6 +671,8 @@ table.mk-billing tr:last-child td { border-bottom: 0; }
   flex: 0 1 auto; min-width: 0; color: var(--text-primary); font: 500 var(--font-size-sm)/1.4 var(--font-mono);
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
+/* A tool name followed by its detail (Edit and a path) keeps its width; a command alone still wraps anywhere. */
+.qs-workbench [data-run-row] > button > :nth-child(2):has(+ :not([data-run-row-duration])) { flex: none; max-width: 50%; }
 .qs-workbench [data-run-row] > button > :nth-child(3) {
   flex: 1 1 auto; min-width: 0; color: var(--text-secondary); font: var(--font-size-xs)/1.4 var(--font-mono);
   white-space: normal; overflow-wrap: anywhere; overflow: visible;

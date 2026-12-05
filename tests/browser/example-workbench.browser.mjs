@@ -89,6 +89,11 @@ async function check(browserType, width) {
     const finished = await feed.evaluate(metrics);
     assert.ok(finished.gap < 3, "Following survives repeated streamed growth through the final output");
     assert.equal(finished.page, watching.page);
+    const brokenNames = await feed.evaluate(el => [...el.querySelectorAll("[data-run-row] > button > :nth-child(2)")]
+      .filter(name => name.nextElementSibling && !name.nextElementSibling.matches("[data-run-row-duration]"))
+      .filter(name => name.getBoundingClientRect().height > parseFloat(getComputedStyle(name).lineHeight) * 1.5)
+      .map(name => name.textContent.trim()));
+    assert.deepEqual(brokenNames, [], "A tool name beside its detail stays on one line");
     // A reader can reach the transport before a quarter of the workbench has entered the viewport.
     // Locator.tap() can scroll a visible trigger before delivering the touch on WebKit.
     async function pressVisible(control) {
