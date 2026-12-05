@@ -1,3 +1,9 @@
+## 11.51.65
+
+### Patch Changes
+
+- 8379202: The example workbench keeps a tool name whole beside its detail at phone width. "Edit" and "Read" broke into "Edi t" and "Rea d" because the trace let the name shrink and wrap anywhere, a rule meant for a shell command that is the row's only text. A command alone still wraps anywhere.
+
 ## 11.51.64
 
 ### Patch Changes
