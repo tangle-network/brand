@@ -1,3 +1,9 @@
+## 11.51.67
+
+### Patch Changes
+
+- 6acd446: Lay out a finding and its evidence with WorkReportSpread. Present a visual artifact with its title, provenance and inspection control using WorkFigure from the chat entry point.
+
 ## 11.51.66
 
 ### Patch Changes
