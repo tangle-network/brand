@@ -1,0 +1,33 @@
+import { useState } from "react";
+import type { Meta, StoryObj } from "@storybook/react";
+import { FileText, GitBranch } from "lucide-react";
+import { Markdown } from "../markdown/markdown";
+import { AgentTimeline } from "./agent-timeline";
+import { WorkHandoff, WorkHandoffSkeleton } from "./work-handoff";
+import { WorkReader } from "./work-reader";
+
+export default { title: "Chat/Opening work", parameters: { layout: "fullscreen" } } satisfies Meta;
+
+function LaunchBrief() {
+  const [selected, select] = useState<"research" | "brief">();
+  return <main className="min-h-screen bg-background p-5 text-foreground sm:p-12">
+    <section className="mx-auto max-w-[64ch] space-y-5">
+      <h1 className="text-2xl font-semibold tracking-tight">Launch brief</h1>
+      <AgentTimeline items={[{ id: "goal", kind: "message", role: "user", content: "Find the strongest evidence for the launch." },
+        { id: "director", kind: "message", role: "assistant", content: "The researcher checked the customer interviews and kept the source with the claim." }]} />
+      <WorkHandoff title="Customer research" description="Check what teams said about review time."
+        meta="Researcher · Completed" icon={<GitBranch size={18} />} onOpen={() => select("research")} />
+      <WorkHandoff title="Launch brief.md" description="One claim with its supporting interview."
+        icon={<FileText size={18} />} onOpen={() => select("brief")} />
+    </section>
+    <WorkReader kind={selected === "brief" ? "document" : "conversation"} open={selected !== undefined} onOpenChange={open => { if (!open) select(undefined); }}
+      title={selected === "brief" ? "Launch brief.md" : "Customer research"}>
+      {selected === "brief" ? <Markdown>{"# Review time\n\nIn the example interview, the release lead waited for an evidence link before approving the launch.\n\n## What the evidence supports\n\nKeep the claim and the interview passage together. A reviewer can open the source while reading the draft.\n\n> We waited for the evidence link before approving the launch.\n\n## What to measure next\n\nTime the next review from draft submission to approval. That provides a baseline for any claim about faster reviews."}</Markdown>
+        : <AgentTimeline items={[{ id: "read", kind: "tool", call: { id: "call", type: "read", label: "Read interview.md", status: "success", output: "We waited for the evidence link before approving the launch." } },
+          { id: "answer", kind: "message", role: "assistant", content: "The interview supports a claim about the review bottleneck. It gives no measured time savings." }]} />}
+    </WorkReader>
+  </main>;
+}
+
+export const ConversationAndArtifact: StoryObj = { render: () => <LaunchBrief /> };
+export const Loading: StoryObj = { render: () => <div className="max-w-xl p-5"><WorkHandoffSkeleton label="Reading the assignment" /></div> };
