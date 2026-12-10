@@ -81,6 +81,16 @@ Start with the [interactive conversation and artifact example](../packages/ui/sr
 
 Reserve the iris accent for interaction and focus. Type, alignment and a single edge between surfaces carry the hierarchy while reading. Use the compact handoff on a phone and give its open content the full width. Confirm that Back and Escape return focus to the originating control and that a streaming update respects a reader who has scrolled up.
 
+![A customer researcher and a launch brief open from a conversation in the shared example.](design-examples/work-handoffs.png)
+
+**Read the hierarchy at a glance.** The title names the work, the excerpt tells the reader why to open it, and the icon identifies its kind. A chevron accompanies a working open action. An optional download sits beside it, with a separate tab stop and accessible name. Messages and tool calls align to the same column without an extra enclosing card.
+
+![The same launch brief open in the dark document reader with its parent conversation visible.](design-examples/work-document-dark.png)
+
+**Give a finished artifact its own typography.** The reader repeats the file title, sets prose in the reading face and constrains its line length. Its single raised plane establishes depth. The desktop reveals the originating conversation along one edge. The phone uses the whole width. The brand [theme and color roles](brand-guidelines.md#color-roles) supply surfaces, ink, focus and status across both modes.
+
+When implementing this flow, run the story named `Chat/Opening work` alongside the product. Open a worker with Enter, expand a real tool result, close with Escape, then open the document. Check the same sequence on the phone. Fit the content and controls to that working example before introducing another layout.
+
 ## Motion character
 
 Keep the shell anchored and controls locally responsive. Panels emerge from triggers; artifacts expand from previews. Preserve content identity across containers. Settle without default bounce; keep routine work quiet.
