@@ -74,7 +74,7 @@ Replace the five HTML wireframe pairs with shipped surfaces as they land: [Route
 
 A worker and a document each need a recognizable place to open. Give the worker its recorded role and assignment. Give the artifact its actual title and a preview of its contents. Place the handoff beside the message that introduced it. Use the same name in the open reader. Let ordinary prose occupy the reading column, keep tool input and output in their expandable rows, and give long files room to read. A team graph earns space when the reader can use it to choose between workers.
 
-Start with the [interactive conversation and artifact example](../packages/ui/src/chat/work-reader.stories.tsx). Its two handoffs open different kinds of work using the same keyboard and phone behavior. The table maps the user's action to an existing public import.
+Start with the [Cassini investigation](../packages/ui/src/chat/investigation.stories.tsx). Open a researcher in the timeline, inspect the tool result, and return to the report. The smaller [handoff and pending-state examples](../packages/ui/src/chat/work-reader.stories.tsx) isolate keyboard and loading behavior. The table maps the reader’s action to a public import.
 
 | User action or state | Shared composition |
 | --- | --- |
