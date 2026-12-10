@@ -54,6 +54,21 @@ Show components that real products consume, in real states. Keep one canonical r
 
 Tokens need a cross-app reason; reusable components need a consumer or migration target. Regenerate compatibility styles after token changes. Exercise nested and named modes. Fix shared causes in their owner.
 
+### Research workspaces
+
+Start the review with the decision the evidence allows. A lead reading a completed run should be able to say what changed, who observed it, what still needs checking, and which source would change their mind. A reader watching a live run should be able to open the agent doing the work and return to the same moment on the team timeline.
+
+| Review dimension | What to exercise on a real run |
+| --- | --- |
+| Research value and credibility | Read the authored result and identify the workload, units, comparator, repeats and limitation. Identify the independent check separately. |
+| Hierarchy and composition | Find the conclusion, its evidence and the next decision at reading size on desktop and phone. Read the actual file or transcript at a comfortable line length. |
+| Color, shape and depth | Track one agent through the graph, timeline and conversation. Verify identity, selection and failure each have a distinct visual cue and a readable name. Check both themes. |
+| Density and provenance | Find one meaningful change in a long history. Follow its parent and inspect its source. A version title, date, author or file change must explain why to open it. Reserve full digests for provenance. |
+| Interaction and continuity | Use pointer and keyboard to select a lane, open a tool, inspect its output and return to the same selection. Inspect focus, hover, pressed state, scrolling, the back button and reduced motion. |
+| Missing evidence and temporary states | Watch the page load. Inspect a missing tool result, a participant that never started, an unavailable checker and a run without a declared handoff. Give each a truthful state and a route to available evidence. |
+
+Record an observed pass, a specific failure or an untested case for each dimension. A usable file browser can earn a strong component assessment while the run still fails its research review. Reserve claims about comprehension and aesthetic preference for sessions with intended readers. [Design evidence contract](design-evidence-contract.md)
+
 ## Theory
 
 1. Hierarchy follows the task. Keep one primary action per view; a modal temporarily owns priority.
