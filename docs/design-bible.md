@@ -72,6 +72,12 @@ Replace the five HTML wireframe pairs with shipped surfaces as they land: [Route
 
 A worker and a document each need a recognizable place to open. Give the worker its recorded role and assignment. Give the artifact its actual title and a preview of its contents. Place the handoff beside the message that introduced it. Use the same name in the open reader. Let ordinary prose occupy the reading column, keep tool input and output in their expandable rows, and give long files room to read. A team graph earns space when the reader can use it to choose between workers.
 
+![Disco replays the director’s checksum correction beside its saved result. The expanded shell return reports 397 passed and zero failed.](design-examples/checksum-desktop.png)
+
+Two files seemed to fail. A recorded command had matched the word “failed” in a filename. In this Disco replay, the director’s correction sits above the actual return. The evidence pane gives the precise count, while the recorded run state says the larger investigation was aborted. On the phone the transcript takes the full width and the evidence follows it. [Phone capture](design-examples/checksum-phone.png) · [Original publication](https://github.com/drewstone/drewstone.github.io/blob/95e0aaf65b6c36fc51717869d92637fd4f5c4b88/public/research/records/ftqc-zips-2026-08-05-r1.json)
+
+Codex keeps review inside the task’s thread. Claude gives a substantial artifact a reading surface beside the conversation. Conductor’s project sidebar keeps its workspaces identifiable as the active task changes. In Disco those choices put the producing agent, its words and its evidence within one decision. [OpenAI’s Codex walkthrough](https://openai.com/index/introducing-the-codex-app/) · [Claude’s artifact guide](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them) · [Conductor’s workspace walkthrough](https://www.conductor.build/docs/first-workspace)
+
 Use the same run, worker and event IDs across surfaces. A person following a message into a worker can then inspect the exact tool call that produced a finding and return to the same place. These are the public component owners.
 
 | What the reader is doing | Composition |
