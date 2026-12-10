@@ -1,3 +1,9 @@
+## 11.51.66
+
+### Patch Changes
+
+- 01f4291: Open a worker or artifact from a shared, keyboard-accessible handoff. Timeline artifacts use the same reading layout and support an independent secondary action.
+
 ## 11.51.65
 
 ### Patch Changes
