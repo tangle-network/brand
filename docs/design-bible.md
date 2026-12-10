@@ -2,11 +2,9 @@
 
 ## Vision
 
-Tangle makes delegated work visible, usable and controllable. A cropped canonical knot, concentrated display typography and restrained indigo atmosphere establish identity. Atmosphere recedes inside work: quiet, aligned planes give artifacts room to read, compare and use. Approval foregrounds consequences; completion foregrounds the artifact. Marketing makes a memorable argument backed by product proof. Editorial pages use paper, ink and sustained reading.
+Tangle makes delegated work visible, usable and controllable. A cropped canonical knot and restrained indigo establish identity. In a workspace the material sets the composition. Keep the assignment, the evidence that changed the answer and the delivered work within reach of each other. In approval, foreground the consequence. On completion, foreground the artifact. Marketing makes a memorable argument backed by product proof. Editorial pages use paper, ink and sustained reading.
 
-![A field report pairs a Cassini observation of Saturn’s polar vortex with its finding, measurements and research team.](design-examples/investigation-report.jpg)
-
-The image is the object under investigation. Its caption identifies the observation and its owner. Selecting the wider view changes both. Open the [working investigation](../packages/ui/src/chat/investigation.stories.tsx) in Storybook under **Chat / Investigation / Cassini**. The archive material is real and the execution is illustrative. [Observation credits](../.storybook/fixtures/cassini/README.md)
+Open **Corpus verification, August 5** in the public record viewer. Choose a verifier, open a tool call, and read what came back. Six sessions share one investigation. Its capture preserves 400 calls and 399 results. That missing result matters as much as a success when someone returns to decide which evidence they can trust. [Explore the recorded investigation](https://drewstone.github.io/agent-record/) · [Capture and source hashes](https://github.com/drewstone/agent-record/blob/main/docs/evidence/README.md)
 
 ## From intent to a working product
 
@@ -30,7 +28,7 @@ Avoid green identity, default pure-black canvases, tiny heading eyebrows, taxono
 
 ## Theme roles
 
-Dark serves homepages, product sections, screenshots, trace diagrams and launches. Light serves blogs, research, docs and long reading.
+Working views inherit the active product theme through the conversation, graph, chart, inspector and pending states. A chart shares its surrounding surface and text roles. Light paper supports sustained reading. Use named themes for immersive launches and editorial pages.
 
 ## Product hierarchy
 
@@ -74,31 +72,22 @@ Replace the five HTML wireframe pairs with shipped surfaces as they land: [Route
 
 A worker and a document each need a recognizable place to open. Give the worker its recorded role and assignment. Give the artifact its actual title and a preview of its contents. Place the handoff beside the message that introduced it. Use the same name in the open reader. Let ordinary prose occupy the reading column, keep tool input and output in their expandable rows, and give long files room to read. A team graph earns space when the reader can use it to choose between workers.
 
-Start with the [Cassini investigation](../packages/ui/src/chat/investigation.stories.tsx). Open a researcher in the timeline, inspect the tool result, and return to the report. The smaller [handoff and pending-state examples](../packages/ui/src/chat/work-reader.stories.tsx) isolate keyboard and loading behavior. The table maps the reader’s action to a public import.
+Use the same run, worker and event IDs across surfaces. A person following a message into a worker can then inspect the exact tool call that produced a finding and return to the same place. These are the public component owners.
 
-| User action or state | Shared composition |
+| What the reader is doing | Composition |
 | --- | --- |
-| Read messages, tool calls and results | `AgentTimeline` from `@tangle-network/ui/chat` |
-| Choose a named worker or file | `WorkHandoff` from the same entry point. Supply its recorded identity and open callback. |
-| Wait for a known record | `WorkHandoffSkeleton` with a label naming the pending read. Replace it with the record, an empty result or an error when the read settles. |
-| Inspect work and return | `WorkReader` with a controlled selection. Keep the parent mounted. Use its scroll container for the transcript or document. |
+| Following a live factory run | Use `LiveRun` from `@tangle-network/sandbox-ui/run/live` with the Runtime viewer API. A product with its own run adapter feeds its recorded spans, relationships and agent stream into `TraceWorkspace` from `@tangle-network/sandbox-ui/run`. [Run integration](https://github.com/tangle-network/sandbox-ui/blob/main/docs/integration.md#live-run-viewer) |
+| Reading one worker | Use the trace inspector when entering from the graph. For an in-chat handoff use `WorkHandoff` and `WorkReader` from `@tangle-network/ui/chat`. Project the producer's public messages, tool calls and results with `timelineItems` from `@tangle-network/sandbox-ui/run/record` into `AgentTimeline`. [Transcript integration](https://github.com/tangle-network/sandbox-ui/blob/main/docs/integration.md#retained-conversations) |
+| Reopening an investigation | Render the validated saved record with `AgentRecord` from `@tangle-network/sandbox-ui/record`. Use `ResearchReport` at the same entry when a claim cites an event or source document. Link to the recorded ID or the cited document and line. [Record integration](https://github.com/tangle-network/sandbox-ui/blob/main/docs/integration.md#retained-records-and-reports) |
+| Inspecting a delivered artifact | Use `WorkReportSpread` when both the finding and its evidence are present. Use `WorkFigure` for the saved image, plot or document page. Keep its caption, origin and inspection action together. [Figure story](../packages/ui/src/chat/work-figure.stories.tsx) |
 
-Reserve the iris accent for interaction and focus. Type, alignment and a single edge between surfaces carry the hierarchy while reading. Use the compact handoff on a phone and give its open content the full width. Confirm that Back and Escape return focus to the originating control and that a streaming update respects a reader who has scrolled up.
+### Give the work room
 
-### Choose what the reader needs to see
+Keep the reading column at a comfortable measure. Let the graph or document use the rest of the available width. Open a second pane only after it has an object to show. A wide outer window can still contain a narrow workspace beside the chat rail. At that width, open the inspector as a sheet. On a phone, the selected conversation or artifact fills the reading surface. Back restores the worker, message and scroll position.
 
-Use the report when a finding is ready to inspect. Give the strongest piece of evidence the largest uninterrupted area. An image earns that space when a reader can examine its subject. A useful plot, document passage or diff can occupy the same position. Start with `WorkReportSpread` for the finding and its evidence. Couple the figure title, source and inspection action with `WorkFigure` from `@tangle-network/ui/chat`. Give a text-only finding the same attention to measure, typography and provenance.
+Use the product sans for working headings, conversation and controls. Reserve monospace for code, values that align and identifiers. Use the active theme's foreground for messages, worker names, selected events and tool results. Give secondary time and source labels the muted foreground. An indigo focus ring marks the keyboard target. A selected worker also has a visible name and selection state. Check both themes with two text-heavy workers side by side and a long filename on a phone. [Surface and contrast roles](surfaces-and-states.md)
 
-Use the timeline when parallel activity matters. Align researchers against one time axis. Put their names and latest action on the same rows, and let a reader open a row to inspect the underlying tool output. Use the conversation when the reader needs to follow a question through an answer and into its sources. The [working example](../packages/ui/src/chat/investigation.stories.tsx) implements all three on the same material.
-
-![The execution view aligns three researchers on a shared elapsed-time axis above the retained finding.](design-examples/investigation-timeline.jpg)
-
-Four reference decisions informed this example.
-
-- The NYC Transit Authority manual demonstrates direction, name and destination on a single sign. Keep an action and its destination legible together. [MoMA collection](https://www.moma.org/collection/works/89303)
-- The OP–1 field gives its compact display a precise relationship to the adjacent controls. Keep observation selection beside the figure it changes. [Teenage Engineering](https://teenage.engineering/products/op-1)
-- Flighty puts the information needed at that moment in the foreground and uses a map for the larger journey. Give a single worker and the whole team different views of the same execution. [Apple design interview](https://developer.apple.com/news/?id=970ncww4)
-- The timeline spread in *Art =* uses the works themselves as navigational material. Let a source image identify the object a reader can open. [Published spread](https://shop-level.com/products/art-discovering-infinite-connections-in-art-history)
+A skeleton belongs to a specific pending read. Place it where that worker or file will appear, and remove it when the request settles. An unselected inspector occupies no space. When a selected worker has no captured transcript, show its recorded assignment and say what the capture lacks. If a read fails, keep the selection and expose the error and available retry. Let the reader scroll up while new chunks arrive. [Handoff and pending-state stories](../packages/ui/src/chat/work-reader.stories.tsx)
 
 ## Motion character
 
