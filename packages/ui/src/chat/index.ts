@@ -41,3 +41,4 @@ export {
 export { TRANSCRIPT_TEXT } from "./transcript-text";
 export { WorkHandoff, WorkHandoffSkeleton, type WorkHandoffProps } from "./work-handoff";
 export { WorkReader, type WorkReaderProps } from "./work-reader";
+export { WorkFigure, WorkReportSpread, type WorkFigureProps } from "./work-figure";

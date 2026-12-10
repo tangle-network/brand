@@ -4,6 +4,10 @@
 
 Tangle makes delegated work visible, usable and controllable. A cropped canonical knot, concentrated display typography and restrained indigo atmosphere establish identity. Atmosphere recedes inside work: quiet, aligned planes give artifacts room to read, compare and use. Approval foregrounds consequences; completion foregrounds the artifact. Marketing makes a memorable argument backed by product proof. Editorial pages use paper, ink and sustained reading.
 
+![A field report pairs a Cassini observation of Saturn’s polar vortex with its finding, measurements and research team.](design-examples/investigation-report.jpg)
+
+The image is the object under investigation. Its caption identifies the observation and its owner. Selecting the wider view changes both. Open the [working investigation](../packages/ui/src/chat/investigation.stories.tsx) in Storybook under **Chat / Investigation / Cassini**. The archive material is real and the execution is illustrative. [Observation credits](../.storybook/fixtures/cassini/README.md)
+
 ## From intent to a working product
 
 Before composing screens, name the user's job, the first useful artifact and what makes completion trustworthy. Choose a strong default path for that task; reveal advanced choices when they become useful. Ask only for information or decisions the product cannot safely infer. Explain consequential defaults and keep them reversible where possible. Defaults never replace required consent for spending, publishing, permissions or other consequential actions.
@@ -70,7 +74,7 @@ Replace the five HTML wireframe pairs with shipped surfaces as they land: [Route
 
 A worker and a document each need a recognizable place to open. Give the worker its recorded role and assignment. Give the artifact its actual title and a preview of its contents. Place the handoff beside the message that introduced it. Use the same name in the open reader. Let ordinary prose occupy the reading column, keep tool input and output in their expandable rows, and give long files room to read. A team graph earns space when the reader can use it to choose between workers.
 
-Start with the [interactive conversation and artifact example](../packages/ui/src/chat/work-reader.stories.tsx). Its two handoffs open different kinds of work using the same keyboard and phone behavior. The table maps the user's action to an existing public import.
+Start with the [Cassini investigation](../packages/ui/src/chat/investigation.stories.tsx). Open a researcher in the timeline, inspect the tool result, and return to the report. The smaller [handoff and pending-state examples](../packages/ui/src/chat/work-reader.stories.tsx) isolate keyboard and loading behavior. The table maps the reader’s action to a public import.
 
 | User action or state | Shared composition |
 | --- | --- |
@@ -81,15 +85,20 @@ Start with the [interactive conversation and artifact example](../packages/ui/sr
 
 Reserve the iris accent for interaction and focus. Type, alignment and a single edge between surfaces carry the hierarchy while reading. Use the compact handoff on a phone and give its open content the full width. Confirm that Back and Escape return focus to the originating control and that a streaming update respects a reader who has scrolled up.
 
-![A customer researcher and a launch brief open from a conversation in the shared example.](design-examples/work-handoffs.png)
+### Choose what the reader needs to see
 
-**Read the hierarchy at a glance.** The title names the work, the excerpt tells the reader why to open it, and the icon identifies its kind. A chevron accompanies a working open action. An optional download sits beside it, with a separate tab stop and accessible name. Messages and tool calls align to the same column without an extra enclosing card.
+Use the report when a finding is ready to inspect. Give the strongest piece of evidence the largest uninterrupted area. An image earns that space when a reader can examine its subject. A useful plot, document passage or diff can occupy the same position. Start with `WorkReportSpread` for the finding and its evidence. Couple the figure title, source and inspection action with `WorkFigure` from `@tangle-network/ui/chat`. Give a text-only finding the same attention to measure, typography and provenance.
 
-![The same launch brief open in the dark document reader with its parent conversation visible.](design-examples/work-document-dark.png)
+Use the timeline when parallel activity matters. Align researchers against one time axis. Put their names and latest action on the same rows, and let a reader open a row to inspect the underlying tool output. Use the conversation when the reader needs to follow a question through an answer and into its sources. The [working example](../packages/ui/src/chat/investigation.stories.tsx) implements all three on the same material.
 
-**Give a finished artifact its own typography.** The reader repeats the file title, sets prose in the reading face and constrains its line length. Its single raised plane establishes depth. The desktop reveals the originating conversation along one edge. The phone uses the whole width. The brand [theme and color roles](brand-guidelines.md#color-roles) supply surfaces, ink, focus and status across both modes.
+![The execution view aligns three researchers on a shared elapsed-time axis above the retained finding.](design-examples/investigation-timeline.jpg)
 
-When implementing this flow, run the story named `Chat/Opening work` alongside the product. Open a worker with Enter, expand a real tool result, close with Escape, then open the document. Check the same sequence on the phone. Fit the content and controls to that working example before introducing another layout.
+Four reference decisions informed this example.
+
+- The NYC Transit Authority manual demonstrates direction, name and destination on a single sign. Keep an action and its destination legible together. [MoMA collection](https://www.moma.org/collection/works/89303)
+- The OP–1 field gives its compact display a precise relationship to the adjacent controls. Keep observation selection beside the figure it changes. [Teenage Engineering](https://teenage.engineering/products/op-1)
+- Flighty puts the information needed at that moment in the foreground and uses a map for the larger journey. Give a single worker and the whole team different views of the same execution. [Apple design interview](https://developer.apple.com/news/?id=970ncww4)
+- The timeline spread in *Art =* uses the works themselves as navigational material. Let a source image identify the object a reader can open. [Published spread](https://shop-level.com/products/art-discovering-infinite-connections-in-art-history)
 
 ## Motion character
 
