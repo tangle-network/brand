@@ -66,6 +66,21 @@ Tokens need a cross-app reason; reusable components need a consumer or migration
 
 Replace the five HTML wireframe pairs with shipped surfaces as they land: [Router hero](https://router.tangle.tools/) first, then GTM chat after #10193.
 
+### Open the work from a conversation
+
+A worker and a document each need a recognizable place to open. Give the worker its recorded role and assignment. Give the artifact its actual title and a preview of its contents. Place the handoff beside the message that introduced it. Use the same name in the open reader. Let ordinary prose occupy the reading column, keep tool input and output in their expandable rows, and give long files room to read. A team graph earns space when the reader can use it to choose between workers.
+
+Start with the [interactive conversation and artifact example](../packages/ui/src/chat/work-reader.stories.tsx). Its two handoffs open different kinds of work using the same keyboard and phone behavior. The table maps the user's action to an existing public import.
+
+| User action or state | Shared composition |
+| --- | --- |
+| Read messages, tool calls and results | `AgentTimeline` from `@tangle-network/ui/chat` |
+| Choose a named worker or file | `WorkHandoff` from the same entry point. Supply its recorded identity and open callback. |
+| Wait for a known record | `WorkHandoffSkeleton` with a label naming the pending read. Replace it with the record, an empty result or an error when the read settles. |
+| Inspect work and return | `WorkReader` with a controlled selection. Keep the parent mounted. Use its scroll container for the transcript or document. |
+
+Reserve the iris accent for interaction and focus. Type, alignment and a single edge between surfaces carry the hierarchy while reading. Use the compact handoff on a phone and give its open content the full width. Confirm that Back and Escape return focus to the originating control and that a streaming update respects a reader who has scrolled up.
+
 ## Motion character
 
 Keep the shell anchored and controls locally responsive. Panels emerge from triggers; artifacts expand from previews. Preserve content identity across containers. Settle without default bounce; keep routine work quiet.

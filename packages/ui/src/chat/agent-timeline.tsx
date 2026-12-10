@@ -1,5 +1,5 @@
 import { TRANSCRIPT_TEXT } from "./transcript-text";
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   AlertTriangle,
   CircleDot,
@@ -7,7 +7,7 @@ import {
   Info,
   Layers,
 } from "lucide-react";
-import { focusRing } from "../lib/focus";
+import { WorkHandoff } from "./work-handoff";
 import { cn } from "../lib/utils";
 import { type MessageRole } from "./chat-message";
 import { MessageAuthor } from "./message-author";
@@ -263,50 +263,9 @@ function StatusCard({ item }: { item: AgentTimelineStatusItem }) {
 
 function ArtifactCard({ item }: { item: AgentTimelineArtifactItem }) {
   const tone = TONE_STYLES[item.tone ?? "default"];
-  const content = (
-    <div className={cn("rounded-[var(--radius-lg)] border px-4 py-3", tone.card)}>
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-[var(--avatar-size)] w-[var(--avatar-size)] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-muted/50 text-foreground">
-          {item.icon ?? <FileText className="h-4 w-4" />}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className={cn("text-sm font-medium", tone.text)}>{item.title}</div>
-          {item.description && (
-            <div className={cn("mt-1 text-sm", tone.supportingText)}>{item.description}</div>
-          )}
-          {item.meta && (
-            <div className={cn("mt-2 flex flex-wrap items-center gap-2 text-xs", tone.supportingText)}>
-              {item.meta}
-            </div>
-          )}
-        </div>
-        {item.action && <div className="shrink-0">{item.action}</div>}
-      </div>
-    </div>
-  );
-
-  if (!item.onClick) return content;
-
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={item.onClick}
-      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          item.onClick?.();
-        }
-      }}
-      // Rounded like the card inside it, so the focus ring follows its corners.
-      className={cn(
-        "block w-full rounded-[var(--radius-lg)] text-left transition-transform hover:-translate-y-0.5",
-        focusRing,
-      )}
-    >
-      {content}
-    </div>
-  );
+  return <WorkHandoff title={item.title} description={item.description} meta={item.meta}
+    icon={item.icon ?? <FileText className="size-4" />} action={item.action}
+    onOpen={item.onClick} className={cn(tone.card, tone.text)} />;
 }
 
 const FOLD_VERBS: Record<ToolCallData["type"], (n: number) => string> = {
