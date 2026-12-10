@@ -21,7 +21,7 @@ export function WorkHandoff({ title, description, meta, icon, action, onOpen, cl
     <div className={cn("relative isolate flex min-w-0 items-start gap-3 rounded-xl border border-border bg-card p-3.5 text-card-foreground", className)}>
       {onOpen && <Button type="button" variant="bare" aria-labelledby={titleId} onClick={onOpen}
         className="absolute inset-0 z-0 h-full w-full rounded-[inherit]" />}
-      <span aria-hidden="true" className="pointer-events-none relative grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-background text-muted-foreground">{icon}</span>
+      <span aria-hidden="true" className="pointer-events-none relative grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-accent/40 text-[var(--accent-text)]">{icon}</span>
       <div className={cn("relative min-w-0 flex-1 self-center [overflow-wrap:anywhere]", onOpen && "pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto")}>
         <div id={titleId} className="text-sm font-semibold leading-5">{title}</div>
         {description && <div className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</div>}
