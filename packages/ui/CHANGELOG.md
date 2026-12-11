@@ -1,3 +1,9 @@
+## 11.51.69
+
+### Patch Changes
+
+- 17207a1: PageShell can own keyboard-accessible scrolling inside a bounded workspace. SkeletonTable supports labelled loading states and responsive two-line record rows.
+
 ## 11.51.68
 
 ### Patch Changes
