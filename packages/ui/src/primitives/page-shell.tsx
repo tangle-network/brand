@@ -42,12 +42,15 @@ export interface PageShellProps {
  * `measure="settings"` it goes on the frame, the width the layout answers to,
  * so a `max-w-*` there bounds the measure and a narrow frame gets the strip.
  */
-export function PageShell({ children, className, scrollLabel, navigation, article, outline, header, measure = "reading", navigationLabel = "Sections", outlineLabel = "On this page" }: PageShellProps) {
+export function PageShell({
+  children, className, scrollLabel, navigation, article, outline, header,
+  measure = "reading", navigationLabel = "Sections", outlineLabel = "On this page",
+}: PageShellProps) {
   const navRef = React.useRef<HTMLElement>(null);
   const settings = measure === "settings";
   const hasNavigation = Boolean(navigation);
   React.useEffect(() => (settings && hasNavigation && navRef.current ? bindSettingsNav(navRef.current) : undefined), [settings, hasNavigation]);
-  let content: React.ReactNode;
+  let content: React.ReactElement;
   if (navigation || article || outline || header || settings) {
     const shell = <div className={cn("tangle-reading-shell", !settings && className)} data-measure={settings ? "settings" : undefined}>
       {header && <div className="tangle-reading-header">{header}</div>}
@@ -60,20 +63,20 @@ export function PageShell({ children, className, scrollLabel, navigation, articl
     content = settings ? <div className={cn("tangle-settings-frame", className)}>{shell}</div> : shell;
   } else {
     content = (
-    <div
-      className={cn(
-        "mx-auto min-w-0 w-full max-w-6xl space-y-8 px-6 py-8 lg:px-8",
-        className,
-      )}
-    >
-      {children}
-    </div>
+      <div className={cn("mx-auto min-w-0 w-full max-w-6xl space-y-8 px-6 py-8 lg:px-8", className)}>
+        {children}
+      </div>
     );
   }
-  return scrollLabel ? (
-    <div role="region" aria-label={scrollLabel} tabIndex={0}
-      className="h-full min-h-0 min-w-0 overflow-y-auto overscroll-y-contain focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2">
+  if (!scrollLabel) return content;
+  return (
+    <div
+      role="region"
+      aria-label={scrollLabel}
+      tabIndex={0}
+      className="h-full min-h-0 min-w-0 overflow-y-auto overscroll-y-contain focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2"
+    >
       {content}
     </div>
-  ) : content;
+  );
 }

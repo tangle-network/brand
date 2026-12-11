@@ -7,6 +7,7 @@ import { Input } from "./input";
 import { Metric, MetricStrip } from "./metric-strip";
 import { PageHeader } from "./page-header";
 import { PageShell } from "./page-shell";
+import { SkeletonTable } from "./skeleton";
 import { StatusPill } from "./status-pill";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "./table";
 import { Toolbar } from "./toolbar";
@@ -87,3 +88,35 @@ export const Empty: Story = { render: () => <ActivityPage state="empty" /> };
 export const Loading: Story = { render: () => <ActivityPage state="loading" /> };
 export const Error: Story = { render: () => <ActivityPage state="error" /> };
 export const FluidWidth: Story = { render: () => <ActivityPage state="populated" fluid /> };
+
+const stations = ["Cedar Point", "Pine Lake", "North Fork", "Silver Creek", "Long Meadow", "Blue Ridge", "Bear Valley", "Oak Hollow", "High Pass", "Maple Bay", "South Quarry", "Willow Bend"];
+
+function ObservationRecords({ loading = false }: { loading?: boolean }) {
+  return (
+    <main className="h-dvh overflow-hidden">
+      <PageShell scrollLabel="Observation records">
+        <PageHeader title="Observation records" />
+        {loading ? <SkeletonTable layout="records" rows={stations.length} label="Loading observations" /> : (
+          <ul className="@container divide-y divide-border rounded-xl border border-border bg-card px-5">
+            {stations.map((station, index) => (
+              <li key={station} className="flex items-center justify-between gap-5 py-5">
+                <div className="min-w-0">
+                  <div className="font-medium text-foreground">{station}</div>
+                  <div className="text-sm text-muted-foreground">
+                    River temperature<span className="@min-[32rem]:hidden"> · Oct {12 - index}</span>
+                  </div>
+                </div>
+                <time dateTime={`2026-10-${String(12 - index).padStart(2, "0")}`} className="hidden text-sm text-muted-foreground @min-[32rem]:block">
+                  Oct {12 - index}
+                </time>
+              </li>
+            ))}
+          </ul>
+        )}
+      </PageShell>
+    </main>
+  );
+}
+
+export const Collection: Story = { render: () => <ObservationRecords /> };
+export const CollectionLoading: Story = { render: () => <ObservationRecords loading /> };
