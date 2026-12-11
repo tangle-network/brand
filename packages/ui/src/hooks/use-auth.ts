@@ -111,25 +111,18 @@ export function useAuth({
   };
 }
 
-/**
- * Creates a fetcher function that includes auth credentials.
- * Uses both cookie-based session and localStorage API key for backwards compatibility.
- */
+/** Include session cookies and keep HTTP status available for retry and access decisions. */
 export function createAuthFetcher(_apiBaseUrl: string) {
   return async function authFetcher<T = unknown>(
     url: string,
     options?: RequestInit,
   ): Promise<T> {
-    const res = await fetch(url, {
-      ...options,
-      credentials: "include",
-      headers: {
-        ...options?.headers,
-      },
-    });
+    const res = await fetch(url, { ...options, credentials: "include" });
 
     if (!res.ok) {
-      throw new Error(`Request failed with status ${res.status}`);
+      throw Object.assign(new Error(`Request failed with status ${res.status}`), {
+        status: res.status,
+      });
     }
 
     return res.json();
