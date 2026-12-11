@@ -98,6 +98,12 @@ Compose them with `cn` so tailwind-merge resolves any override.
 The colors come from the `--focus-*` tokens in `@tangle-network/brand`, so they need brand 1.6 or later.
 To remove the ring from a field nested in a focusable container, pass `focus:ring-0 border-0` and put `focusFieldWithin` on the container.
 
+### Choice menus
+
+Use the Brand popover surface and dropdown shadow for a floating list. An open trigger keeps its edge and turns its chevron. The selected value keeps a tint and a check while keyboard focus moves between rows. Escape restores focus to the field. These treatments follow the active theme.
+
+For recorded comparisons and other choices with long descriptions, give the field and primary line the same size (16 px on the reading scale). Put context on a second 14 px line. Bound the menu to the viewport, keep the full selected description on the page, and test the longest real value on a phone.
+
 ## Subpaths
 
 Seventeen named exports: `primitives`, `chat`, `run`, `openui`, `openui-schema`, `files`, `editor`, `markdown`, `auth`, `hooks`, `sdk-hooks`, `stores`, `types`, `utils`, `tool-previews`, `nav`, `redaction`.
