@@ -1,0 +1,37 @@
+{
+  "source": "design/collection-loading",
+  "sha": "8a3d94ecfc9e7cf9e69fe8d6e62885c7cd2787c3",
+  "previousPublishedVersion": "11.51.64",
+  "bundleSha256": "672d59dde14b58a18d4ebf8605b32ddff92d201c35a7fbc08f9ed6593156319c",
+  "browser": "159.0.8154.6",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "rows": 12,
+      "previousWheelBefore": 1047,
+      "previousWheelAfter": 1047,
+      "populatedBefore": 1047,
+      "populatedAfter": 803,
+      "keyboardHome": 1047,
+      "keyboardEnd": 803,
+      "loadingTrailingValue": true,
+      "documentScroll": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "rows": 12,
+      "previousWheelBefore": 1047,
+      "previousWheelAfter": 1047,
+      "populatedBefore": 1047,
+      "populatedAfter": 747,
+      "keyboardHome": 1047,
+      "keyboardEnd": 747,
+      "loadingTrailingValue": false,
+      "documentScroll": 0,
+      "horizontalOverflow": false
+    }
+  ]
+}
