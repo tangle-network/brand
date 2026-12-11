@@ -25,6 +25,11 @@ export const Table: Story = {
   ),
 }
 
+export const Records: Story = {
+  render: () => <div className="w-full max-w-lg"><SkeletonTable layout="records" rows={3} label="Loading records" /></div>,
+  parameters: { layout: 'padded' },
+}
+
 export const AvatarRow: Story = {
   name: 'Avatar + text row',
   render: () => (

@@ -31,9 +31,30 @@ function SkeletonCard({ className }: { className?: string }) {
   );
 }
 
-function SkeletonTable({ rows = 5 }: { rows?: number }) {
+function SkeletonTable({ rows = 5, layout = "columns", label }: {
+  rows?: number;
+  /** A primary record and secondary metadata, or a grid of comparable values. */
+  layout?: "columns" | "records";
+  label?: string;
+}) {
+  const status = label ? { role: "status", "aria-label": label } : {};
+  if (layout === "records") {
+    return (
+      <div {...status} className="@container divide-y divide-border rounded-xl border border-border bg-card px-5">
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} aria-hidden="true" className="flex items-center gap-5 py-5">
+            <div className="min-w-0 flex-1 space-y-2">
+              <Skeleton className={i % 2 ? "h-4 w-2/3 max-w-80" : "h-4 w-4/5 max-w-96"} />
+              <Skeleton className="h-3 w-1/3 max-w-36" />
+            </div>
+            <Skeleton className="hidden h-4 w-16 @min-[32rem]:block" />
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
-    <div className="space-y-3">
+    <div {...status} className="space-y-3">
       <div className="flex gap-4 border-border border-b pb-2">
         <Skeleton className="h-4 w-1/4" />
         <Skeleton className="h-4 w-1/4" />
