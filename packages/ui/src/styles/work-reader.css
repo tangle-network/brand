@@ -1,0 +1,56 @@
+/* Documents keep a reading measure; source and figures use the available page. */
+[data-work-reader] {
+  width: min(100%, clamp(52rem, 78vw, 76rem));
+  max-width: none;
+  height: 100dvh;
+  color: var(--text-primary);
+  background: hsl(var(--card));
+}
+[data-reader-header] {
+  padding: .7rem clamp(.75rem, 2.5vw, 2rem);
+  padding-top: max(.7rem, env(safe-area-inset-top));
+  gap: clamp(.5rem, 1.5vw, 1rem);
+  color: var(--text-primary);
+  background: hsl(var(--background));
+  border-bottom: 1px solid var(--border-default);
+}
+[data-reader-header] :is(button, a) { min-height: 2.75rem; min-width: 2.75rem; }
+[data-reader-title] {
+  font-size: clamp(1rem, .9rem + .25vw, 1.2rem);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+[data-reader-meta] { margin-top: .2rem; font-size: .875rem; color: var(--text-secondary); }
+[data-reader-scroll] { min-width: 0; scrollbar-gutter: stable; }
+[data-reader-page] {
+  --reader-gutter: clamp(1.125rem, 4vw, 3rem);
+  padding: clamp(1.5rem, 5vh, 3.75rem) var(--reader-gutter) max(2rem, env(safe-area-inset-bottom));
+  min-width: 0;
+}
+[data-reader-page]:is([data-kind="document"], [data-kind="source"], [data-kind="figure"]) {
+  --code-font-size: clamp(.9375rem, .89rem + .2vw, 1.0625rem);
+  --code-line-height: 1.65;
+  --code-padding-x: clamp(.875rem, 2vw, 1.375rem);
+  --code-padding-y: 1rem;
+  max-width: 100%;
+}
+[data-reader-page][data-kind="document"] {
+  font-family: var(--font-reading);
+  font-size: clamp(1.0625rem, .96rem + .32vw, 1.25rem);
+  line-height: 1.65;
+  max-width: calc(72ch + 2 * var(--reader-gutter));
+  overflow-wrap: anywhere;
+}
+[data-reader-page][data-kind="document"] .tangle-prose { font-size: inherit; line-height: inherit; overflow-wrap: anywhere; }
+[data-reader-page] .tangle-prose > :first-child { margin-top: 0; }
+[data-reader-page] .tangle-prose > :is(p, ul, ol, blockquote) + :is(p, ul, ol, blockquote) { margin-top: 1em; }
+[data-reader-page] .tangle-prose h1 { font-size: clamp(1.85rem, 1.5rem + 1.15vw, 2.6rem); line-height: 1.15; letter-spacing: -.025em; }
+[data-reader-page] .tangle-prose h2 { margin-block: 1.55em .5em; font-size: 1.38em; line-height: 1.22; }
+[data-reader-page] .tangle-prose a:not([data-link-chip]) { color: var(--accent-text); text-underline-offset: .16em; }
+[data-reader-page][data-kind="source"] > pre {
+  max-width: 100%; overflow: auto; white-space: pre;
+  font: var(--code-font-size)/var(--code-line-height) var(--font-mono);
+}
+@media (max-width: 40rem) {
+  [data-reader-scroll] { scrollbar-gutter: auto; }
+}
