@@ -119,6 +119,7 @@
       "import": "./dist/presentation.js",
       "default": "./dist/presentation.js"
     },
+    "./styles/work-reader.css": "./src/styles/work-reader.css",
     "./styles/presentation.css": "./src/styles/presentation.css",
     "./marketing": {
       "types": "./dist/marketing.d.ts",
