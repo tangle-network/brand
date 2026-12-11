@@ -1,3 +1,9 @@
+## 11.51.68
+
+### Patch Changes
+
+- 3241afb: Keep a newly focused control active when another popover finishes closing. Escape alone continues to restore the trigger.
+
 ## 11.51.67
 
 ### Patch Changes
