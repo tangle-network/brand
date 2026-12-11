@@ -1,3 +1,9 @@
+## 11.51.73
+
+### Patch Changes
+
+- 633401c: Preserve the HTTP status on errors from createAuthFetcher and pass through standard Headers and header pairs.
+
 ## 11.51.72
 
 ### Patch Changes
