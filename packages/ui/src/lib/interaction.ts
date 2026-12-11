@@ -56,9 +56,14 @@ export const ixTabUnderline =
   "data-[state=active]:bg-[hsl(var(--hsl-ring)/0.07)] data-[state=active]:text-[var(--accent-text)] data-[state=active]:shadow-[inset_0_-2px_0_var(--ix-sel-ring)] " +
   "aria-checked:bg-[hsl(var(--hsl-ring)/0.07)] aria-checked:text-[var(--accent-text)] aria-checked:shadow-[inset_0_-2px_0_var(--ix-sel-ring)]";
 
-/** List row / menu item: wash plus inset edge on hover or keyboard highlight; checked = selected. */
+/** Floating choice surfaces share the Brand menu elevation and leave room at the viewport edges. */
+export const choiceSurface =
+  "max-w-[calc(100vw-1rem)] border-[var(--border-strong)] font-sans shadow-[var(--edge-highlight),var(--shadow-dropdown)]";
+
+/** Moving through the choices highlights a row. The committed value retains its own tint and check. */
 export const ixRow =
-  "hover:bg-[var(--ix-hover-bg)] hover:shadow-[inset_0_0_0_1px_var(--ix-hover-border)] " +
-  "data-[highlighted]:bg-[var(--ix-sel-bg)] data-[highlighted]:shadow-[inset_0_0_0_1px_var(--ix-hover-border)] " +
-  "focus:bg-[var(--ix-sel-bg)] data-[state=checked]:bg-[var(--ix-sel-bg)] data-[state=checked]:shadow-[inset_0_0_0_1px_var(--ix-sel-ring)] " +
-  "active:shadow-[inset_0_0_0_1px_hsl(var(--hsl-ring))]";
+  "min-w-0 min-h-[var(--control-height-sm)] wrap-anywhere pointer-coarse:min-h-11 pointer-coarse:text-base " +
+  "hover:bg-[hsl(var(--popover-foreground)/0.08)] data-[highlighted]:bg-[hsl(var(--popover-foreground)/0.08)] " +
+  "data-[state=checked]:bg-[hsl(var(--hsl-ring)/0.14)] " +
+  "focus-visible:outline-2 focus-visible:outline-[var(--focus-border)] focus-visible:-outline-offset-2 " +
+  "active:bg-[hsl(var(--hsl-ring)/0.18)]";
