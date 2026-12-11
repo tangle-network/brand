@@ -65,5 +65,5 @@ export const ixRow =
   "min-w-0 min-h-[var(--control-height-sm)] wrap-anywhere pointer-coarse:min-h-11 pointer-coarse:text-base " +
   "hover:bg-[hsl(var(--popover-foreground)/0.08)] data-[highlighted]:bg-[hsl(var(--popover-foreground)/0.08)] " +
   "data-[state=checked]:bg-[hsl(var(--hsl-ring)/0.14)] " +
-  "focus-visible:outline-2 focus-visible:outline-[var(--focus-border)] focus-visible:-outline-offset-2 " +
+  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[var(--focus-border)] focus-visible:-outline-offset-2 " +
   "active:bg-[hsl(var(--hsl-ring)/0.18)]";
