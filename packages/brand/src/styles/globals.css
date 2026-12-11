@@ -186,7 +186,7 @@
  * product CSS does not restyle either (tangle-drift transcript_type_override). */
 .tangle-transcript-text,
 .tangle-prose.tangle-transcript-text {
-  font-family: inherit;
+  font-family: var(--font-sans);
   font-size: var(--transcript-font-size);
   line-height: var(--transcript-line-height);
 }

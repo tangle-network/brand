@@ -102,6 +102,15 @@ describe("UserMessage with an author", () => {
     expect(screen.getByText("Maria Lopez")).toBeInTheDocument()
   })
 
+  it("keeps the participant tone on each spoken segment across an application note", () => {
+    const { container } = render(<UserMessage parts={segmentedParts} author={attorney} />)
+    const bubbles = Array.from(container.querySelectorAll<HTMLElement>("[data-participant-message]"))
+    expect(bubbles).toHaveLength(2)
+    expect(bubbles[0]!.dataset.tone).toBeTruthy()
+    expect(bubbles[1]!.dataset.tone).toBe(bubbles[0]!.dataset.tone)
+    expect(container.querySelector("[data-synthetic-text]")?.closest("[data-participant-message]")).toBeNull()
+  })
+
   it("names the author once above a message split by application notes", () => {
     const { container } = render(<UserMessage parts={segmentedParts} author={attorney} viewerId={client.id} />)
     expect(screen.getAllByText("Jane Doe")).toHaveLength(1)

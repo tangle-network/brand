@@ -251,11 +251,11 @@
   --control-text-md: 0.875rem;
   --control-text-lg: 1rem;
   --font-size-label: 0.875rem;
-  --font-size-help: 0.75rem;
+  --font-size-help: var(--font-size-sm);
   --panel-padding: 1rem; --content-max-width: 80rem;
   --shell-header-height: 3.5rem;
   --shell-inset-gutter: 0.5rem;
-  --transcript-font-size: 1rem;
+  --transcript-font-size: var(--font-size-lg);
   --transcript-line-height: var(--line-height-base);
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
