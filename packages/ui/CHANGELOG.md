@@ -1,3 +1,9 @@
+## 11.51.71
+
+### Patch Changes
+
+- 16f0cec: Bound choice menus to the viewport, raise their surface above the page and distinguish the checked value from keyboard focus.
+
 ## 11.51.70
 
 ### Patch Changes
