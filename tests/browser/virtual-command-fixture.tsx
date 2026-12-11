@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, VirtualCommand } from '@tangle-network/ui/primitives'
+import { Button, Popover, PopoverContent, PopoverTrigger, VirtualCommand } from '@tangle-network/ui/primitives'
 import '@tangle-network/ui/styles/command.css'
 
 /** Actual installed command/virtualizer; the URL is the consumer's committed selection. */
@@ -40,6 +40,10 @@ export function VirtualCommandConsumer() {
     <output aria-label="Choice commits">{commits}</output>
     <output aria-label="Removed choice">{removed}</output>
     <output aria-label="Disabled choice">{disabled}</output>
+    <Popover>
+      <PopoverTrigger asChild><Button>Filter choices</Button></PopoverTrigger>
+      <PopoverContent aria-label="Choice filters"><label>Filter text<input /></label></PopoverContent>
+    </Popover>
     <VirtualCommand items={choices} value={value} onSelect={next => { setCommits(count => count + 1); route(next) }}
       label="Find recorded choice" listLabel="Recorded choices" trigger={<Button>Choose recorded item</Button>} />
     {inspector && <aside ref={panel} tabIndex={-1} aria-label="Recorded inspector">Selected record: {value}</aside>}

@@ -22,12 +22,19 @@ const PopoverClose = PopoverPrimitive.Close;
 const PopoverContent = React.forwardRef<
   React.ElementRef<typeof PopoverPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> & { container?: HTMLElement | null }
->(({ className, align = "center", sideOffset = 4, asChild, children, container, ...props }, ref) => (
+>(({ className, align = "center", sideOffset = 4, asChild, children, container, onCloseAutoFocus, ...props }, ref) => (
   <PopoverPrimitive.Portal container={container}>
     <PopoverPrimitive.Content
       ref={ref}
       align={align}
       sideOffset={sideOffset}
+      onCloseAutoFocus={event => {
+        onCloseAutoFocus?.(event);
+        // A second control may have taken focus while this surface finished exiting.
+        const panel = event.currentTarget as HTMLElement;
+        const { activeElement, body } = panel.ownerDocument;
+        if (activeElement && activeElement !== body && !panel.contains(activeElement)) event.preventDefault();
+      }}
       className={cn(
         "z-50 w-72 max-w-[calc(100vw-2rem)] origin-(--radix-popover-content-transform-origin) rounded-xl border border-border bg-card p-4 text-foreground shadow-[var(--shadow-card)] outline-hidden",
         surfaceMotion,
