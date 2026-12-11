@@ -1,3 +1,9 @@
+## 11.51.74
+
+### Patch Changes
+
+- ea84a71: Scope the quickstart detail selector to its run row so consumers can ship the stylesheet with the shared selector check enabled.
+
 ## 11.51.73
 
 ### Patch Changes
