@@ -279,6 +279,18 @@ export async function proveInspectorReopen(browser, { url, output, sourceSha, ar
         await page.goto(`${url}?inspector=mobile&choice=choice:0000&choice-count=${count}`)
         await page.evaluate(theme => { document.documentElement.className = theme; document.documentElement.dataset.theme = theme }, theme)
         const original = await trigger.elementHandle(), attempt = { count, far }; attempts.push(attempt)
+        const filter = page.getByRole('button', { name: 'Filter choices' })
+        const filterText = page.getByRole('textbox', { name: 'Filter text' })
+        await filter.click(); await filterText.press('Escape')
+        await page.waitForFunction(node => document.activeElement === node, await filter.elementHandle())
+        await filter.click(); await filterText.focus()
+        const closingFilter = await filterText.evaluate(node => window.__inspectorCommand.id(node.closest('[role=dialog]')))
+        await filterText.press('Escape'); await trigger.click()
+        await input.fill(far)
+        await page.waitForFunction(id => window.__inspectorCommand.closed.some(event => event.target.id === id), closingFilter)
+        assert.equal(await input.evaluate(node => node === document.activeElement && node.value), far)
+        await input.press('Escape')
+        await page.waitForFunction(node => document.activeElement === node, original)
         const focus = () => trigger.evaluate((node, original) => ({ tag: document.activeElement?.tagName,
           originalConnected: original.isConnected, currentConnected: node.isConnected, sameTrigger: original === node,
           originalFocused: document.activeElement === original, inspectorFocused: document.activeElement?.getAttribute('aria-label') === 'Recorded inspector',
