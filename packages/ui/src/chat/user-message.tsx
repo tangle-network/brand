@@ -1,6 +1,7 @@
+import { toneFor } from "../primitives/tone";
 import { formatUtcTime } from "../utils/format";
 import { TRANSCRIPT_TEXT } from "./transcript-text";
-import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ChatAuthor, SessionMessage } from "../types/message";
 import type { SessionPart } from "../types/parts";
 import { isViewerMessage, MessageAuthor } from "./message-author";
@@ -47,6 +48,7 @@ function MessageActions({ children, align = "end" }: { children: ReactNode; alig
  */
 function BubbleText({ text, lines }: { text: string; lines?: number }) {
   const body = useRef<HTMLDivElement>(null);
+  const bodyId = useId();
   const [open, setOpen] = useState(false);
   const [over, setOver] = useState(false);
   useLayoutEffect(() => {
@@ -64,6 +66,7 @@ function BubbleText({ text, lines }: { text: string; lines?: number }) {
     <>
       <div
         ref={body}
+        id={lines ? bodyId : undefined}
         className={`break-words whitespace-pre-wrap ${TRANSCRIPT_TEXT}`}
         style={folded ? {
           maxHeight: `${lines}lh`,
@@ -77,6 +80,7 @@ function BubbleText({ text, lines }: { text: string; lines?: number }) {
         <button
           type="button"
           aria-expanded={open}
+          aria-controls={bodyId}
           onClick={() => setOpen(!open)}
           className="mt-1.5 text-sm font-medium underline-offset-2 opacity-75 transition-opacity hover:underline hover:opacity-100"
         >
@@ -118,19 +122,19 @@ function UserBubble({ text, timestamp, actions, lines }: {
  * than the reader's inverse fill, so "mine" and "theirs" differ before the
  * names are read. The timestamp is revealed on the bubble's far side.
  */
-function OtherPersonBubble({ text, timestamp, actions, author, lines }: {
+function OtherPersonBubble({ text, timestamp, actions, author, headed, lines }: {
   text: string;
   timestamp?: Date;
   actions?: ReactNode;
   lines?: number;
-  /** The author line; absent on a later segment of the same message. */
-  author?: ChatAuthor;
+  author: ChatAuthor;
+  headed: boolean;
 }) {
   return (
     <div className="flex justify-start">
-      <div className="group flex min-w-0 max-w-[78%] flex-col items-start gap-1.5">
-        {author ? <MessageAuthor author={author} /> : null}
-        <div className="relative min-w-0 max-w-full rounded-2xl border border-border bg-card px-4 py-3 text-foreground">
+      <div className="group flex min-w-0 max-w-full flex-col items-start gap-1.5 sm:max-w-[85%]">
+        <div data-tone={toneFor(author.id)} data-participant-message="" className="relative min-w-0 max-w-full rounded-2xl bg-card px-4 py-3 text-foreground" style={{ backgroundColor: "color-mix(in srgb, var(--tone-icon) 18%, hsl(var(--card)))" }}>
+          {headed && <MessageAuthor author={author} className="mb-1.5" />}
           {timestamp ? (
             <span
               data-user-message-time=""
@@ -157,7 +161,7 @@ export const UserMessage = memo(
     // `headed` puts the author line on the first spoken segment only.
     const bubble = (text: string, bubbleActions?: ReactNode, headed = true, key?: number) =>
       other ? (
-        <OtherPersonBubble key={key} text={text} timestamp={timestamp} actions={bubbleActions} author={headed ? other : undefined} lines={collapsedLines} />
+        <OtherPersonBubble key={key} text={text} timestamp={timestamp} actions={bubbleActions} author={other} headed={headed} lines={collapsedLines} />
       ) : (
         <UserBubble key={key} text={text} timestamp={timestamp} actions={bubbleActions} lines={collapsedLines} />
       );

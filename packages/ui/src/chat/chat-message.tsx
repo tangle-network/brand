@@ -9,6 +9,7 @@ import { formatUtcTime } from "../utils/format";
  * their author.
  */
 
+import { toneFor } from "../primitives/tone";
 import { TRANSCRIPT_TEXT } from "./transcript-text";
 import { type ReactNode } from "react";
 import { cn } from "../lib/utils";
@@ -92,12 +93,15 @@ export function ChatMessage({
       )}
 
       <div
+        data-participant-message={fromOtherPerson ? "" : undefined}
+        data-tone={fromOtherPerson && author ? toneFor(author.id) : undefined}
+        style={fromOtherPerson ? { backgroundColor: "color-mix(in srgb, var(--tone-icon) 18%, hsl(var(--card)))" } : undefined}
         className={cn(
           "min-w-0 max-w-[85%] space-y-1",
           fromViewer
             ? "rounded-[var(--radius-lg)] bg-primary/15 px-[var(--chat-message-px)] py-[var(--chat-message-py)] text-foreground"
             : fromOtherPerson
-              ? "rounded-[var(--radius-lg)] border border-border bg-card px-[var(--chat-message-px)] py-[var(--chat-message-py)] text-foreground"
+              ? "rounded-[var(--radius-lg)] bg-card px-[var(--chat-message-px)] py-[var(--chat-message-py)] text-foreground"
               : isAssistant
                 ? "text-foreground"
                 : "rounded-[var(--radius-lg)] border border-border bg-card px-[var(--chat-message-px)] py-[var(--chat-message-py)]",

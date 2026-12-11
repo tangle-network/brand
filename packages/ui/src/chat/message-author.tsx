@@ -33,13 +33,13 @@ export function MessageAuthor({ author, className, children, ...props }: Message
   return (
     <div data-message-author="" className={cn("flex min-w-0 max-w-full items-center gap-2", className)} {...props}>
       <IconTile
-        size="xs"
+        size="sm"
         src={author.avatarUrl}
         name={author.name}
         tone={toneFor(author.id)}
         className="rounded-full"
       />
-      <span className="min-w-0 truncate font-medium text-foreground text-sm" title={author.name}>
+      <span className="min-w-0 truncate font-medium text-foreground text-base" title={author.name}>
         {author.name}
       </span>
       {author.role ? (
