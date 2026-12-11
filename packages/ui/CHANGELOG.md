@@ -1,3 +1,9 @@
+## 11.51.72
+
+### Patch Changes
+
+- f6a5324: Give documents, source files and figures their own reading measure in WorkReader. Use the active theme, scale Markdown and code for sustained reading and keep navigation visible on phones.
+
 ## 11.51.71
 
 ### Patch Changes
