@@ -46,3 +46,17 @@ function LaunchBrief({ workspace = false }: { workspace?: boolean }) {
 export const ConversationAndArtifact: StoryObj = { render: () => <LaunchBrief /> };
 export const AgentWorkspace: StoryObj = { render: () => <LaunchBrief workspace /> };
 export const Loading: StoryObj = { render: () => <div className="max-w-xl p-5"><WorkHandoffSkeleton label="Reading the assignment" /></div> };
+
+const notes = "The launch brief should link directly to the interview notes.\n";
+export const DownloadEvidence: StoryObj = {
+  render: () => <main className="mx-auto grid max-w-3xl gap-3 p-5 sm:grid-cols-2">
+    <WorkHandoff title="Interview notes" icon={<FileText size={18}/>} meta="interview-notes.txt"
+      download={{ label: "Download interview notes", filename: "interview-notes.txt", href: "data:text/plain;charset=utf-8," + encodeURIComponent(notes) }}
+      action={<Button asChild size="sm" variant="outline"><a href="#brief">Read brief</a></Button>}/>
+    <WorkHandoff title="Launch brief" icon={<FileText size={18}/>} meta="launch-brief.md"
+      download={{ label: "Download launch brief", filename: "launch-brief.md", href: "data:text/markdown," + encodeURIComponent("# Launch\n\n" + notes) }}/>
+    <section id="brief" className="sm:col-span-2">
+      <h2 className="text-xl font-semibold">Launch brief</h2><p>{notes}</p>
+    </section>
+  </main>,
+};
