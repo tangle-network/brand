@@ -67,6 +67,7 @@ const SheetContent = React.forwardRef<
   // Give the backdrop a direct close action unless the caller owns outside
   // interactions. Leave vetoes, right-clicks and nested controls to Radix.
   const overlay = React.useRef<HTMLDivElement>(null);
+  const pressedOverlay = React.useRef<HTMLDivElement | null>(null);
   const direct = !props.onInteractOutside && !props.onPointerDownOutside;
   return (
     <SheetPortal>
@@ -74,8 +75,17 @@ const SheetContent = React.forwardRef<
         <SheetClose asChild>
           <SheetOverlay
             ref={overlay}
+            onPointerDown={event => {
+              pressedOverlay.current = event.target === event.currentTarget && event.isPrimary && event.button === 0 && !event.ctrlKey
+                ? event.currentTarget : null;
+            }}
+            onPointerCancel={() => { pressedOverlay.current = null; }}
             onClick={event => {
-              if (event.target !== event.currentTarget || event.button !== 0 || event.ctrlKey) event.preventDefault();
+              // A menu can open on touch-down and redirect the resulting click
+              // to the backdrop. Only dismiss a press that also began here.
+              const startedHere = pressedOverlay.current === event.currentTarget;
+              pressedOverlay.current = null;
+              if (!startedHere || event.target !== event.currentTarget || event.button !== 0 || event.ctrlKey) event.preventDefault();
             }}
           />
         </SheetClose>
