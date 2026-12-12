@@ -1,3 +1,10 @@
+## 11.51.82
+
+### Patch Changes
+
+- 15bd810: Read simple motion durations directly from scoped CSS tokens so switching timeline rows avoids repeated style recalculations.
+- 5a31482: Show recent work, measured limits and next actions with WorkActivityList and WorkActivity. Progress now paints values relative to the supplied maximum, honors reduced motion and leaves the percentage blank for an unknown reading.
+
 ## 11.51.81
 
 ### Patch Changes
