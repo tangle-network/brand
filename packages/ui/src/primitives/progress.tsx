@@ -21,9 +21,13 @@ const Progress = React.forwardRef<
   }
 >(
   (
-    { className, value, variant = "default", tone, showValue = false, ...props },
+    { className, value, max = 100, variant = "default", tone, showValue = false, ...props },
     ref,
   ) => {
+    // Keep the painted track, visible label and Radix accessibility tree on one scale.
+    const limit = Number.isFinite(max) && max > 0 ? max : 100;
+    const reading = value != null && value >= 0 && value <= limit ? value : null;
+    const percent = reading === null ? null : (reading / limit) * 100;
     const indicatorVariants = {
       default: "bg-primary",
       sandbox: "bg-[image:var(--accent-gradient-strong)]",
@@ -33,7 +37,8 @@ const Progress = React.forwardRef<
       <div className="relative">
         <ProgressPrimitive.Root
           ref={ref}
-          value={value}
+          value={reading}
+          max={limit}
           className={cn(
             "relative h-2 w-full overflow-hidden rounded-full bg-muted",
             className,
@@ -42,15 +47,15 @@ const Progress = React.forwardRef<
         >
           <ProgressPrimitive.Indicator
             className={cn(
-              "h-full w-full flex-1 transition-transform duration-300 ease-out",
+              "h-full w-full flex-1 transition-transform duration-300 ease-out motion-reduce:transition-none",
               tone ? TONE_FILL[tone] : indicatorVariants[variant],
             )}
-            style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
+            style={{ transform: `translateX(-${100 - (percent ?? 0)}%)` }}
           />
         </ProgressPrimitive.Root>
-        {showValue && (
+        {showValue && percent !== null && (
           <span className="absolute -top-6 right-0 text-muted-foreground text-xs">
-            {value}%
+            {Number(percent.toFixed(2))}%
           </span>
         )}
       </div>
