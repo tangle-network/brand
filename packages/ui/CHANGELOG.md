@@ -1,3 +1,9 @@
+## 11.51.85
+
+### Patch Changes
+
+- 75262d7: CodeBlock can highlight a one-based line and bring it into view inside a bounded code pane. Lean and Lean 4 fences use the shared syntax palette.
+
 ## 11.51.84
 
 ### Patch Changes
