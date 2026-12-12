@@ -1,3 +1,9 @@
+## 11.51.83
+
+### Patch Changes
+
+- 574c7db: Make a saved file in WorkHandoff a full-width native download link. Keep its filename visible and its secondary action independently clickable.
+
 ## 11.51.82
 
 ### Patch Changes
