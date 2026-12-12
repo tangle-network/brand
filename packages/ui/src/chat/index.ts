@@ -39,6 +39,7 @@ export {
   type AgentTimelineTone,
 } from "./agent-timeline";
 export { TRANSCRIPT_TEXT } from "./transcript-text";
+export { WorkActivityList, WorkActivity, type WorkActivityProps } from "./work-activity";
 export { WorkHandoff, WorkHandoffSkeleton, type WorkHandoffProps } from "./work-handoff";
 export { WorkReader, type WorkReaderProps } from "./work-reader";
 export { WorkFigure, WorkReportSpread, WorkReportSkeleton, type WorkReportSpreadProps, type WorkFigureProps } from "./work-figure";
