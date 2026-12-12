@@ -1,12 +1,13 @@
 import { cn } from "../lib/utils";
 
 function Skeleton({
+  as: Tag = "div",
   className,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+}: React.HTMLAttributes<HTMLDivElement> & { as?: "div" | "span" }) {
   return (
-    <div
-      className={cn("animate-pulse motion-reduce:animate-none rounded-lg bg-muted/50", className)}
+    <Tag
+      className={cn("block animate-pulse motion-reduce:animate-none rounded-lg bg-foreground/10", className)}
       {...props}
     />
   );
