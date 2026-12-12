@@ -1,3 +1,9 @@
+## 11.51.81
+
+### Patch Changes
+
+- 449449d: Use `WorkReader layout="workspace"` for one row of controls above a full-width inspection surface. The default reading layout keeps its document measure.
+
 ## 11.51.80
 
 ### Patch Changes
