@@ -43,3 +43,7 @@ export { WorkActivityList, WorkActivity, type WorkActivityProps } from "./work-a
 export { WorkHandoff, WorkHandoffSkeleton, type WorkHandoffProps } from "./work-handoff";
 export { WorkReader, type WorkReaderProps } from "./work-reader";
 export { WorkFigure, WorkReportSpread, WorkReportSkeleton, type WorkReportSpreadProps, type WorkFigureProps } from "./work-figure";
+export {
+  WorkCollection, WorkCollectionSkeleton, WorkEntry, WorkFilter,
+  type WorkEntryProps, type WorkFilterOption, type WorkFilterProps,
+} from "./work-collection";
