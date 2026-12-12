@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { FileText, GitBranch } from "lucide-react";
+import { Button } from "../primitives/button";
 import { Markdown } from "../markdown/markdown";
 import { AgentTimeline } from "./agent-timeline";
 import { WorkHandoff, WorkHandoffSkeleton } from "./work-handoff";
@@ -8,25 +9,32 @@ import { WorkReader } from "./work-reader";
 
 export default { title: "Chat/Opening work", parameters: { layout: "fullscreen" } } satisfies Meta;
 
-function LaunchBrief() {
+function LaunchBrief({ workspace = false }: { workspace?: boolean }) {
   const [selected, select] = useState<"research" | "brief">();
+  const inspect = workspace && selected === "research";
+  const label = workspace ? "Customer research for the autumn launch" : "Customer research";
   return <main className="min-h-screen bg-background p-5 text-foreground sm:p-12">
     <section className="mx-auto max-w-[64ch] space-y-5">
       <h1 className="text-2xl font-semibold tracking-tight">Launch brief</h1>
       <AgentTimeline items={[{ id: "goal", kind: "message", role: "user", content: "Find the strongest evidence for the launch." },
         { id: "director", kind: "message", role: "assistant", content: "The researcher checked the customer interviews and kept the source with the claim." }]} />
-      <WorkHandoff title="Customer research" description="Check what teams said about review time."
+      <WorkHandoff title={label} description="Check what teams said about review time."
         meta="Researcher · Completed" icon={<GitBranch size={18} />} onOpen={() => select("research")} />
       <WorkHandoff title="Launch brief.md" description="One claim with its supporting interview."
         icon={<FileText size={18} />} onOpen={() => select("brief")} />
     </section>
     <WorkReader kind={selected === "brief" ? "document" : "conversation"} open={selected !== undefined} onOpenChange={open => { if (!open) select(undefined); }}
+      layout={inspect ? "workspace" : "reading"}
+      meta={inspect ? "Done" : undefined}
+      actions={inspect && <Button variant="ghost" size="icon" aria-label="Read launch brief" onClick={() => select("brief")}>
+        <FileText aria-hidden />
+      </Button>}
       navigation={{ label: "Open related work", value: selected ?? "", onValueChange: next => select(next === "brief" ? "brief" : "research"),
-        items: [{ value: "research", label: "Customer research", icon: <GitBranch size={18} />, detail: "Conversation" },
+        items: [{ value: "research", label, icon: <GitBranch size={18} />, detail: "Conversation" },
           { value: "brief", label: "Launch brief.md", icon: <FileText size={18} />, detail: "Document" }] }}
-      title={selected === "brief" ? "Launch brief.md" : "Customer research"}>
+      title={selected === "brief" ? "Launch brief.md" : label}>
       {selected === "brief" ? <Markdown>{"# Review time\n\nIn the example interview, the release lead waited for an evidence link before approving the launch.\n\n## What the evidence supports\n\nKeep the claim and the interview passage together. A reviewer can open the source while reading the draft.\n\n> We waited for the evidence link before approving the launch.\n\n## What to measure next\n\nTime the next review from draft submission to approval. That provides a baseline for any claim about faster reviews."}</Markdown>
-        : <AgentTimeline items={[
+        : <AgentTimeline className={inspect ? "px-5 py-5" : undefined} items={[
           { id: "request", kind: "message", role: "user", author: { id: "editor", name: "Editor" },
             timestamp: new Date("2026-05-03T10:01:39Z"), content: "Which part of the launch brief does the interview support? Keep a link to the source so we can check the wording." },
           { id: "read", kind: "tool", call: { id: "call", type: "read", label: "Read interview.md", status: "success", output: "We waited for the evidence link before approving the launch." } },
@@ -36,4 +44,5 @@ function LaunchBrief() {
 }
 
 export const ConversationAndArtifact: StoryObj = { render: () => <LaunchBrief /> };
+export const AgentWorkspace: StoryObj = { render: () => <LaunchBrief workspace /> };
 export const Loading: StoryObj = { render: () => <div className="max-w-xl p-5"><WorkHandoffSkeleton label="Reading the assignment" /></div> };

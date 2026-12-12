@@ -40,3 +40,32 @@ for (const width of [390, 1440]) {
     await expect(opener).toBeFocused()
   })
 }
+
+test("a compact workspace gives the document its reading width back", async ({ page }, testInfo) => {
+  await page.goto("/iframe.html?id=chat-opening-work--agent-workspace&viewMode=story")
+  const opener = page.getByRole("button", { name: /Customer research/ })
+  await opener.click()
+  const reader = page.getByRole("dialog")
+  const back = reader.getByRole("button", { name: "Back", exact: true })
+  const action = reader.getByRole("button", { name: "Read launch brief" })
+  await expect(back).toBeFocused()
+  const header = reader.locator("[data-reader-header]")
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 840 })
+    await expect(action).toBeVisible()
+    await expect.poll(() => header.evaluate(el => {
+      const controls = [...el.querySelectorAll("button")].map(button => button.getBoundingClientRect())
+      const centers = controls.map(rect => rect.top + rect.height / 2)
+      return controls.length === 3 && el.scrollWidth <= el.clientWidth &&
+        Math.max(...centers) - Math.min(...centers) < 2
+    })).toBe(true)
+    await page.screenshot({ path: testInfo.outputPath(`workspace-${width}.png`) })
+  }
+  const body = reader.locator("[data-reader-page]")
+  const workspaceWidth = await body.evaluate(el => el.clientWidth)
+  await action.click()
+  await expect(reader).toHaveAccessibleName("Launch brief.md")
+  await expect.poll(() => body.evaluate(el => el.clientWidth)).toBeLessThan(workspaceWidth)
+  await back.click()
+  await expect(opener).toBeFocused()
+})
