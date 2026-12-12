@@ -1,3 +1,9 @@
+## 11.51.78
+
+### Patch Changes
+
+- 60b0ff6: Keep a sheet open when a touch opens a menu inside it and the browser sends the end of that tap to the backdrop.
+
 ## 11.51.77
 
 ### Patch Changes
