@@ -55,6 +55,18 @@ export const Default: Story = {
   ),
 }
 
+export const DocumentActions: Story = {
+  name: 'Links and commands',
+  render: () => (
+    <ItemActions defaultOpen label="More actions for design notes"
+      links={[
+        <a key="read" href="#document">Read notes</a>,
+        <a key="history" href="#history">View history</a>,
+      ]}
+      commands={[{ label: 'Print', onSelect: () => window.print() }]} />
+  ),
+}
+
 export const SessionRowMenu: Story = {
   name: 'Session Row Menu',
   render: () => (
