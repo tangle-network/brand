@@ -10,6 +10,9 @@ import { Sheet, SheetClose, SheetContent, SheetTitle } from "../primitives/sheet
 export interface WorkReaderProps {
   title: string;
   kind?: "conversation" | "document" | "source" | "figure";
+  /** A workspace has one line of controls and gives the full scroll surface to its child.
+   * Use responsive actions and let the child supply its own padding and text measure. */
+  layout?: "reading" | "workspace";
   /** Switch among related items without replacing the modal or its return target. */
   navigation?: {
     label: string;
@@ -28,7 +31,7 @@ export interface WorkReaderProps {
 function ReaderTitle({ title, navigation }: Pick<WorkReaderProps, "title" | "navigation">) {
   const current = navigation?.items.find(item => item.value === navigation.value);
   if (!navigation || !current || navigation.items.length < 2) {
-    return <SheetTitle data-reader-title className="break-words text-sm [overflow-wrap:anywhere]">{title}</SheetTitle>;
+    return <SheetTitle data-reader-title title={title} className="break-words text-sm [overflow-wrap:anywhere]">{title}</SheetTitle>;
   }
   // Keep the sheet title independent of the button's accessible action name.
   // Using the same modal stack makes Escape dismiss just the innermost layer.
@@ -38,7 +41,7 @@ function ReaderTitle({ title, navigation }: Pick<WorkReaderProps, "title" | "nav
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="ghost" aria-label={navigation.label} title={title}
           data-reader-switcher className="group -ml-2 max-w-full">
-          {current.icon}
+          {current.icon && <span data-reader-icon className="inline-flex shrink-0">{current.icon}</span>}
           <span className="truncate text-lg font-semibold tracking-tight">{title}</span>
           <ChevronDown aria-hidden className="shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
         </Button>
@@ -60,11 +63,11 @@ function ReaderTitle({ title, navigation }: Pick<WorkReaderProps, "title" | "nav
 }
 
 /** One reading plane for a selected conversation or artifact. The originating workspace stays mounted. */
-export function WorkReader({ title, kind = "conversation", navigation, meta, actions, children, open, onOpenChange, scrollRef }: WorkReaderProps) {
+export function WorkReader({ title, kind = "conversation", layout = "reading", navigation, meta, actions, children, open, onOpenChange, scrollRef }: WorkReaderProps) {
   const opener = useRef<HTMLElement | null>(null);
   const back = useRef<HTMLButtonElement>(null);
   return <Sheet open={open} onOpenChange={onOpenChange}>
-    <SheetContent hideCloseButton aria-describedby={undefined} data-work-reader={kind}
+    <SheetContent hideCloseButton aria-describedby={undefined} data-work-reader={kind} data-reader-layout={layout}
       className="w-full gap-0 bg-card sm:w-[min(76vw,56rem)] sm:max-w-none"
       onOpenAutoFocus={event => {
         event.preventDefault();
@@ -78,8 +81,12 @@ export function WorkReader({ title, kind = "conversation", navigation, meta, act
         }
       }}>
       <header data-reader-header className="flex min-w-0 shrink-0 items-center gap-3 border-b border-border bg-background px-3 py-2 sm:px-5">
-        <SheetClose asChild><Button ref={back} type="button" variant="ghost" size="sm"><ArrowLeft aria-hidden="true" className="size-4" />Back</Button></SheetClose>
-        <div className="min-w-0 flex-1 border-l border-border pl-3">
+        <SheetClose asChild>
+          <Button data-reader-back ref={back} type="button" variant="ghost" size="sm" aria-label="Back">
+            <ArrowLeft aria-hidden="true" className="size-4" /><span>Back</span>
+          </Button>
+        </SheetClose>
+        <div data-reader-identity className="min-w-0 flex-1 border-l border-border pl-3">
           <ReaderTitle title={title} navigation={navigation} />
           {meta && <div data-reader-meta className="mt-0.5 break-words text-xs text-muted-foreground">{meta}</div>}
         </div>
