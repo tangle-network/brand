@@ -1,3 +1,9 @@
+## 11.51.79
+
+### Patch Changes
+
+- 2666543: Use ItemActions for secondary commands on a row. The trigger and its menu share the row's accessible name. The same control now serves settings lists and supports returning focus from a dialog.
+
 ## 11.51.78
 
 ### Patch Changes
