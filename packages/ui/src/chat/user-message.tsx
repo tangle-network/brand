@@ -116,7 +116,7 @@ function UserBubble({ text, timestamp, actions, lines }: {
   lines?: number;
 }) {
   return (
-    <div className="@container/speech flex justify-end">
+    <div className={timestamp ? "@container/speech flex justify-end" : "flex justify-end"}>
       <div className="group flex min-w-0 max-w-[78%] flex-col items-end gap-2">
         <div className="relative w-full min-w-0 rounded-2xl bg-primary/15 px-4 py-3 text-foreground">
           <BubbleText text={text} lines={lines} />
