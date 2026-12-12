@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
-import { ChevronDown, MoreHorizontal, Settings, Terminal } from 'lucide-react'
+import { ChevronDown, Settings, Terminal } from 'lucide-react'
 import {
+  ItemActions,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -57,24 +58,17 @@ export const Default: Story = {
 export const SessionRowMenu: Story = {
   name: 'Session Row Menu',
   render: () => (
-    <DropdownMenu defaultOpen>
-      <DropdownMenuTrigger asChild>
-        <button className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
-          <MoreHorizontal className="h-4 w-4" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-44" align="end">
-        <DropdownMenuItem>View logs</DropdownMenuItem>
-        <DropdownMenuItem>Open shell</DropdownMenuItem>
-        <DropdownMenuItem>Copy session ID</DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem>Restart</DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem className="text-red-400 focus:text-red-400">
-          Terminate
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <ItemActions defaultOpen label="More actions for this session">
+      <DropdownMenuItem>View logs</DropdownMenuItem>
+      <DropdownMenuItem>Open shell</DropdownMenuItem>
+      <DropdownMenuItem>Copy session ID</DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem>Restart</DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem className="text-red-400 focus:text-red-400">
+        Terminate
+      </DropdownMenuItem>
+    </ItemActions>
   ),
 }
 

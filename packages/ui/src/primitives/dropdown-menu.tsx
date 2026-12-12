@@ -1,8 +1,9 @@
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
-import { Check, ChevronRight, Circle } from "lucide-react";
+import { Check, ChevronRight, Circle, Ellipsis } from "lucide-react";
 import * as React from "react";
 import { choiceSurface, ixRow } from "../lib/interaction";
 import { cn } from "../lib/utils";
+import { Button } from "./button";
 
 const DropdownMenu = DropdownMenuPrimitive.Root;
 
@@ -93,6 +94,37 @@ const DropdownMenuContent = React.forwardRef<
   </DropdownMenuPrimitive.Portal>
 ));
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
+
+export type ItemActionsProps = {
+  children: React.ReactNode;
+  defaultOpen?: boolean;
+  onCloseAutoFocus?: React.ComponentProps<typeof DropdownMenuContent>["onCloseAutoFocus"];
+} & (
+  | { label: string; titleId?: never }
+  | { label?: never; titleId: string }
+);
+
+/** Keep one primary action visible. Put the rest in a menu named for the row. */
+export const ItemActions = React.forwardRef<HTMLButtonElement, ItemActionsProps>(
+  ({ label, titleId, children, defaultOpen, onCloseAutoFocus }, ref) => {
+    const id = React.useId();
+    return (
+      <DropdownMenu defaultOpen={defaultOpen}>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" ref={ref} id={id} variant="ghost" size="icon"
+            aria-label={label ?? "More actions"} aria-labelledby={titleId ? `${id} ${titleId}` : undefined}>
+            <Ellipsis aria-hidden="true" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" aria-labelledby={id} onCloseAutoFocus={onCloseAutoFocus}
+          className="min-w-44 max-w-72">
+          {children}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  },
+);
+ItemActions.displayName = "ItemActions";
 
 const DropdownMenuItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Item>,
