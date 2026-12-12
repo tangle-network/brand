@@ -1,3 +1,9 @@
+## 11.51.77
+
+### Patch Changes
+
+- 6c8367b: Dismiss a sheet when the first tap on its backdrop comes immediately after opening. Sheets that handle outside interactions keep control of dismissal.
+
 ## 11.51.76
 
 ### Patch Changes
