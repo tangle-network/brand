@@ -2057,35 +2057,36 @@
   ],
   "exclude": [],
   "branch": "main",
-  "head": "1ff92f4c2c05",
-  "tsx_files": 17,
-  "css_files": 4,
+  "head": "2ddf754aafe8",
+  "tsx_files": 58,
+  "css_files": 12,
   "versions": {
    "agent-app": [
-    "3.0.14"
+    "4.0.104"
    ],
    "brand": [
-    "1.31.8"
+    "1.31.15"
    ],
    "sandbox-ui": [
-    "8.0.7"
+    "11.0.20"
    ],
    "ui": [
-    "11.51.18"
+    "11.51.83"
    ]
   },
   "importing_files": {
    "brand": 1,
-   "ui": 12,
-   "sandbox-ui": 10,
-   "agent-app": 12
+   "ui": 54,
+   "sandbox-ui": 21,
+   "agent-app": 21
   },
   "by_file": {
    "raw_palette": {},
    "hex": {},
    "arbitrary_color": {},
    "css_var_defs": {
-    "web/disco/disco.css": 3
+    "web/disco/archive/chore-rotation.css": 1,
+    "web/disco/disco.css": 2
    },
    "local_primitive_count": {},
    "font_size_literal": {
@@ -2095,17 +2096,15 @@
    },
    "size_literal": {},
    "native_control": {
-    "web/App.tsx": 2,
-    "web/disco/profiles/ProfilePage.tsx": 1,
-    "web/disco/profiles/ProfilesIndex.tsx": 1
+    "web/disco/archive/RecipientCheck.tsx": 1,
+    "web/disco/profiles/ProfilePage.tsx": 1
    },
    "control_override": {},
    "page_heading": {
-    "web/Conversation.tsx": 1,
     "web/disco/profiles/ProfilePage.tsx": 1
    },
    "shell_override": {
-    "web/disco/layout/TwoRegions.tsx": 4
+    "web/disco/layout/TwoRegions.tsx": 2
    },
    "local_mark_composition": {},
    "header_height_literal": {
@@ -2123,10 +2122,10 @@
   "local_primitive_count": 0,
   "font_size_literal": 12,
   "size_literal": 0,
-  "native_control": 4,
+  "native_control": 2,
   "control_override": 0,
-  "page_heading": 2,
-  "shell_override": 4,
+  "page_heading": 1,
+  "shell_override": 2,
   "local_mark_composition": 0,
   "header_height_literal": 1,
   "transcript_type_override": 0,
