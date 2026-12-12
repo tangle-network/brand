@@ -113,3 +113,16 @@ export const InlineCodeExample: Story = {
     </div>
   ),
 }
+
+export const TheoremReference: Story = {
+  args: {
+    language: 'lean',
+    filename: 'Sum.lean',
+    code: `import Mathlib
+
+theorem reverse_sum (x y : ℕ) : x + y = y + x := by
+  exact Nat.add_comm x y`,
+    showLineNumbers: true,
+    highlightLine: 4,
+  },
+}

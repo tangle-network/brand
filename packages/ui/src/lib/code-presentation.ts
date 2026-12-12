@@ -50,6 +50,7 @@ const GRAMMARS: Record<string, () => Promise<GrammarModule>> = {
   diff: () => import("shiki/langs/diff.mjs"),
   go: () => import("shiki/langs/go.mjs"),
   rust: () => import("shiki/langs/rust.mjs"),
+  lean: () => import("shiki/langs/lean.mjs"),
   solidity: () => import("shiki/langs/solidity.mjs"),
   ruby: () => import("shiki/langs/ruby.mjs"),
   java: () => import("shiki/langs/java.mjs"),
@@ -67,7 +68,7 @@ const GRAMMARS: Record<string, () => Promise<GrammarModule>> = {
 const LANGUAGE_ALIASES: Record<string, string> = {
   ts: "typescript", mts: "typescript", cts: "typescript", js: "javascript", mjs: "javascript",
   cjs: "javascript", node: "javascript", sh: "bash", shell: "bash", zsh: "bash", console: "bash",
-  shellscript: "bash", py: "python", python3: "python", yml: "yaml", md: "markdown", rs: "rust",
+  shellscript: "bash", py: "python", python3: "python", yml: "yaml", md: "markdown", rs: "rust", lean4: "lean",
   sol: "solidity", rb: "ruby", kt: "kotlin", cs: "csharp", "c#": "csharp", "c++": "cpp",
   gql: "graphql", svg: "xml", docker: "dockerfile", patch: "diff", htm: "html",
 };
@@ -76,7 +77,7 @@ export const LANGUAGE_NAMES: Record<string, string> = {
   typescript: "TypeScript", tsx: "TSX", javascript: "JavaScript", jsx: "JSX", json: "JSON",
   jsonc: "JSONC", bash: "Bash", python: "Python", html: "HTML", css: "CSS", scss: "SCSS",
   markdown: "Markdown", mdx: "MDX", yaml: "YAML", toml: "TOML", sql: "SQL", diff: "Diff",
-  go: "Go", rust: "Rust", solidity: "Solidity", ruby: "Ruby", java: "Java", kotlin: "Kotlin",
+  go: "Go", rust: "Rust", lean: "Lean", solidity: "Solidity", ruby: "Ruby", java: "Java", kotlin: "Kotlin",
   swift: "Swift", php: "PHP", c: "C", cpp: "C++", csharp: "C#", graphql: "GraphQL", xml: "XML",
   dockerfile: "Dockerfile",
 };
@@ -181,7 +182,7 @@ export interface TokenStyle {color?: string; fontStyle?: "italic"; fontWeight?: 
 export const codePreStyle = {
   margin: 0, padding: "var(--code-padding-y, 0.625rem) var(--code-padding-x, 0.75rem)",
   background: "transparent", color: SYNTAX.foreground, fontSize: "var(--code-font-size, 0.8125rem)",
-  lineHeight: "var(--code-line-height, 1.5)", overflowX: "auto",
+  lineHeight: "var(--code-line-height, 1.5)", overflowX: "auto", maxHeight: "var(--code-max-height, none)",
 } as const;
 export const codeTextStyle = {fontFamily: "var(--font-mono, 'JetBrains Mono', ui-monospace, monospace)",whiteSpace:"pre"} as const;
 export const codePresentation = {

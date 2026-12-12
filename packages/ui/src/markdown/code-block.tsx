@@ -30,18 +30,25 @@ export interface CodeBlockProps extends HTMLAttributes<HTMLDivElement> {
   /** The file the code belongs to, shown in the header with the language. */
   filename?: string;
   showLineNumbers?: boolean;
+  /** One-based line to mark and reveal inside the code pane. Use --code-max-height to bound a long file. */
+  highlightLine?: number;
   /** Force light (true) or dark (false); omitted inherits the nearest theme. */
   light?: boolean;
   children?: ReactNode;
 }
 
-const CodeLine = memo(function CodeLine({ line, number, last }: {
+const CodeLine = memo(function CodeLine({ line, number, last, current }: {
   line: ThemedToken[] | string;
   number?: number;
   last: boolean;
+  current: boolean;
 }) {
   return (
-    <span>
+    <span aria-current={current ? "location" : undefined} style={current ? {
+      backgroundColor: "color-mix(in srgb, var(--accent-text, currentColor) 16%, transparent)",
+      boxShadow: "inset 3px 0 var(--accent-text, currentColor)",
+      paddingBlock: "0.12em",
+    } : undefined}>
       {number !== undefined && (
         <span aria-hidden="true" data-line-number className="inline-block select-none pr-4 text-right"
           style={{ color: SYNTAX.comment, minWidth: "2.5em" }}>{number}</span>
@@ -59,7 +66,8 @@ const CodeLine = memo(function CodeLine({ line, number, last }: {
  * plain code first (and on the server), then highlights once its grammar loads.
  */
 export const CodeBlock = memo(
-  ({ code: defaultCode, language: defaultLanguage, label, filename: defaultFilename, examples, metadata, showLineNumbers = false, light, className, children, ...props }: CodeBlockProps) => {
+  ({ code: defaultCode, language: defaultLanguage, label, filename: defaultFilename, examples, metadata, showLineNumbers = false, highlightLine, light, className, children, ...props }: CodeBlockProps) => {
+    const pane = useRef<HTMLPreElement>(null);
     const [selected,setSelected]=useState(0);
     const tabId=useId(),tabList=useRef<HTMLDivElement>(null);
     const selectedIndex=Math.min(selected,Math.max(0,(examples?.length??1)-1));
@@ -94,10 +102,21 @@ export const CodeBlock = memo(
       // its grammar. A replacement or language switch shows its own text.
       const offset = highlighted.code.lastIndexOf("\n") + 1;
       lines = [...highlighted.lines.slice(0, -1), ...code.slice(offset).split(/\r?\n/)];
-    } else if (showLineNumbers) {
+    } else if (showLineNumbers || highlightLine !== undefined) {
       lines = code.split(/\r?\n/);
     }
     const regionName = filename ?? headerLabel;
+    // Center only inside this pane. Opening a reference must leave the page and keyboard focus alone.
+    const revealed = highlightLine !== undefined && Number.isInteger(highlightLine) && highlightLine > 0
+      && lines && highlightLine <= lines.length ? highlightLine : undefined;
+    useEffect(() => {
+      const pre = pane.current;
+      const row = revealed && pre?.querySelector<HTMLElement>('[aria-current="location"]');
+      if (!pre || !row) return;
+      const box = pre.getBoundingClientRect(), target = row.getBoundingClientRect();
+      pre.scrollTop += target.top - box.top - (pre.clientHeight - target.height) / 2;
+      pre.scrollLeft = 0;
+    }, [revealed, selectedIndex]);
 
     return (
       <div
@@ -135,6 +154,7 @@ export const CodeBlock = memo(
             if the block takes focus; a label on a bare <pre> is prohibited ARIA,
             so the block is a named region. Inset: the rounded card clips an outer ring. */}
         <pre
+          ref={pane}
           tabIndex={0}
           role="region"
           aria-label={regionName ? `${regionName} code` : "Code"}
@@ -143,7 +163,7 @@ export const CodeBlock = memo(
         >
           <code style={codeTextStyle}>
             {lines ? lines.map((line, index) => (
-              <CodeLine key={index} line={line} number={showLineNumbers ? index + 1 : undefined} last={index === lines.length - 1} />
+              <CodeLine key={index} line={line} current={index + 1 === revealed} number={showLineNumbers ? index + 1 : undefined} last={index === lines.length - 1} />
             )) : code}
           </code>
         </pre>
