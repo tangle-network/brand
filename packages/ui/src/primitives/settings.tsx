@@ -1,11 +1,11 @@
 "use client";
 
-import { CircleAlert, Ellipsis, Lock, TriangleAlert, type LucideIcon } from "lucide-react";
+import { CircleAlert, Lock, TriangleAlert, type LucideIcon } from "lucide-react";
 import * as React from "react";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Card, CardFooter, CardTitle } from "./card";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu";
+import { DropdownMenuItem, ItemActions } from "./dropdown-menu";
 import { fieldMessageId } from "./field";
 import { InfoTip } from "./info-tip";
 import { Label } from "./label";
@@ -381,35 +381,27 @@ export interface SettingsListItemProps {
 }
 
 function ItemMenu({ items, titleId }: { items: SettingsListMenuItem[]; titleId: string }) {
-  const triggerId = React.useId();
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" id={triggerId} aria-label="More actions" aria-labelledby={`${triggerId} ${titleId}`}>
-          <Ellipsis aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-44 max-w-72">
-        {items.map((item) => {
-          const unavailable = item.disabledReason != null;
-          return (
-            <DropdownMenuItem
-              key={item.label}
-              aria-disabled={unavailable || undefined}
-              onSelect={(event) => { if (unavailable) event.preventDefault(); else item.onSelect(); }}
-              className={cn(
-                "flex-col items-start gap-0.5 leading-5",
-                item.tone === "danger" && !unavailable && cn(ERROR_TEXT, "focus:text-[color:var(--surface-danger-text)]"),
-                unavailable && "cursor-not-allowed text-muted-foreground focus:text-muted-foreground",
-              )}
-            >
-              <span>{item.label}</span>
-              {unavailable && <LockLine>{item.disabledReason}</LockLine>}
-            </DropdownMenuItem>
-          );
-        })}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <ItemActions titleId={titleId}>
+      {items.map((item) => {
+        const unavailable = item.disabledReason != null;
+        return (
+          <DropdownMenuItem
+            key={item.label}
+            aria-disabled={unavailable || undefined}
+            onSelect={(event) => { if (unavailable) event.preventDefault(); else item.onSelect(); }}
+            className={cn(
+              "flex-col items-start gap-0.5 leading-5",
+              item.tone === "danger" && !unavailable && cn(ERROR_TEXT, "focus:text-[color:var(--surface-danger-text)]"),
+              unavailable && "cursor-not-allowed text-muted-foreground focus:text-muted-foreground",
+            )}
+          >
+            <span>{item.label}</span>
+            {unavailable && <LockLine>{item.disabledReason}</LockLine>}
+          </DropdownMenuItem>
+        );
+      })}
+    </ItemActions>
   );
 }
 
