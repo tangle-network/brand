@@ -95,8 +95,18 @@ const DropdownMenuContent = React.forwardRef<
 ));
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
-export type ItemActionsProps = {
-  children: React.ReactNode;
+type ItemCommand = {
+  label: string;
+  icon?: React.ReactNode;
+  onSelect: () => void;
+};
+
+type ActionContent =
+  | { links: readonly (React.ReactElement | false | null | undefined)[]; commands?: readonly ItemCommand[]; children?: never }
+  | { children: React.ReactNode; links?: never; commands?: never };
+
+export type ItemActionsProps = ActionContent & {
+  variant?: "ghost" | "outline";
   defaultOpen?: boolean;
   onCloseAutoFocus?: React.ComponentProps<typeof DropdownMenuContent>["onCloseAutoFocus"];
 } & (
@@ -106,18 +116,29 @@ export type ItemActionsProps = {
 
 /** Keep one primary action visible. Put the rest in a menu named for the row. */
 export const ItemActions = React.forwardRef<HTMLButtonElement, ItemActionsProps>(
-  ({ label, titleId, children, defaultOpen, onCloseAutoFocus }, ref) => {
+  ({ label, titleId, variant = "ghost", links, commands, children, defaultOpen, onCloseAutoFocus }, ref) => {
     const id = React.useId();
+    const destinations = links?.filter(React.isValidElement);
+    if (links && !destinations?.length && !commands?.length) return null;
     return (
       <DropdownMenu defaultOpen={defaultOpen}>
         <DropdownMenuTrigger asChild>
-          <Button type="button" ref={ref} id={id} variant="ghost" size="icon"
+          <Button type="button" ref={ref} id={id} variant={variant} size="icon"
             aria-label={label ?? "More actions"} aria-labelledby={titleId ? `${id} ${titleId}` : undefined}>
             <Ellipsis aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" aria-labelledby={id} onCloseAutoFocus={onCloseAutoFocus}
           className="min-w-44 max-w-72">
+          {destinations?.map((link, i) => (
+            <DropdownMenuItem key={link.key ?? i} asChild className="gap-2">{link}</DropdownMenuItem>
+          ))}
+          {!!destinations?.length && !!commands?.length && <DropdownMenuSeparator />}
+          {commands?.map(command => (
+            <DropdownMenuItem key={command.label} className="gap-2" onSelect={command.onSelect}>
+              {command.icon}{command.label}
+            </DropdownMenuItem>
+          ))}
           {children}
         </DropdownMenuContent>
       </DropdownMenu>
