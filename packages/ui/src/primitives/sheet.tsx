@@ -62,33 +62,53 @@ const SheetContent = React.forwardRef<
       /** Hide only the built-in close button; Escape and outside clicks still dismiss. */
       hideCloseButton?: boolean;
     }
->(({ className, children, side = "right", hideCloseButton = false, asChild, ...props }, ref) => (
-  <SheetPortal>
-    <SheetOverlay />
-    <SheetPrimitive.Content
-      ref={ref}
-      className={cn(sheetVariants({ side }), className)}
-      {...props}
-      asChild
-    >
-      <SurfaceMotion kind="sheet" side={side ?? "right"} asChild={asChild}>
-      {children}
-      {!hideCloseButton && (
-        <SheetPrimitive.Close
-          className={cn(
-            "absolute top-4 right-4 rounded-sm text-muted-foreground opacity-70 transition-[opacity,box-shadow] hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none",
-            controlMotion,
-            focusRing,
+>(({ className, children, side = "right", hideCloseButton = false, asChild, ...props }, ref) => {
+  // A tap can land on the backdrop before Radix installs its document listener.
+  // Give the backdrop a direct close action unless the caller owns outside
+  // interactions. Leave vetoes, right-clicks and nested controls to Radix.
+  const overlay = React.useRef<HTMLDivElement>(null);
+  const direct = !props.onInteractOutside && !props.onPointerDownOutside;
+  return (
+    <SheetPortal>
+      {direct ? (
+        <SheetClose asChild>
+          <SheetOverlay
+            ref={overlay}
+            onClick={event => {
+              if (event.target !== event.currentTarget || event.button !== 0 || event.ctrlKey) event.preventDefault();
+            }}
+          />
+        </SheetClose>
+      ) : <SheetOverlay />}
+      <SheetPrimitive.Content
+        ref={ref}
+        onPointerDownOutside={event => {
+          // Only the close action above should notify a controlled parent.
+          if (event.target === overlay.current) event.preventDefault();
+        }}
+        className={cn(sheetVariants({ side }), className)}
+        {...props}
+        asChild
+      >
+        <SurfaceMotion kind="sheet" side={side ?? "right"} asChild={asChild}>
+          {children}
+          {!hideCloseButton && (
+            <SheetPrimitive.Close
+              className={cn(
+                "absolute top-4 right-4 rounded-sm text-muted-foreground opacity-70 transition-[opacity,box-shadow] hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none",
+                controlMotion,
+                focusRing,
+              )}
+            >
+              <X className="size-4" />
+              <span className="sr-only">Close</span>
+            </SheetPrimitive.Close>
           )}
-        >
-          <X className="size-4" />
-          <span className="sr-only">Close</span>
-        </SheetPrimitive.Close>
-      )}
-      </SurfaceMotion>
-    </SheetPrimitive.Content>
-  </SheetPortal>
-));
+        </SurfaceMotion>
+      </SheetPrimitive.Content>
+    </SheetPortal>
+  );
+});
 SheetContent.displayName = SheetPrimitive.Content.displayName;
 
 const SheetHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
