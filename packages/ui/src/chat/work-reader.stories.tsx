@@ -21,9 +21,15 @@ function LaunchBrief() {
         icon={<FileText size={18} />} onOpen={() => select("brief")} />
     </section>
     <WorkReader kind={selected === "brief" ? "document" : "conversation"} open={selected !== undefined} onOpenChange={open => { if (!open) select(undefined); }}
+      navigation={{ label: "Open related work", value: selected ?? "", onValueChange: next => select(next === "brief" ? "brief" : "research"),
+        items: [{ value: "research", label: "Customer research", icon: <GitBranch size={18} />, detail: "Conversation" },
+          { value: "brief", label: "Launch brief.md", icon: <FileText size={18} />, detail: "Document" }] }}
       title={selected === "brief" ? "Launch brief.md" : "Customer research"}>
       {selected === "brief" ? <Markdown>{"# Review time\n\nIn the example interview, the release lead waited for an evidence link before approving the launch.\n\n## What the evidence supports\n\nKeep the claim and the interview passage together. A reviewer can open the source while reading the draft.\n\n> We waited for the evidence link before approving the launch.\n\n## What to measure next\n\nTime the next review from draft submission to approval. That provides a baseline for any claim about faster reviews."}</Markdown>
-        : <AgentTimeline items={[{ id: "read", kind: "tool", call: { id: "call", type: "read", label: "Read interview.md", status: "success", output: "We waited for the evidence link before approving the launch." } },
+        : <AgentTimeline items={[
+          { id: "request", kind: "message", role: "user", author: { id: "editor", name: "Editor" },
+            timestamp: new Date("2026-05-03T10:01:39Z"), content: "Which part of the launch brief does the interview support? Keep a link to the source so we can check the wording." },
+          { id: "read", kind: "tool", call: { id: "call", type: "read", label: "Read interview.md", status: "success", output: "We waited for the evidence link before approving the launch." } },
           { id: "answer", kind: "message", role: "assistant", content: "The interview supports a claim about the review bottleneck. It gives no measured time savings." }]} />}
     </WorkReader>
   </main>;

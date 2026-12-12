@@ -91,6 +91,24 @@ function BubbleText({ text, lines }: { text: string; lines?: number }) {
   );
 }
 
+/** Give the clock a gutter only when the transcript itself has room. A
+ * desktop window can still contain a phone-width chat beside an artifact.
+ * Keep time in reading order and visible without a hover on touch screens. */
+function BubbleTime({ timestamp, mine = false }: { timestamp: Date; mine?: boolean }) {
+  const side = mine
+    ? "text-end @4xl/speech:right-full @4xl/speech:mr-3"
+    : "text-start @4xl/speech:left-full @4xl/speech:ml-3";
+  return (
+    <time
+      data-user-message-time=""
+      dateTime={Number.isFinite(timestamp.valueOf()) ? timestamp.toISOString() : undefined}
+      className={`mt-1.5 block text-sm tabular-nums text-muted-foreground @4xl/speech:absolute @4xl/speech:top-1/2 @4xl/speech:mt-0 @4xl/speech:-translate-y-1/2 @4xl/speech:whitespace-nowrap @4xl/speech:[@media(hover:hover)]:opacity-0 @4xl/speech:transition-opacity @4xl/speech:group-hover:opacity-100 @4xl/speech:group-focus-within:opacity-100 motion-reduce:transition-none ${side}`}
+    >
+      {formatUtcTime(timestamp)}
+    </time>
+  );
+}
+
 function UserBubble({ text, timestamp, actions, lines }: {
   text: string;
   timestamp?: Date;
@@ -98,18 +116,11 @@ function UserBubble({ text, timestamp, actions, lines }: {
   lines?: number;
 }) {
   return (
-    <div className="flex justify-end">
+    <div className={timestamp ? "@container/speech flex justify-end" : "flex justify-end"}>
       <div className="group flex min-w-0 max-w-[78%] flex-col items-end gap-2">
         <div className="relative w-full min-w-0 rounded-2xl bg-primary/15 px-4 py-3 text-foreground">
-          {timestamp ? (
-            <span
-              data-user-message-time=""
-              className="pointer-events-none absolute right-full top-1/2 mr-3 -translate-y-1/2 whitespace-nowrap text-sm text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
-            >
-              {formatUtcTime(timestamp)}
-            </span>
-          ) : null}
           <BubbleText text={text} lines={lines} />
+          {timestamp ? <BubbleTime timestamp={timestamp} mine /> : null}
         </div>
         {actions ? <MessageActions>{actions}</MessageActions> : null}
       </div>
@@ -120,7 +131,7 @@ function UserBubble({ text, timestamp, actions, lines }: {
 /**
  * Another person's speech: start-aligned under its author, on a card rather
  * than the reader's inverse fill, so "mine" and "theirs" differ before the
- * names are read. The timestamp is revealed on the bubble's far side.
+ * names are read. Its timestamp follows the text.
  */
 function OtherPersonBubble({ text, timestamp, actions, author, headed, lines }: {
   text: string;
@@ -131,19 +142,12 @@ function OtherPersonBubble({ text, timestamp, actions, author, headed, lines }: 
   headed: boolean;
 }) {
   return (
-    <div className="flex justify-start">
-      <div className="group flex min-w-0 max-w-full flex-col items-start gap-1.5 sm:max-w-[85%]">
+    <div className="@container/speech flex justify-start">
+      <div className="group flex min-w-0 max-w-full flex-col items-start gap-1.5 @sm/speech:max-w-[85%]">
         <div data-tone={toneFor(author.id)} data-participant-message="" className="relative min-w-0 max-w-full rounded-2xl bg-card px-4 py-3 text-foreground" style={{ backgroundColor: "color-mix(in srgb, var(--tone-icon) 18%, hsl(var(--card)))" }}>
           {headed && <MessageAuthor author={author} className="mb-1.5" />}
-          {timestamp ? (
-            <span
-              data-user-message-time=""
-              className="pointer-events-none absolute left-full top-1/2 ml-3 -translate-y-1/2 whitespace-nowrap text-sm text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
-            >
-              {formatUtcTime(timestamp)}
-            </span>
-          ) : null}
           <BubbleText text={text} lines={lines} />
+          {timestamp ? <BubbleTime timestamp={timestamp} /> : null}
         </div>
         {actions ? <MessageActions align="start">{actions}</MessageActions> : null}
       </div>

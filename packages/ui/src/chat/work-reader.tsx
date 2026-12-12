@@ -1,11 +1,22 @@
 import { useRef, type ReactNode, type Ref } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import { Button } from "../primitives/button";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup,
+  DropdownMenuRadioItem, DropdownMenuTrigger,
+} from "../primitives/dropdown-menu";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "../primitives/sheet";
 
 export interface WorkReaderProps {
   title: string;
   kind?: "conversation" | "document" | "source" | "figure";
+  /** Switch among related items without replacing the modal or its return target. */
+  navigation?: {
+    label: string;
+    value: string;
+    onValueChange: (value: string) => void;
+    items: readonly { value: string; label: string; icon?: ReactNode; detail?: ReactNode }[];
+  };
   meta?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
@@ -14,8 +25,42 @@ export interface WorkReaderProps {
   scrollRef?: Ref<HTMLDivElement>;
 }
 
+function ReaderTitle({ title, navigation }: Pick<WorkReaderProps, "title" | "navigation">) {
+  const current = navigation?.items.find(item => item.value === navigation.value);
+  if (!navigation || !current || navigation.items.length < 2) {
+    return <SheetTitle data-reader-title className="break-words text-sm [overflow-wrap:anywhere]">{title}</SheetTitle>;
+  }
+  // Keep the sheet title independent of the button's accessible action name.
+  // Using the same modal stack makes Escape dismiss just the innermost layer.
+  return <>
+    <SheetTitle data-reader-title className="sr-only">{title}</SheetTitle>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" variant="ghost" aria-label={navigation.label} title={title}
+          data-reader-switcher className="group -ml-2 max-w-full">
+          {current.icon}
+          <span className="truncate text-lg font-semibold tracking-tight">{title}</span>
+          <ChevronDown aria-hidden className="shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" collisionPadding={12} aria-label={navigation.label}
+        className="max-h-[min(26rem,var(--radix-dropdown-menu-content-available-height))] w-[min(23rem,var(--radix-dropdown-menu-content-available-width))] overflow-y-auto overscroll-contain">
+        <DropdownMenuRadioGroup value={navigation.value} onValueChange={navigation.onValueChange}>
+          {navigation.items.map(item => (
+            <DropdownMenuRadioItem key={item.value} value={item.value} textValue={item.label} className="gap-2">
+              {item.icon}
+              <span className="min-w-0 flex-1">{item.label}</span>
+              {item.detail != null && <span className="shrink-0 text-muted-foreground">{item.detail}</span>}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </>;
+}
+
 /** One reading plane for a selected conversation or artifact. The originating workspace stays mounted. */
-export function WorkReader({ title, kind = "conversation", meta, actions, children, open, onOpenChange, scrollRef }: WorkReaderProps) {
+export function WorkReader({ title, kind = "conversation", navigation, meta, actions, children, open, onOpenChange, scrollRef }: WorkReaderProps) {
   const opener = useRef<HTMLElement | null>(null);
   const back = useRef<HTMLButtonElement>(null);
   return <Sheet open={open} onOpenChange={onOpenChange}>
@@ -35,7 +80,7 @@ export function WorkReader({ title, kind = "conversation", meta, actions, childr
       <header data-reader-header className="flex min-w-0 shrink-0 items-center gap-3 border-b border-border bg-background px-3 py-2 sm:px-5">
         <SheetClose asChild><Button ref={back} type="button" variant="ghost" size="sm"><ArrowLeft aria-hidden="true" className="size-4" />Back</Button></SheetClose>
         <div className="min-w-0 flex-1 border-l border-border pl-3">
-          <SheetTitle data-reader-title className="break-words text-sm [overflow-wrap:anywhere]">{title}</SheetTitle>
+          <ReaderTitle title={title} navigation={navigation} />
           {meta && <div data-reader-meta className="mt-0.5 break-words text-xs text-muted-foreground">{meta}</div>}
         </div>
         {actions}
