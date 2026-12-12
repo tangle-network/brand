@@ -1,3 +1,9 @@
+## 11.51.84
+
+### Patch Changes
+
+- 1dcfadd: Group saved studies, notebooks and research results with WorkCollection and WorkEntry. WorkFilter switches between a compact chooser and individual buttons, and WorkCollectionSkeleton holds the reading order during loading.
+
 ## 11.51.83
 
 ### Patch Changes
