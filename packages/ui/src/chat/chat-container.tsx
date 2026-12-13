@@ -214,7 +214,7 @@ function buildTimelineItems(
             : "running",
       // A human-readable summary (file path / command), not the raw input JSON —
       // the full input still renders in the expanded ExpandedToolDetail.
-      detail: meta.commandSnippet ?? meta.targetPath ?? meta.description,
+      detail: meta.targetPath ?? meta.description,
       output: formatUnknown(part.state.output),
       duration: start && end ? end - start : undefined,
     } as const;
