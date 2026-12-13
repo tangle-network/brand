@@ -1,3 +1,9 @@
+## 11.51.89
+
+### Patch Changes
+
+- c523a39: WorkFilter shows project and topic buttons when the labels and counts fit the available space. It switches to one chooser when the row would overflow.
+
 ## 11.51.88
 
 ### Patch Changes
