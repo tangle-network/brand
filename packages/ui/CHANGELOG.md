@@ -1,3 +1,9 @@
+## 11.51.90
+
+### Patch Changes
+
+- 7828513: Keep your place when opening a tool group or command in a conversation. Keyboard focus marks the icon on the selected row. Return to the latest message to follow new output again.
+
 ## 11.51.89
 
 ### Patch Changes
