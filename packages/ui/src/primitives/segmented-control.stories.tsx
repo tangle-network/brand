@@ -87,3 +87,19 @@ export const OverflowingRow: Story = {
     </div>
   ),
 }
+
+/** Compare workloads in a narrow inspector. */
+export const CompareWorkloads: Story = {
+  render: () => (
+    <div className="grid w-full max-w-sm gap-5 p-4">
+      <Controlled initial="10" render={(value, onValueChange) => (
+        <SegmentedControl fill aria-label="Number of jobs" value={value} onValueChange={onValueChange}
+          options={["5", "6", "8", "10"].map(n => ({ value: n, label: n + " jobs" }))} />
+      )} />
+      <Controlled initial="ben" render={(value, onValueChange) => (
+        <SegmentedControl fill aria-label="Compare costs as" value={value} onValueChange={onValueChange}
+          options={[{ value: "ada", label: "Ada" }, { value: "ben", label: "Ben" }, { value: "cal", label: "Cal" }]} />
+      )} />
+    </div>
+  ),
+}
