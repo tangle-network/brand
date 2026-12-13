@@ -1,3 +1,9 @@
+## 11.51.86
+
+### Patch Changes
+
+- bb9749b: Keep the project or retry time visible when WorkActivity shows a measurement. Lay out the title, progress and actions side by side when the individual entry has room.
+
 ## 11.51.85
 
 ### Patch Changes
