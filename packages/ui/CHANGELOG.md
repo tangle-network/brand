@@ -1,3 +1,9 @@
+## 11.51.91
+
+### Patch Changes
+
+- d1e0e83: Shell rows show the command inside a quoted shell invocation. Open the row to inspect the original command, output and recorded exit status.
+
 ## 11.51.90
 
 ### Patch Changes
