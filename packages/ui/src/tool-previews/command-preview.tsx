@@ -3,6 +3,9 @@ import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import { focusRing } from "../lib/focus";
 import { cn } from "../lib/utils";
 import type { ToolPart } from "../types/parts";
+import { commandOf } from "../utils/tool-display";
+
+export { commandOf };
 
 export interface CommandPreviewProps {
   part: ToolPart;
@@ -13,22 +16,6 @@ export interface CommandPreviewProps {
    */
   defaultExpanded?: boolean;
   className?: string;
-}
-
-/** The input keys a shell tool names its command under. */
-const COMMAND_KEYS = ["command", "cmd", "script", "commandLine"] as const;
-
-/** The command a shell tool ran, from a structured input or a raw string. */
-export function commandOf(input: unknown): string {
-  if (typeof input === "string") return input;
-  if (input && typeof input === "object") {
-    const obj = input as Record<string, unknown>;
-    for (const key of COMMAND_KEYS) {
-      const value = obj[key];
-      if (typeof value === "string" && value.length > 0) return value;
-    }
-  }
-  return "";
 }
 
 export interface CommandOutput {

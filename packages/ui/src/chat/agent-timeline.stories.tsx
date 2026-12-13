@@ -612,7 +612,8 @@ const transcriptParts: Record<string, SessionPart[]> = {
       tool: 'bash',
       state: {
         status: 'error',
-        input: { command: 'pnpm vitest run src/batch-writer.jitter.test.ts' },
+        input: { command: '/bin/bash -lc "pnpm vitest run src/batch-writer.jitter.test.ts"' },
+        output: { exitCode: 1 },
         error: "Cannot find module './batch-writer' — did you mean './batch-writer.ts'? (resolve.extensions does not include .ts in this config)",
         time: { start: NOW - 48_000, end: NOW - 46_800 },
       },

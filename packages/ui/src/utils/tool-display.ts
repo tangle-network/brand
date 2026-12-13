@@ -29,9 +29,33 @@ function extractString(obj: unknown, key: string): string | undefined {
   return undefined;
 }
 
-function extractCommand(input: unknown): string | undefined {
+/** The input keys a shell tool names its command under. */
+const COMMAND_KEYS = ["command", "cmd", "script", "commandLine"] as const;
+
+/** The command a shell tool ran, from a structured input or a raw string. */
+export function commandOf(input: unknown): string {
   if (typeof input === "string") return input;
-  return extractString(input, "command") ?? extractString(input, "cmd");
+  for (const key of COMMAND_KEYS) {
+    const value = extractString(input, key);
+    if (value) return value;
+  }
+  return "";
+}
+
+/** Show the script inside a single quoted shell argument, including adjacent
+ *  quote fragments from escaped commands. Leave compound invocations intact. */
+function shellSubject(command: string): string {
+  const shell = /^(?:(?:\/usr)?\/bin\/)?(?:bash|sh|zsh|dash|ksh)[ \t]+-l?c[ \t]+/.exec(command);
+  if (!shell) return command;
+  const quote = /'([^']*)'|"((?:[^"\\]|\\.)*)"/sy;
+  quote.lastIndex = shell[0].length;
+  let script = "";
+  while (quote.lastIndex < command.length) {
+    const match = quote.exec(command);
+    if (!match) return command;
+    script += match[1] ?? match[2].replace(/\\(["\\$`])/g, "$1");
+  }
+  return script.trim().replace(/\r?\n.*/s, "…") || command;
 }
 
 function extractFilePath(input: unknown): string | undefined {
@@ -121,7 +145,7 @@ export function getToolDisplayMetadata(part: ToolPart): ToolDisplayMetadata {
   const name = normalizeToolName(part.tool);
   const input = part.state.status !== "pending" ? part.state.input : undefined;
   const filePath = extractFilePath(input);
-  const command = extractCommand(input);
+  const command = commandOf(input) || undefined;
 
   switch (name) {
     case "bash":
@@ -130,7 +154,7 @@ export function getToolDisplayMetadata(part: ToolPart): ToolDisplayMetadata {
     case "execute":
       return {
         title: "Shell",
-        description: command ? truncateCommand(command) : undefined,
+        description: command ? truncateCommand(shellSubject(command)) : undefined,
         displayVariant: "command",
         commandSnippet: command,
       };

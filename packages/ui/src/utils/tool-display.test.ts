@@ -29,6 +29,20 @@ describe("getToolDisplayMetadata", () => {
     expect(meta.title).not.toContain(description);
   });
 
+  it.each([
+    ["/bin/bash -lc 'pnpm test --run'", "pnpm test --run"],
+    ['/usr/bin/zsh -c "rg \'alpha beta\' lib"', "rg 'alpha beta' lib"],
+    ["sh -c 'rg '\"'\"'title'\"'\"' src'", "rg 'title' src"],
+    ['bash -lc "printf \\"ok\\""', 'printf "ok"'],
+    ["bash -lc 'pnpm test\npnpm build'", "pnpm test…"],
+    ["bash -lc 'pnpm test' && pwd", "bash -lc 'pnpm test' && pwd"],
+    ["bash -lc 'echo $1' shell task", "bash -lc 'echo $1' shell task"],
+  ])("summarises %s without changing the recorded command", (command, subject) => {
+    const shell = getToolDisplayMetadata(part("shell", { commandLine: command }));
+    expect(shell.description).toBe(subject);
+    expect(shell.commandSnippet).toBe(command);
+  });
+
   it("keeps the untruncated path and command for consumers that need them", () => {
     const edit = getToolDisplayMetadata(part("edit", { file_path: "/a/b/c/d/e.ts" }));
     expect(edit.targetPath).toBe("/a/b/c/d/e.ts");
