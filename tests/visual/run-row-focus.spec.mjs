@@ -33,3 +33,22 @@ for (const theme of ["dark", "light"]) {
     })
   }
 }
+
+test("a phone keeps the folded title and duration inside the row and opens its full title", async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/iframe.html?id=chat-agenttimeline--folded-steps&viewMode=story", { waitUntil: "load" })
+  const title = page.getByText(/^Read the commission, reviewed/)
+  const header = page.getByRole("button", { name: /^Read the commission, reviewed/ })
+  const duration = header.locator("[data-run-row-duration]")
+  await expect(title).toBeVisible()
+  await header.hover()
+  await expect(duration).toHaveCSS("opacity", "1")
+  const fits = () => header.evaluate(el => el.scrollWidth <= el.clientWidth + 1)
+  expect(await fits()).toBe(true)
+  expect(await title.evaluate(el => el.clientHeight <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1)).toBe(true)
+  await header.click()
+  await expect(header).toHaveAttribute("aria-expanded", "true")
+  expect(await fits()).toBe(true)
+  expect(await title.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1)).toBe(true)
+})
