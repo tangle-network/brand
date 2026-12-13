@@ -34,6 +34,8 @@ export interface RunRowShellProps {
   description?: string;
   /** Render the description in mono (tools) vs prose (reasoning). */
   descriptionMono?: boolean;
+  /** At narrow widths give a shell command two lines in place of the repeated tool name. */
+  wrapCommand?: boolean;
   status?: RunRowStatus;
   /** Static duration, revealed on hover once the row is no longer running. */
   durationMs?: number;
@@ -79,6 +81,7 @@ export function RunRowShell({
   title,
   description,
   descriptionMono = false,
+  wrapCommand = false,
   status = "idle",
   durationMs,
   groupPosition = "single",
@@ -100,6 +103,7 @@ export function RunRowShell({
   };
 
   const isRunning = status === "running";
+  const command = wrapCommand && description && !isRunning;
   const expandable = children != null;
 
   return (
@@ -129,6 +133,7 @@ export function RunRowShell({
               className={cn(
                 "group group/run-row flex w-full items-center gap-2 text-left focus-visible:outline-none",
                 HEADER_INSET,
+                command && "@container/run-row",
                 expandable ? "cursor-pointer" : "cursor-default",
               )}
             >
@@ -166,6 +171,7 @@ export function RunRowShell({
                 className={cn(
                   "min-w-0 whitespace-normal [overflow-wrap:anywhere] text-sm font-normal text-muted-foreground transition-colors group-hover:text-foreground",
                   expandable && !open && "line-clamp-2",
+                  command && "@max-[22rem]/run-row:sr-only",
                   open && "text-foreground",
                 )}
               >
@@ -176,6 +182,7 @@ export function RunRowShell({
                   className={cn(
                     "min-w-0 flex-1 truncate text-sm text-muted-foreground transition-colors group-hover:text-foreground",
                     descriptionMono && "font-mono",
+                    command && "@max-[22rem]/run-row:line-clamp-2 @max-[22rem]/run-row:whitespace-normal @max-[22rem]/run-row:break-all @max-[22rem]/run-row:text-clip",
                   )}
                 >
                   {description}
