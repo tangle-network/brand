@@ -1,3 +1,9 @@
+## 11.51.88
+
+### Patch Changes
+
+- bf4e20b: Keep long tool summaries inside the activity row on phones and in narrow workspace panels. The collapsed row shows up to two lines. Open it to read the full title.
+
 ## 11.51.87
 
 ### Patch Changes
