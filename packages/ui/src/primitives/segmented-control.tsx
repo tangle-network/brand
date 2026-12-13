@@ -68,6 +68,10 @@ export interface SegmentedControlProps<T extends string = string>
    *              reads as a classic tab (used on the Team page)
    */
   variant?: "row" | "tabs"
+  /** Share a row's available space between short choices. Wrap labels and
+   *  move whole choices to another line when touch targets no longer fit.
+   *  Scrolling tabs always keep their intrinsic width. */
+  fill?: boolean
   /** Rendered as the group's `data-testid`. */
   "data-testid"?: string
 }
@@ -119,6 +123,7 @@ export function SegmentedControl<T extends string = string>({
   onValueChange,
   options,
   variant = "row",
+  fill = false,
   className,
   ...rest
 }: SegmentedControlProps<T>) {
@@ -195,6 +200,7 @@ export function SegmentedControl<T extends string = string>({
     strip.scrollBy({ left: direction * strip.clientWidth * 0.75, behavior: reduce ? "auto" : "smooth" })
   }
 
+  const filledRow = fill && variant === "row"
   const hasMatch = options.some((o) => o.value === value)
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -234,6 +240,7 @@ export function SegmentedControl<T extends string = string>({
           "flex-wrap items-center rounded-lg border border-border bg-[var(--well)] p-0.5",
         variant === "tabs" &&
           "flex-nowrap items-end border-b border-border pb-0 overflow-x-auto",
+        filledRow && "w-full min-w-0 max-w-full gap-0 p-px",
         className,
       )}
     >
@@ -259,6 +266,10 @@ export function SegmentedControl<T extends string = string>({
             className={cn(
               "relative inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium transition-[color,background-color,border-color,box-shadow]",
               variant === "row" && ["rounded-md border border-transparent px-3 py-1", focusRing, ixControlSoft, rowThumb],
+              filledRow && [
+                "min-w-11 flex-1 flex-wrap justify-center self-stretch gap-1 whitespace-normal px-1 text-center leading-snug [overflow-wrap:anywhere]",
+                touchTarget,
+              ],
               // The strip scrolls horizontally, which would clip an outer ring.
               // The border-b-2 slot stays transparent: the underline is ixTabUnderline's inset shadow.
               variant === "tabs" && ["shrink-0 rounded-none border-b-2 border-transparent -mb-px px-4 py-2", touchTarget, focusRingInset, ixTabUnderline],
