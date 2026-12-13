@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../primitives/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../primitives/select'
 import { Skeleton } from '../primitives/skeleton'
@@ -15,26 +15,64 @@ export interface WorkFilterProps {
 /** Show all short choices together, with a single chooser for smaller spaces and long lists. */
 export function WorkFilter({ label, options, value, onChange }: WorkFilterProps) {
   const selected = options.find(item => item.value === value)
-  const compact = options.length > 6 || options.reduce((sum, item) => sum + item.label.length, 0) > 74
+  const container = useRef<HTMLDivElement>(null)
+  const row = useRef<HTMLDivElement>(null)
+  const chooser = useRef<HTMLButtonElement>(null)
+  const handoff = useRef(false)
+  const [fits, setFits] = useState(false)
+  const [open, setOpen] = useState(false)
+  const expanded = fits && !open && options.length > 0
+  function selectedButton() {
+    return row.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')
+  }
+  useLayoutEffect(() => {
+    const frame = container.current!
+    const content = row.current!
+    // Keep the inactive row measurable. Label, count and font changes can all alter its width.
+    function measure() {
+      const width = frame.getBoundingClientRect().width
+      const next = width > 0 && content.getBoundingClientRect().width <= width
+      if (next !== expanded && frame.contains(document.activeElement)) handoff.current = true
+      setFits(next)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(frame)
+    observer.observe(content)
+    return () => observer.disconnect()
+  }, [expanded])
+  useLayoutEffect(() => {
+    if (!handoff.current) return
+    handoff.current = false
+    const target = expanded ? selectedButton() : chooser.current
+    target?.focus({ preventScroll: true })
+  }, [expanded])
   const count = (n?: number) => n == null ? null : <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{n}</span>
-  return <div className="@container/work-filter min-w-0">
-    {!compact && <div role="group" aria-label={label} className="hidden flex-wrap items-center gap-1.5 @3xl/work-filter:flex">
-      {options.map(item => <Button key={item.value} variant={item.value === value ? 'outline' : 'ghost'}
-        aria-pressed={item.value === value}
-        className="min-w-0 max-w-full gap-2 aria-pressed:bg-card"
-        onClick={() => onChange(item.value)}>
-        <span className="truncate">{item.label}</span>{count(item.count)}
-      </Button>)}
-    </div>}
-    <div className={compact ? 'max-w-sm' : 'max-w-sm @3xl/work-filter:hidden'}>
-      <Select value={value} onValueChange={onChange}>
-        <SelectTrigger aria-label={label} size="touch" className="bg-card">
+  return <div ref={container} className="relative min-w-0">
+    <div className={expanded ? undefined : 'invisible absolute inset-x-0 top-0 overflow-clip'}>
+      <div ref={row} role="group" aria-label={label} className="flex w-max items-center gap-1.5">
+        {options.map(item => <Button key={item.value} variant={item.value === value ? 'outline' : 'ghost'}
+          aria-pressed={item.value === value}
+          className="min-w-0 max-w-full gap-2 aria-pressed:bg-card"
+          onClick={() => onChange(item.value)}>
+          <span className="truncate">{item.label}</span>{count(item.count)}
+        </Button>)}
+      </div>
+    </div>
+    {!expanded && <div className="max-w-sm">
+      <Select onOpenChange={setOpen} value={value} onValueChange={onChange}>
+        <SelectTrigger ref={chooser} aria-label={label} size="touch" className="bg-card">
           <SelectValue asChild><span className="flex min-w-0 flex-1 items-center justify-between gap-2">
             <span className="truncate font-medium">{selected?.label}</span>
             {selected && count(selected.count)}
           </span></SelectValue>
         </SelectTrigger>
-        <SelectContent className="max-w-[calc(100vw-2rem)]">
+        <SelectContent className="max-w-[calc(100vw-2rem)]" onCloseAutoFocus={event => {
+          // Radix dismisses its popup on resize. Its trigger can disappear at that same breakpoint.
+          if (chooser.current) return
+          event.preventDefault()
+          selectedButton()?.focus({ preventScroll: true })
+        }}>
           {options.map(item => <SelectItem key={item.value} value={item.value} textValue={item.label}>
             <span className="flex min-w-0 items-center justify-between gap-3 leading-snug">
               <span className="whitespace-normal [overflow-wrap:anywhere]">{item.label}</span>{count(item.count)}
@@ -42,7 +80,7 @@ export function WorkFilter({ label, options, value, onChange }: WorkFilterProps)
           </SelectItem>)}
         </SelectContent>
       </Select>
-    </div>
+    </div>}
   </div>
 }
 
