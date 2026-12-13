@@ -1,3 +1,9 @@
+## 11.51.87
+
+### Patch Changes
+
+- 651824f: Add an optional `fill` layout to SegmentedControl rows. The choices share available space, center their labels and preserve touch targets in narrow panels.
+
 ## 11.51.86
 
 ### Patch Changes
