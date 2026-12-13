@@ -8,6 +8,34 @@ import { expect, test } from "playwright/test"
 
 const VIEWPORTS = { desktop: { width: 1280, height: 900 }, phone: { width: 390, height: 844 } }
 
+test.describe("Opening a tool in the transcript", () => {
+  test.use({ hasTouch: true })
+  for (const input of ["click", "tap", "Enter"]) {
+    test(`keeps the reader on the opening row with ${input}`, async ({ page }) => {
+      await page.setViewportSize(input === "tap" ? VIEWPORTS.phone : { width: 1280, height: 530 })
+      await page.emulateMedia({ reducedMotion: "reduce" })
+      await page.goto("/iframe.html?id=chat-agenttimeline--full-transcript&viewMode=story")
+      const row = page.getByRole("button", { name: /^Write.*batch-writer\.jitter/ })
+      await expect(row).toBeInViewport({ ratio: 1 })
+      await page.evaluate(() => document.fonts.ready)
+      const gap = () => row.evaluate(el => {
+        const pane = el.closest(".overflow-y-auto")
+        return pane.scrollHeight - pane.scrollTop - pane.clientHeight
+      })
+      await expect.poll(gap).toBeLessThan(2)
+      const top = (await row.boundingBox()).y
+      if (input === "Enter") await row.press(input)
+      else await row[input]()
+      await expect(row).toHaveAttribute("aria-expanded", "true")
+      await expect(page.getByRole("button", { name: "Scroll to bottom" })).toBeVisible()
+      expect(await gap()).toBeGreaterThan(40)
+      expect(Math.abs((await row.boundingBox()).y - top)).toBeLessThan(2)
+      await page.getByRole("button", { name: "Scroll to bottom" }).click()
+      await expect.poll(gap).toBeLessThan(2)
+    })
+  }
+})
+
 for (const theme of ["dark", "light"]) {
   for (const [viewport, size] of Object.entries(VIEWPORTS)) {
     test(`collapsed run-row trigger shows visible keyboard focus, ${theme} ${viewport}`, async ({ page }) => {
