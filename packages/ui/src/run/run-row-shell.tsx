@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import * as Collapsible from "@radix-ui/react-collapsible";
 import { ChevronRight } from "lucide-react";
-import { focusRingInset } from "../lib/focus";
 import { cn } from "../lib/utils";
 import { formatDuration } from "../utils/format";
 
@@ -122,14 +121,13 @@ export function RunRowShell({
           <Collapsible.Trigger asChild disabled={!expandable}>
             <button
               type="button"
+              data-run-row-trigger=""
               // The header is the hover group, not the whole card: rows nested in an
               // open row (a fold's steps) keep their own glyphs while the
               // pointer is over them.
-              // Inset focus ring: the row clips overflow, so the shared ring
-              // must draw inside the trigger instead of around it.
+              // The glyph and its open chevron share one focus indicator.
               className={cn(
-                focusRingInset,
-                "group flex w-full items-center gap-2 text-left",
+                "group group/run-row flex w-full items-center gap-2 text-left focus-visible:outline-none",
                 HEADER_INSET,
                 expandable ? "cursor-pointer" : "cursor-default",
               )}
@@ -138,7 +136,8 @@ export function RunRowShell({
                 aria-hidden
                 data-run-row-status={status === "error" ? "error" : undefined}
                 className={cn(
-                  "flex h-[1.375rem] w-[1.375rem] shrink-0 items-center justify-center",
+                  "flex h-[1.375rem] w-[1.375rem] shrink-0 items-center justify-center rounded-sm",
+                  "group-focus-visible/run-row:outline-2 group-focus-visible/run-row:outline-[var(--focus-border)] group-focus-visible/run-row:ring-3 group-focus-visible/run-row:ring-[var(--focus-halo)]",
                   status === "error" ? "text-[var(--surface-danger-text)]" : "text-muted-foreground",
                 )}
               >

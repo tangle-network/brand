@@ -47,6 +47,17 @@ export function useFollowTail(scroller: RefObject<HTMLElement | null>, { identit
       setAtBottom(near || following.current)
       if (near) setUnseen(false)
     }
+    // Opening a disclosure is a reading action. Pause before its body changes
+    // height, then resume if the reader is still at the bottom after layout.
+    let disclosureFrame = 0
+    const disclose = (event: MouseEvent) => {
+      if (!(event.target instanceof Element) ||
+        !event.target.closest('button[aria-expanded]:not([aria-haspopup]), details > summary')) return
+      following.current = false
+      cancelAnimationFrame(disclosureFrame)
+      disclosureFrame = requestAnimationFrame(track)
+    }
+    node.addEventListener('click', disclose, true)
     node.addEventListener('scroll', track, { passive: true })
     const input = requireScrollInput ? new AbortController() : undefined
     if (input) {
@@ -62,7 +73,13 @@ export function useFollowTail(scroller: RefObject<HTMLElement | null>, { identit
     const observer = new ResizeObserver(pin)
     observer.observe(node)
     for (const child of node.children) observer.observe(child)
-    return () => { input?.abort(); observer.disconnect(); node.removeEventListener('scroll', track) }
+    return () => {
+      input?.abort()
+      observer.disconnect()
+      cancelAnimationFrame(disclosureFrame)
+      node.removeEventListener('click', disclose, true)
+      node.removeEventListener('scroll', track)
+    }
   }, [content, follow, identity, requireScrollInput, jump])
   return { following, unseen, jump, atBottom }
 }
