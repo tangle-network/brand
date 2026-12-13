@@ -322,6 +322,7 @@ export const FoldedSteps: Story = {
       {
         id: 'fold-1',
         kind: 'fold',
+        summary: 'Read the commission, reviewed the previous handoff and source claims, then checked the latest commits',
         items: [read('r1', 'inputs/commission.md'), read('r2', 'inputs/previous.md'), read('r3', 'inputs/claims.json'), read('r4', 'inputs/sources/handoff.md'), { id: 'b1', kind: 'tool', call: { id: 'b1', type: 'bash', label: 'Shell', status: 'success', detail: 'git -C repo log --oneline -5', duration: 120 } }],
       },
       { id: 'asst-1', kind: 'message', role: 'assistant', content: 'The handoff names four open blockers. I will take the proof-size one first, since the other three depend on it.' },

@@ -70,7 +70,7 @@ const ERROR_INDENT = "pl-[2.375rem]";
 
 /**
  * Shared shell for the agent activity rows (reasoning + tool). A quiet
- * one-liner at rest — bare glyph, muted title and description, no fill, no
+ * header at rest — bare glyph, muted title and description, no fill, no
  * border — that becomes a bordered card only while open. The border is always
  * present (transparent at rest) so hover and expand never shift layout.
  * Both row kinds render through it so they read as one family.
@@ -165,7 +165,8 @@ export function RunRowShell({
 
               <span
                 className={cn(
-                  "shrink-0 whitespace-nowrap text-sm font-normal text-muted-foreground transition-colors group-hover:text-foreground",
+                  "min-w-0 whitespace-normal [overflow-wrap:anywhere] text-sm font-normal text-muted-foreground transition-colors group-hover:text-foreground",
+                  expandable && !open && "line-clamp-2",
                   open && "text-foreground",
                 )}
               >
