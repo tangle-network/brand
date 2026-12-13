@@ -12,6 +12,7 @@ for (const width of [320, 768, 1440]) {
       await expect(list).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
       await expect(list.getByRole("link")).toHaveCount(2)
+      await expect(list.getByText("Gift thresholds", { exact: true })).toBeVisible()
       await expect.poll(() => list.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
       await page.screenshot({ path: testInfo.outputPath(state + ".png") })
     }

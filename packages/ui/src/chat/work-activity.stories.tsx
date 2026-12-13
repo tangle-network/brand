@@ -17,6 +17,7 @@ function OpenStudies({ pending = false }: { pending?: boolean }) {
     <WorkActivityList label="Recent studies">
       {studies.map(([title, study, ms]) => <WorkActivity key={study}
         title={<h3>{title}</h3>}
+        detail={study === "lean-free-chore" ? "Chore rotations" : "Gift thresholds"}
         pending={pending}
         state={pending ? <Skeleton as="span" role="status" aria-label="Checking run" className="h-4 w-24"/> :
           <span className="flex items-center gap-2 font-semibold text-[var(--status-running)]"><Activity size={18} aria-hidden/>Running</span>}

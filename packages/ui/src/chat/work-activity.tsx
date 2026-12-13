@@ -16,6 +16,7 @@ export interface WorkActivityProps {
   title: ReactNode;
   state: ReactNode;
   actions: ReactNode;
+  /** Context such as project or next attempt. Stays visible alongside a measurement. */
   detail?: ReactNode;
   pending?: boolean;
   /** A measured quantity with its unit, never a guess at the chance of success. */
@@ -24,16 +25,26 @@ export interface WorkActivityProps {
 
 /** Keep the title and actions usable as a recent reading arrives. */
 export function WorkActivity({ title, state, actions, detail, pending, reading }: WorkActivityProps) {
-  return <li className="flex min-w-0 flex-col gap-2.5 bg-card px-4 pb-2 pt-4 text-card-foreground [overflow-wrap:anywhere] @lg/work-activity:px-5 @3xl/work-activity:px-6">
-    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm leading-5 text-muted-foreground">
-      <div className="flex min-w-0 items-center gap-2">{state}</div>
-      {pending ? <Skeleton as="span" className="h-4 w-32 max-w-full"/> :
-        reading ? <span className="tabular-nums">{reading.text}</span> : detail}
+  return <li className="@container/work-item min-w-0 bg-card text-card-foreground [overflow-wrap:anywhere]">
+    <div className="flex h-full min-w-0 flex-col gap-3 p-4 @lg/work-item:p-5 @3xl/work-item:flex-row @3xl/work-item:items-center @3xl/work-item:gap-6 @3xl/work-item:p-6">
+      <div className="flex min-w-0 grow flex-col gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-5 text-muted-foreground">
+          <div className="flex min-w-0 items-center gap-2">{state}</div>
+          {detail && <div className="min-w-0">{detail}</div>}
+        </div>
+        <div className="min-w-0 text-lg font-semibold leading-snug tracking-tight @lg/work-item:text-xl">{title}</div>
+      </div>
+      {(pending || reading) && <div className="grid min-w-0 gap-2 text-sm leading-5 tabular-nums text-muted-foreground @3xl/work-item:w-48 @3xl/work-item:shrink-0">
+        {pending ? <>
+          <Skeleton className="h-5 w-32 max-w-full"/>
+          <Skeleton className="h-1 w-full"/>
+        </> : reading && <>
+          <span>{reading.text}</span>
+          <Progress aria-label={reading.label} aria-valuetext={reading.text}
+            max={reading.max} value={reading.value} className="h-1"/>
+        </>}
+      </div>}
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 @3xl/work-item:shrink-0">{actions}</div>
     </div>
-    <div className="min-w-0 grow text-lg font-semibold leading-snug tracking-tight @3xl/work-activity:text-xl">{title}</div>
-    {pending ? <Skeleton className="h-1 w-full"/> :
-      reading && <Progress aria-label={reading.label} aria-valuetext={reading.text}
-        max={reading.max} value={reading.value} className="h-1"/>}
-    <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">{actions}</div>
   </li>;
 }
