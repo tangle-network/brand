@@ -1,3 +1,9 @@
+## 11.51.92
+
+### Patch Changes
+
+- 596904b: Show up to two lines of a completed command in narrow transcripts. The shell name remains in the accessible label and opening the row still shows the original command.
+
 ## 11.51.91
 
 ### Patch Changes
