@@ -6,6 +6,24 @@ const VIEWPORTS = { desktop: { width: 1280, height: 900 }, phone: { width: 390, 
 
 test.describe("Opening a tool in the transcript", () => {
   test.use({ hasTouch: true })
+  test("shows the test file in a narrow shell row and keeps the exact invocation on tap", async ({ page }) => {
+    await page.setViewportSize(VIEWPORTS.phone)
+    await page.goto("/iframe.html?id=chat-agenttimeline--full-transcript&viewMode=story")
+    const row = page.getByRole("button", { name: /^Shell.*batch-writer\.jitter/ }).first()
+    const command = "pnpm vitest run src/batch-writer.jitter.test.ts"
+    const label = row.getByText(command, { exact: true })
+    await expect(label).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    expect(await label.evaluate(el => {
+      const lines = Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight))
+      return lines === 2 && el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1
+    })).toBe(true)
+    await row.tap()
+    const detail = page.getByTestId("command-preview").filter({ hasText: "exit 1" }).first()
+    await expect(detail.locator("code").first()).toHaveText('/bin/bash -lc "' + command + '"')
+    await expect(detail).toContainText("Cannot find module")
+  })
+
   for (const input of ["click", "tap", "Enter"]) {
     test(`keeps the reader on the opening row with ${input}`, async ({ page }) => {
       await page.setViewportSize(input === "tap" ? VIEWPORTS.phone : { width: 1280, height: 530 })

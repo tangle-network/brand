@@ -98,6 +98,7 @@ export const InlineToolItem = memo(
         title={status === "running" ? <TextShimmer>{title}</TextShimmer> : title}
         description={description}
         descriptionMono
+        wrapCommand={category === "command" && title === meta.title && description === meta.description}
         status={status}
         durationMs={durationMs}
         groupPosition={groupPosition}
