@@ -34,7 +34,7 @@ export interface RunRowShellProps {
   description?: string;
   /** Render the description in mono (tools) vs prose (reasoning). */
   descriptionMono?: boolean;
-  /** At narrow widths give a shell command two lines in place of the repeated tool name. */
+  /** When the row itself is at most 30rem wide (a phone or a narrow panel), give a shell command two lines in place of the repeated tool name. */
   wrapCommand?: boolean;
   status?: RunRowStatus;
   /** Static duration, revealed on hover once the row is no longer running. */
@@ -171,7 +171,7 @@ export function RunRowShell({
                 className={cn(
                   "min-w-0 whitespace-normal [overflow-wrap:anywhere] text-sm font-normal text-muted-foreground transition-colors group-hover:text-foreground",
                   expandable && !open && "line-clamp-2",
-                  command && "@max-[22rem]/run-row:sr-only",
+                  command && "@max-[30rem]/run-row:sr-only",
                   open && "text-foreground",
                 )}
               >
@@ -182,7 +182,7 @@ export function RunRowShell({
                   className={cn(
                     "min-w-0 flex-1 truncate text-sm text-muted-foreground transition-colors group-hover:text-foreground",
                     descriptionMono && "font-mono",
-                    command && "@max-[22rem]/run-row:line-clamp-2 @max-[22rem]/run-row:whitespace-normal @max-[22rem]/run-row:break-all @max-[22rem]/run-row:text-clip",
+                    command && "@max-[30rem]/run-row:line-clamp-2 @max-[30rem]/run-row:whitespace-normal @max-[30rem]/run-row:break-all @max-[30rem]/run-row:text-clip",
                   )}
                 >
                   {description}
