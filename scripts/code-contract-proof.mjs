@@ -52,7 +52,13 @@ try{
   for(const phase of renderer==="react"?["before","after"]:["after"]){
    await page.goto(`${url}?surface=code&phase=${phase}&renderer=${renderer}&theme=${theme}`,{waitUntil:"networkidle"});await page.getByRole("heading",{name:"API presentation fixture"}).waitFor();
    await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:`${out}/${phase}-${renderer}-${width}-${theme}-${reducedMotion}.png`,fullPage:true});if(phase==="before")continue;
+   const copy = page.getByRole("button", {name:"Copy to clipboard", exact:true}).first();
+   const firstPosition = await copy.boundingBox();
    const tabs=page.getByRole("tab");await tabs.first().focus();await page.keyboard.press("ArrowRight");if(await tabs.nth(1).getAttribute("aria-selected")!=="true")throw Error("Tab selection failed");
+   const secondPosition = await copy.boundingBox();
+   if (renderer === "react" && (!firstPosition || !secondPosition ||
+       Math.abs(firstPosition.x - secondPosition.x) > 1 || Math.abs(firstPosition.y - secondPosition.y) > 1))
+    throw Error("Switching language moved the copy button");
    const expected=await page.evaluate(()=>window.fixtureExamples[1].code);
    await page.getByRole("button",{name:"Copy to clipboard"}).first().click();
    if(await page.evaluate(()=>navigator.clipboard.readText())!==expected)throw Error("Copy changed bytes");

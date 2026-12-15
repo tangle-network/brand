@@ -92,6 +92,9 @@ export const CodeBlock = memo(
     // A plain-text fence names no language worth showing; it keeps its copy control.
     const languageName = grammar ? LANGUAGE_NAMES[grammar] : PLAIN_TEXT.has(language?.toLowerCase() ?? "") ? undefined : language;
     const headerLabel = label ?? (filename ? undefined : languageName);
+    // The selected tab names the example. Repeating its language between
+    // metadata and Copy moves the action each time the language changes.
+    const tabNamesExample = metadata && (examples?.length ?? 0) > 1 && label == null;
     const hasHeader = Boolean(filename || headerLabel || metadata || examples?.length);
     const mode = light === undefined ? {} : { "data-theme": light ? "light" : "dark" };
     const isHighlighted = highlighted?.grammar === grammar && highlighted?.code === code;
@@ -136,7 +139,7 @@ export const CodeBlock = memo(
                 <span className="min-w-0 truncate font-mono font-medium text-foreground" title={filename}>{filename}</span>
                 {languageName && <span className="shrink-0 text-muted-foreground">{languageName}</span>}
               </span>
-            ) : (
+            ) : !tabNamesExample && (
               <span className="font-medium text-muted-foreground">{headerLabel}</span>
             )}
             {children}
