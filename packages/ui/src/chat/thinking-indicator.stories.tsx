@@ -23,6 +23,9 @@ const meta: Meta<typeof ThinkingIndicator> = {
 export default meta
 type Story = StoryObj<typeof ThinkingIndicator>
 
+/** A progress sample has a timestamp, but no known start time. */
+export const Sampled: Story = { args: { showElapsed: false } }
+
 /**
  * Animated state — the component starts at elapsed=0 and ticks up.
  * In Storybook you'll see the bouncing dots and text update live.
