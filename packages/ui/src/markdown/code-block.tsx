@@ -113,12 +113,9 @@ export const CodeBlock = memo(
       const pre = pane.current;
       const row = revealed && pre?.querySelector<HTMLElement>('[aria-current="location"]');
       if (!pre || !row) return;
-      const box = pre.getBoundingClientRect(), target = row.getBoundingClientRect();
-      // An opening dialog can scale all painted coordinates. Scroll offsets
-      // use layout pixels, so even a 2% difference can miss a distant line.
-      const scaleY = pre.offsetHeight && box.height ? box.height / pre.offsetHeight : 1;
-      const center = (target.top - box.top + target.height / 2) / scaleY;
-      pre.scrollTop += center - pre.clientTop - pre.clientHeight / 2;
+      // The positioned pane is the row's offset parent. Stay in its layout
+      // coordinates so neither dialog scale nor rounding accumulates by line.
+      pre.scrollTop = row.offsetTop + (row.offsetHeight - pre.clientHeight) / 2;
       pre.scrollLeft = 0;
     }, [revealed, selectedIndex]);
 
@@ -163,7 +160,7 @@ export const CodeBlock = memo(
           role="region"
           aria-label={regionName ? `${regionName} code` : "Code"}
           className={focusRingInset}
-          style={codePreStyle}
+          style={revealed ? { ...codePreStyle, position: "relative" } : codePreStyle}
         >
           <code style={codeTextStyle}>
             {lines ? lines.map((line, index) => (
