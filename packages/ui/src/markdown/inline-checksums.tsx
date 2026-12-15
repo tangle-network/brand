@@ -50,14 +50,16 @@ export function ChecksumView({ source, options, children }: {
 
 // Clip the prefix visually. Neither the original text nor the selection
 // contains an ellipsis, and expanding does not replace either text node.
+// Gate clipping and controls on the same selector. Without :has() the
+// reader still gets the complete original value, wrapped at either edge.
 export function InlineChecksums({ text }: { text: string }) {
   const view = useContext(Display);
   if (!view || text.length < 64 || text.includes("://")) return text;
   return text.split(tokens).map((part, i) => {
     if (i % 2 === 0 || !view.compact.has(part)) return part;
     return (
-      <span key={i} data-checksum="" className={view.full ? "[overflow-wrap:anywhere]" : "inline-flex max-w-full align-baseline"}>
-        <span className={view.full ? undefined : "w-[9.1ch] min-w-0 truncate"}>{part.slice(0, -6)}</span>
+      <span key={i} data-checksum="" className={view.full ? undefined : "group-has-[[data-checksum]]/checksums:inline-flex max-w-full align-baseline"}>
+        <span className={view.full ? undefined : "w-[9.1ch] min-w-0 group-has-[[data-checksum]]/checksums:truncate"}>{part.slice(0, -6)}</span>
         <span className={view.full ? undefined : "shrink-0"}>{part.slice(-6)}</span>
       </span>
     );

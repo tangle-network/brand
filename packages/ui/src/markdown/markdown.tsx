@@ -135,10 +135,14 @@ function MarkdownCode({ node, className: codeClass, children: codeChildren, ...r
   const code = String(codeChildren).replace(/\n$/, "");
   if (!fenced) {
     const { "data-meta": _meta, ...attributes } = rest as typeof rest & { "data-meta"?: unknown };
+    // Browsers can paint the closing padding and border of a wrapped
+    // inline box past the line end. Give code a small tinted edge without
+    // adding those pixels to the width of the scrollable paragraph.
     return (
       <code
         className={cn(
-          "px-1.5 py-0.5 rounded border border-border bg-muted text-foreground text-[0.85em] font-mono",
+          "px-0! py-0.5 rounded bg-muted text-foreground text-[0.85em] font-mono [overflow-wrap:anywhere] box-decoration-clone",
+          "shadow-[0.1em_0_hsl(var(--muted)),-0.1em_0_hsl(var(--muted))]",
           codeClass,
         )}
         {...attributes}
