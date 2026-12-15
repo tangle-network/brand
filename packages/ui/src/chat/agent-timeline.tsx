@@ -31,6 +31,9 @@ export interface AgentTimelineMessageItem {
   content: string;
   toolCalls?: ReactNode;
   isStreaming?: boolean;
+  /** Complete SHA-256 hex values from this message's supporting records.
+   * Supply [] before they arrive to preserve selections in the message. */
+  compactChecksums?: readonly string[];
   /** A user bubble longer than this many lines shows them with a fade and a
    *  "Show more" inside the bubble; omit to show the whole message. */
   collapsedLines?: number;
@@ -216,6 +219,8 @@ function AssistantMessage({ item, author }: { item: AgentTimelineMessageItem; au
       {author && <MessageAuthor author={author} className="mb-1.5" />}
       {item.content && (
         <Markdown
+          compactChecksums={item.compactChecksums
+            ? { values: item.isStreaming ? [] : item.compactChecksums, copyLabel: "Copy original reply" } : undefined}
           className={cn(
             "tangle-prose",
             TRANSCRIPT_TEXT,

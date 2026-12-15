@@ -29,6 +29,30 @@ type Story = StoryObj<typeof AgentTimeline>
 const NOW = Date.now()
 const t = (offsetSeconds: number) => new Date(NOW - offsetSeconds * 1000)
 
+const checksums = [
+  'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+  '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824',
+  'b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9',
+]
+
+export const RecordedChecksums: Story = {
+  args: {
+    items: [
+      { id: 'request', kind: 'message', role: 'user', content: 'Do all three examples match the manifest?' },
+      {
+        id: 'reply', kind: 'message', role: 'assistant', compactChecksums: checksums,
+        content: [
+          '**All three match.** I hashed the text without a trailing newline.',
+          '',
+          '- `abc` → `sha256:' + checksums[0] + '`',
+          '- `hello` → `sha256:' + checksums[1] + '`',
+          '- `hello world` → `sha256:' + checksums[2] + '`',
+        ].join('\n'),
+      },
+    ],
+  },
+}
+
 // ---------------------------------------------------------------------------
 // Full coding session — agent answers a TypeScript question with tool use
 // ---------------------------------------------------------------------------

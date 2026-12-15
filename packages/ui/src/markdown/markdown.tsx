@@ -17,6 +17,7 @@ import rehypeSlug from "rehype-slug";
 import GithubSlugger from "github-slugger";
 import { FileImage, FileText, Folder, ImageOff, Package, type LucideIcon } from "lucide-react";
 import { CodeBlock, CopyButton } from "./code-block";
+import { ChecksumView, InlineChecksums, type ChecksumOptions } from "./inline-checksums";
 import { permalinkHeadings, rehypePermalinkIds } from "./heading-permalinks";
 import { fenceInfo, remarkCodeMeta } from "./code-meta";
 import {
@@ -130,18 +131,24 @@ function MarkdownPre({ children }: ComponentProps<"pre"> & ExtraProps) {
 
 function MarkdownCode({ node, className: codeClass, children: codeChildren, ...rest }: ComponentProps<"code"> & ExtraProps) {
   const fenced = useContext(PreContext);
+  const linked = useContext(MarkdownLinkContext);
   const code = String(codeChildren).replace(/\n$/, "");
   if (!fenced) {
     const { "data-meta": _meta, ...attributes } = rest as typeof rest & { "data-meta"?: unknown };
+    // Browsers can paint the closing padding and border of a wrapped
+    // inline box past the line end. Give code a small tinted edge without
+    // adding those pixels to the width of the scrollable paragraph.
     return (
       <code
         className={cn(
-          "px-1.5 py-0.5 rounded border border-border bg-muted text-foreground text-[0.85em] font-mono",
+          "px-0! py-0.5 rounded bg-muted text-foreground text-[0.85em] font-mono [overflow-wrap:anywhere] box-decoration-clone",
+          "shadow-[0.1em_0_hsl(var(--muted)),-0.1em_0_hsl(var(--muted))]",
           codeClass,
         )}
         {...attributes}
       >
-        {codeChildren}
+        {!linked && typeof codeChildren === "string" && codeChildren.length >= 64
+          ? <InlineChecksums text={codeChildren} /> : codeChildren}
       </code>
     );
   }
@@ -290,6 +297,8 @@ function MarkdownImage({ node: _node, src, alt, className, ...props }: Component
 
 export interface MarkdownProps {
   children: string;
+  /** Shorten only recognized checksums in inline code in finished text. */
+  compactChecksums?: ChecksumOptions;
   /** Set while an answer is arriving. Completed content uses normal CommonMark. */
   streaming?: boolean;
   className?: string;
@@ -331,7 +340,7 @@ function streamingSource(source: string) {
  * a CSV copy, images that open full size or show a labelled placeholder, and
  * optional chips for links to known objects.
  */
-export const Markdown = memo(({ children, className, urlTransform, linkChip, headingPermalinks, streaming }: MarkdownProps) => {
+export const Markdown = memo(({ children, className, urlTransform, linkChip, headingPermalinks, streaming, compactChecksums }: MarkdownProps) => {
   const proseClass = cn(
     "tangle-prose max-w-none text-sm [&_blockquote_p]:before:content-none [&_blockquote_p]:after:content-none",
     className,
@@ -339,7 +348,7 @@ export const Markdown = memo(({ children, className, urlTransform, linkChip, hea
   if (literalParagraph.test(children) && !/www\./i.test(children)) {
     return <div className={proseClass}><p>{children.trimEnd()}</p></div>;
   }
-  return (
+  const body = (
     <div className={proseClass}>
       <LinkChipContext.Provider value={linkChip}>
         <ReactMarkdown
@@ -369,6 +378,9 @@ export const Markdown = memo(({ children, className, urlTransform, linkChip, hea
       </LinkChipContext.Provider>
     </div>
   );
+  return compactChecksums
+    ? <ChecksumView source={children} options={compactChecksums} streaming={streaming}>{body}</ChecksumView>
+    : body;
 });
 Markdown.displayName = "Markdown";
 

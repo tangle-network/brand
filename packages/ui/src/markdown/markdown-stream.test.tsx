@@ -1,8 +1,42 @@
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { Markdown } from "./markdown";
 
 afterEach(cleanup);
+
+it("keeps selected text when a reply finishes, its checksums arrive and the reader expands it", () => {
+  const known = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+  const options = { values: [known] };
+  const source = [
+    "Saved `pageDigest: sha256:" + known + "`. Rank 1.",
+    "[`" + known + "`](https://example.org) and `" + "5".repeat(64) + "`.",
+    "```text\n" + known + "\n```",
+  ].join("\n\n");
+  const chat = render(<Markdown compactChecksums={options} streaming>{source}</Markdown>);
+  expect(chat.container.querySelector("[data-checksum]")).toBeNull();
+  const code = chat.container.querySelector("p code")!;
+  const selection = window.getSelection()!;
+  selection.selectAllChildren(code);
+  const original = "pageDigest: sha256:" + known;
+  expect(selection.toString()).toBe(original);
+  chat.rerender(<Markdown compactChecksums={{ values: [] }}>{source}</Markdown>);
+  expect(selection.toString()).toBe(original);
+  expect(chat.container.querySelector("[data-checksum]")).toBeNull();
+  chat.rerender(<Markdown compactChecksums={options}>{source}</Markdown>);
+  expect(chat.container.querySelector("p code")).toBe(code);
+  expect(selection.toString()).toBe(original);
+  const tokens = chat.container.querySelectorAll("[data-checksum]");
+  expect(tokens).toHaveLength(1);
+  expect(chat.container.querySelector("p")!.textContent).toBe("Saved pageDigest: sha256:" + known + ". Rank 1.");
+  const toggle = chat.getByRole("button", { name: "Full checksums" });
+  expect(toggle.getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-pressed")).toBe("false");
+  expect(selection.toString()).toBe(original);
+  const collision = known.slice(0, 8) + "0".repeat(50) + known.slice(-6);
+  chat.rerender(<Markdown compactChecksums={options}>{source + "\n\n`" + collision + "`"}</Markdown>);
+  expect(chat.container.querySelector("[data-checksum]")).toBeNull();
+});
 
 it("keeps completed code selectable across chunks and matches a fresh render after edits", async () => {
   const fenced = (code: string, language = "ts") => ["```" + language, code, "```"].join("\n");
