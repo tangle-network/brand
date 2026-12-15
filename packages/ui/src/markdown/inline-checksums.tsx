@@ -3,8 +3,9 @@ import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, 
 import { Button } from "../primitives/button";
 import { CopyButton } from "./code-block";
 
-/** Full SHA-256 hex strings identified by the caller, without a scheme. */
 export interface ChecksumOptions {
+  /** Full SHA-256 hex strings identified by the caller, without a scheme.
+   * Pass [] while evidence is loading to keep the same text nodes. */
   values: readonly string[];
   /** Omit if the surrounding view already offers an exact source copy. */
   copyLabel?: string;
@@ -12,8 +13,10 @@ export interface ChecksumOptions {
 
 const Display = createContext<{ compact: ReadonlySet<string>; full: boolean } | null>(null);
 const tokens = /\b([a-f\d]{64})\b/gi;
+const pending: readonly string[] = [];
 
 function unambiguous(source: string, values: readonly string[]) {
+  if (!values.length) return new Set<string>();
   const known = new Set(values);
   const unique = new Map<string, string | null>();
   for (const [value] of source.matchAll(tokens)) {
@@ -26,8 +29,8 @@ function unambiguous(source: string, values: readonly string[]) {
   return result;
 }
 
-export function ChecksumView({ source, options, children }: {
-  source: string; options: ChecksumOptions; children: ReactNode;
+export function ChecksumView({ source, options, streaming, children }: {
+  source: string; options: ChecksumOptions; streaming?: boolean; children: ReactNode;
 }) {
   const [full, showFull] = useState(false);
   const activated = useRef<HTMLButtonElement | null>(null);
@@ -37,13 +40,15 @@ export function ChecksumView({ source, options, children }: {
     activated.current?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "instant" });
     activated.current = null;
   }, [full]);
-  const compact = useMemo(() => unambiguous(source, options.values), [source, options.values]);
-  if (!compact.size) return children;
+  // Keep a selection made while the last words were arriving. The reply
+  // and its text nodes stay mounted as evidence for a checksum arrives.
+  const values = streaming ? pending : options.values;
+  const compact = useMemo(() => unambiguous(source, values), [source, values]);
   const Icon = full ? ChevronsRightLeft : ChevronsLeftRight;
   return (
     <div className="group/checksums min-w-0">
       <Display.Provider value={{ compact, full }}>{children}</Display.Provider>
-      <div className="mt-2 hidden flex-wrap items-center gap-1 group-has-[[data-checksum]]/checksums:flex">
+      {compact.size > 0 && <div className="mt-2 hidden flex-wrap items-center gap-1 group-has-[[data-checksum]]/checksums:flex">
         <Button type="button" size="sm" variant="ghost" className="scroll-my-2" aria-pressed={full}
           onClick={(event) => {
             activated.current = event.currentTarget;
@@ -54,7 +59,7 @@ export function ChecksumView({ source, options, children }: {
         {options.copyLabel && (
           <CopyButton text={source} aria-label={options.copyLabel} title={options.copyLabel} />
         )}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -69,10 +74,12 @@ export function InlineChecksums({ text }: { text: string }) {
   const view = useContext(Display);
   if (!view || text.length < 64 || text.includes("://")) return text;
   return text.split(tokens).map((part, i) => {
-    if (i % 2 === 0 || !view.compact.has(part)) return part;
+    if (i % 2 === 0) return part;
+    const known = view.compact.has(part);
+    const shorten = known && !view.full;
     return (
-      <span key={i} data-checksum="" className={view.full ? undefined : "max-w-full group-has-[[data-checksum]]/checksums:inline-block group-has-[[data-checksum]]/checksums:whitespace-nowrap"}>
-        <span className={view.full ? undefined : "w-[9.1ch] max-w-[calc(100%-6ch)] group-has-[[data-checksum]]/checksums:inline-block group-has-[[data-checksum]]/checksums:align-bottom group-has-[[data-checksum]]/checksums:truncate"}>{part.slice(0, -6)}</span>
+      <span key={i} data-checksum={known ? "" : undefined} className={shorten ? "max-w-full group-has-[[data-checksum]]/checksums:inline-block group-has-[[data-checksum]]/checksums:whitespace-nowrap" : undefined}>
+        <span className={shorten ? "w-[9.1ch] max-w-[calc(100%-6ch)] group-has-[[data-checksum]]/checksums:inline-block group-has-[[data-checksum]]/checksums:align-bottom group-has-[[data-checksum]]/checksums:truncate" : undefined}>{part.slice(0, -6)}</span>
         <span>{part.slice(-6)}</span>
       </span>
     );

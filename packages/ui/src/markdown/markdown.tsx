@@ -378,8 +378,8 @@ export const Markdown = memo(({ children, className, urlTransform, linkChip, hea
       </LinkChipContext.Provider>
     </div>
   );
-  return !streaming && compactChecksums?.values.length
-    ? <ChecksumView source={children} options={compactChecksums}>{body}</ChecksumView>
+  return compactChecksums
+    ? <ChecksumView source={children} options={compactChecksums} streaming={streaming}>{body}</ChecksumView>
     : body;
 });
 Markdown.displayName = "Markdown";
