@@ -33,6 +33,7 @@ export function ChecksumView({ source, options, streaming, children }: {
   source: string; options: ChecksumOptions; streaming?: boolean; children: ReactNode;
 }) {
   const [full, showFull] = useState(false);
+  const reply = useRef<HTMLDivElement>(null);
   const activated = useRef<HTMLButtonElement | null>(null);
   useLayoutEffect(() => {
     // Expanding a long reply can move its controls below the reader.
@@ -44,9 +45,19 @@ export function ChecksumView({ source, options, streaming, children }: {
   // and its text nodes stay mounted as evidence for a checksum arrives.
   const values = streaming ? pending : options.values;
   const compact = useMemo(() => unambiguous(source, values), [source, values]);
+  useLayoutEffect(() => {
+    // Reflow can put a previously wrapped space into a native selection
+    // in WebKit. Leave the selected reply expanded when evidence arrives.
+    const root = reply.current;
+    if (!root || !compact.size) return;
+    const selection = root.ownerDocument.getSelection();
+    if (selection?.rangeCount && !selection.isCollapsed && selection.getRangeAt(0).intersectsNode(root)) {
+      showFull(true);
+    }
+  }, [compact.size]);
   const Icon = full ? ChevronsRightLeft : ChevronsLeftRight;
   return (
-    <div className="group/checksums min-w-0">
+    <div ref={reply} className="group/checksums min-w-0">
       <Display.Provider value={{ compact, full }}>{children}</Display.Provider>
       {compact.size > 0 && <div className="mt-2 hidden flex-wrap items-center gap-1 group-has-[[data-checksum]]/checksums:flex">
         <Button type="button" size="sm" variant="ghost" className="scroll-my-2" aria-pressed={full}

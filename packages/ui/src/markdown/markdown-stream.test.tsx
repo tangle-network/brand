@@ -29,8 +29,9 @@ it("keeps selected text when a reply finishes, its checksums arrive and the read
   expect(tokens).toHaveLength(1);
   expect(chat.container.querySelector("p")!.textContent).toBe("Saved pageDigest: sha256:" + known + ". Rank 1.");
   const toggle = chat.getByRole("button", { name: "Full checksums" });
-  fireEvent.click(toggle);
   expect(toggle.getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-pressed")).toBe("false");
   expect(selection.toString()).toBe(original);
   const collision = known.slice(0, 8) + "0".repeat(50) + known.slice(-6);
   chat.rerender(<Markdown compactChecksums={options}>{source + "\n\n`" + collision + "`"}</Markdown>);
