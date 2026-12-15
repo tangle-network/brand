@@ -4,6 +4,45 @@ import { mkdir,writeFile } from "node:fs/promises";
 import { resolve,basename } from "node:path";
 import { execFileSync } from "node:child_process";
 const out=resolve(process.env.DESIGN_EVIDENCE??"/tmp/brand-code-evidence");await mkdir(out,{recursive:true});
+// React reuses a single CopyButton when switching examples. An old success,
+// failure or delayed settlement must not identify the new example as copied.
+async function changeExample(page, index, pending = false) {
+ const tabs = page.getByRole("tab");
+ await tabs.nth(1 - index).focus();
+ await page.keyboard.press(index ? "ArrowRight" : "ArrowLeft");
+ const selected = tabs.nth(index);
+ if (!await selected.evaluate(tab => tab === document.activeElement && tab.getAttribute("aria-selected") === "true"))
+  throw Error("Keyboard focus left the selected example");
+ const button = page.locator("button[data-copy-loading]").first();
+ const expected = pending ? "Copying previous text" : "Copy to clipboard";
+ if (await button.getAttribute("aria-label") !== expected || (await button.getAttribute("aria-busy") === "true") !== pending)
+  throw Error("Clipboard feedback carried over between examples");
+ const status = await page.getByRole("status").first().textContent();
+ if (!pending && status) throw Error("Previous copy still announced on a different example");
+ return button;
+}
+
+async function switchDuringCopy(page) {
+ const button = page.locator("button[data-copy-loading]").first();
+ await button.click();
+ await changeExample(page, 0, true);
+ await button.focus();
+ await page.keyboard.press("Enter");
+ const count = await page.evaluate(() => window.fixtureWrites.length);
+ if (count !== 2) throw Error("Switching examples unlocked a pending clipboard write");
+ await changeExample(page, 1, true);
+ await page.evaluate(() => window.fixtureCopySettle());
+ await page.waitForFunction(() => document.querySelector("button[data-copy-loading]").getAttribute("aria-busy") !== "true");
+ if (await button.getAttribute("aria-label") !== "Copy to clipboard" || await page.getByRole("status").first().textContent())
+  throw Error("A late clipboard write confirmed a new visit to the same text");
+ await changeExample(page, 0);
+ await button.click();
+ if (!await page.evaluate(() => window.fixtureWrites.length === 3 && window.fixtureWrites[2] === window.fixtureExamples[0].code))
+  throw Error("Clipboard received the wrong example");
+ await page.evaluate(() => window.fixtureCopySettle());
+ await page.getByRole("button", {name:"Copied",exact:true}).first().waitFor();
+ await changeExample(page, 1);
+}
 const {server,url}=await designServer();const browser=await chromium.launch({headless:true});const cases=[];
 try{
  for(const width of [390,1440])for(const theme of ["light","dark"])for(const renderer of ["react","hono"])for(const reducedMotion of ["no-preference","reduce"]){
@@ -13,11 +52,18 @@ try{
   for(const phase of renderer==="react"?["before","after"]:["after"]){
    await page.goto(`${url}?surface=code&phase=${phase}&renderer=${renderer}&theme=${theme}`,{waitUntil:"networkidle"});await page.getByRole("heading",{name:"API presentation fixture"}).waitFor();
    await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:`${out}/${phase}-${renderer}-${width}-${theme}-${reducedMotion}.png`,fullPage:true});if(phase==="before")continue;
+   const copy = page.getByRole("button", {name:"Copy to clipboard", exact:true}).first();
+   const firstPosition = await copy.boundingBox();
    const tabs=page.getByRole("tab");await tabs.first().focus();await page.keyboard.press("ArrowRight");if(await tabs.nth(1).getAttribute("aria-selected")!=="true")throw Error("Tab selection failed");
+   const secondPosition = await copy.boundingBox();
+   if (renderer === "react" && (!firstPosition || !secondPosition ||
+       Math.abs(firstPosition.x - secondPosition.x) > 1 || Math.abs(firstPosition.y - secondPosition.y) > 1))
+    throw Error("Switching language moved the copy button");
    const expected=await page.evaluate(()=>window.fixtureExamples[1].code);
    await page.getByRole("button",{name:"Copy to clipboard"}).first().click();
    if(await page.evaluate(()=>navigator.clipboard.readText())!==expected)throw Error("Copy changed bytes");
    await page.getByRole("status").filter({hasText:"Copied to clipboard"}).first().waitFor();
+   if (renderer === "react") { await changeExample(page, 0); await changeExample(page, 1); }
    for(const [label,key] of [["SSE response","sse"],["Binary response","binary"],["Error response","error"],["Long JSON line","long"]]){
     const block=page.locator(`[data-copy-example="${key}"]`);
     await block.getByRole("button",{name:"Copy to clipboard",exact:true}).click();
@@ -28,6 +74,7 @@ try{
    await page.getByRole("button",{name:/^(Copy to clipboard|Copied)$/}).first().click();await page.getByRole("status").filter({hasText:"Copy failed"}).first().waitFor();
    const failedButton=page.getByRole("button",{name:"Copy to clipboard",exact:true}).first();
    if(!await failedButton.evaluate(e=>e===document.activeElement))throw Error("Copy failure moved focus");
+   if (renderer === "react") { await changeExample(page, 0); await changeExample(page, 1); }
    await page.evaluate(()=>{
     window.fixtureWrites=[];
     Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:text=>new Promise(resolve=>{window.fixtureWrites.push(text);window.fixtureCopySettle=resolve;})}});
@@ -68,6 +115,7 @@ try{
    if(!longVisible)throw Error("Long write status hidden or missing elapsed/cancellation explanation");
    await page.screenshot({path:`${out}/pending-${renderer}-${width}-${theme}-${reducedMotion}.png`,fullPage:true});
    await page.evaluate(()=>{window.fixtureCopySettle();window.fixtureCopyObserver.disconnect();});await page.getByRole("status").filter({hasText:"Copied to clipboard"}).first().waitFor();
+   if (renderer === "react") await switchDuringCopy(page);
    await tabs.nth(1).focus();await page.keyboard.press("End");if(await tabs.last().getAttribute("aria-selected")!=="true")throw Error("End navigation failed");await page.keyboard.press("Home");
    const long=page.getByRole("region",{name:"Long JSON line code"});await long.focus();await page.keyboard.press("End");
    const contained=await long.evaluate(e=>e.scrollWidth>e.clientWidth&&e.clientWidth<=innerWidth);

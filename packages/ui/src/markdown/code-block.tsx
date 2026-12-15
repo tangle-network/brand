@@ -2,6 +2,7 @@ import {
   memo,
   useId,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ButtonHTMLAttributes,
@@ -91,6 +92,9 @@ export const CodeBlock = memo(
     // A plain-text fence names no language worth showing; it keeps its copy control.
     const languageName = grammar ? LANGUAGE_NAMES[grammar] : PLAIN_TEXT.has(language?.toLowerCase() ?? "") ? undefined : language;
     const headerLabel = label ?? (filename ? undefined : languageName);
+    // The selected tab names the example. Repeating its language between
+    // metadata and Copy moves the action each time the language changes.
+    const tabNamesExample = metadata && (examples?.length ?? 0) > 1 && label == null;
     const hasHeader = Boolean(filename || headerLabel || metadata || examples?.length);
     const mode = light === undefined ? {} : { "data-theme": light ? "light" : "dark" };
     const isHighlighted = highlighted?.grammar === grammar && highlighted?.code === code;
@@ -135,7 +139,7 @@ export const CodeBlock = memo(
                 <span className="min-w-0 truncate font-mono font-medium text-foreground" title={filename}>{filename}</span>
                 {languageName && <span className="shrink-0 text-muted-foreground">{languageName}</span>}
               </span>
-            ) : (
+            ) : !tabNamesExample && (
               <span className="font-medium text-muted-foreground">{headerLabel}</span>
             )}
             {children}
@@ -182,15 +186,34 @@ export interface CopyButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   copiedLabel?:string;
   failedLabel?:string;
 }
+const idleCopy: CopyFeedback = { copied: false, status: "", pending: false };
+
 /** Copy-to-clipboard button for use inside CodeBlock or other exact-text actions. */
 export const CopyButton = memo(({ text, label: actionLabel, copiedLabel="Copied", failedLabel="Copy failed", className, onClick, ...props }: CopyButtonProps) => {
-  const [{copied,status,pending,loading,longRunning},setFeedback] = useState<CopyFeedback>({copied:false,status:"",pending:false});
+  // Keep the same button and single-write lock when a tab or streamed value
+  // changes. Returning to an earlier value must not revive its checkmark.
+  const revision = useMemo(() => Symbol(), [text]);
+  const [requested, setRequested] = useState<symbol>();
+  const [result, setFeedback] = useState(idleCopy);
+  const previous = result.pending && requested !== revision;
+  const state = requested === revision || previous ? result : idleCopy;
+  const {copied, pending, loading, longRunning} = state;
+  const status = previous
+    ? longRunning ? "Previous text · " + state.status : "Copying previous text"
+    : state.status;
   const button=useRef<HTMLButtonElement>(null);
   const feedback=useRef<ReturnType<typeof createCopyFeedback>|null>(null);
   useEffect(()=>{const controller=createCopyFeedback(setFeedback,undefined,button.current??undefined);feedback.current=controller;return()=>controller.dispose();},[]);
-  const handleCopy=(event:MouseEvent<HTMLButtonElement>)=>{if(pending||props["aria-disabled"]===true||props["aria-disabled"]==="true")return;onClick?.(event);if(!event.defaultPrevented)void feedback.current?.copy(text);};
+  const handleCopy = (event: MouseEvent<HTMLButtonElement>) => {
+    if (pending || props["aria-disabled"] === true || props["aria-disabled"] === "true") return;
+    onClick?.(event);
+    if (event.defaultPrevented || !feedback.current) return;
+    setRequested(revision);
+    void feedback.current.copy(text);
+  };
 
-  const label = copied ? copiedLabel : actionLabel && status === "Copy failed" ? failedLabel : actionLabel ?? "Copy to clipboard";
+  const label = previous ? "Copying previous text" : copied ? copiedLabel :
+    actionLabel && status === "Copy failed" ? failedLabel : actionLabel ?? "Copy to clipboard";
   return (
     <>
       <button
@@ -206,7 +229,7 @@ export const CopyButton = memo(({ text, label: actionLabel, copiedLabel="Copied"
           focusRing,
           className,
         )}
-        aria-label={pending?"Copying to clipboard":copied?copiedLabel:props["aria-label"]??label}
+        aria-label={previous ? label : pending ? "Copying to clipboard" : copied ? copiedLabel : props["aria-label"] ?? label}
         aria-busy={pending||props["aria-busy"]}
         aria-disabled={pending||props["aria-disabled"]}
         title={copied || pending || status ? label : props.title ?? label}
