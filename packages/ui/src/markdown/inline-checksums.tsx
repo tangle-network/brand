@@ -1,5 +1,5 @@
 import { ChevronsLeftRight, ChevronsRightLeft } from "lucide-react";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "../primitives/button";
 import { CopyButton } from "./code-block";
 
@@ -30,6 +30,13 @@ export function ChecksumView({ source, options, children }: {
   source: string; options: ChecksumOptions; children: ReactNode;
 }) {
   const [full, showFull] = useState(false);
+  const activated = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    // Expanding a long reply can move its controls below the reader.
+    // Only follow an explicit toggle, never new output or the initial render.
+    activated.current?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "instant" });
+    activated.current = null;
+  }, [full]);
   const compact = useMemo(() => unambiguous(source, options.values), [source, options.values]);
   if (!compact.size) return children;
   const Icon = full ? ChevronsRightLeft : ChevronsLeftRight;
@@ -37,7 +44,11 @@ export function ChecksumView({ source, options, children }: {
     <div className="group/checksums min-w-0">
       <Display.Provider value={{ compact, full }}>{children}</Display.Provider>
       <div className="mt-2 hidden flex-wrap items-center gap-1 group-has-[[data-checksum]]/checksums:flex">
-        <Button type="button" size="sm" variant="ghost" aria-pressed={full} onClick={() => showFull(!full)}>
+        <Button type="button" size="sm" variant="ghost" className="scroll-my-2" aria-pressed={full}
+          onClick={(event) => {
+            activated.current = event.currentTarget;
+            showFull(!full);
+          }}>
           <Icon aria-hidden className="size-4" />Full checksums
         </Button>
         {options.copyLabel && (
