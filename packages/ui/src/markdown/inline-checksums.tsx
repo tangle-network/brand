@@ -1,0 +1,65 @@
+import { ChevronsLeftRight, ChevronsRightLeft } from "lucide-react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { Button } from "../primitives/button";
+import { CopyButton } from "./code-block";
+
+/** Full SHA-256 hex strings identified by the caller, without a scheme. */
+export interface ChecksumOptions {
+  values: readonly string[];
+  /** Omit if the surrounding view already offers an exact source copy. */
+  copyLabel?: string;
+}
+
+const Display = createContext<{ compact: ReadonlySet<string>; full: boolean } | null>(null);
+const tokens = /\b([a-f\d]{64})\b/gi;
+
+function unambiguous(source: string, values: readonly string[]) {
+  const known = new Set(values);
+  const unique = new Map<string, string | null>();
+  for (const [value] of source.matchAll(tokens)) {
+    const short = value.slice(0, 8) + value.slice(-6);
+    const prior = unique.get(short);
+    unique.set(short, prior === undefined || prior === value ? value : null);
+  }
+  const result = new Set<string>();
+  for (const value of unique.values()) if (value && known.has(value)) result.add(value);
+  return result;
+}
+
+export function ChecksumView({ source, options, children }: {
+  source: string; options: ChecksumOptions; children: ReactNode;
+}) {
+  const [full, showFull] = useState(false);
+  const compact = useMemo(() => unambiguous(source, options.values), [source, options.values]);
+  if (!compact.size) return children;
+  const Icon = full ? ChevronsRightLeft : ChevronsLeftRight;
+  return (
+    <div className="group/checksums min-w-0">
+      <Display.Provider value={{ compact, full }}>{children}</Display.Provider>
+      <div className="mt-2 hidden flex-wrap items-center gap-1 group-has-[[data-checksum]]/checksums:flex">
+        <Button type="button" size="sm" variant="ghost" aria-pressed={full} onClick={() => showFull(!full)}>
+          <Icon aria-hidden className="size-4" />Full checksums
+        </Button>
+        {options.copyLabel && (
+          <CopyButton text={source} aria-label={options.copyLabel} title={options.copyLabel} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Clip the prefix visually. Neither the original text nor the selection
+// contains an ellipsis, and expanding does not replace either text node.
+export function InlineChecksums({ text }: { text: string }) {
+  const view = useContext(Display);
+  if (!view || text.length < 64 || text.includes("://")) return text;
+  return text.split(tokens).map((part, i) => {
+    if (i % 2 === 0 || !view.compact.has(part)) return part;
+    return (
+      <span key={i} data-checksum="" className={view.full ? "[overflow-wrap:anywhere]" : "inline-flex max-w-full align-baseline"}>
+        <span className={view.full ? undefined : "w-[9.1ch] min-w-0 truncate"}>{part.slice(0, -6)}</span>
+        <span className={view.full ? undefined : "shrink-0"}>{part.slice(-6)}</span>
+      </span>
+    );
+  });
+}
