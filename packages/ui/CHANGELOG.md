@@ -1,3 +1,9 @@
+## 11.51.95
+
+### Patch Changes
+
+- efe763f: Clear a copy confirmation or error when the text changes. If a write is still pending, the button identifies the previous text and waits for that write to finish. Keep Copy in place when switching between API examples on a phone.
+
 ## 11.51.94
 
 ### Patch Changes
