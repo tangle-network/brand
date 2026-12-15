@@ -1,3 +1,9 @@
+## 11.51.94
+
+### Patch Changes
+
+- b8a2438: Center a highlighted line in long source files even when the pane height falls between whole pixels or the opening dialog is still animating.
+
 ## 11.51.93
 
 ### Patch Changes
