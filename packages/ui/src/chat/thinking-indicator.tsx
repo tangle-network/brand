@@ -3,9 +3,11 @@ import { cn } from "../lib/utils";
 
 export interface ThinkingIndicatorProps {
   className?: string;
+  /** Hide the mount clock for sampled activity and readers with a source timestamp. */
+  showElapsed?: boolean;
 }
 
-export function ThinkingIndicator({ className }: ThinkingIndicatorProps) {
+function Elapsed() {
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
@@ -13,6 +15,14 @@ export function ThinkingIndicator({ className }: ThinkingIndicatorProps) {
     return () => window.clearInterval(interval);
   }, []);
 
+  return elapsed > 3 ? (
+    <span className="text-[length:var(--font-size-xs)] tabular-nums text-muted-foreground">
+      {elapsed}s
+    </span>
+  ) : null;
+}
+
+export function ThinkingIndicator({ className, showElapsed = true }: ThinkingIndicatorProps) {
   return (
     <div
       role="status"
@@ -22,11 +32,7 @@ export function ThinkingIndicator({ className }: ThinkingIndicatorProps) {
       <div className="flex gap-1">
         {[0, 200, 400].map((delay) => <span key={delay} className="h-[var(--indicator-dot-size)] w-[var(--indicator-dot-size)] animate-[tangle-breathe_var(--motion-ambient)_infinite] rounded-full bg-[var(--brand-glow)] motion-reduce:animate-none" style={{ animationDelay: `${delay}ms` }} />)}
       </div>
-      {elapsed > 3 && (
-        <span className="text-[length:var(--font-size-xs)] tabular-nums text-muted-foreground">
-          {elapsed}s
-        </span>
-      )}
+      {showElapsed && <Elapsed />}
     </div>
   );
 }

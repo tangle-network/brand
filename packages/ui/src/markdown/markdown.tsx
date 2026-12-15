@@ -153,6 +153,51 @@ function MarkdownCode({ node, className: codeClass, children: codeChildren, ...r
   );
 }
 
+// KaTeX's MathML output puts display="block" on the native math element.
+// Its surrounding span is the scrollport, including for long inline formulas.
+function MarkdownSpan({ node, className, ...props }: ComponentProps<"span"> & ExtraProps) {
+  const child = node?.children[0];
+  const isMath = child?.type === "element" && child.tagName === "math";
+  const ref = useRef<HTMLSpanElement>(null);
+  const [overflows, setOverflows] = useState(false);
+
+  useEffect(() => {
+    const span = ref.current;
+    if (!span || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setOverflows(span.scrollWidth > span.clientWidth));
+    observer.observe(span);
+    // A streamed edit can change the equation without resizing its column.
+    if (span.firstElementChild) observer.observe(span.firstElementChild);
+    return () => observer.disconnect();
+  }, [isMath]);
+
+  if (!isMath) return <span className={className} {...props} />;
+  return (
+    <span
+      {...props}
+      ref={ref}
+      className={cn(className, "max-w-full overflow-x-auto overscroll-x-contain", focusRing,
+        child.properties.display === "block" ? "block" : "inline-block align-middle")}
+      tabIndex={overflows ? 0 : undefined}
+      role={overflows ? "group" : undefined}
+      aria-label={overflows ? "Scrollable equation" : undefined}
+      onKeyDown={(event) => {
+        if (!overflows || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const el = event.currentTarget;
+        // Native Home and End would jump the entire reading pane.
+        switch (event.key) {
+          case "Home": el.scrollLeft = 0; break;
+          case "End": el.scrollLeft = getComputedStyle(el).direction === "rtl" ? -el.scrollWidth : el.scrollWidth; break;
+          case "ArrowLeft": el.scrollLeft -= 40; break;
+          case "ArrowRight": el.scrollLeft += 40; break;
+          default: return;
+        }
+        event.preventDefault();
+      }}
+    />
+  );
+}
+
 /**
  * An ordered list widens its marker gutter for its widest number. The prose
  * gutter (1.4em) fits "9."; a reply of "391." parsed as a list starting at 391,
@@ -289,7 +334,7 @@ function streamingSource(source: string) {
 export const Markdown = memo(({ children, className, urlTransform, linkChip, headingPermalinks, streaming }: MarkdownProps) => {
   const proseClass = cn(
     "tangle-prose max-w-none text-sm [&_blockquote_p]:before:content-none [&_blockquote_p]:after:content-none",
-    "[&_.katex-display]:block [&_.katex-display]:overflow-x-auto", className,
+    className,
   );
   if (literalParagraph.test(children) && !/www\./i.test(children)) {
     return <div className={proseClass}><p>{children.trimEnd()}</p></div>;
@@ -309,6 +354,7 @@ export const Markdown = memo(({ children, className, urlTransform, linkChip, hea
             img: MarkdownImage,
             pre: MarkdownPre,
             code: MarkdownCode,
+            span: MarkdownSpan,
             ol: MarkdownOrderedList,
             table: MarkdownTable,
             thead: MarkdownTableHead,
