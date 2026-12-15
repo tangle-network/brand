@@ -114,7 +114,11 @@ export const CodeBlock = memo(
       const row = revealed && pre?.querySelector<HTMLElement>('[aria-current="location"]');
       if (!pre || !row) return;
       const box = pre.getBoundingClientRect(), target = row.getBoundingClientRect();
-      pre.scrollTop += target.top - box.top - (pre.clientHeight - target.height) / 2;
+      // An opening dialog can scale all painted coordinates. Scroll offsets
+      // use layout pixels, so even a 2% difference can miss a distant line.
+      const scaleY = pre.offsetHeight && box.height ? box.height / pre.offsetHeight : 1;
+      const center = (target.top - box.top + target.height / 2) / scaleY;
+      pre.scrollTop += center - pre.clientTop - pre.clientHeight / 2;
       pre.scrollLeft = 0;
     }, [revealed, selectedIndex]);
 
