@@ -1,3 +1,10 @@
+## 11.51.97
+
+### Patch Changes
+
+- ac2e996: Keep the open PDF visible when the browser finishes a background download after the first page is ready. A late progress event also leaves the fallback and retry controls available.
+- 065b048: Add WorkspaceHeader to the primitives entry point. Apps can combine keyboard-accessible workspace views with a return link, live status and actions in one row.
+
 ## 11.51.96
 
 ### Patch Changes
