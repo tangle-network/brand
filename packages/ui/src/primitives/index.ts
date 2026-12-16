@@ -305,6 +305,8 @@ export type {
   SeriesScale,
 } from "../lib/series";
 
+export { WorkspaceHeader } from "./workspace-header";
+export type { WorkspaceHeaderProps } from "./workspace-header";
 export { Toolbar, FilterField } from "./toolbar";
 export type { ToolbarProps, FilterFieldProps } from "./toolbar";
 
