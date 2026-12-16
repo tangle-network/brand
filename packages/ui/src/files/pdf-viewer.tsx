@@ -158,7 +158,9 @@ export function PdfViewer({
       destroy = () => task.destroy();
       task.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
         if (active && total > 0) {
-          setState({ status: "loading", percent: Math.min(100, Math.round((loaded / total) * 100)) });
+          // Range downloads can keep reporting progress after the document opens.
+          const percent = Math.min(100, Math.round((loaded / total) * 100));
+          setState((current) => (current.status === "loading" ? { status: "loading", percent } : current));
         }
       };
       const doc = await task.promise;
