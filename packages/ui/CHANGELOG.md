@@ -1,3 +1,9 @@
+## 11.51.98
+
+### Patch Changes
+
+- 4a20ab6: Center Back between the edge of the reader and the title or workspace switcher. On small screens, keep the arrow and its full tap target to make room for the file name and location.
+
 ## 11.51.97
 
 ### Patch Changes
