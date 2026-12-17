@@ -18,6 +18,7 @@ export {
   parseCsv,
   type FilePreviewProps,
 } from "./file-preview";
+export { FileTable, type FileTableProps } from "./file-table";
 export { PdfViewer, type PdfViewerProps } from "./pdf-viewer";
 export { configurePdfViewer, type PdfViewerConfig } from "./pdf-loader";
 export {

@@ -13,13 +13,14 @@
  * - Anything else: text when content is a string, otherwise a download card
  */
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Download, Music, X } from "lucide-react";
 import type { UrlTransform } from "react-markdown";
 import { focusRingInset } from "../lib/focus";
 import { cn } from "../lib/utils";
 import { Markdown } from "../markdown/markdown";
 import { CodeBlock, CopyButton } from "../markdown/code-block";
+import { FileTable } from "./file-table";
 import { FileCard } from "./file-card";
 import {
   fileExtension,
@@ -89,24 +90,46 @@ function CodePreview({
  * a trailing line break add no row.
  */
 export function parseCsv(content: string): string[][] {
+  return scanCsv(content, false).rows;
+}
+
+const CSV_COLUMN_LIMIT = 40;
+const CSV_CHARACTER_LIMIT = 2_000_000;
+
+// Keep the complete parser available to callers. For display, scan for the
+// record count without retaining every cell of a large or ragged export.
+function scanCsv(content: string, preview: boolean) {
+  const clipped = preview && content.length > CSV_CHARACTER_LIMIT;
+  const end = clipped ? CSV_CHARACTER_LIMIT : content.length;
   const rows: string[][] = [];
+  let total = 0;
+  let columnCount = 0;
+  let columns = 0;
   let row: string[] = [];
   let cell = "";
   let quoted = false;
   let inQuotes = false;
 
   const endCell = () => {
-    row.push(quoted ? cell : cell.trim());
+    if (!preview || columns < CSV_COLUMN_LIMIT) row.push(quoted ? cell : cell.trim());
+    columns++;
     cell = "";
     quoted = false;
   };
   const endRow = () => {
     endCell();
-    if (row.length > 1 || row[0] !== "") rows.push(row);
+    if (columns > 1 || row[0] !== "") {
+      if (!preview || total <= CSV_PREVIEW_ROW_LIMIT) {
+        rows.push(row);
+        columnCount = Math.max(columnCount, columns);
+      }
+      total++;
+    }
+    columns = 0;
     row = [];
   };
 
-  for (let index = 0; index < content.length; index += 1) {
+  for (let index = 0; index < end; index += 1) {
     const char = content[index];
 
     if (inQuotes) {
@@ -140,56 +163,28 @@ export function parseCsv(content: string): string[][] {
     cell += char;
   }
 
-  if (cell.length > 0 || quoted || row.length > 0) endRow();
-  return rows;
+  // A clipped tail may be halfway through a quoted value, even across lines.
+  if (!clipped && (cell.length > 0 || quoted || row.length > 0)) endRow();
+  return { rows, total, columnCount, clipped };
 }
 
-function CsvPreview({ content }: { content: string }) {
-  const [headers = [], ...body] = parseCsv(content);
-  if (headers.length === 0) return null;
-
-  const visible = body.slice(0, CSV_PREVIEW_ROW_LIMIT);
-  const columnCount = Math.max(headers.length, ...visible.map((cells) => cells.length));
-  const capped = body.length > visible.length;
-
+function CsvPreview({ content, filename }: { content: string; filename: string }) {
+  const { rows, total, columnCount, clipped } = useMemo(() => scanCsv(content, true), [content]);
+  const [headers = [], ...visible] = rows;
+  if (!headers.length || (clipped && !visible.length)) {
+    return <p className="m-auto p-4 text-sm">{clipped ? "Open the original to read this table." : "No rows in this file."}</p>;
+  }
+  const columns = Array.from({ length: Math.min(columnCount, CSV_COLUMN_LIMIT) }, (_, i) => headers[i] ?? "");
+  const count = total - 1;
+  const rowCount = clipped ? `Showing first ${visible.length}`
+    : count > visible.length ? `Showing ${visible.length} of ${count}` : count;
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
-      {/* Content height when short; shrinks and scrolls (sticky header) when tall. */}
-      <div className="min-h-0 overflow-auto rounded-[var(--radius-md)] border border-border">
-        <table className="w-full text-sm">
-          <thead>
-            <tr>
-              {Array.from({ length: columnCount }, (_, column) => (
-                <th
-                  key={column}
-                  className="sticky top-0 whitespace-nowrap border-b border-border bg-card px-3 py-2 text-left text-xs font-semibold text-foreground"
-                >
-                  {headers[column] ?? ""}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((cells, rowIndex) => (
-              <tr key={rowIndex} className="border-b border-border hover:bg-accent">
-                {Array.from({ length: columnCount }, (_, column) => (
-                  <td
-                    key={column}
-                    className="whitespace-nowrap px-3 py-1.5 font-mono text-xs text-foreground"
-                  >
-                    {cells[column] ?? ""}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="shrink-0 text-xs text-muted-foreground">
-        {capped
-          ? `Showing ${visible.length} of ${body.length} rows`
-          : `${body.length} ${body.length === 1 ? "row" : "rows"}`}
-        {` · ${columnCount} ${columnCount === 1 ? "column" : "columns"}`}
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+      <FileTable label={filename} columns={columns} rows={visible} />
+      <p className="shrink-0 text-sm text-muted-foreground">
+        {rowCount} {(clipped ? visible.length : count) === 1 ? "row" : "rows"} · {" "}
+        {columnCount > columns.length && `First ${columns.length} of `}
+        {columnCount} {columnCount === 1 ? "column" : "columns"}
       </p>
     </div>
   );
@@ -337,7 +332,7 @@ function PreviewBody({
       if (blobUrl) return <AudioPreview src={blobUrl} filename={filename} />;
       return card(NEEDS_DOWNLOAD_LINK);
     case "csv":
-      if (hasText) return <CsvPreview content={content} />;
+      if (hasText) return <CsvPreview filename={filename} content={content} />;
       return card(NO_INLINE_CONTENT);
     case "code":
     case "json":

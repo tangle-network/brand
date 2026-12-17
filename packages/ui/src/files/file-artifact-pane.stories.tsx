@@ -76,7 +76,7 @@ const meta: Meta<typeof FileArtifactPane> = {
   },
   decorators: [
     (Story) => (
-      <div className="h-[560px] w-[760px] overflow-hidden rounded-xl border border-border bg-card text-foreground">
+      <div className="h-[min(35rem,100dvh)] w-full max-w-[47.5rem] overflow-hidden rounded-xl border border-border bg-card text-foreground">
         <Story />
       </div>
     ),
@@ -108,6 +108,20 @@ export const Pdf: Story = {
     blobUrl: PDF_URL,
     mimeType: "application/pdf",
     size: 834,
+  },
+};
+
+/** Resize the inspector while keeping a desktop viewport. */
+export const FieldList: Story = {
+  name: "Delivery list",
+  args: {
+    filename: "Schedule.csv",
+    content: [
+      "Opening,Description,Quantity,Delivery",
+      'E-02,"East entrance, upper landing",0,"Hold for stair measurement"',
+      "N-16,Bronze handle,4,Awaiting-confirmation-from-the-original-supplier",
+      'W-01,Lock set,2,"Keep keys together\nDeliver to site office"',
+    ].join("\n"),
   },
 };
 

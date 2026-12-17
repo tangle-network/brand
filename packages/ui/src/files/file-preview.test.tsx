@@ -35,11 +35,28 @@ describe("FilePreview", () => {
     expect(container.querySelector("pre.bg-background")).toBeNull(); // not the plain TextPreview
   });
 
-  it("renders csv as a table", () => {
-    const { container } = render(
-      <FilePreview filename="data.csv" content={"a,b\n1,2"} />,
+  it("keeps headings and exact values in ragged CSV rows without a heading for every cell", () => {
+    const { getByRole, getAllByRole } = render(
+      <FilePreview filename="Scope.csv" content={'Work,,Notes\n"Door, east",0,"line 1\nline 2",extra\nTrim'} />,
     );
-    expect(container.querySelector("table")).not.toBeNull();
+    expect(getByRole("table", { name: "Scope.csv" })).toBeTruthy();
+    expect(getAllByRole("columnheader").map((n) => n.textContent)).toEqual(["Work", "Column 2", "Notes", "Column 4"]);
+    expect(getByRole("cell", { name: "Door, east" })).toBeTruthy();
+    expect(getByRole("cell", { name: "0" })).toBeTruthy();
+    expect(getByRole("cell", { name: /^line 1\s+line 2$/ }).textContent).toContain("line 1\nline 2");
+    expect(getAllByRole("cell")).toHaveLength(8);
+  });
+
+  it("discloses omitted columns and never shows a partial quoted record as a price", () => {
+    const headers = Array.from({ length: 43 }, (_, i) => "Item " + (i + 1));
+    const { container, getAllByRole } = render(
+      <FilePreview filename="Prices.csv" content={headers.join(",") + '\nSaved,710\nIncomplete,"' + "9".repeat(2_000_000)} />,
+    );
+    expect(getAllByRole("columnheader")).toHaveLength(40);
+    expect(container.textContent).toContain("First 40 of 43 columns");
+    expect(container.textContent).toContain("Showing first 1 row");
+    expect(container.textContent).toContain("Saved");
+    expect(container.textContent).not.toContain("Incomplete");
   });
 
   it("renders plain text in a pre, without the highlighter", () => {

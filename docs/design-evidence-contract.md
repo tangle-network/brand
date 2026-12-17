@@ -43,6 +43,10 @@ The draft must match exactly and the artifact/run identity must persist. While t
 
 Follow output only while the reader is at bottom. Show a new-output control after they scroll up. Announce meaningful phases politely rather than each token. Render available content without artificial typing, keep input responsive and keep reasoning summaries secondary to artifacts and evidence.
 
+For a repeated action, keep the same content, viewport and scroll position. Record the next target's name, bounding box and focus before the action, while pending, after success or failure and after the status clears. Try the next click at the original point. If it would hit a different target, show both states and fix the cause. Record any intentional scroll to a correction separately. Repeat inside the narrowest supported pane with the outer window unchanged.
+
+For a file, open two different originals with the same name. Follow a citation to the earlier one, reload, download it and compare its bytes with the expected source. Return to the referring message or row. Exercise the same journey through the served build so the preview worker, fonts and response headers participate. Keep test identities fictional and private links out of recordings.
+
 ## Accessibility and content coverage
 
 The product reviewer declares its supported browser/device/theme matrix. Missing declarations block conformance claims. For changed controls, record rest, hover where supported, pressed, focus-visible, disabled with explanation, selected/open/checked, pending, success, failure, empty, filled and invalid as applicable.
