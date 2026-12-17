@@ -30,6 +30,8 @@ export interface TerminalReplayProps {
   readable?: boolean;
   /** In a cropped preview, bring the recorded row containing this text into view. */
   revealText?: string;
+  /** Text size in px when the replay is not shrunk to fit its box. Default 13. */
+  fontSize?: number;
 }
 
 interface Cast { width: number; height: number; events: Ev[] }
@@ -96,7 +98,7 @@ function cursorRow(view: Terminal, model: Terminal) {
 const IDLE: [number, number] = [2000, 600]; // a still screen over 2 s plays in 0.6 s while the clock sweeps its real length
 const marks = (events: Ev[]): Mark[] => events.map((event) => ({ atMs: event.atMs }));
 
-export function TerminalReplay({ src, title = 'Recorded terminal session', inputs, autoplay = true, positionMs, elapsedMs, loopHoldMs = 3000, readable = false, revealText }: TerminalReplayProps) {
+export function TerminalReplay({ src, title = 'Recorded terminal session', inputs, autoplay = true, positionMs, elapsedMs, loopHoldMs = 3000, readable = false, revealText, fontSize = 13 }: TerminalReplayProps) {
   const size = useRef<Cast | null>(null);
   const controlled = positionMs !== undefined || elapsedMs !== undefined; // the caller's clock, not this replay's transport
   const replay = useReplay(src, marks, IDLE, [0, Infinity], undefined, {
@@ -134,7 +136,7 @@ export function TerminalReplay({ src, title = 'Recorded terminal session', input
       if (!live) return;
       const style = getComputedStyle(el);
       made = new Terminal({
-        cols: cast.width, rows: cast.height, fontSize: 13, fontFamily: style.fontFamily, scrollback: 0,
+        cols: cast.width, rows: cast.height, fontSize, fontFamily: style.fontFamily, scrollback: 0,
         disableStdin: true, cursorBlink: false, allowTransparency: true,
         theme: { background: 'rgba(0, 0, 0, 0)', foreground: style.color, cursor: style.color },
       });
@@ -149,7 +151,7 @@ export function TerminalReplay({ src, title = 'Recorded terminal session', input
       setTerm(made);
     }).catch(() => { if (live) setBroken(true); });
     return () => { live = false; mirror.current = null; model?.dispose(); made?.dispose(); setTerm(null); };
-  }, [events, readable]);
+  }, [events, readable, fontSize]);
 
   // The recording keeps its own columns. A narrow screen shows it smaller, and a readable replay that cannot shrink far
   // enough shows the recorded screen wrapped to the columns that fit at 90 percent. A row can draw wider than its columns:
