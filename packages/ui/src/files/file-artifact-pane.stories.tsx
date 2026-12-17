@@ -148,6 +148,29 @@ export const Audio: Story = {
   },
 };
 
+export const SavedWorksheets: Story = {
+  args: {
+    filename: "Inventory.xlsx",
+    worksheets: [
+      {
+        name: "Available stock",
+        columns: ["Part", "Name", "Quantity", "Location"],
+        rows: [
+          { number: 2, cells: ["018", "Satin brass handle", "6", "Shelf 2B"] },
+          { number: 5, cells: ["040", "Steel latch", "0", "Shelf 3A"] },
+          { number: 6, cells: ["052", "Shelf support", "18", "Shelf 3C"] },
+        ],
+      },
+      {
+        name: "Scheduled deliveries",
+        columns: ["Part", "Arrival", "Quantity"],
+        rows: [{ number: 9, cells: ["040", "Friday morning", "12"] }],
+        clipped: true,
+      },
+    ],
+  },
+};
+
 export const Spreadsheet: Story = {
   args: { filename: "ledger.xlsx", path: "finance/ledger.xlsx", size: 48_213 },
 };

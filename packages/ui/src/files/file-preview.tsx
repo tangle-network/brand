@@ -6,7 +6,7 @@
  * - Images: fit to the pane on a checker ground; click toggles natural size
  * - Video / audio: native players
  * - CSV: sticky-header table, capped at CSV_PREVIEW_ROW_LIMIT rows
- * - XLSX / XLS: download card
+ * - XLSX / XLS: supplied saved values or a download card
  * - Code (py/json/yaml/ts/js): syntax-highlighted, line-numbered viewer
  * - Markdown: rendered prose
  * - Text: monospace preview
@@ -21,6 +21,7 @@ import { cn } from "../lib/utils";
 import { Markdown } from "../markdown/markdown";
 import { CodeBlock, CopyButton } from "../markdown/code-block";
 import { FileTable } from "./file-table";
+import { FileWorksheets, type FileWorksheet } from "./file-worksheets";
 import { FileCard } from "./file-card";
 import {
   fileExtension,
@@ -34,6 +35,8 @@ import { PdfViewer } from "./pdf-viewer";
 export interface FilePreviewProps {
   filename: string;
   content?: string;
+  /** Optional, host-authorized saved rows for spreadsheets. Omit to offer the original. */
+  worksheets?: readonly FileWorksheet[];
   /** Object URL or remote URL for binary content: images, PDF, video, audio. */
   blobUrl?: string;
   mimeType?: string;
@@ -279,6 +282,7 @@ function PreviewBody({
   filename,
   mimeType,
   content,
+  worksheets,
   blobUrl,
   size,
   urlTransform,
@@ -288,6 +292,7 @@ function PreviewBody({
   filename: string;
   mimeType?: string;
   content?: string;
+  worksheets?: readonly FileWorksheet[];
   blobUrl?: string;
   size?: number;
   urlTransform?: UrlTransform;
@@ -346,6 +351,7 @@ function PreviewBody({
       if (hasText) return <TextPreview content={content} />;
       return card(NO_INLINE_CONTENT);
     case "spreadsheet":
+      if (worksheets?.length) return <FileWorksheets key={filename} sheets={worksheets} />;
       return card("Download to open this workbook in a spreadsheet app.");
     case "binary":
       if (hasText) return <TextPreview content={content} />;
@@ -356,6 +362,7 @@ function PreviewBody({
 export function FilePreview({
   filename,
   content,
+  worksheets,
   blobUrl,
   mimeType,
   size,
@@ -409,6 +416,7 @@ export function FilePreview({
           filename={filename}
           mimeType={mimeType}
           content={content}
+          worksheets={worksheets}
           blobUrl={blobUrl}
           size={size}
           urlTransform={urlTransform}

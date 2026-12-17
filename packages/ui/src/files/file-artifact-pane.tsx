@@ -63,6 +63,7 @@ export interface FileArtifactPaneProps extends Omit<FilePreviewProps, "className
 export function FileArtifactPane({
   filename,
   content,
+  worksheets,
   blobUrl,
   mimeType,
   size,
@@ -199,6 +200,7 @@ export function FileArtifactPane({
       <FilePreview
         filename={filename}
         content={content}
+        worksheets={worksheets}
         blobUrl={blobUrl}
         mimeType={mimeType}
         size={size}

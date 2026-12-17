@@ -122,6 +122,8 @@ Choose a visual idea from the work itself. A drawing grid and a small elevation 
 
 A narrow reader may sit beside a conversation on a large monitor. In the [delivery list](../packages/ui/src/files/file-artifact-pane.stories.tsx), compare quantities by column, then narrow the same pane. Each value keeps its field name. A zero quantity stays distinct from an empty field. [Wide reader](design-examples/file-table.png) · [Narrow reader](design-examples/file-table-narrow.png) · [Browser test](../tests/visual/file-table.spec.mjs)
 
+A filtered view keeps the original coordinates. In the [workbook example](../packages/ui/src/files/file-artifact-pane.stories.tsx), find “latch”. Row 5 still reads as row 5. Search for a part that is absent, then switch sheets. The picker stays put, the old filter clears and a partial sheet says so. Pass the saved rows the person may read to `FileArtifactPane` or `FilePreview` through `worksheets`. The app owns access, extraction limits and the original download. Without saved values the viewer offers the original. [Filter a sheet](design-examples/worksheet-filter.png) · [Switch sheets](design-examples/worksheet-delivery.png)
+
 ### Make the consequence visible on return
 
 When someone gives an address and creates a link, the question that survives the dialog is “Did they get an email?” Use **Create invite link** when the next step is copying. Say **No email was sent** by the result. Keep that fact with the pending invitation after the person closes the dialog. Use **Send invite** when the service actually requests delivery and show the outcome it reports. Copying, sending and joining each have their own evidence.
