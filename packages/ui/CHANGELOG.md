@@ -1,3 +1,9 @@
+## 11.51.100
+
+### Patch Changes
+
+- 3ead3cd: FilePreview and FileArtifactPane can display the visible worksheets supplied by a host. Search keeps original row numbers. Changing sheets clears the filter. Workbooks without saved values keep the download card.
+
 ## 11.51.99
 
 ### Patch Changes
