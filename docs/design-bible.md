@@ -112,6 +112,20 @@ Use the product sans for working headings, conversation and controls. Reserve mo
 
 A skeleton belongs to a specific pending read. Place it where that worker or file will appear, and remove it when the request settles. An unselected inspector occupies no space. When a selected worker has no captured transcript, show its recorded assignment and say what the capture lacks. If a read fails, keep the selection and expose the error and available retry. Let the reader scroll up while new chunks arrive. [Handoff and pending-state stories](../packages/ui/src/chat/work-reader.stories.tsx)
 
+### Keep the next action in place
+
+Follow the person through the second click. An estimator edits a quantity, saves it and moves to the next row. If a confirmation pushes the rows down, the same pointer now lands on a different item. Let the result take the place of the field's prior status. Give a correction as much room as it needs, keep the value and return focus to the field. [Measure the change](design-evidence-contract.md#reading-and-recovery).
+
+Use a shared edge for the parts someone reads together. Line up a list header with the title of the open document. Align the values people compare down the page. In a conversation, give the transcript and composer one reading width. A title earns space when it distinguishes the current thread, person or scope. Keep history and new conversation within reach when the title goes away.
+
+Choose a visual idea from the work itself. A drawing grid and a small elevation can identify the job on a plan review. Carry the same ink and spacing into quieter headings. Leave documents, prices and text fields clear. Reuse the relationships between surfaces across products. Each product can choose its own subject.
+
+A narrow reader may sit beside a conversation on a large monitor. In the [delivery list](../packages/ui/src/files/file-artifact-pane.stories.tsx), compare quantities by column, then narrow the same pane. Each value keeps its field name. A zero quantity stays distinct from an empty field. [Wide reader](design-examples/file-table.png) · [Narrow reader](design-examples/file-table-narrow.png) · [Browser test](../tests/visual/file-table.spec.mjs)
+
+### Make the consequence visible on return
+
+When someone gives an address and creates a link, the question that survives the dialog is “Did they get an email?” Use **Create invite link** when the next step is copying. Say **No email was sent** by the result. Keep that fact with the pending invitation after the person closes the dialog. Use **Send invite** when the service actually requests delivery and show the outcome it reports. Copying, sending and joining each have their own evidence.
+
 ## Motion character
 
 Keep the shell anchored and controls locally responsive. Panels emerge from triggers; artifacts expand from previews. Preserve content identity across containers. Settle without default bounce; keep routine work quiet.
