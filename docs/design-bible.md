@@ -112,6 +112,16 @@ Use the product sans for working headings, conversation and controls. Reserve mo
 
 A skeleton belongs to a specific pending read. Place it where that worker or file will appear, and remove it when the request settles. An unselected inspector occupies no space. When a selected worker has no captured transcript, show its recorded assignment and say what the capture lacks. If a read fails, keep the selection and expose the error and available retry. Let the reader scroll up while new chunks arrive. [Handoff and pending-state stories](../packages/ui/src/chat/work-reader.stories.tsx)
 
+### Read several replies in a row
+
+An exhibit opens on Saturday. A visitor asks which entrance to use. Read both replies on a phone. If the same project name, source heading and activity label take up more space than the answers, the visitor has to read around the interface.
+
+<img src="design-examples/reply-actions.png" alt="Two short answers. A book button sits next to Copy under each one." width="260"> <img src="design-examples/reply-source.png" alt="The book under the second answer opens the visitor guide with the entrance instructions." width="260">
+
+Let a short answer end with the answer. Keep a failed step, the result of a write or a decision that needs attention in view. Link a claim directly to its source when the comparison depends on it. For optional evidence, put a named control beside Copy. Keep the target available on touch and keyboard focus. Give activity a home inside the reader. When it closes, restore the same reply, draft and place on the page.
+
+In [the shared Agent App example](https://github.com/tangle-network/agent-app/blob/main/src/stories/chat/ChatMessages.stories.tsx), the schedule belongs to one reply and the visitor guide to the other. Use [`renderAssistantActions` in a quiet conversation](https://github.com/tangle-network/agent-app/blob/main/docs/product-surfaces.md#let-a-reply-end-with-the-answer) to connect each control to its own message. [Check what survives a return](design-evidence-contract.md#reading-and-recovery).
+
 ### Keep the next action in place
 
 Follow the person through the second click. An estimator edits a quantity, saves it and moves to the next row. If a confirmation pushes the rows down, the same pointer now lands on a different item. Let the result take the place of the field's prior status. Give a correction as much room as it needs, keep the value and return focus to the field. [Measure the change](design-evidence-contract.md#reading-and-recovery).

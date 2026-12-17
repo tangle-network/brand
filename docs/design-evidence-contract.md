@@ -37,6 +37,8 @@ Optimistic changes require reversibility, pending identity, rollback and preserv
 
 ## Reading and recovery
 
+Read two neighboring replies about one subject. Give each a different original and leave a third question half written. Open the earlier source by keyboard, return, then open the later one by touch. Confirm the source IDs, focus, draft and location. Check that neither reply repeats headings or context supplied by the conversation. Repeat with a failed action. Its warning must be readable before opening any controls. [Worked example](design-bible.md#read-several-replies-in-a-row)
+
 Seed a unique draft, run ID, artifact ID and content anchor. Record the anchor's element identity and viewport offset. Test while following at bottom, after scrolling upward, during streaming, expansion/collapse, delayed media loading, history insertion, Back, disconnect and reopening.
 
 The draft must match exactly and the artifact/run identity must persist. While the reader is above the bottom, preserve the anchor within one computed line-height in the same environment. No animation may move the reader to latest without consent. If changed content removes that anchor, restore the nearest surviving predecessor and expose what changed. A deliberate navigation or focus scroll has a declared destination and separate assertion. The product review must justify any stricter or different domain tolerance before testing.
