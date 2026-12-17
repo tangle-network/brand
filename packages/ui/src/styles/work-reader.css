@@ -7,14 +7,23 @@
   background: hsl(var(--card));
 }
 [data-reader-header] {
-  padding: .7rem clamp(.75rem, 2.5vw, 2rem);
+  /* The edge and the identity divider frame the Back button. */
+  padding: .7rem .5rem;
   padding-top: max(.7rem, env(safe-area-inset-top));
-  gap: clamp(.5rem, 1.5vw, 1rem);
+  gap: .5rem;
   color: var(--text-primary);
   background: hsl(var(--background));
   border-bottom: 1px solid var(--border-default);
 }
 [data-reader-header] :is(button, a) { min-height: 2.75rem; min-width: 2.75rem; }
+[data-reader-layout="reading"] [data-reader-back] { flex: none; }
+[data-reader-layout="reading"] [data-reader-identity] { padding-inline: 1rem 0; }
+@media (max-width: 30rem) {
+  [data-reader-layout="reading"] [data-reader-header] { gap: .25rem; padding-inline: .25rem; }
+  [data-reader-layout="reading"] [data-reader-back] { width: 2.75rem; padding-inline: 0; }
+  [data-reader-layout="reading"] [data-reader-back] span { display: none; }
+  [data-reader-layout="reading"] [data-reader-identity] { padding-inline-start: .5rem; }
+}
 [data-reader-title] {
   font-size: clamp(1rem, .9rem + .25vw, 1.2rem);
   line-height: 1.3;
