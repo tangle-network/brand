@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { FilePreview } from "./file-preview";
 
 describe("FilePreview", () => {
@@ -57,6 +57,39 @@ describe("FilePreview", () => {
     expect(container.textContent).toContain("Showing first 1 row");
     expect(container.textContent).toContain("Saved");
     expect(container.textContent).not.toContain("Incomplete");
+  });
+
+  it("filters saved rows by their visible values while preserving source row numbers", () => {
+    const { getByRole, getByText, queryByRole } = render(
+      <FilePreview
+        filename="Inventory.xlsx"
+        worksheets={[{
+          name: "Parts", columns: ["Code", "Part", "Stock"], clipped: true,
+          rows: [
+            { number: 4, cells: ["002", "Clamp", "0"] },
+            { number: 8, cells: ["006", "Latch", "4"] },
+          ],
+        }]}
+      />,
+    );
+    const search = getByRole("searchbox", { name: "Find in sheet" });
+    fireEvent.change(search, { target: { value: "CLAMP" } });
+    expect(getByRole("table", { name: "Parts" })).toHaveTextContent("002");
+    expect(getByRole("cell", { name: "4" })).toBeInTheDocument();
+    expect(getByRole("cell", { name: "0" })).toBeInTheDocument();
+    expect(queryByRole("cell", { name: "Latch" })).toBeNull();
+    expect(getByText(/Partial sheet/)).toBeInTheDocument();
+    fireEvent.change(search, { target: { value: "missing" } });
+    expect(getByText("No matching rows")).toBeInTheDocument();
+    expect(queryByRole("table")).toBeNull();
+    fireEvent.change(search, { target: { value: "" } });
+    expect(getByRole("cell", { name: "8" })).toBeInTheDocument();
+  });
+
+  it("keeps the original download when the host has no worksheet values", () => {
+    const { getByText, queryByRole } = render(<FilePreview filename="Ledger.xlsx" worksheets={[]} />);
+    expect(getByText(/Download to open this workbook/)).toBeInTheDocument();
+    expect(queryByRole("table")).toBeNull();
   });
 
   it("renders plain text in a pre, without the highlighter", () => {
