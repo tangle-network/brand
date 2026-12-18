@@ -31,8 +31,8 @@ describe("followRun", () => {
     expect(followRun(runs, 31_000, "mid")).toBe("long");
   });
   it("follows the run that printed last when live data says so", () => {
-    const live = [run("a", 0, undefined, { lastOutputAtMs: 100 }), run("b", 0, undefined, { lastOutputAtMs: 900 })];
-    expect(followRun(live, 1_000, "a")).toBe("b");
+    const live = [run("a", 0, undefined, { lastOutputAtMs: 100 }), run("b", 0, undefined, { lastOutputAtMs: 8_800 })];
+    expect(followRun(live, 9_000, "a")).toBe("b");
   });
   it("holds a live run on screen while three agents take turns printing every 200 ms", () => {
     let current: string | undefined = "a", since = 0, switches = 0;
@@ -110,6 +110,6 @@ describe("RunOutcomes", () => {
     expect(screen.getByText("PROGRESS.md")).toBeInTheDocument();
     expect(screen.getByText("+139")).toBeInTheDocument();
     expect(screen.getByText("npm test")).toBeInTheDocument();
-    expect(screen.getByText("1:17")).toBeInTheDocument();
+    expect(screen.getByText("1:17 · $0.0098")).toBeInTheDocument();
   });
 });
