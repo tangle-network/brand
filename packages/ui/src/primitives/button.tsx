@@ -11,9 +11,10 @@ import { cn } from "../lib/utils";
 // call to action outside that scale.
 //
 // Interaction (lib/interaction.ts): a variant with a border or a fill takes
-// `ixControl` (green edge and glow on hover, press and after a click); ghost,
-// link and bare take `ixControlSoft`, a wash that never glows. A toggle button
-// (any `aria-pressed`) adds `ixControl` + `ixSelected` whatever its variant.
+// `ixControl` (the border steps darker on hover); outline, ghost, link and bare
+// take the ink state layer on hover and press. A toggle button (any
+// `aria-pressed`) adds `ixControl` + `ixSelected` whatever its variant. Only
+// keyboard focus draws a ring.
 
 // `bare` keeps the shared focus ring, disabled and loading behavior and drops
 // every surface, size and type class. It is for pressable rows, tiles and pills

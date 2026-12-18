@@ -86,8 +86,17 @@ export function palette(name) {
     const c = colour(0, 0, L)
     return planes.every((p) => contrast(c, p) >= 5.55) ? c : dim
   })
-  const secondary = inkOn(planes, 6.85, dark)
-  const primary = inkOn(planes, Math.min(9, ...planes.map((p) => contrast(dark ? WHITE : BLACK, p) - .15)), dark)
+  // Primary ink is the strongest neutral at or under the 15.9:1 reading
+  // ceiling on every plane, kept 1.2:1 off pure black or white, and never
+  // weaker than the 9:1 floor it replaced. Titles and body therefore sit well
+  // apart from the metadata ink, which the 4.5:1 floor and the tier step pin
+  // near the plane. Secondary sits halfway between them, as a ratio.
+  const weakest = (c) => Math.min(...planes.map((p) => contrast(c, p)))
+  const floor = inkOn(planes, Math.min(9, ...planes.map((p) => contrast(dark ? WHITE : BLACK, p) - .15)), dark)
+  const ceiling = solve((L) => hslHex(0, 0, L),
+    (c) => contrast(c, dark ? WHITE : BLACK) >= 1.2 && planes.every((p) => contrast(c, p) <= 15.9), dark)
+  const primary = weakest(ceiling) > weakest(floor) ? ceiling : floor
+  const secondary = inkOn(planes, Math.max(6.85, Math.sqrt(weakest(primary) * weakest(muted))), dark)
   const fill = solve((L) => colour(accentHue, 54, L), (c) => contrast(WHITE, mix(WHITE, c, .1)) >= 4.7, true)
   const accentPlanes = ['dark', 'light'].includes(name) ? envelope(dark) : planes
   const accent = hueInk(accentHue, 92, [...accentPlanes, ...accentPlanes.map((p) => mix(fill, p, .2))], 4.65, dark)

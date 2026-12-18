@@ -1,4 +1,4 @@
-/** A coding agent as the story components draw it: its mark is an image, never text. */
+/** The agent a story component shows: its mark is drawn as an image, never as text. */
 export interface AgentRef {
   /** Registry id, for example `claude-code`. */
   id: string;

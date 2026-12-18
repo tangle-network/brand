@@ -14,7 +14,7 @@
 .tangle-reading-shell > * { min-width: 0; }
 .tangle-reading-article { width: 100%; max-width: var(--reading-max-width); overflow-wrap: anywhere; }
 .tangle-reading-nav a, .tangle-reading-outline a { display: block; padding: 0.5rem 0; color: hsl(var(--muted-foreground)); text-decoration: none; }
-.tangle-reading-nav a[aria-current]:not([aria-current="false"]), .tangle-reading-outline a[aria-current]:not([aria-current="false"]) { color: var(--accent-text); font-weight: 600; }
+.tangle-reading-nav a[aria-current]:not([aria-current="false"]), .tangle-reading-outline a[aria-current]:not([aria-current="false"]) { color: hsl(var(--foreground)); font-weight: 600; }
 /* The 13rem track exists only beside a nav, so an article with no nav keeps the full column. */
 @media(min-width: 64rem) {
   .tangle-reading-shell:has(> .tangle-reading-nav) { grid-template-columns: 13rem minmax(0,1fr); }
@@ -44,8 +44,8 @@
 .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a { flex: none; display: flex; align-items: center; gap: 0.5rem; min-height: var(--control-height-lg, 2.75rem); padding: 0 0.75rem; color: hsl(var(--muted-foreground)); font-size: var(--font-size-label, 0.875rem); font-weight: 500; line-height: 1.25rem; white-space: nowrap; text-decoration: none; transition: color var(--motion-control), background-color var(--motion-control), box-shadow var(--motion-control); }
 .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a > svg { display: none; }
 .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a > [data-count] { color: var(--text-dim); font-weight: 400; font-variant-numeric: tabular-nums; }
-.tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a:hover { color: hsl(var(--foreground)); box-shadow: inset 0 -2px 0 hsl(var(--hsl-ring) / 0.4); }
-.tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a[aria-current="page"] { color: var(--accent-text); font-weight: 500; background: hsl(var(--hsl-ring) / 0.07); box-shadow: inset 0 -2px 0 var(--ix-sel-ring); }
+.tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a:hover { color: hsl(var(--foreground)); background: var(--state-hover); }
+.tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a[aria-current="page"] { color: hsl(var(--foreground)); font-weight: 500; background: none; box-shadow: inset 0 -3px 0 hsl(var(--hsl-ring)); }
 .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a:focus-visible { outline: 1px solid var(--focus-border); outline-offset: -1px; box-shadow: inset 0 0 0 4px var(--focus-halo); }
 @container tangle-settings (max-width: 40rem) {
   .tangle-reading-shell[data-measure="settings"] { --tangle-settings-gutter: 1rem; padding: 1rem var(--tangle-settings-gutter) 2.5rem; }
@@ -61,8 +61,8 @@
   .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a { min-height: var(--control-height, 2.25rem); gap: 0.625rem; padding: 0 0.625rem; border-radius: var(--radius-md); }
   .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a > svg { display: block; flex: none; width: 1rem; height: 1rem; }
   .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a > [data-count] { margin-inline-start: auto; }
-  .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a:hover { background: var(--ix-hover-bg); box-shadow: none; }
-  .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a[aria-current="page"] { background: var(--ix-sel-bg); box-shadow: inset 0 0 0 1px var(--ix-sel-ring); }
+  .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a:hover { background: var(--state-hover); box-shadow: none; }
+  .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a[aria-current="page"] { background: var(--state-selected); box-shadow: none; }
   .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a:focus-visible { outline-offset: 0; box-shadow: 0 0 0 4px var(--focus-halo); }
 }
 /* Native dialog has the same solid reading surface as React's Dialog/Sheet. */
@@ -122,12 +122,11 @@
 .tangle-data-table-table [data-row] { border-top: 1px solid hsl(var(--border)); }
 .tangle-data-table-table tfoot :is(td, th) { border-top: 1px solid hsl(var(--border)); font-weight: 500; }
 .tangle-data-table-table :is(td, th, [role="cell"]) { transition: background-color 120ms ease; }
-.tangle-data-table-table tbody > tr:hover > :is(td, th) { background: var(--ix-hover-bg); }
-.tangle-data-table-table tr:is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [data-state="selected"]) > :is(td, th) { background: var(--ix-sel-bg); }
-.tangle-data-table-table tr:is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [data-state="selected"]) > :first-child { box-shadow: inset 2px 0 0 var(--ix-sel-ring); }
+.tangle-data-table-table tbody > tr:hover > :is(td, th) { background: var(--state-hover); }
+.tangle-data-table-table tr:is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [data-state="selected"]) > :is(td, th) { background: var(--state-selected); }
 /* An ARIA row is usually a grid with gaps between its cells, so the row, not each cell, takes the wash and the tint. */
-.tangle-data-table-table [data-row]:hover { background: var(--ix-hover-bg); }
-.tangle-data-table-table [data-row]:is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"], [data-state="selected"]) { background: var(--ix-sel-bg); box-shadow: inset 2px 0 0 var(--ix-sel-ring); }
+.tangle-data-table-table [data-row]:hover { background: var(--state-hover); }
+.tangle-data-table-table [data-row]:is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"], [data-state="selected"]) { background: var(--state-selected); }
 .tangle-data-table-table :is(tr, [data-row]):is([data-href], [data-clickable]) { cursor: pointer; }
 .tangle-data-table-table :is(tr, [data-row]):focus-visible { outline: 1px solid var(--focus-border); outline-offset: -1px; }
 .tangle-data-table-table [data-align="end"] { text-align: end; white-space: nowrap; overflow-wrap: normal; font-variant-numeric: tabular-nums; }
@@ -211,8 +210,8 @@
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr > :is(td, th) { display: flow-root; min-width: 0; padding: 0; border: 0; text-align: end; white-space: normal; overflow-wrap: anywhere; }
   /* A stacked row is one block: it, not each cell, takes the hover wash and the selected tint. */
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr > :is(td, th, [role="cell"]):nth-child(n) { background: none; box-shadow: none; }
-  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr:hover { background: var(--ix-hover-bg); }
-  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr:is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [data-state="selected"]) { background: var(--ix-sel-bg); box-shadow: inset 2px 0 0 var(--ix-sel-ring); }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr:hover { background: var(--state-hover); }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr:is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [data-state="selected"]) { background: var(--state-selected); }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr > :is(td, th)::before { content: attr(data-label); float: inline-start; max-width: 45%; margin-inline-end: 1rem; color: hsl(var(--muted-foreground)); font-size: var(--tangle-dt-font-small); font-weight: 400; text-align: start; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr > :is(td, th):is([data-primary], :not([data-label]))::before { content: none; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr > [data-primary] { text-align: start; font-size: var(--font-size-base); }
