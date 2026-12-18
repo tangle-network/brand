@@ -38,7 +38,7 @@ describe("PriceDay", () => {
     ]} />)
     const totals = [...container.querySelectorAll(".tg-pd-total")].map((el) => el.textContent)
     expect(totals).toEqual(["$1.21", "$0.43", "$2.79"])
-    expect(container.querySelector(".tg-pd-hero b")?.textContent).toBe("$1.21")
+    expect(container.querySelector(".tg-pd-hero > b")?.textContent).toBe("$1.21")
     expect(container.textContent).toContain("Same CPU and memory on every row.")
     expect(container.textContent).not.toMatch(/Rate card|Dec|\d+:\d\d/)
     expect(screen.getByRole("figure").getAttribute("tabindex")).toBe("0")
@@ -103,7 +103,7 @@ describe("CapBill", () => {
     const { container } = render(<CapBill capUsd={1} charges={[
       { atMs: 1, kind: "machine", usd: 0.25, mark: agent }, { atMs: 3, kind: "model", usd: 0.5, mark: agent },
     ]} />)
-    const labels = [...container.querySelectorAll(".tg-cb-tail li:not([data-empty]) span")].map((el) => el.textContent)
+    const labels = [...container.querySelectorAll(".tg-cb-tail li:not([data-empty]) > span:not(.tg-mark)")].map((el) => el.textContent)
     expect(labels).toEqual(["Model call", "Machine time"])
   })
 
