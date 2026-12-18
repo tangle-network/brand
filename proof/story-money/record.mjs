@@ -14,7 +14,9 @@ const ids = Object.keys(index.entries).filter((id) => id.startsWith("story-money
 console.log("STORIES", JSON.stringify(ids));
 const url = (id, theme) => `http://127.0.0.1:6112/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`;
 const settle = async (page) => {
-  await page.waitForSelector(".tg-money");
+  if (!page.__logged) { page.__logged = true; page.on("console", (m) => console.log("CONSOLE", m.type(), m.text().slice(0, 400))); page.on("pageerror", (e) => console.log("PAGEERROR", String(e).slice(0, 600))); }
+  try { await page.waitForSelector(".tg-money", { state: "attached", timeout: 20000 }); }
+  catch (e) { console.log("BODY", (await page.evaluate(() => document.body.innerText)).slice(0, 1500)); await page.screenshot({ path: `${out}/failed-${Date.now()}.png` }); throw e; }
   await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map((img) => img.decode().catch(() => {}))); });
   await page.waitForTimeout(600);
 };
