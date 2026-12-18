@@ -62,15 +62,28 @@ export function runAt(run: AgentRun, clockMs: number): RunState {
   return { status, elapsedMs, progress };
 }
 
+/** Live mode: a run keeps the stage while it printed within this long. */
+export const FOLLOW_QUIET_MS = 8_000;
+/** Live mode: a run stays on the stage at least this long before auto follow may cut away. */
+export const FOLLOW_HOLD_MS = 6_000;
+
 /** The run the stage shows when nobody has picked one. It stays on the current run while it works. After that it cuts to
- * the running run that finishes next and still has a few seconds to watch, or, for live runs, the one that printed last. */
-export function followRun(runs: AgentRun[], clockMs: number, currentId?: string): string | undefined {
+ * the running run that finishes next and still has a few seconds to watch. With live runs (`lastOutputAtMs` set) it keeps
+ * the current run while that run printed in the last 8 s, or has been on screen less than 6 s (`shownSinceMs`), and only
+ * then moves to the run that printed last, so several agents printing at once never make the stage flicker. */
+export function followRun(runs: AgentRun[], clockMs: number, currentId?: string, shownSinceMs?: number): string | undefined {
   const current = runs.find((run) => run.id === currentId);
   const live = runs.filter((run) => runAt(run, clockMs).status === 'working');
+  const working = current && runAt(current, clockMs).status === 'working';
   if (live.some((run) => run.lastOutputAtMs != null)) {
+    if (working) {
+      const printing = current.lastOutputAtMs != null && clockMs - current.lastOutputAtMs < FOLLOW_QUIET_MS;
+      const fresh = shownSinceMs != null && clockMs - shownSinceMs < FOLLOW_HOLD_MS;
+      if (printing || fresh) return current.id;
+    }
     return [...live].sort((a, b) => (b.lastOutputAtMs ?? -1) - (a.lastOutputAtMs ?? -1))[0].id;
   }
-  if (current && runAt(current, clockMs).status === 'working') return current.id;
+  if (working) return current.id;
   const next = [...live].sort((a, b) => (a.endMs ?? Infinity) - (b.endMs ?? Infinity));
   const chosen = next.find((run) => (run.endMs ?? Infinity) - clockMs > 6000) ?? next.at(-1);
   if (chosen) return chosen.id;

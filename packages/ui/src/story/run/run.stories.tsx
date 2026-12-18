@@ -1,16 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import "./run.css"
-import { AgentRunCard, RunBoard, RunFanout, RunOutcomes, RunTimeline, TerminalStage, type AgentRun, type RunOutcome, type RunTask } from "./index"
+import { AgentRunCard, RunBoard, RunFanout, RunOutcomes, RunTimeline, TerminalStage, runAt, type AgentRun, type RunOutcome, type RunTask } from "./index"
 import type { AgentRef } from "../agent"
-// Real recordings. The cron run: tangle-website public/recordings/agent-grid/ (16 Dec 2026, production sandboxes, deleted
+// Real recordings. The evolve run: live Claude Code and OpenCode terminals attached from the TypeScript SDK at 80 columns,
+// each in its own sandbox on tangle-network/sandbox-demo with the evolve skill on its profile (18 Dec 2026); the tests,
+// the benchmark and the patch were read in each sandbox before it was deleted. The cron run: tangle-website public/recordings/agent-grid/ (16 Dec 2026, production sandboxes, deleted
 // after the run; numbers from src/data/recordings/agent-grid.json). The Collatz runs: live Claude Code and OpenCode terminals
 // attached from the TypeScript SDK with the be-ambitious skill on the profile (18 Dec 2026). The rest: Sandbox's harness
 // catalog captures (18 Nov 2026), as pinned in tangle-website public/recordings/harnesses/.
 import claudeCron from "../../../fixtures/story-run/claude-code-2.cast?url"
 import codexCron from "../../../fixtures/story-run/codex-1.cast?url"
 import kimiCron from "../../../fixtures/story-run/kimi-code.cast?url"
+import claudeEvolve from "../../../fixtures/story-run/claude-code-evolve.cast?url"
+import opencodeEvolve from "../../../fixtures/story-run/opencode-evolve.cast?url"
+import claudeEvolvePatch from "../../../fixtures/story-run/claude-code-evolve.patch?raw"
 import claudeCollatz from "../../../fixtures/story-run/claude-code-collatz.cast?url"
-import opencodeCollatz from "../../../fixtures/story-run/opencode-collatz.cast?url"
 import piCast from "../../../fixtures/story-run/pi.cast?url"
 import hermesCast from "../../../fixtures/story-run/hermes.cast?url"
 import openclawCast from "../../../fixtures/story-run/openclaw-headless.cast?url"
@@ -84,6 +88,30 @@ const collatzTask: RunTask = {
 const collatzRun: AgentRun = { id: "claude-collatz", agent: claude, sandboxId: "sandbox-us1-3cf763224890", startMs: 0, endMs: 16_000, outcome: "stopped",
   costUsd: 0.001488, terminal: { kind: "cast", src: claudeCollatz } }
 
+// ---------- The evolve run, 18 Dec 2026: two agents, one ambitious prompt, a benchmark and a test count ----------
+const claudeOpus: AgentRef = { id: "claude-code", name: "Claude Code", logo: claudeLogo, model: { name: "Opus 5.5" } }
+const evolveTask: RunTask = {
+  text: "/evolve Make bench/parse.js 10x faster and prove it with the benchmark. Keep every test passing.",
+  repo: { url: "https://github.com/tangle-network/sandbox-demo", ref: "main" },
+  skills: ["evolve"],
+  checks: { done: 6, total: 9 },
+}
+// Times are on each cast's own clock. Claude Code wrote its decision at 248.1 s; OpenCode was still benchmarking when the
+// 330 s watch ended. Tests (6 of 9, the same 3 failing before any change) and costs are read from each sandbox.
+const evolveRuns: AgentRun[] = [
+  { id: "claude-evolve", agent: claudeOpus, sandboxId: "sandbox-us1-21c0ad9c03d5", startMs: 0, endMs: 248_100, outcome: "stopped", costUsd: 0.004598,
+    checks: { total: 9, done: 6 }, terminal: { kind: "cast", src: claudeEvolve } },
+  { id: "opencode-evolve", agent: opencode, sandboxId: "sandbox-us1-52072cc53e81", startMs: 0, endMs: 334_000, outcome: "stopped", costUsd: 0.004573,
+    checks: { total: 9, done: 6 }, terminal: { kind: "cast", src: opencodeEvolve } },
+]
+const evolveOutcomes: RunOutcome[] = [
+  { agent: claudeOpus, sandboxId: "sandbox-us1-21c0ad9c03d5", durationMs: 248_100, costUsd: 0.004598, outcome: "stopped", tests: { before: 6, after: 6, total: 9 },
+    files: [{ path: "bench/parse.js", added: 79, removed: 8 }], patch: claudeEvolvePatch,
+    summary: "Decision: ITERATE. The 10x target would need an output change, such as lazy or columnar records, or a runtime GC setting. I haven't made either, because both change what the benchmark measures or how it runs." },
+  { agent: opencode, sandboxId: "sandbox-us1-52072cc53e81", durationMs: 334_000, costUsd: 0.004573, outcome: "stopped", tests: { before: 6, after: 6, total: 9 },
+    files: [], commands: ["npm run bench 2>&1; npm run bench 2>&1; npm run bench 2>&1"], summary: "" },
+]
+
 // ---------- Twelve different agents: the catalog captures plus the runs above, for layout ----------
 const catalog = (id: string, name: string, logo: string, sandboxId: string, src: string, fromMs: number, toMs: number, startMs: number): AgentRun =>
   ({ id, agent: { id, name, logo }, sandboxId, startMs, endMs: startMs + toMs - fromMs, outcome: "passed", terminal: { kind: "cast", src, fromMs } })
@@ -91,8 +119,7 @@ const twelve: AgentRun[] = [
   { ...cronRuns[0], id: "t-claude" },
   { ...cronRuns[1], id: "t-codex" },
   { ...cronRuns[2], id: "t-kimi" },
-  { id: "t-opencode", agent: { ...opencode, name: "OpenCode on zai-coding-plan/glm-5.4 through an OpenAI-compatible endpoint" }, sandboxId: "sandbox-us1-004e312f02d8",
-    startMs: 0, endMs: 25_000, outcome: "failed", costUsd: 0.001758, terminal: { kind: "cast", src: opencodeCollatz } },
+  { ...evolveRuns[1], id: "t-opencode", agent: { ...opencode, name: "OpenCode on zai-coding-plan/glm-5.4 through an OpenAI-compatible endpoint" } },
   // The catalog captures ran a different, short task; they are here for the layout of twelve.
   catalog("pi", "Pi", piLogo, "sandbox-0fc77bbecd11", piCast, 4_100, 8_000, 600),
   catalog("hermes", "Hermes", hermesLogo, "sandbox-a55b747b858f", hermesCast, 7_100, 17_500, 900),
@@ -109,17 +136,24 @@ const longTask: RunTask = {
   skills: ["evolve", "sharpen", "be-ambitious"],
 }
 
-export const Board: Story = { name: "Board: three agents, one task", render: () => page(<RunBoard task={cronTask} runs={cronRuns} initialId="claude-code-2" scoreLabel="Tests" formatScore={() => "41/41"} />) }
+export const Board: Story = { name: "Board: two agents, one /evolve task", render: () => page(<RunBoard task={evolveTask} runs={evolveRuns} initialId="claude-evolve" scoreLabel="Tests" thumbs />) }
+export const BoardCron: Story = { name: "Board: three agents on the cron task", render: () => page(<RunBoard task={cronTask} runs={cronRuns} initialId="claude-code-2" scoreLabel="Tests" thumbs />) }
 export const BoardOneAgent: Story = { name: "Board: one agent with a skill", render: () => page(<RunBoard task={collatzTask} runs={[collatzRun]} />) }
-export const BoardTwelve: Story = { name: "Board: twelve agents, long names, a failed run", render: () => page(<RunBoard task={longTask} runs={twelve} scoreLabel="Tests" formatScore={() => "41/41"} />) }
+export const BoardTwelve: Story = { name: "Board: twelve agents, long names, a failed run", render: () => page(<RunBoard task={longTask} runs={twelve} scoreLabel="Tests" />) }
 
-export const Fanout: Story = { name: "Fanout: the task wired to each agent", render: () => page(<RunFanout task={cronTask} runs={cronRuns} clockMs={30_000} activeId="codex-1" onSelect={() => {}} />) }
+export const Fanout: Story = { name: "Fanout: the task wired to each agent", render: () => page(<RunFanout task={evolveTask} runs={evolveRuns} clockMs={63_300} activeId="claude-evolve" onSelect={() => {}} />) }
 
+// Each card is a run at a real moment of its recording: runAt() on the run at that time, and the line its terminal shows then.
+const at = (run: AgentRun, ms: number, extra: Partial<React.ComponentProps<typeof AgentRunCard>> = {}): React.ComponentProps<typeof AgentRunCard> => {
+  const state = runAt(run, ms)
+  return { agent: run.agent, sandboxId: run.sandboxId, status: state.status, elapsedMs: state.elapsedMs, progress: state.progress,
+    costUsd: ms >= (run.endMs ?? Infinity) ? run.costUsd : undefined, onSelect: () => {}, ...extra }
+}
 const cards: { label: string; props: React.ComponentProps<typeof AgentRunCard> }[] = [
-  { label: "Working, 29 of 41", props: { agent: codex, sandboxId: "sandbox-us1-184b6fa72cf4", status: "working", elapsedMs: 31_000, progress: { done: 29, total: 41 }, onSelect: () => {} } },
-  { label: "Passed, selected", props: { agent: claude, sandboxId: "sandbox-us1-241d99da21d6", status: "passed", elapsedMs: 27_900, progress: { done: 41, total: 41 }, costUsd: 0.002236, selected: true, onSelect: () => {} } },
-  { label: "Working, no count", props: { agent: kimi, sandboxId: "sandbox-us1-548f25d56544", status: "working", elapsedMs: 44_000, lastLine: "Working for 1m 6s", onSelect: () => {} } },
-  { label: "Failed", props: { agent: opencode, sandboxId: "sandbox-us1-004e312f02d8", status: "failed", elapsedMs: 23_700, costUsd: 0.001758, lastLine: "模型不存在，请检查模型代码。", onSelect: () => {} } },
+  { label: "Codex at 0:31", props: at(cronRuns[1], 31_000) },
+  { label: "Claude Code at 1:03", props: at(evolveRuns[0], 63_300, { lastLine: "Status: parser is at ~165 ms against a ~1330 ms baseline, about 8x." }) },
+  { label: "Claude Code, finished, selected", props: at(cronRuns[0], 40_000, { selected: true }) },
+  { label: "OpenCode at the time limit", props: at(evolveRuns[1], 334_000, { lastLine: "npm run bench 2>&1; npm run bench 2>&1; npm run bench 2>&1" }) },
 ]
 const awkwardCards: { label: string; props: React.ComponentProps<typeof AgentRunCard> }[] = [
   { label: "Long name, long id", props: { agent: { id: "x", name: "Factory Droids with a much longer display name than fits", logo: droidsLogo }, sandboxId: "sandbox-eu1-0123456789abcdef0123456789", status: "stalled", elapsedMs: 3_725_000, progress: { done: 0, total: 1200 }, onSelect: () => {} } },
@@ -133,15 +167,15 @@ const cardGrid = (list: typeof cards) => page(<div style={{ display: "grid", gri
 export const Cards: Story = { name: "AgentRunCard: real runs", render: () => cardGrid(cards) }
 export const CardsAwkward: Story = { name: "AgentRunCard: awkward data", render: () => cardGrid(awkwardCards) }
 
-export const Stage: Story = { name: "TerminalStage: one agent, pinned", render: () => page(<TerminalStage runs={cronRuns} activeId="kimi-code" clockMs={78_999} pinned onFollow={() => {}} />) }
+export const Stage: Story = { name: "TerminalStage: one agent, pinned", render: () => page(<TerminalStage runs={evolveRuns} prompt={evolveTask.text} activeId="claude-evolve" clockMs={248_100} rows={30} pinned onFollow={() => {}} />) }
 
-export const Timeline: Story = { name: "RunTimeline: three agents", render: () => page(<RunTimeline runs={cronRuns} clockMs={36_000} activeId="codex-1" scoreLabel="Tests" formatScore={() => "41/41"} onSelect={() => {}} />) }
-export const TimelineTwelve: Story = { name: "RunTimeline: twelve agents, a failure, scores", render: () => page(<RunTimeline runs={twelve} clockMs={30_000} activeId="t-opencode" scoreLabel="Tests" formatScore={() => "41/41"} onSelect={() => {}} />) }
+export const Timeline: Story = { name: "RunTimeline: three agents", render: () => page(<RunTimeline runs={cronRuns} clockMs={36_000} activeId="codex-1" scoreLabel="Tests" thumbs onSelect={() => {}} />) }
+export const TimelineTwelve: Story = { name: "RunTimeline: twelve agents, a failure, scores", render: () => page(<RunTimeline runs={twelve} clockMs={30_000} activeId="t-opencode" scoreLabel="Tests" onSelect={() => {}} />) }
 
-export const Outcomes: Story = { name: "RunOutcomes: what each one did", render: () => page(<RunOutcomes rows={cronOutcomes} />) }
+export const Outcomes: Story = { name: "RunOutcomes: what each one did", render: () => page(<RunOutcomes rows={evolveOutcomes} />) }
+export const OutcomesWithPatch: Story = { name: "RunOutcomes: the diff open", render: () => page(<RunOutcomes rows={evolveOutcomes.slice(0, 1)} openDiffs />) }
+export const OutcomesCron: Story = { name: "RunOutcomes: three agents on the cron task", render: () => page(<RunOutcomes rows={cronOutcomes} />) }
 const awkwardOutcomes: RunOutcome[] = [
-  { agent: opencode, sandboxId: "sandbox-us1-004e312f02d8", durationMs: 23_700, costUsd: 0.001758, outcome: "failed", files: [],
-    summary: "模型不存在，请检查模型代码。" },
   { agent: claude, sandboxId: "sandbox-us1-3cf763224890", durationMs: 15_700, costUsd: 0.001488, outcome: "stopped", files: [],
     summary: "I can't deliver this. The Collatz conjecture is open, and I'm not going to present a proof that I haven't got. \"Make no mistakes\" rules out a bluff more than anything else." },
   { agent: { id: "x", name: "An agent with a name long enough to wrap twice in the column", logo: droidsLogo, model: { name: "a-model-name-that-is-also-unreasonably-long-v12" } },
@@ -150,4 +184,4 @@ const awkwardOutcomes: RunOutcome[] = [
     commands: ["pnpm install --frozen-lockfile", "pnpm -r run build && pnpm -r exec tsc --noEmit && pnpm test -- --reporter=verbose --run", "git diff --stat", "git commit -am 'Make it pass'"], commandCount: 37,
     summary: "Layout check only: a long row with many files and commands." },
 ]
-export const OutcomesAwkward: Story = { name: "RunOutcomes: a failed run, a stopped run, a long row", render: () => page(<RunOutcomes rows={awkwardOutcomes} />) }
+export const OutcomesAwkward: Story = { name: "RunOutcomes: a stopped run, a long row", render: () => page(<RunOutcomes rows={awkwardOutcomes} />) }

@@ -18,26 +18,32 @@ export interface RunBoardProps {
   timeline?: boolean;
   scoreLabel?: string;
   formatScore?: (score: number) => string;
+  /** Draw each run's terminal as a small picture in its timeline bar. */
+  thumbs?: boolean;
   onActiveChange?: (id: string) => void;
 }
 
 /** One task fanned out to several agents: the ticket wired to each agent's card, the big terminal that follows whichever
  * agent is working (or the one a reader picks), and the timeline, all on one clock. It plays when in view and loops. */
-export function RunBoard({ task, runs, clockMs: fixed, holdMs, initialId, timeline = true, scoreLabel, formatScore, onActiveChange }: RunBoardProps) {
+export function RunBoard({ task, runs, clockMs: fixed, holdMs, initialId, timeline = true, scoreLabel, formatScore, thumbs, onActiveChange }: RunBoardProps) {
   const endMs = Math.max(0, ...runs.map((run) => run.endMs ?? 0));
   const { ref, clockMs, still } = useRunClock({ endMs, holdMs, atMs: fixed });
   const [pinnedId, setPinnedId] = useState<string>();
-  const [autoId, setAutoId] = useState<string | undefined>(initialId ?? runs[0]?.id);
+  const [auto, setAuto] = useState<{ id?: string; sinceMs: number }>({ id: initialId ?? runs[0]?.id, sinceMs: 0 });
   useEffect(() => {
     if (pinnedId) return;
-    setAutoId((current) => (clockMs < 50 ? initialId ?? runs[0]?.id : followRun(runs, clockMs, current)));
+    setAuto((current) => {
+      const id = clockMs < 50 ? initialId ?? runs[0]?.id : followRun(runs, clockMs, current.id, current.sinceMs);
+      return id === current.id ? current : { id, sinceMs: clockMs };
+    });
   }, [clockMs, pinnedId, runs, initialId]);
+  const autoId = auto.id;
   const activeId = pinnedId ?? autoId;
   useEffect(() => { if (activeId) onActiveChange?.(activeId); }, [activeId, onActiveChange]);
   const pick = (id: string) => setPinnedId((current) => (current === id ? undefined : id));
   return <div className="sr" ref={ref}>
     <RunFanout task={task} runs={runs} clockMs={clockMs} activeId={activeId} pinnedId={pinnedId} onSelect={pick} still={still} />
-    <TerminalStage runs={runs} activeId={activeId} clockMs={clockMs} pinned={!!pinnedId} onFollow={() => setPinnedId(undefined)} />
-    {timeline && <RunTimeline runs={runs} clockMs={clockMs} activeId={activeId} onSelect={pick} scoreLabel={scoreLabel} formatScore={formatScore} />}
+    <TerminalStage runs={runs} prompt={task.text} activeId={activeId} clockMs={clockMs} pinned={!!pinnedId} onFollow={() => setPinnedId(undefined)} />
+    {timeline && <RunTimeline runs={runs} clockMs={clockMs} activeId={activeId} onSelect={pick} scoreLabel={scoreLabel} formatScore={formatScore} thumbs={thumbs} />}
   </div>;
 }

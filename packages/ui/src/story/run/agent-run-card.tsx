@@ -26,7 +26,9 @@ const STATUS_WORDS: Record<AgentRunStatus, string> = {
 
 /** Draws a bar of cells when the total is small enough to count, otherwise a filled track. */
 function Checks({ progress, status }: Pick<AgentRunCardProps, 'progress' | 'status'>) {
-  if (!progress) return <span className="sr-bar" data-busy={status === 'working' || undefined}><i style={{ width: status === 'passed' ? '100%' : undefined }} /></span>;
+  // Without a count, a finished run fills its track: green when it passed, grey when it stopped, red when it failed.
+  if (!progress) return <span className="sr-bar" data-busy={status === 'working' || undefined} data-status={status}>
+    <i style={{ width: status === 'passed' || status === 'stopped' || status === 'failed' ? '100%' : undefined }} /></span>;
   const { done, total } = progress;
   if (total <= 60) {
     return <span className="sr-cells" aria-hidden="true">

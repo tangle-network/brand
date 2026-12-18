@@ -30,6 +30,8 @@ function Prompt({ text }: { text: string }) {
 }
 
 function Ticket({ task }: { task: RunTask }) {
+  // A skill the prompt already calls as `/name` is drawn once, as the slash chip in the text.
+  const skills = (task.skills ?? []).filter((skill) => !new RegExp(`(^|\\s)/${skill.replace(/[^\w-]/g, '')}(\\s|$)`).test(task.text));
   const repo = task.repo && task.repo.url.replace(/^https?:\/\/(www\.)?github\.com\//, '').replace(/\.git$/, '');
   return <div className="sr-ticket" data-ticket>
     <div className="sr-ticket-h">
@@ -37,8 +39,8 @@ function Ticket({ task }: { task: RunTask }) {
       {repo && <span className="sr-ticket-repo"><b>{repo}</b>{task.repo?.ref && <> @ {task.repo.ref}</>}</span>}
     </div>
     <Prompt text={task.text} />
-    {(task.skills?.length || task.checks) && <div className="sr-ticket-f">
-      {task.skills?.map((skill) => <span key={skill} className="sr-skill">skill: {skill}</span>)}
+    {(skills.length > 0 || task.checks) && <div className="sr-ticket-f">
+      {skills.map((skill) => <span key={skill} className="sr-skill">skill: {skill}</span>)}
       {task.checks && <span className="sr-ticket-checks">
         <span className="sr-cells" aria-hidden="true">{Array.from({ length: Math.min(task.checks.total, 60) }, (_, index) => <i key={index} data-ok={index < task.checks!.done || undefined} />)}</span>
         <span>{task.checks.done} of {task.checks.total} pass before</span>
@@ -111,7 +113,7 @@ export function RunFanout({ task, runs, clockMs, activeId, pinnedId, onSelect, s
 
   // Wide, the wires split left and right of the ticket, so each side needs about half the lanes; narrow, every card has a riser.
   const style = { ['--sr-lanes' as string]: Math.ceil(Math.min(runs.length, 8) / 2) + 1, ['--sr-risers' as string]: runs.length };
-  return <div className="sr-fan" ref={root} data-narrow={wires.narrow || undefined} style={style}>
+  return <div className="sr-fan" ref={root} data-narrow={wires.narrow || undefined} data-few={runs.length <= 3 || undefined} style={style}>
     <svg className="sr-wires" width={wires.width} height={wires.height} viewBox={`0 0 ${wires.width || 1} ${wires.height || 1}`} aria-hidden="true">
       {wires.list.map((wire) => {
         const run = runs.find((item) => item.id === wire.id)!;

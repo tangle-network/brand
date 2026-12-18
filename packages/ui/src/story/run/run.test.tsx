@@ -34,6 +34,21 @@ describe("followRun", () => {
     const live = [run("a", 0, undefined, { lastOutputAtMs: 100 }), run("b", 0, undefined, { lastOutputAtMs: 900 })];
     expect(followRun(live, 1_000, "a")).toBe("b");
   });
+  it("holds a live run on screen while three agents take turns printing every 200 ms", () => {
+    let current: string | undefined = "a", since = 0, switches = 0;
+    for (let t = 0; t <= 6_000; t += 50) {
+      const turn = Math.floor(t / 200) % 3;
+      const live = ["a", "b", "c"].map((id, index) => run(id, 0, undefined, { lastOutputAtMs: Math.floor((t - ((turn - index + 3) % 3) * 200) / 200) * 200 }));
+      const next = followRun(live, t, current, since);
+      if (next !== current) { switches++; current = next; since = t; }
+    }
+    expect(switches).toBeLessThanOrEqual(1);
+  });
+  it("moves a live stage to the agent that printed last once the current one is quiet for 8 s", () => {
+    const live = [run("a", 0, undefined, { lastOutputAtMs: 1_000 }), run("b", 0, undefined, { lastOutputAtMs: 9_500 })];
+    expect(followRun(live, 8_500, "a", 0)).toBe("a");
+    expect(followRun(live, 9_600, "a", 0)).toBe("b");
+  });
   it("keeps the last run on stage once every run is done", () => expect(followRun(runs, 90_000, "long")).toBe("long"));
 });
 
@@ -66,7 +81,27 @@ describe("RunTimeline", () => {
   });
 });
 
+describe("RunTimeline scores", () => {
+  it("shows each run's own check count, not a fixed one", () => {
+    const checks = (done: number) => ({ total: 41, done: 2, steps: [{ atMs: 10_000, done }] });
+    render(<RunTimeline runs={[run("a", 0, 20_000, { outcome: "passed", checks: checks(41), score: 1 }), run("b", 0, 30_000, { outcome: "failed", checks: checks(37) })]}
+      clockMs={40_000} scoreLabel="Tests" formatScore={() => "41/41"} />);
+    expect(screen.getByText("41/41")).toBeInTheDocument();
+    expect(screen.getByText("37/41")).toBeInTheDocument();
+  });
+});
+
 describe("RunOutcomes", () => {
+  it("puts tests and writes before reading files", () => {
+    render(<RunOutcomes rows={[{ agent: agent("claude"), sandboxId: "sandbox-4", durationMs: 27_900, outcome: "passed", summary: "Done.",
+      commands: ["cat PROMPT.md PROGRESS.md | head -40", "ls . src", "cat > src/cron.js <<'EOF'", "npm test 2>&1 | tail -5"] }]} />);
+    const shown = screen.getAllByRole("listitem").map((item) => item.textContent);
+    expect(shown).toContain("npm test 2>&1 | tail -5");
+    expect(shown).toContain("wrote src/cron.js");
+    expect(shown).toContain("and 2 more");
+    expect(shown.join(" ")).not.toContain("PROMPT.md");
+  });
+
   it("shows what the agent did, not only that it ran", () => {
     render(<RunOutcomes rows={[{ agent: agent("kimi"), sandboxId: "sandbox-3", durationMs: 77_500, costUsd: 0.009809, outcome: "passed",
       tests: { before: 2, after: 41, total: 41 }, files: [{ path: "src/cron.js" }, { path: "PROGRESS.md" }], diff: { added: 139, removed: 3 },

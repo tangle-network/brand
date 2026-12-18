@@ -15,9 +15,9 @@ export interface TerminalStageProps {
   onFollow?: () => void;
   /** Rows the recordings were made with. Default 32. */
   rows?: number;
+  /** The task as typed. It stays readable on one wrapping line above the terminal, whatever the terminal has scrolled to. */
+  prompt?: string;
 }
-
-const NARROW_WIDTH = 820;
 
 /** The ink palette: near-black ground, lilac prompt, soft colours that read on it. */
 export const INK_THEME: ITheme = {
@@ -27,18 +27,21 @@ export const INK_THEME: ITheme = {
   brightCyan: '#c4e2f3', brightWhite: '#eeeef0',
 };
 
-function statusLine(run: AgentRun, clockMs: number) {
+/** What the run is doing, and its time. The time is its own element so a narrow header can keep it when the words go. */
+function statusLine(run: AgentRun, clockMs: number): [string, string] {
   const state = runAt(run, clockMs);
-  const checks = state.progress ? `${state.progress.done} of ${state.progress.total} pass · ` : '';
-  if (state.status === 'passed') return `${checks || 'passed · '}${runSeconds(state.elapsedMs)}`;
-  if (state.status === 'failed' || state.status === 'stopped') return `${state.status} · ${checks}${runSeconds(state.elapsedMs)}`;
-  if (state.status === 'working') return `working · ${runClock(state.elapsedMs)}`;
-  return state.status === 'stalled' ? 'no output for 15 minutes' : 'starting';
+  const checks = state.progress ? `${state.progress.done} of ${state.progress.total} pass` : '';
+  const done = state.status === 'passed' || state.status === 'failed' || state.status === 'stopped';
+  const time = done ? runSeconds(state.elapsedMs) : state.status === 'working' ? runClock(state.elapsedMs) : '';
+  if (state.status === 'passed') return [checks || 'passed', time];
+  if (done) return [checks ? `${state.status} · ${checks}` : state.status, time];
+  if (state.status === 'working') return [checks ? `working · ${checks}` : 'working', time];
+  return [state.status === 'stalled' ? 'no output for 15 minutes' : 'starting', time];
 }
 
 /** One agent's terminal, large. A recording plays on the shared clock; a live terminal is whatever the product passes in,
  * such as sandbox-ui's TerminalView in watch-only mode. There are no transport controls. */
-export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows = 32 }: TerminalStageProps) {
+export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows = 32, prompt }: TerminalStageProps) {
   const run = runs.find((item) => item.id === activeId) ?? runs[0];
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -61,6 +64,7 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
   }, [run?.id]);
   if (!run) return null;
   const state = runAt(run, clockMs);
+  const [what, time] = statusLine(run, clockMs);
   const fontSize = width >= 1040 ? 15 : width >= 720 ? 13 : 11;
   // A phone keeps the recording at a readable size and scrolls it sideways, instead of shrinking 120 columns to fit.
   const narrow = width > 0 && width < 720;
@@ -74,11 +78,15 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
       <strong>{run.agent.name}</strong>
       {run.agent.model && <span className="sr-stage-model">{run.agent.model.name}</span>}
       <span className="sr-stage-id">{run.sandboxId}</span>
-      <span className="sr-stage-st" data-status={state.status}><i aria-hidden="true" />{statusLine(run, clockMs)}</span>
-      {pinned && onFollow && <button type="button" className="sr-stage-follow" onClick={onFollow}>Follow the run</button>}
+      <span className="sr-stage-st" data-status={state.status}><i aria-hidden="true" /><span className="sr-stage-what">{what}</span>{time && <time>{time}</time>}</span>
+      {pinned && onFollow && <button type="button" className="sr-stage-follow" onClick={onFollow} aria-label="Follow the run" title="Follow the run">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 8h9M8 4.5 11.5 8 8 11.5M14 3v10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <span>Follow the run</span>
+      </button>}
     </header>
+    {prompt && <p className="sr-stage-prompt"><b aria-hidden="true">❯ </b>{prompt}</p>}
     <div className="sr-stage-screen" ref={box} data-cut={cut || undefined} data-narrow={narrow || undefined} style={{ height: Math.ceil(rows * fontSize * 1.25) + 36 }}>
-      {source?.kind === 'cast' && width > 0 && <div className="sr-stage-wide" style={narrow ? { width: NARROW_WIDTH } : undefined}>
+      {source?.kind === 'cast' && width > 0 && <div className="sr-stage-wide">
         <TerminalReplay key={`${run.id}-${fontSize}`} src={source.src} inputs={source.inputs} title={`${run.agent.name} in ${run.sandboxId}`}
           positionMs={position} fontSize={fontSize} theme={INK_THEME} />
       </div>}
