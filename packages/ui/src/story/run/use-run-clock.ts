@@ -30,7 +30,9 @@ export function useRunClock<T extends HTMLElement = HTMLDivElement>({ endMs, hol
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') { setInView(true); return; }
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio >= 0.25), { threshold: [0, 0.25] });
+    // In view: a quarter of it, or half the screen when it is taller than the screen.
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting && (entry.intersectionRatio >= 0.25
+      || entry.intersectionRect.height >= (entry.rootBounds?.height ?? Infinity) / 2)), { threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5] });
     io.observe(el);
     const visibility = () => setHidden(document.hidden);
     visibility();

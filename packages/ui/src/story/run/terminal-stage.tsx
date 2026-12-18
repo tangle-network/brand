@@ -17,6 +17,8 @@ export interface TerminalStageProps {
   rows?: number;
 }
 
+const NARROW_WIDTH = 820;
+
 /** The ink palette: near-black ground, lilac prompt, soft colours that read on it. */
 export const INK_THEME: ITheme = {
   foreground: '#c8c8d0', cursor: '#06070d', cursorAccent: '#06070d', selectionBackground: '#211e46',
@@ -59,6 +61,8 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
   if (!run) return null;
   const state = runAt(run, clockMs);
   const fontSize = width >= 1040 ? 15 : width >= 720 ? 13 : 11;
+  // A phone keeps the recording at a readable size and scrolls it sideways, instead of shrinking 120 columns to fit.
+  const narrow = width > 0 && width < 720;
   const source = run.terminal;
   const from = source?.kind === 'cast' ? source.fromMs ?? 0 : 0;
   const span = run.endMs != null ? run.endMs - run.startMs : Infinity;
@@ -72,9 +76,11 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
       <span className="sr-stage-st" data-status={state.status}><i aria-hidden="true" />{statusLine(run, clockMs)}</span>
       {pinned && onFollow && <button type="button" className="sr-stage-follow" onClick={onFollow}>Follow the run</button>}
     </header>
-    <div className="sr-stage-screen" ref={box} data-cut={cut || undefined} style={{ minHeight: Math.ceil(rows * fontSize * 1.2) + 32 }}>
-      {source?.kind === 'cast' && width > 0 && <TerminalReplay key={`${run.id}-${fontSize}`} src={source.src} inputs={source.inputs} title={`${run.agent.name} in ${run.sandboxId}`}
-        positionMs={position} fontSize={fontSize} readable={width < 720} theme={INK_THEME} />}
+    <div className="sr-stage-screen" ref={box} data-cut={cut || undefined} data-narrow={narrow || undefined} style={{ minHeight: Math.ceil(rows * fontSize * 1.2) + 32 }}>
+      {source?.kind === 'cast' && width > 0 && <div className="sr-stage-wide" style={narrow ? { width: NARROW_WIDTH } : undefined}>
+        <TerminalReplay key={`${run.id}-${fontSize}`} src={source.src} inputs={source.inputs} title={`${run.agent.name} in ${run.sandboxId}`}
+          positionMs={position} fontSize={fontSize} theme={INK_THEME} />
+      </div>}
       {source?.kind === 'live' && source.node}
       {!source && <p className="sr-stage-empty">No terminal for this run.</p>}
     </div>
