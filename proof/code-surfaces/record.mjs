@@ -5,7 +5,11 @@ import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 const out = "proof-out"; mkdirSync(out, { recursive: true });
 const server = spawn("python3", ["-m", "http.server", "6111", "--bind", "127.0.0.1", "--directory", "storybook-static"], { stdio: "ignore" });
 await new Promise((r) => setTimeout(r, 2000));
-const browser = await chromium.launch();
+// The gate has no network for a browser download; use any Chromium already on the host.
+const { execSync } = await import("node:child_process");
+const found = execSync("ls -d $HOME/.cache/ms-playwright/chromium*/chrome-linux*/chrome $HOME/.cache/ms-playwright/chromium_headless_shell*/chrome-*/chrome-headless-shell /usr/bin/chromium /usr/bin/chromium-browser /usr/bin/google-chrome /snap/bin/chromium 2>/dev/null || true", { encoding: "utf8", shell: "/bin/bash" }).trim().split("\n").filter(Boolean);
+console.log("BROWSERS", JSON.stringify(found));
+const browser = await chromium.launch(found.length ? { executablePath: found.at(-1) } : {});
 try {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const context = await browser.newContext({ viewport: { width, height }, permissions: ["clipboard-read", "clipboard-write"], recordVideo: { dir: `${out}/video-${width}`, size: { width, height } } });
