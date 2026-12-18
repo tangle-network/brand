@@ -14,7 +14,8 @@
   },
   "homepage": "https://github.com/tangle-network/brand",
   "sideEffects": [
-    "./src/styles/*.css"
+    "./src/styles/*.css",
+    "./src/story/**/*.css"
   ],
   "files": [
     "dist",
@@ -183,7 +184,13 @@
       "import": "./dist/primitives/hover-card.js",
       "default": "./dist/primitives/hover-card.js"
     },
-    "./styles/command.css": "./src/styles/command.css"
+    "./styles/command.css": "./src/styles/command.css",
+    "./story": {
+      "types": "./dist/story.d.ts",
+      "import": "./dist/story.js",
+      "default": "./dist/story.js"
+    },
+    "./styles/story-run.css": "./src/story/run/run.css"
   },
   "scripts": {
     "build": "node scripts/generate-openui-validators.mjs --check && tsdown && node scripts/generate-presentation-css.mjs --check && node ../../scripts/validate-dist.mjs && node scripts/probe-openui-worker.mjs",

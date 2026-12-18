@@ -1,0 +1,86 @@
+import type { ReactNode } from 'react';
+import type { AgentRef } from '../agent';
+
+export type AgentRunStatus = 'starting' | 'working' | 'passed' | 'failed' | 'stalled' | 'stopped';
+
+/** What the terminal stage plays: a recording (asciinema v2) or a live terminal the product renders. */
+export type TerminalSource =
+  | { kind: 'cast'; src: string; inputs?: string[]; fromMs?: number }
+  | { kind: 'live'; node: ReactNode };
+
+/** One agent's run. Times are on one clock shared by the cards, the wires, the stage and the timeline. */
+export interface AgentRun {
+  id: string;
+  agent: AgentRef;
+  sandboxId: string;
+  /** When the run started on the shared clock, in ms. */
+  startMs: number;
+  /** When it ended. Leave it out while the run is still going. */
+  endMs?: number;
+  /** How the run ended. A live run passes its current status instead. */
+  outcome?: 'passed' | 'failed' | 'stopped';
+  /** The live status, which wins over the one worked out from the clock. */
+  status?: AgentRunStatus;
+  /** Checks passed so far. `steps` lists when the count changed, for a recording. */
+  checks?: { total: number; done?: number; steps?: { atMs: number; done: number }[] };
+  costUsd?: number;
+  score?: number;
+  lastLine?: string;
+  /** For live data: when the agent last printed, on the shared clock. Auto follow moves to the most recent. */
+  lastOutputAtMs?: number;
+  terminal?: TerminalSource;
+  href?: string;
+}
+
+/** The task every run was given. */
+export interface RunTask {
+  /** The prompt exactly as typed, slash command and all. */
+  text: string;
+  repo?: { url: string; ref?: string };
+  /** Skills the agents carry, drawn as chips. A `/name` in the text is highlighted. */
+  skills?: string[];
+  /** Checks that passed before any agent started, for example 2 of 41 tests. */
+  checks?: { done: number; total: number };
+}
+
+/** A run's state at one moment of the shared clock. */
+export interface RunState {
+  status: AgentRunStatus;
+  elapsedMs: number;
+  progress?: { done: number; total: number };
+}
+
+export function runAt(run: AgentRun, clockMs: number): RunState {
+  const end = run.endMs ?? Infinity;
+  const status: AgentRunStatus = run.status ?? (clockMs < run.startMs ? 'starting' : clockMs < end ? 'working' : run.outcome ?? 'passed');
+  const elapsedMs = Math.max(0, Math.min(clockMs, end) - run.startMs);
+  let progress: RunState['progress'];
+  if (run.checks) {
+    const step = run.checks.steps?.filter((s) => s.atMs <= clockMs).at(-1);
+    progress = { total: run.checks.total, done: step?.done ?? run.checks.done ?? 0 };
+  }
+  return { status, elapsedMs, progress };
+}
+
+/** The run the stage shows when nobody has picked one. It stays on the current run while it works. After that it cuts to
+ * the running run that finishes next and still has a few seconds to watch, or, for live runs, the one that printed last. */
+export function followRun(runs: AgentRun[], clockMs: number, currentId?: string): string | undefined {
+  const current = runs.find((run) => run.id === currentId);
+  const live = runs.filter((run) => runAt(run, clockMs).status === 'working');
+  if (live.some((run) => run.lastOutputAtMs != null)) {
+    return [...live].sort((a, b) => (b.lastOutputAtMs ?? -1) - (a.lastOutputAtMs ?? -1))[0].id;
+  }
+  if (current && runAt(current, clockMs).status === 'working') return current.id;
+  const next = [...live].sort((a, b) => (a.endMs ?? Infinity) - (b.endMs ?? Infinity));
+  const chosen = next.find((run) => (run.endMs ?? Infinity) - clockMs > 6000) ?? next.at(-1);
+  if (chosen) return chosen.id;
+  if (current) return current.id;
+  return [...runs].sort((a, b) => (b.endMs ?? 0) - (a.endMs ?? 0))[0]?.id;
+}
+
+export const runClock = (ms: number) => {
+  const s = Math.floor(Math.max(0, ms) / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+export const runSeconds = (ms: number) => ms < 60_000 ? `${(Math.floor(ms / 100) / 10).toFixed(1)} s` : runClock(ms);
+export const runUsd = (usd: number) => usd >= 1 ? `$${usd.toFixed(2)}` : `$${usd.toFixed(4)}`;
