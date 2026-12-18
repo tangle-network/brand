@@ -112,20 +112,19 @@ const evolveOutcomes: RunOutcome[] = [
     files: [], commands: ["npm run bench 2>&1; npm run bench 2>&1; npm run bench 2>&1"], summary: "" },
 ]
 
-// ---------- Twelve different agents: the catalog captures plus the runs above, for layout ----------
+// ---------- Eleven different agents: the catalog captures plus the cron runs, for layout ----------
 const catalog = (id: string, name: string, logo: string, sandboxId: string, src: string, fromMs: number, toMs: number, startMs: number): AgentRun =>
   ({ id, agent: { id, name, logo }, sandboxId, startMs, endMs: startMs + toMs - fromMs, outcome: "passed", terminal: { kind: "cast", src, fromMs } })
 const twelve: AgentRun[] = [
   { ...cronRuns[0], id: "t-claude" },
   { ...cronRuns[1], id: "t-codex" },
   { ...cronRuns[2], id: "t-kimi" },
-  { ...evolveRuns[1], id: "t-opencode", agent: { ...opencode, name: "OpenCode on zai-coding-plan/glm-5.4 through an OpenAI-compatible endpoint" } },
   // The catalog captures ran a different, short task; they are here for the layout of twelve.
   catalog("pi", "Pi", piLogo, "sandbox-0fc77bbecd11", piCast, 4_100, 8_000, 600),
   catalog("hermes", "Hermes", hermesLogo, "sandbox-a55b747b858f", hermesCast, 7_100, 17_500, 900),
   catalog("openclaw", "OpenClaw", openclawLogo, "sandbox-a0daa1f53f13", openclawCast, 0, 3_800, 1_200),
   catalog("prime", "Prime Agent", primeLogo, "sandbox-6f425c896a36", primeCast, 0, 8_100, 1_500),
-  catalog("factory-droids", "Factory Droids", droidsLogo, "sandbox-db82993bb987", droidsCast, 0, 6_700, 1_800),
+  catalog("factory-droids", "Factory Droids, a display name long enough to cut", droidsLogo, "sandbox-db82993bb987", droidsCast, 0, 6_700, 1_800),
   catalog("exo", "Exo", exoLogo, "sandbox-d47afd2cf8bd", exoCast, 0, 5_100, 2_100),
   catalog("nanocode", "Nanocode", nanocodeLogo, "sandbox-d43530dde73f", nanocodeCast, 0, 3_900, 2_400),
   catalog("acp", "ACP", acpLogo, "sandbox-db99cde50014", acpCast, 0, 9_900, 2_700),
@@ -139,7 +138,7 @@ const longTask: RunTask = {
 export const Board: Story = { name: "Board: two agents, one /evolve task", render: () => page(<RunBoard task={evolveTask} runs={evolveRuns} initialId="claude-evolve" scoreLabel="Tests" thumbs />) }
 export const BoardCron: Story = { name: "Board: three agents on the cron task", render: () => page(<RunBoard task={cronTask} runs={cronRuns} initialId="claude-code-2" scoreLabel="Tests" thumbs />) }
 export const BoardOneAgent: Story = { name: "Board: one agent with a skill", render: () => page(<RunBoard task={collatzTask} runs={[collatzRun]} />) }
-export const BoardTwelve: Story = { name: "Board: twelve agents, long names, a failed run", render: () => page(<RunBoard task={longTask} runs={twelve} scoreLabel="Tests" />) }
+export const BoardTwelve: Story = { name: "Board: eleven agents, a long name", render: () => page(<RunBoard task={longTask} runs={twelve} scoreLabel="Tests" />) }
 
 export const Fanout: Story = { name: "Fanout: the task wired to each agent", render: () => page(<RunFanout task={evolveTask} runs={evolveRuns} clockMs={63_300} activeId="claude-evolve" onSelect={() => {}} />) }
 
@@ -170,7 +169,7 @@ export const CardsAwkward: Story = { name: "AgentRunCard: awkward data", render:
 export const Stage: Story = { name: "TerminalStage: one agent, pinned", render: () => page(<TerminalStage runs={evolveRuns} prompt={evolveTask.text} activeId="claude-evolve" clockMs={248_200} rows={30} pinned onFollow={() => {}} />) }
 
 export const Timeline: Story = { name: "RunTimeline: three agents", render: () => page(<RunTimeline runs={cronRuns} clockMs={36_000} activeId="codex-1" scoreLabel="Tests" thumbs onSelect={() => {}} />) }
-export const TimelineTwelve: Story = { name: "RunTimeline: twelve agents, a failure, scores", render: () => page(<RunTimeline runs={twelve} clockMs={30_000} activeId="t-opencode" scoreLabel="Tests" onSelect={() => {}} />) }
+export const TimelineTwelve: Story = { name: "RunTimeline: eleven agents and their test counts", render: () => page(<RunTimeline runs={twelve} clockMs={30_000} activeId="t-kimi" scoreLabel="Tests" onSelect={() => {}} />) }
 
 export const Outcomes: Story = { name: "RunOutcomes: what each one did", render: () => page(<RunOutcomes rows={evolveOutcomes} />) }
 export const OutcomesWithPatch: Story = { name: "RunOutcomes: the diff open", render: () => page(<RunOutcomes rows={evolveOutcomes.slice(0, 1)} openDiffs />) }
