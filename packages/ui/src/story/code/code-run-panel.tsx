@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { TerminalReplay } from '../../marketing/terminal-replay';
 import type { AgentRef } from '../agent';
@@ -13,9 +13,12 @@ export type TerminalSource = { kind: 'cast'; src: string; inputs?: string[] } | 
 export interface CodeRunProgram {
   source: string;
   terminal: TerminalSource;
-  /** How long the recording runs; the loop restarts after it. */
-  durationMs: number;
-  /** The watch link the program printed. Leave it out when the program printed none: the row is drawn only from a real link. */
+  /** How long the recording runs; the loop restarts after it. A live terminal leaves it out. */
+  durationMs?: number;
+  /** A live run's start as a wall-clock time (Date.now()), for the elapsed time on its card. */
+  startedAt?: number;
+  /** The watch link the program printed. Leave it out when the program printed none: the row is drawn only from a real link.
+   * `open` marks a link a viewer can open now: only then is it a link with a Copy button. */
   watch?: { url: string; label?: string; open?: boolean } | null;
   /** Lines that light while the recording plays the output they cause: `lines` is a 1-based inclusive range. */
   steps?: { lines: [number, number]; atMs: number }[];
@@ -41,6 +44,7 @@ export interface CodeRunPanelProps {
 
 const LANGUAGE_NAME: Record<CodeLanguage, string> = { typescript: 'TypeScript', python: 'Python' };
 const HOLD_MS = 4000;
+const PULSE_MS = 2200;
 
 function CopyChip({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
@@ -83,30 +87,49 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
   const [chosen, setChosen] = useState<CodeLanguage>(initialLanguage);
   const language = languages.includes(chosen) ? chosen : languages[0] ?? 'typescript';
   const program = active?.programs[language];
+  const live = program?.terminal.kind === 'live';
+  const duration = live ? 0 : program?.durationMs ?? 0;
   const root = useRef<HTMLElement>(null);
-  const loopMs = (program?.durationMs ?? 0) + HOLD_MS;
-  const { ms, reduced } = useStoryClock(root, { loopMs, finishedMs: program?.durationMs ?? 0, clockMs, resetKey: `${active?.agent.id}:${language}` });
-  const position = Math.min(ms, program?.durationMs ?? 0);
-  // Lines that differ from the first agent's program in the same language.
+  const loopMs = live ? 0 : duration + HOLD_MS;
+  const { ms, reduced } = useStoryClock(root, { loopMs, finishedMs: duration, clockMs, resetKey: `${active?.agent.id}:${language}` });
+  const position = live ? ms : Math.min(ms, duration);
+  // After a switch, the lines that differ from the agent shown before pulse for a moment. The first agent shown marks none.
+  const [previous, setPrevious] = useState<{ id: string; at: number } | null>(null);
+  useEffect(() => {
+    if (!previous) return;
+    const timer = setTimeout(() => setPrevious(null), PULSE_MS);
+    return () => clearTimeout(timer);
+  }, [previous]);
   const changed = useMemo(() => {
-    const base = agents.find((entry) => entry !== active && entry.programs[language])?.programs[language]?.source;
+    const base = previous && agents.find((entry) => entry.agent.id === previous.id)?.programs[language]?.source;
     return new Set(program && base ? changedLines(program.source, base) : []);
-  }, [agents, active, language, program]);
+  }, [agents, previous, language, program]);
   const lit = program?.steps?.findLast((step) => step.atMs <= position)?.lines;
   if (!active || !program) return null;
-  const pick = (id: string) => { setActiveId(id); onSelect?.(id); };
+  const pick = (id: string) => {
+    if (id !== active.agent.id) setPrevious({ id: active.agent.id, at: Date.now() });
+    setActiveId(id);
+    onSelect?.(id);
+  };
   const tabId = (lang: CodeLanguage) => `sc-tab-${active.agent.id}-${lang}`;
+  const timeOf = (own: CodeRunProgram | undefined, on: boolean) => {
+    if (!own) return undefined;
+    if (own.terminal.kind === 'live') return own.startedAt ? runClock(Math.max(0, Date.now() - own.startedAt)) : undefined;
+    return runClock(on ? position : own.durationMs ?? 0);
+  };
   return <section ref={root} className={['sc-panel', className].filter(Boolean).join(' ')} aria-label="Program and its run">
     {agents.length > 1 && <div className="sc-agents" role="radiogroup" aria-label="Agent">
       {agents.map((entry) => {
         const on = entry === active;
         const own = entry.programs[language] ?? Object.values(entry.programs)[0];
-        const part = on && own ? Math.min(1, position / own.durationMs) : 0;
+        const recorded = own?.terminal.kind === 'cast' && own.durationMs;
+        const part = on && recorded ? Math.min(1, position / recorded) : 0;
+        const time = timeOf(own, on);
         return <button key={entry.agent.id} type="button" role="radio" aria-checked={on} className="sc-agent" onClick={() => pick(entry.agent.id)}>
           <span className="sc-mark"><img src={entry.agent.logo} alt="" /></span>
           <span className="sc-agent-name"><b>{entry.agent.name}</b>{entry.agent.model && <small>{entry.agent.model.name}</small>}</span>
-          {own && <span className="sc-agent-time">{runClock(on ? position : own.durationMs)}</span>}
-          <span className="sc-agent-bar" aria-hidden="true"><i style={{ transform: `scaleX(${part})` }} /></span>
+          {time && <span className="sc-agent-time">{time}</span>}
+          {recorded ? <span className="sc-agent-bar" aria-hidden="true"><i style={{ transform: `scaleX(${part})` }} /></span> : null}
         </button>;
       })}
     </div>}
@@ -121,10 +144,10 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
           <CopyChip text={program.source} label={`Copy the ${LANGUAGE_NAME[language]} program`} />
         </div>
         <div role="tabpanel" id={`${tabId(language)}-panel`} aria-labelledby={tabId(language)} className="sc-editor-body">
-          <CodeLines source={program.source} language={language} changed={changed} lit={lit} />
+          <CodeLines key={previous?.at ?? 0} source={program.source} language={language} changed={changed} lit={lit} />
         </div>
         {install?.[language] && <div className="sc-install" data-code-scheme="dark">
-          <span className="sc-prompt" aria-hidden="true">$</span><code>{install[language]}</code>
+          <span className="sc-install-line"><span className="sc-prompt" aria-hidden="true">$</span><code>{install[language]}</code></span>
           <CopyChip text={install[language]!} label="Copy the install command" />
         </div>}
       </div>
@@ -133,13 +156,13 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
           {program.terminal.kind === 'live' ? program.terminal.node
             : <TerminalReplay key={`${active.agent.id}:${language}`} src={program.terminal.src} inputs={program.terminal.inputs}
               title={`${active.agent.name} running the ${LANGUAGE_NAME[language]} program`} positionMs={reduced ? Number.MAX_SAFE_INTEGER : position}
-              readable fontSize={12} />}
+              fontSize={14} />}
         </div>
-        {program.watch && <div className="sc-watch">
-          <span className="sc-watch-label">{program.watch.label ?? 'Watch link'}</span>
+        {program.watch && <div className="sc-watch" data-open={program.watch.open || undefined}>
+          <span className="sc-watch-label">{program.watch.label ?? (program.watch.open ? 'Watch link' : 'The program printed')}</span>
           {program.watch.open ? <a className="sc-watch-url" href={program.watch.url} target="_blank" rel="noreferrer">{program.watch.url}</a>
             : <code className="sc-watch-url">{program.watch.url}</code>}
-          <CopyChip text={program.watch.url} label="Copy the watch link" />
+          {program.watch.open && <CopyChip text={program.watch.url} label="Copy the watch link" />}
         </div>}
       </div>
     </div>

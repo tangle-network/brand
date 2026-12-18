@@ -12,10 +12,17 @@ export interface ProductRun {
   /** The prompt this run started from, when it differs from the grid's shared prompt. */
   prompt?: string;
   sandboxId?: string;
-  startMs: number;
-  endMs: number;
-  outcome: 'done' | 'failed';
-  /** The agent's own words and actions, each at the moment it arrived. */
+  /** When the run started, in milliseconds on the grid's clock. A live run gives `startedAt` instead. */
+  startMs?: number;
+  /** When the run ended: on the grid's clock for a recording, as a wall-clock time for a live run. A live run leaves it out until it ends. */
+  endMs?: number;
+  outcome?: 'done' | 'failed';
+  /** A live run's state, from the product's event stream. When given, the card shows it and ignores the clock. */
+  status?: ProductRunStatus;
+  /** A live run's start as a wall-clock time (Date.now()), for its elapsed time. */
+  startedAt?: number;
+  /** The agent's own words and actions, each at the moment it arrived: on the grid's clock for a recording, as a
+   * wall-clock time (Date.now()) for a live run. */
   lines: { atMs: number; text: string }[];
   /** What the run made: a page drawn in a frame that runs no scripts, or an image. */
   result?: { html?: string; image?: string; title?: string };
@@ -24,6 +31,8 @@ export interface ProductRun {
   bill?: { machineUsd: number; modelUsd?: number; modelNote?: string };
   href?: string;
 }
+
+export type ProductRunStatus = 'starting' | 'working' | 'done' | 'failed';
 
 export interface AgentProductsGridProps {
   /** The one prompt every run started from, shown in full. */
@@ -65,11 +74,39 @@ function Preview({ result, title }: { result: NonNullable<ProductRun['result']>;
   </div>;
 }
 
-function RunCard({ run, at, celebrate, shared, onSelect }: { run: ProductRun; at: number; celebrate: boolean; shared?: string; onSelect?: (id: string) => void }) {
-  const state = at < run.startMs ? 'starting' : at < run.endMs ? 'working' : run.outcome;
-  const elapsed = Math.max(0, Math.min(at, run.endMs) - run.startMs);
-  const said = run.lines.filter((line) => line.atMs <= at).slice(-3);
+/** Spinner lines such as "Thinking for 35 s" become one line that counts; the last three distinct actions stay. */
+export function latestActions(lines: ProductRun['lines'], at: number, keep = 3) {
+  const items: { atMs: number; text: string; thinking?: boolean }[] = [];
+  for (const line of lines) {
+    if (line.atMs > at) break;
+    const thinking = /^(Thinking|Working|Pondering)\b[^\n]{0,20}$/i.test(line.text.trim());
+    const prev = items.at(-1);
+    if (thinking && prev?.thinking) continue;
+    items.push({ atMs: line.atMs, text: line.text, thinking });
+  }
+  return items.slice(-keep).map((item, i, all) => item.thinking && i === all.length - 1
+    ? { ...item, text: `Thinking · ${Math.max(0, Math.round((at - item.atMs) / 1000))} s` }
+    : item.thinking ? { ...item, text: 'Thought' } : item);
+}
+
+function runState(run: ProductRun, at: number): ProductRunStatus {
+  if (run.status) return run.status;
+  const start = run.startMs ?? 0;
+  if (at < start) return 'starting';
+  if (run.endMs === undefined || at < run.endMs) return 'working';
+  return run.outcome ?? 'done';
+}
+
+function RunCard({ run, at, now, celebrate, shared, onSelect }: { run: ProductRun; at: number; now: number; celebrate: boolean; shared?: string; onSelect?: (id: string) => void }) {
+  const state = runState(run, at);
+  const live = !!run.status;
+  const start = run.startMs ?? 0;
+  const elapsed = live ? Math.max(0, (run.endMs ?? now) - (run.startedAt ?? now))
+    : Math.max(0, Math.min(at, run.endMs ?? at) - start);
+  const said = latestActions(run.lines, live ? now : at);
   const finished = state === 'done' || state === 'failed';
+  const span = run.endMs === undefined ? 0 : run.endMs - start;
+  const part = finished ? 1 : live || !span ? undefined : elapsed / Math.max(1, span);
   const title = run.result?.title ?? `${run.agent.name}'s version`;
   const body = <>
     <header className="sc-card-head">
@@ -88,7 +125,7 @@ function RunCard({ run, at, celebrate, shared, onSelect }: { run: ProductRun; at
       {state === 'done' && run.result ? <Preview result={run.result} title={title} />
         : <ol className="sc-trace" data-code-scheme="dark" aria-live="off">
           {state === 'failed' && run.error ? <li className="sc-trace-error">{run.error}</li>
-            : said.length ? said.map((line, i) => <li key={`${line.atMs}-${i}`}>{line.text}</li>)
+            : said.length ? said.map((line) => <li key={line.atMs} data-thinking={line.thinking || undefined}>{line.text}</li>)
               : <li className="sc-trace-wait">{state === 'starting' ? 'Waiting for a sandbox' : 'Thinking'}</li>}
         </ol>}
       {celebrate && state === 'done' && <span className="sc-burst" aria-hidden="true">
@@ -96,10 +133,12 @@ function RunCard({ run, at, celebrate, shared, onSelect }: { run: ProductRun; at
           style={{ ['--dx' as string]: `${piece.dx}px`, ['--dy' as string]: `${piece.dy}px`, ['--turn' as string]: `${piece.turn}deg` }} />)}
       </span>}
     </div>
-    <div className="sc-card-bar" aria-hidden="true"><i style={{ transform: `scaleX(${finished ? 1 : elapsed / Math.max(1, run.endMs - run.startMs)})` }} /></div>
-    {run.bill && <footer className="sc-bill">
-      <span>Sandbox <b>{finished ? dollars(run.bill.machineUsd) : '…'}</b></span>
-      <span>Model {run.bill.modelUsd !== undefined && run.bill.modelUsd > 0 ? <b>{finished ? dollars(run.bill.modelUsd) : '…'}</b> : <em>{run.bill.modelNote ?? <b>$0</b>}</em>}</span>
+    <div className="sc-card-bar" aria-hidden="true" data-indeterminate={part === undefined || undefined}>
+      <i style={part === undefined ? undefined : { transform: `scaleX(${part})` }} />
+    </div>
+    {run.bill && finished && <footer className="sc-bill">
+      <span>Sandbox <b>{dollars(run.bill.machineUsd)}</b></span>
+      <span>Model {run.bill.modelUsd !== undefined && run.bill.modelUsd > 0 ? <b>{dollars(run.bill.modelUsd)}</b> : <em>{run.bill.modelNote ?? <b>$0</b>}</em>}</span>
     </footer>}
   </>;
   const props = { className: 'sc-card', 'data-state': state, 'data-celebrate': celebrate || undefined };
@@ -115,19 +154,22 @@ function RunCard({ run, at, celebrate, shared, onSelect }: { run: ProductRun; at
 export function AgentProductsGrid({ prompt, runs, clockMs, holdMs = 6000, speed = 1, onSelect, celebrate = true, className }: AgentProductsGridProps) {
   useStyleSheet('tangle-story-code', STORY_CODE_CSS);
   const root = useRef<HTMLElement>(null);
-  const end = useMemo(() => Math.max(0, ...runs.map((run) => run.endMs)), [runs]);
-  const { ms, reduced } = useStoryClock(root, { loopMs: end / speed + holdMs, finishedMs: end / speed, clockMs });
-  const at = Math.min(end, ms * speed);
-  const done = runs.filter((run) => at >= run.endMs && run.outcome === 'done').length;
+  const live = runs.some((run) => run.status);
+  const end = useMemo(() => Math.max(0, ...runs.map((run) => run.endMs ?? 0)), [runs]);
+  const { ms, reduced } = useStoryClock(root, { loopMs: live ? 0 : end / speed + holdMs, finishedMs: end / speed, clockMs });
+  const at = live ? ms : Math.min(end, ms * speed);
+  const now = live ? Date.now() : 0;
+  const states = runs.map((run) => runState(run, at));
+  const built = states.filter((state) => state === 'done').length, failed = states.filter((state) => state === 'failed').length;
   const columns = runs.length <= 1 ? 1 : runs.length <= 4 ? 2 : 3;
   return <section ref={root} className={['sc-products', className].filter(Boolean).join(' ')} aria-label="Runs from one prompt">
     {prompt && <div className="sc-ask">
       <span className="sc-ask-label">Prompt</span>
       <p className="sc-ask-text">{prompt}</p>
-      <span className="sc-ask-count"><b>{done}</b> of {runs.length} finished</span>
+      <span className="sc-ask-count">{failed ? <><b>{built}</b> built · <b>{failed}</b> failed</> : <><b>{built}</b> of {runs.length} built</>}</span>
     </div>}
     <div className="sc-grid" style={{ ['--sc-cols' as string]: columns }}>
-      {runs.map((run) => <RunCard key={run.id} run={run} at={at} celebrate={celebrate && !reduced} shared={prompt} onSelect={onSelect} />)}
+      {runs.map((run) => <RunCard key={run.id} run={run} at={at} now={now} celebrate={celebrate && !reduced} shared={prompt} onSelect={onSelect} />)}
     </div>
   </section>;
 }

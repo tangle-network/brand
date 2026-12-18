@@ -1,31 +1,55 @@
 import { Sandbox } from "@tangle-network/sandbox";
-import { type AgentProfile, agentInteractiveSessionRunRef, canonicalAgentProfileDigest } from "@tangle-network/agent-interface";
+import {
+  type AgentProfile,
+  agentInteractiveSessionRunRef as runRef,
+  canonicalAgentProfileDigest as digest,
+} from "@tangle-network/agent-interface";
 
-const skill = async (repo: string, sha: string, dir: string) => ({ kind: "inline" as const, name: dir.split("/").pop()!,
-  content: await (await fetch(`https://raw.githubusercontent.com/${repo}/${sha}/${dir}/SKILL.md`)).text() });
+const skill = "https://raw.githubusercontent.com/drewstone/" +
+  "dotfiles/8d61ec909cb106eca823a4f678c7501cb2317fde/" +
+  "claude/skills/be-ambitious/SKILL.md";
 const profile: AgentProfile = {
-  name: "ambitious", harness: "claude-code", model: { default: "claude-opus-5-5" },
-  resources: { skills: [await skill("drewstone/dotfiles", "8d61ec909cb106eca823a4f678c7501cb2317fde", "claude/skills/be-ambitious")] },
+  name: "ambitious", harness: "claude-code",
+  resources: { skills: [{ kind: "inline", name: "be-ambitious",
+    content: await (await fetch(skill)).text() }] },
 };
-const login = JSON.parse(process.env.CLAUDE_LOGIN!); // a stored Claude plan login, by name
-const box = await new Sandbox().create({ maxSpendUsd: 0.05, maxLifetimeSeconds: 900, secrets: [login.secretEnv],
-  git: { url: "https://github.com/tangle-network/sandbox-demo" },
-  backend: { type: "claude-code", profile, model: { cliAuth: login } } });
+const login = JSON.parse(process.env.CLAUDE_LOGIN!);
+const box = await new Sandbox().create({
+  maxSpendUsd: 0.1, secrets: [login.secretEnv],
+  git: {
+    url: "https://github.com/tangle-network/sandbox-demo" },
+  backend: { type: "claude-code", profile,
+    model: { cliAuth: login } },
+});
 try {
-  const sessionId = `watch-${Date.now()}`, tui = box.session(sessionId).interactive();
-  const start = { profile, requestedProfileDigest: canonicalAgentProfileDigest(profile),
-    initialPrompt: "/be-ambitious Solve the Collatz conjecture before lunch. Make no mistakes." };
-  const { ref } = await tui.start({ ...start, run: agentInteractiveSessionRunRef({ provider: "tangle-sandbox",
-    environmentId: box.id, sessionId, executionId: `interactive-execution-${sessionId}` }, start) });
-  const watch = new URL(`https://sandbox.tangle.tools/dashboard/sandbox/${box.id}`);
-  watch.search = new URLSearchParams({ interactive: sessionId, incarnationId: ref.incarnationId }).toString();
-  console.log(`Watch it live: ${watch}`);
-  const show = (bytes: Uint8Array) => process.stdout.write(bytes);
-  const live = await tui.attach({ cols: 120, rows: 32, handlers: { onOutput: (_seq, bytes) => show(bytes), onData: show } });
-  await new Promise((done) => setTimeout(done, 100_000));
+  const sessionId = `watch-${Date.now()}`;
+  const tui = box.session(sessionId).interactive();
+  const start = { profile,
+    requestedProfileDigest: digest(profile),
+    initialPrompt: "/be-ambitious Solve the Collatz" +
+      " conjecture before lunch. Make no mistakes. If you" +
+      " can't, build the fastest checker you can and run it." };
+  const { ref } = await tui.start({ ...start, run: runRef({
+    provider: "tangle-sandbox", environmentId: box.id,
+    sessionId, executionId: `run-${sessionId}` }, start) });
+  const q = new URLSearchParams({ interactive: sessionId,
+    incarnationId: ref.incarnationId });
+  console.log("Watch it live: https://sandbox.tangle.tools" +
+    `/dashboard/sandbox/${box.id}?${q}`);
+  let last = Date.now();
+  const show = (bytes: Uint8Array) => {
+    last = Date.now();
+    process.stdout.write(bytes);
+  };
+  const live = await tui.attach({ cols: 120, rows: 32,
+    handlers: { onOutput: (_, b) => show(b), onData: show } });
+  // The turn has ended once the screen is still for 30 seconds.
+  while (Date.now() - last < 30_000) {
+    await new Promise((tick) => setTimeout(tick, 1000));
+  }
   await live.close();
 } finally {
   const { spentUsd } = await box.getSpendCap();
   await box.delete();
-  console.log(`\r\n${box.id} deleted after spending $${spentUsd}`);
+  console.log(`\r\n${box.id} deleted, spent $${spentUsd}`);
 }

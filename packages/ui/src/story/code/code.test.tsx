@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { AgentProductsGrid, CodeRunPanel, type CodeRunAgent, type ProductRun } from "./index"
 import { changedLines, tokenize } from "./highlight"
+import { latestActions } from "./agent-products-grid"
 
 vi.mock("../../marketing/terminal-replay", () => ({ TerminalReplay: ({ src, positionMs }: { src: string; positionMs?: number }) => <div data-testid="replay" data-src={src} data-position={positionMs} /> }))
 
@@ -19,6 +20,7 @@ describe("CodeRunPanel", () => {
   it("swaps the program and its recording when another agent is picked, and marks the lines that differ", () => {
     render(<CodeRunPanel agents={agents} />)
     expect(screen.getByTestId("replay").dataset.src).toBe("/claude.cast")
+    expect(document.querySelectorAll(".sc-line[data-changed]")).toHaveLength(0)
     fireEvent.click(screen.getByRole("radio", { name: /OpenCode/ }))
     expect(screen.getByTestId("replay").dataset.src).toBe("/opencode.cast")
     const changed = document.querySelectorAll(".sc-line[data-changed]")
@@ -29,6 +31,8 @@ describe("CodeRunPanel", () => {
   it("draws the watch row only for a program that printed a link", () => {
     render(<CodeRunPanel agents={agents} />)
     expect(screen.getByText(/interactive=watch-1/)).toBeTruthy()
+    // A link nobody can open yet is named as printed, never offered to copy.
+    expect(screen.queryByRole("button", { name: "Copy the watch link" })).toBeNull()
     fireEvent.click(screen.getByRole("tab", { name: "Python" }))
     expect(screen.getByTestId("replay").dataset.src).toBe("/claude-py.cast")
     expect(screen.queryByText(/interactive=watch-1/)).toBeNull()
@@ -66,7 +70,27 @@ describe("AgentProductsGrid", () => {
     expect(document.querySelector(".sc-burst")).toBeTruthy()
     expect(screen.getByText("$0.000492")).toBeTruthy()
     expect(screen.getByText("The provider refused the model name")).toBeTruthy()
-    expect(document.querySelector(".sc-ask-count")?.textContent).toBe("1 of 2 finished")
+    expect(document.querySelector(".sc-ask-count")?.textContent).toBe("1 built · 1 failed")
+  })
+  it("counts a failed run as soon as it ends", () => {
+    render(<AgentProductsGrid prompt="Build a site" runs={runs} clockMs={2500} />)
+    expect(document.querySelector(".sc-ask-count")?.textContent).toBe("0 built · 1 failed")
+  })
+  it("shows a live run from its status, with no clock and no bill until it ends", () => {
+    const live: ProductRun = { id: "c", agent: { id: "claude-code", name: "Claude Code", logo }, status: "working", startedAt: Date.now() - 5000,
+      lines: [{ atMs: Date.now() - 4000, text: "Thinking for 1 s" }, { atMs: Date.now() - 1000, text: "Thinking for 6 s" }], bill: { machineUsd: 0.01 } }
+    render(<AgentProductsGrid prompt="Build a site" runs={[live]} />)
+    expect(screen.getByText("Working")).toBeTruthy()
+    expect(document.querySelector(".sc-card-bar[data-indeterminate]")).toBeTruthy()
+    expect(document.querySelector(".sc-bill")).toBeNull()
+    expect(document.querySelectorAll(".sc-trace li")).toHaveLength(1)
+    expect(document.querySelector(".sc-trace li")?.textContent).toMatch(/^Thinking · [3-5] s$/)
+    expect(document.querySelector(".sc-ask-count")?.textContent).toBe("0 of 1 built")
+  })
+  it("merges spinner lines into one line that counts", () => {
+    const lines = [{ atMs: 0, text: "Thinking for 0 s" }, { atMs: 1000, text: "I'll write the page." }, { atMs: 2000, text: "Thinking for 2 s" },
+      { atMs: 7000, text: "Thinking for 7 s" }, { atMs: 12000, text: "Thinking for 12 s" }]
+    expect(latestActions(lines, 14000).map((line) => line.text)).toEqual(["Thought", "I'll write the page.", "Thinking · 12 s"])
   })
   it("never bursts when celebrations are off", () => {
     render(<AgentProductsGrid runs={runs} clockMs={4500} celebrate={false} />)
