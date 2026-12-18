@@ -75,7 +75,7 @@ function Surfaces({ scheme }: { scheme: 'light' | 'dark' }) {
       <Label>Command row: idle, done, failed.</Label>
       {STATES.map((state) => <HeldRow key={state} state={state} command="tangle sandbox create --image node:22" />)}
       <Label>Terminal: the same ink frame, output under the command's first letter.</Label>
-      <div className={surface.terminal}>
+      <div data-code-scheme="dark" className={surface.terminal}>
         <CommandRow command="tangle --help" copyLabel="Copy help command" />
         <pre className={surface.output}>{'Usage: tangle <command> [options]\n\n'}
           {'  sandbox   '}<span className={surface.dim}>Create, list and stop sandboxes</span>{'\n'}
