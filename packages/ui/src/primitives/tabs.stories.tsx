@@ -82,7 +82,7 @@ export const Underline: Story = {
 
 export const UnderlineFill: Story = {
   render: () => (
-    <Tabs defaultValue="for-you" className="w-[36rem] max-w-full">
+    <Tabs defaultValue="for-you" className="w-[min(36rem,calc(100vw-2rem))]">
       <TabsList variant="underline" fill aria-label="Feeds">
         <TabsTrigger value="for-you" variant="underline">For you</TabsTrigger>
         <TabsTrigger value="following" variant="underline">Following</TabsTrigger>

@@ -118,7 +118,7 @@ function LimitsDemo() {
   const [hours, setHours] = useState([1])
   const hoursLabel = (h: number) => (h < 1 ? `${Math.round(h * 60)}m` : `${h}h`)
   return (
-    <div className="w-96 space-y-6">
+    <div className="w-[min(24rem,calc(100vw-2rem))] space-y-6">
       <Slider aria-label="Budget" scale="log" min={1} max={100} step={1} value={budget} onValueChange={setBudget}
         marks={[1, 2, 5, 10, 20, 50, 100]} formatValue={(v) => `$${v}`} />
       <Slider aria-label="Time limit" scale="log" min={0.5} max={72} step={0.5} value={hours} onValueChange={setHours}
