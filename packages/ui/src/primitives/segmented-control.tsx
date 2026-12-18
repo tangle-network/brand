@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import * as React from "react"
 import { touchTarget } from "../lib/control-presentation"
 import { focusRing, focusRingInset } from "../lib/focus"
-import { ixControlSoft, ixTabUnderline } from "../lib/interaction"
+import { ixControlSoft, ixTabBar, ixTabUnderline } from "../lib/interaction"
 import { cn } from "../lib/utils"
 
 /** The row variant's selected segment: a raised thumb on the well, not a tint inside a ring. */
@@ -32,7 +32,7 @@ const rowThumb =
  *   - Only the SELECTED segment shows a surface: a raised thumb (the card
  *     colour with a hairline and a soft shadow) with accent text. No ring is
  *     drawn around the track's segments, so the group never stacks rings. A tab
- *     shows it as an underline instead (`ixTabUnderline`).
+ *     shows it as primary ink over a short accent bar instead (`ixTabBar`).
  *   - Unselected segments have NO background — they're plain-text labels
  *     that darken on hover. This keeps the selected segment as the
  *     single visual anchor instead of the whole group competing with
@@ -271,19 +271,21 @@ export function SegmentedControl<T extends string = string>({
                 touchTarget,
               ],
               // The strip scrolls horizontally, which would clip an outer ring.
-              // The border-b-2 slot stays transparent: the underline is ixTabUnderline's inset shadow.
-              variant === "tabs" && ["shrink-0 rounded-none border-b-2 border-transparent -mb-px px-4 py-2", touchTarget, focusRingInset, ixTabUnderline],
-              // Selection (aria-checked) is the only filled state; unselected
-              // segments stay transparent so they don't compete with it.
-              active ? "text-[var(--accent-text)]" : "text-muted-foreground hover:text-foreground",
+              // The label reaches the strip's rule and carries the selected bar.
+              variant === "tabs" && ["group/tab shrink-0 items-stretch rounded-none -mb-px px-4 font-semibold", touchTarget, focusRingInset, ixTabUnderline],
+              // A chosen value in the row takes the accent; a selected tab is
+              // primary ink. Unselected segments stay transparent so they don't
+              // compete with it.
+              active ? (variant === "tabs" ? "text-foreground" : "text-[var(--accent-text)]") : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <span>{option.label}</span>
+            <span className={cn(variant === "tabs" && ["inline-flex items-center py-2", ixTabBar])}>{option.label}</span>
             {option.adornment && (
               <span
                 className={cn(
                   "text-sm tabular-nums",
-                  active ? "text-[var(--accent-text)]/80" : "text-muted-foreground",
+                  variant === "tabs" && "self-center font-normal",
+                  active && variant === "row" ? "text-[var(--accent-text)]/80" : "text-muted-foreground",
                 )}
               >
                 {option.adornment}

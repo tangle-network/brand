@@ -2,8 +2,8 @@
 import { surfaceMotion } from "./lib/motion";
 import { cva } from "class-variance-authority";
 import { controlHeight, controlMotion, controlRadius, controlSizes, controlSquare, controlText, fieldPresentation, fieldSizes, fieldTouchText, touchTarget } from "./lib/control-presentation";
-import { focusRing, focusFieldInvalid } from "./lib/focus";
-import { ixControl, ixControlSoft, ixSelected, ixTabUnderline } from "./lib/interaction";
+import { focusRing, focusRingInset, focusFieldInvalid } from "./lib/focus";
+import { ixControl, ixControlSoft, ixFillLayer, ixSelected, ixTabBar, ixTabUnderline } from "./lib/interaction";
 import { cn } from "./lib/utils";
 export { controlHeight, controlMotion, controlRadius, controlSizes, controlText, fieldPresentation, fieldSizes, fieldTouchText } from "./lib/control-presentation";
 
@@ -17,11 +17,11 @@ export const buttonVariants = cva(
         destructive:
           `bg-destructive text-destructive-foreground hover:bg-destructive/90 active:scale-[0.97] ${ixControl}`,
         outline:
-          `border border-border bg-card hover:bg-muted active:scale-[0.97] text-foreground ${ixControl}`,
+          `border border-border bg-card text-foreground active:scale-[0.97] ${ixFillLayer} ${ixControl}`,
         "destructive-outline":
           `border border-[var(--surface-danger-border)] bg-card hover:bg-[var(--surface-danger-bg)] active:scale-[0.97] text-[var(--surface-danger-text)] ${ixControl}`,
         secondary:
-          `bg-muted border border-border text-foreground hover:bg-muted/80 active:scale-[0.97] ${ixControl}`,
+          `bg-[var(--state-hover)] border border-border text-foreground hover:bg-[var(--state-selected)] active:bg-[var(--state-pressed)] active:scale-[0.97] ${ixControl}`,
         ghost:
           `hover:text-foreground text-muted-foreground border border-transparent ${ixControlSoft}`,
         link: `text-[var(--accent-text)] underline-offset-4 hover:underline ${ixControlSoft}`,
@@ -86,7 +86,7 @@ export const tablePresentation = {
   head: "[&_tr]:border-b",
   body: "[&_tr:last-child]:border-0",
   footer: "border-t bg-card font-medium [&>tr]:last:border-b-0",
-  row: `border-border border-b ${controlMotion} hover:bg-muted/50 data-[state=selected]:bg-muted/50`,
+  row: `border-border border-b ${controlMotion} hover:bg-[var(--state-hover)] data-[state=selected]:bg-[var(--state-selected)]`,
   columnHeader: "h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
   cell: "p-4 align-middle [&:has([role=checkbox])]:pr-0",
   caption: "mt-4 text-muted-foreground text-sm",
@@ -172,7 +172,7 @@ export const dialogPresentation = {
   overlay: "fixed inset-0 z-50 bg-black/40",
   transition: surfaceMotion,
   position: "fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%]",
-  surface: "gap-4 rounded-lg border bg-card p-6 shadow-lg",
+  surface: "gap-4 rounded-lg border bg-popover text-popover-foreground p-6 shadow-[var(--shadow-overlay)]",
   close: `absolute top-4 right-4 rounded-sm opacity-70 ${controlMotion} hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground`,
   header: "flex flex-col space-y-1.5 text-center sm:text-left",
   footer: "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
@@ -310,17 +310,21 @@ export const cardPresentation = {
 export const tabsPresentation = {
 list: {
     default:
-      "inline-flex h-10 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground",
+      "inline-flex h-10 items-center justify-center rounded-lg bg-[var(--state-hover)] p-1 text-muted-foreground",
     pills: "inline-flex items-center gap-2",
-    underline: "inline-flex items-center gap-4 border-b border-border",
+    underline: "inline-flex items-stretch border-b border-border",
   },
+  /** `fill` on an underline list: the strip spans its container and the tabs share it in equal cells. */
+  fill: "flex w-full [&>[role=tab]]:flex-1 [&>[role=tab]]:min-w-max",
 trigger: {
     default:
-      `inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ${controlMotion} ${focusRing} disabled:pointer-events-none disabled:opacity-50 ${ixControlSoft} ${ixSelected}`,
+      `inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ${controlMotion} ${focusRing} disabled:pointer-events-none disabled:opacity-50 ${ixControlSoft} ${ixSelected} data-[state=active]:bg-card data-[state=active]:shadow-[0_1px_2px_rgb(0_0_0/0.08)]`,
     pills:
       `inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ${controlMotion} ${focusRing} disabled:pointer-events-none disabled:opacity-50 data-[state=inactive]:text-muted-foreground ${ixControlSoft} ${ixSelected}`,
     underline:
-      `inline-flex items-center justify-center whitespace-nowrap rounded-t-md pb-3 text-sm font-medium ${controlMotion} ${focusRing} disabled:pointer-events-none disabled:opacity-50 border-b-2 border-transparent data-[state=inactive]:text-muted-foreground ${ixTabUnderline}`,
-  }
+      `group/tab inline-flex min-h-[var(--control-height-lg)] items-stretch justify-center -mb-px px-3 whitespace-nowrap text-sm font-semibold ${controlMotion} ${focusRingInset} disabled:pointer-events-none disabled:opacity-50 text-muted-foreground ${ixTabUnderline}`,
+  },
+  /** The underline trigger's label: it reaches the strip's rule and carries the selected bar at its own width. */
+  underlineLabel: `inline-flex items-center gap-2 ${ixTabBar}`,
 } as const;
-export { ixControlSoft, ixSelected, ixTabUnderline } from "./lib/interaction";
+export { ixControlSoft, ixSelected, ixTabBar, ixTabUnderline } from "./lib/interaction";

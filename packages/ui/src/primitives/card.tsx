@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ixControl } from "../lib/interaction";
+import { ixControl, ixFillLayer } from "../lib/interaction";
 import { cardPresentation } from "../presentation";
 import { cn } from "../lib/utils";
 import { Heading } from "./heading";
@@ -16,11 +16,11 @@ const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & {
     variant?: "default" | "glass" | "sandbox" | "elevated";
-    /** Decorative hover feedback only (the shared green edge). Put actions in a native button or link. */
+    /** Decorative hover feedback only (the state layer and a darker edge). Put actions in a native button or link. */
     hover?: boolean;
     /**
      * The card is itself the control, such as a card wrapped in a link: it takes
-     * the full control states (hover glow, press, the ring after a click).
+     * the full control states (the state layer on hover and press, a darker edge, the keyboard ring).
      */
     interactive?: boolean;
   }
@@ -33,7 +33,7 @@ const Card = React.forwardRef<
       className={cn(
         cardPresentation.root,
         cardPresentation.variants[variant],
-        (hover || interactive) && ixControl,
+        (hover || interactive) && [ixControl, ixFillLayer],
         className,
       )}
       data-slot="card"

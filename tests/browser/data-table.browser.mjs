@@ -58,7 +58,7 @@ try {
             statuses, bars,
             money: [...frame.querySelectorAll(".tangle-data-money")].slice(0, 4).map((el) => ({ text: el.textContent, unknown: el.hasAttribute("data-unknown") })),
             rows: frame.querySelectorAll("tbody tr").length,
-            current: getComputedStyle(frame.querySelector('tbody tr[aria-current="true"] td')).backgroundColor, selected: probe("backgroundColor", "var(--ix-sel-bg)"),
+            current: getComputedStyle(frame.querySelector('tbody tr[aria-current="true"] td')).backgroundColor, selected: probe("backgroundColor", "var(--state-selected)"),
             pageFits: document.documentElement.scrollWidth <= innerWidth,
           };
         });

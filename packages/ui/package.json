@@ -1,6 +1,6 @@
 {
   "name": "@tangle-network/ui",
-  "version": "11.51.100",
+  "version": "11.51.102",
   "description": "Generic React UI components for Tangle products — primitives, chat, run, files, editor, markdown.",
   "type": "module",
   "license": "MIT",
@@ -127,12 +127,12 @@
       "import": "./dist/marketing.js",
       "default": "./dist/marketing.js"
     },
-    "./styles/marketing.css": "./src/styles/marketing.css",
     "./story": {
       "types": "./dist/story.d.ts",
       "import": "./dist/story.js",
       "default": "./dist/story.js"
     },
+    "./styles/marketing.css": "./src/styles/marketing.css",
     "./styles/story-money.css": "./src/story/money/money.css",
     "./code-presentation": {
       "types": "./dist/code-presentation.d.ts",

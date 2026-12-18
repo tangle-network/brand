@@ -275,19 +275,17 @@ export function DocumentEditorPane({
     <div className="flex flex-wrap items-center justify-between gap-3">
       <TabsList
         variant="underline"
-        className="h-auto gap-4 border-0 bg-transparent p-0 text-muted-foreground"
+        className="border-0"
       >
         <TabsTrigger
           value="preview"
           variant="underline"
-          className="pb-2 data-[state=active]:border-primary data-[state=active]:text-foreground"
         >
           Preview
         </TabsTrigger>
         <TabsTrigger
           value="edit"
           variant="underline"
-          className="flex items-center gap-2 pb-2 data-[state=active]:border-primary data-[state=active]:text-foreground"
         >
           <PencilLine className="h-3.5 w-3.5" />
           {isCollaborative ? "Live edit" : "Edit"}
