@@ -82,7 +82,8 @@ A command row and a terminal are always ink; a code block, inline code and the i
 Every colour is a Brand `--code-*` role holding one light and one dark value in `light-dark()`, so a
 section's theme root resolves them. `data-code-scheme="dark"` or `"light"` pins ink or paper on a
 subtree with the same pairs; use it for anything that must not follow its section, because a build
-that polyfills `light-dark()` resolves it where the role is declared, not on the nested element. React uses `CommandRow` and `CopyChip` from
+that polyfills `light-dark()` resolves it where the role is declared, not on the nested element. A terminal frame (`tangle-terminal`) carries `data-code-scheme="dark"` on its root; `CommandRow` sets it itself.
+React uses `CommandRow` and `CopyChip` from
 `@tangle-network/ui/primitives`. Hono and Astro render the `codeSurfacePresentation` classes from
 `@tangle-network/ui/code-presentation` and call `bindCommandRow(row)` or `bindCopyButton`. Both set
 `data-copy-state` (`idle`, `done`, `failed`); `styles/presentation.css` draws "Copied" and the tick from
