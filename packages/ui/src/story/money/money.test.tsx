@@ -92,6 +92,16 @@ describe("CapBill", () => {
     expect(container.querySelector(".tg-cb-who em")?.textContent).toBe("×10")
   })
 
+  it("shows each machine's own cost on its line", () => {
+    setReducedMotion()
+    const agent = { name: "Claude Code" }
+    const { container } = render(<CapBill capUsd={1} machines={[
+      { id: "a", startMs: 0, stopMs: 100, mark: agent }, { id: "b", startMs: 50, stopMs: 200, mark: agent },
+    ]} charges={[{ atMs: 100, kind: "machine", usd: 0.25, machineId: "a", mark: agent }, { atMs: 200, kind: "machine", usd: 0.5, machineId: "b", mark: agent }]} />)
+    const costs = [...container.querySelectorAll(".tg-cb-lane-head b")].map((el) => el.textContent)
+    expect(costs).toEqual(["0s · $0.250000", "0s · $0.500000"])
+  })
+
   it("labels each charge by its kind and merges back-to-back charges of one kind", () => {
     const agent = { name: "Claude Code on a very long task" }
     const rows = chargeRows([
