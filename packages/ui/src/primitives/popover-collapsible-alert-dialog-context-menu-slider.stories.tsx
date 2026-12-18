@@ -113,12 +113,30 @@ function RangeDemo() {
   )
 }
 
+function LimitsDemo() {
+  const [budget, setBudget] = useState([1])
+  const [hours, setHours] = useState([1])
+  const hoursLabel = (h: number) => (h < 1 ? `${Math.round(h * 60)}m` : `${h}h`)
+  return (
+    <div className="w-[min(24rem,calc(100vw-2rem))] space-y-6">
+      <Slider aria-label="Budget" scale="log" min={1} max={100} step={1} value={budget} onValueChange={setBudget}
+        marks={[1, 2, 5, 10, 20, 50, 100]} formatValue={(v) => `$${v}`} />
+      <Slider aria-label="Time limit" scale="log" min={0.5} max={72} step={0.5} value={hours} onValueChange={setHours}
+        marks={[0.5, 1, 2, 4, 8, 12, 24, 48, 72]} formatValue={hoursLabel} />
+      <p className="text-muted-foreground text-sm">
+        ${budget[0]} for {hoursLabel(hours[0])}
+      </p>
+    </div>
+  )
+}
+
 export const Sliders: Story = {
   render: () => (
     <div className="flex flex-col gap-8">
       <Slider aria-label="Temperature" defaultValue={[40]} className="w-72" />
       <RangeDemo />
       <Slider aria-label="Disabled" defaultValue={[60]} disabled className="w-72" />
+      <LimitsDemo />
     </div>
   ),
 }

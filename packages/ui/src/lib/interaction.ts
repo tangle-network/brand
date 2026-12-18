@@ -1,69 +1,90 @@
 /**
- * The interaction states every control shares: one palette in five shapes, all
- * read from `@tangle-network/brand`'s `--ix-*` tokens (tokens.css), which derive
- * from the focus ring hue `--hsl-ring`. So hover, press, after-click and
- * selected are the same green in Hospitality and the same indigo on the spine
- * as the keyboard focus ring.
+ * The interaction states every control shares, read from
+ * `@tangle-network/brand`'s tokens (tokens.css):
  *
- *   hover     1px edge at .45 plus a 4px halo at .16 (`--ix-hover`)
- *   press     1px edge at .95 plus a 4px halo at .30 (`--ix-press`)
- *   after     a control focused by a mouse click keeps a soft ring (`--ix-after`)
- *   selected  a tint plus a 1px inset ring at .85 (`--ix-sel-bg`, `--ix-sel-ring`)
+ *   hover     a state layer: the ink at 7% (`--state-hover`), or the border
+ *             one step darker (`--ix-hover-border`) on a bordered control
+ *   press     the ink at 12% (`--state-pressed`)
+ *   selected  navigation (the current page, the active tab) is neutral: the
+ *             ink at 10% (`--state-selected`) with primary ink text. A chosen
+ *             value (a pressed toggle, a checked option) is the one place the
+ *             accent tints: `--ix-sel-bg` with accent text, no ring.
  *
- * The keyboard focus-visible glow stays exactly as `focusRing` / `focusField`
- * (lib/focus.ts) draw it. Tailwind composes `--tw-ring-shadow` with
- * `--tw-shadow`, so these shadows coexist with that ring, and
- * `focus-visible:shadow-none` drops the hover glow while the keyboard ring shows.
+ * A state layer is translucent ink, so it is one step off whichever plane it
+ * lands on: the page, a card, the sidebar or a popover.
+ *
+ * Focus is a ring only for keyboard focus (`focusRing`, `focusField` in
+ * lib/focus.ts). A mouse click leaves no ring and a hover never glows.
  *
  * Every class is written out in full because Tailwind reads class names
  * statically.
  */
 
-/** Bordered or filled control: green edge on hover, deeper on press, a persistent soft ring after a mouse click. */
-export const ixControl =
-  "hover:border-[var(--ix-hover-border)] hover:shadow-[var(--ix-hover)] " +
-  "focus:not-focus-visible:border-[var(--ix-hover-border)] focus:not-focus-visible:shadow-[var(--ix-after)] " +
-  "active:border-[hsl(var(--hsl-ring))] active:shadow-[var(--ix-press)] focus-visible:shadow-none";
+/** Bordered or filled control: the border steps darker on hover. Fills own their own hover (`hover:bg-primary/90`). */
+export const ixControl = "hover:border-[var(--ix-hover-border)]";
 
-/** The after-click part of `ixControl` alone, for a field that opens a menu (SelectTrigger). */
-export const ixControlAfter =
-  "focus:not-focus-visible:border-[var(--ix-hover-border)] focus:not-focus-visible:shadow-[var(--ix-after)]";
-
-/** Ghost, icon, link and bare controls: a wash, never a glow (too noisy in sidebars and toolbars). */
-export const ixControlSoft = "hover:bg-[var(--ix-hover-bg)] active:bg-[var(--ix-sel-bg)]";
+/** @deprecated A mouse click no longer leaves a ring. Kept as an empty recipe for existing imports. */
+export const ixControlAfter = "";
 
 /**
- * Field: its own well and a visible border; hover replaces `focusField`'s
- * neutral `--border-strong`. The well is the `--well` context variable, which a
- * card re-declares for its descendants, so a field never takes its parent's
- * colour. `--field-surface` still lets a context such as Toolbar pick the fill.
+ * A filled surface (an outline button, an interactive card): the state layer laid over its own fill as an image, so
+ * the fill stays and the hover is the same step on any plane.
+ */
+export const ixFillLayer =
+  "hover:bg-[image:linear-gradient(var(--state-hover),var(--state-hover))] active:bg-[image:linear-gradient(var(--state-pressed),var(--state-pressed))]";
+
+/** Ghost, icon, link and bare controls, and rows: the ink state layer on hover and press. */
+export const ixControlSoft = "hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]";
+
+/**
+ * Field: its own well and a visible border that steps darker on hover. The well
+ * is the `--well` context variable, which a card re-declares for its
+ * descendants, so a field never takes its parent's colour. `--field-surface`
+ * still lets a context such as Toolbar pick the fill.
  */
 export const ixField =
   "bg-[var(--field-surface,var(--well))] border-[var(--field-border)] shadow-[var(--shadow-well)] " +
-  "hover:border-[var(--ix-hover-border)] hover:shadow-[var(--shadow-well),var(--ix-hover)]";
+  "hover:border-[var(--ix-hover-border)]";
 
-/** Selected / on / current: tint plus a 1px inset green ring. */
+/**
+ * Selected. A chosen value (`aria-pressed`, `aria-checked`, `data-state=on`)
+ * takes the accent tint and accent text. The current location
+ * (`aria-current="page"`, an active tab) is neutral: the selected state layer
+ * and primary ink.
+ */
 export const ixSelected =
-  "aria-pressed:bg-[var(--ix-sel-bg)] aria-pressed:text-[var(--accent-text)] aria-pressed:shadow-[inset_0_0_0_1px_var(--ix-sel-ring)] " +
-  "aria-checked:bg-[var(--ix-sel-bg)] aria-checked:text-[var(--accent-text)] aria-checked:shadow-[inset_0_0_0_1px_var(--ix-sel-ring)] " +
-  "aria-[current=page]:bg-[var(--ix-sel-bg)] aria-[current=page]:text-[var(--accent-text)] aria-[current=page]:shadow-[inset_0_0_0_1px_var(--ix-sel-ring)] " +
-  "data-[state=on]:bg-[var(--ix-sel-bg)] data-[state=on]:shadow-[inset_0_0_0_1px_var(--ix-sel-ring)] " +
-  "data-[state=active]:bg-[var(--ix-sel-bg)] data-[state=active]:text-[var(--accent-text)] data-[state=active]:shadow-[inset_0_0_0_1px_var(--ix-sel-ring)]";
+  "aria-pressed:bg-[var(--ix-sel-bg)] aria-pressed:text-[var(--accent-text)] " +
+  "aria-checked:bg-[var(--ix-sel-bg)] aria-checked:text-[var(--accent-text)] " +
+  "data-[state=on]:bg-[var(--ix-sel-bg)] data-[state=on]:text-[var(--accent-text)] " +
+  "aria-[current=page]:bg-[var(--state-selected)] aria-[current=page]:text-foreground " +
+  "data-[state=active]:bg-[var(--state-selected)] data-[state=active]:text-foreground";
 
-/** Underline tab: 2px green underline plus a faint tint, never a box; a faint underline on hover. */
+/**
+ * Underline tab: the label is the muted ink at rest and the primary ink when
+ * hovered or selected, over a state layer on hover. No tinted box. The selected
+ * bar is `ixTabBar`, drawn under the label alone.
+ */
 export const ixTabUnderline =
-  "hover:shadow-[inset_0_-2px_0_hsl(var(--hsl-ring)/0.4)] " +
-  "data-[state=active]:bg-[hsl(var(--hsl-ring)/0.07)] data-[state=active]:text-[var(--accent-text)] data-[state=active]:shadow-[inset_0_-2px_0_var(--ix-sel-ring)] " +
-  "aria-checked:bg-[hsl(var(--hsl-ring)/0.07)] aria-checked:text-[var(--accent-text)] aria-checked:shadow-[inset_0_-2px_0_var(--ix-sel-ring)]";
+  "hover:bg-[var(--state-hover)] hover:text-foreground " +
+  "data-[state=active]:text-foreground aria-checked:text-foreground";
 
-/** Floating choice surfaces share the Brand menu elevation and leave room at the viewport edges. */
+/**
+ * The selected tab's bar: 3px of the accent, the width of the label, on the
+ * strip's rule. Goes on the label element inside a trigger that carries
+ * `group/tab`; the label must reach the trigger's bottom edge.
+ */
+export const ixTabBar =
+  "relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-transparent " +
+  "group-data-[state=active]/tab:after:bg-[hsl(var(--hsl-ring))] group-aria-checked/tab:after:bg-[hsl(var(--hsl-ring))]";
+
+/** Floating choice surfaces share the Brand overlay elevation and leave room at the viewport edges. */
 export const choiceSurface =
-  "max-w-[calc(100vw-1rem)] border-[var(--border-strong)] font-sans shadow-[var(--edge-highlight),var(--shadow-dropdown)]";
+  "max-w-[calc(100vw-1rem)] border-[var(--border-strong)] font-sans shadow-[var(--edge-highlight),var(--shadow-overlay)]";
 
-/** Moving through the choices highlights a row. The committed value retains its own tint and check. */
+/** Moving through the choices highlights a row with the state layer. The committed value keeps its accent tint and check. */
 export const ixRow =
   "min-w-0 min-h-[var(--control-height-sm)] wrap-anywhere pointer-coarse:min-h-11 pointer-coarse:text-base " +
-  "hover:bg-[hsl(var(--popover-foreground)/0.08)] data-[highlighted]:bg-[hsl(var(--popover-foreground)/0.08)] " +
+  "hover:bg-[var(--state-hover)] data-[highlighted]:bg-[var(--state-hover)] " +
   "data-[state=checked]:bg-[hsl(var(--hsl-ring)/0.14)] " +
   "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[var(--focus-border)] focus-visible:-outline-offset-2 " +
-  "active:bg-[hsl(var(--hsl-ring)/0.18)]";
+  "active:bg-[var(--state-pressed)]";
