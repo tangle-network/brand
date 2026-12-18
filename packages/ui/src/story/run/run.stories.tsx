@@ -89,7 +89,7 @@ const collatzRun: AgentRun = { id: "claude-collatz", agent: claude, sandboxId: "
   costUsd: 0.001488, terminal: { kind: "cast", src: claudeCollatz } }
 
 // ---------- The evolve run, 18 Dec 2026: two agents, one ambitious prompt, a benchmark and a test count ----------
-const claudeOpus: AgentRef = { id: "claude-code", name: "Claude Code", logo: claudeLogo, model: { name: "Opus 5.5" } }
+const claudeEvolveAgent: AgentRef = { id: "claude-code", name: "Claude Code", logo: claudeLogo, version: "2.1.332", model: { name: "Sonnet 5.5" } }
 const evolveTask: RunTask = {
   text: "/evolve Make bench/parse.js 10x faster and prove it with the benchmark. Keep every test passing.",
   repo: { url: "https://github.com/tangle-network/sandbox-demo", ref: "main" },
@@ -99,13 +99,13 @@ const evolveTask: RunTask = {
 // Times are on each cast's own clock. Claude Code wrote its decision at 248.11 s; OpenCode was still benchmarking when the
 // 330 s watch ended. Tests (6 of 9, the same 3 failing before any change) and costs are read from each sandbox.
 const evolveRuns: AgentRun[] = [
-  { id: "claude-evolve", agent: claudeOpus, sandboxId: "sandbox-us1-21c0ad9c03d5", startMs: 0, endMs: 248_200, outcome: "stopped", costUsd: 0.004598,
+  { id: "claude-evolve", agent: claudeEvolveAgent, sandboxId: "sandbox-us1-21c0ad9c03d5", startMs: 0, endMs: 248_200, outcome: "stopped", costUsd: 0.004598,
     checks: { total: 9, done: 6 }, terminal: { kind: "cast", src: claudeEvolve } },
   { id: "opencode-evolve", agent: opencode, sandboxId: "sandbox-us1-52072cc53e81", startMs: 0, endMs: 334_000, outcome: "stopped", costUsd: 0.004573,
     checks: { total: 9, done: 6 }, terminal: { kind: "cast", src: opencodeEvolve } },
 ]
 const evolveOutcomes: RunOutcome[] = [
-  { agent: claudeOpus, sandboxId: "sandbox-us1-21c0ad9c03d5", durationMs: 248_200, costUsd: 0.004598, outcome: "stopped", tests: { before: 6, after: 6, total: 9 },
+  { agent: claudeEvolveAgent, sandboxId: "sandbox-us1-21c0ad9c03d5", durationMs: 248_200, costUsd: 0.004598, outcome: "stopped", tests: { before: 6, after: 6, total: 9 },
     files: [{ path: "bench/parse.js", added: 79, removed: 8 }], patch: claudeEvolvePatch,
     summary: "Decision: ITERATE. The 10x target would need an output change, such as lazy or columnar records, or a runtime GC setting. I haven't made either, because both change what the benchmark measures or how it runs." },
   { agent: opencode, sandboxId: "sandbox-us1-52072cc53e81", durationMs: 334_000, costUsd: 0.004573, outcome: "stopped", tests: { before: 6, after: 6, total: 9 },
