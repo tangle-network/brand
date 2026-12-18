@@ -270,7 +270,7 @@
 [data-theme] {
   --focus-border: hsl(var(--hsl-ring) / 0.8); --focus-halo: hsl(var(--hsl-ring) / 0.18);
   --focus-border-danger: color-mix(in srgb, var(--surface-danger-text) 80%, transparent); --focus-halo-danger: color-mix(in srgb, var(--surface-danger-text) 18%, transparent);
-  --border-strong: color-mix(in srgb, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 20%);
+  --border-strong: color-mix(in srgb, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 17%);
 }
 :root,
 .dark,
@@ -281,12 +281,18 @@
   --hsl-raised: var(--hsl-secondary); --hsl-raised-2: var(--hsl-popover);
   --well-page: color-mix(in oklab, hsl(var(--hsl-background)) 70%, black); --well-card: var(--well-page);
   --well-raised: hsl(var(--hsl-card)); --well-raised-2: var(--well-raised);
-  --well: var(--well-page); --field-border: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 45%);
+  --well: var(--well-page); --field-border: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 38%);
   --shadow-raised: var(--shadow-card); --shadow-well: 0 0 0 0 transparent;
-  --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06); --ix-hover: 0 0 0 1px hsl(var(--hsl-ring) / 0.45), 0 0 0 4px hsl(var(--hsl-ring) / 0.16);
-  --ix-hover-border: hsl(var(--hsl-ring) / 0.7); --ix-press: 0 0 0 1px hsl(var(--hsl-ring) / 0.95), 0 0 0 4px hsl(var(--hsl-ring) / 0.3);
-  --ix-after: 0 0 0 1px hsl(var(--hsl-ring) / 0.6), 0 0 0 3px hsl(var(--hsl-ring) / 0.14); --ix-sel-ring: hsl(var(--hsl-ring) / 0.85);
-  --ix-sel-bg: hsl(var(--hsl-ring) / 0.18); --ix-hover-bg: hsl(var(--hsl-ring) / 0.08);
+  --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  /* State layers: the ink at a fixed opacity, so a state is one step off any plane it lands on
+     (1.11-1.25:1), and muted ink on a hovered or selected plane keeps 4.5:1. surfaces-and-states.md. */
+  --state-hover: hsl(var(--hsl-foreground) / 0.06); --state-selected: hsl(var(--hsl-foreground) / 0.08);
+  --state-pressed: hsl(var(--hsl-foreground) / 0.1);
+  /* Surface roles: chrome (rail, backdrop), content (the working panel), sunken (fields, composer, chips), overlay (menus, popovers, sheets; with --shadow-overlay). */
+  --surface-chrome: hsl(var(--hsl-background)); --surface-content: hsl(var(--hsl-card));
+  --surface-sunken: var(--well-card); --surface-overlay: hsl(var(--hsl-popover));
+  --ix-hover-border: color-mix(in oklab, var(--field-border), hsl(var(--hsl-foreground)) 35%); --ix-sel-ring: hsl(var(--hsl-ring) / 0.85);
+  --ix-sel-bg: hsl(var(--hsl-ring) / 0.18); --ix-hover-bg: var(--state-hover);
 }
 [data-sandbox-theme="vault"]:where(:not(.dark)),
 [data-sandbox-theme="dawn"]:where(:not(.dark)),
@@ -295,7 +301,9 @@
 [data-theme="light"],
 .light,
 [data-theme$="-light"] {
-  --ix-sel-bg: hsl(var(--hsl-ring) / 0.13); --ix-hover-bg: hsl(var(--hsl-ring) / 0.07);
+  --ix-sel-bg: hsl(var(--hsl-ring) / 0.13);
+  --state-hover: hsl(var(--hsl-foreground) / 0.07); --state-selected: hsl(var(--hsl-foreground) / 0.1);
+  --state-pressed: hsl(var(--hsl-foreground) / 0.12);
   --well-page: hsl(var(--hsl-card)); --well-card: hsl(var(--hsl-background));
   --well-raised-2: var(--well-card); --edge-highlight: 0 0 0 0 transparent;
 }
@@ -439,8 +447,8 @@
   --color-popover: hsl(var(--popover)); --color-popover-foreground: hsl(var(--popover-foreground));
   --color-primary: hsl(var(--primary)); --color-primary-foreground: hsl(var(--primary-foreground));
   --color-secondary: hsl(var(--secondary)); --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted)); --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent)); --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-muted: var(--state-hover); --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: var(--state-hover); --color-accent-foreground: hsl(var(--accent-foreground));
   --color-destructive: hsl(var(--destructive)); --color-destructive-foreground: hsl(var(--destructive-foreground));
   --color-border: hsl(var(--border)); --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring)); --color-surface-container-lowest: var(--md3-surface-container-lowest);
@@ -448,6 +456,10 @@
   --color-surface-container-high: var(--md3-surface-container-high); --color-surface-container-highest: var(--md3-surface-container-highest);
   --color-fg: var(--text-primary); --color-fg-muted: var(--text-muted);
   --color-fg-dim: var(--text-dim);
+  --color-state-hover: var(--state-hover); --color-state-selected: var(--state-selected);
+  --color-state-pressed: var(--state-pressed); --color-surface-chrome: var(--surface-chrome);
+  --color-surface-content: var(--surface-content); --color-surface-sunken: var(--surface-sunken);
+  --color-surface-overlay: var(--surface-overlay);
 }
 [data-theme="aubergine-light"],
 [data-theme="arena-light"],

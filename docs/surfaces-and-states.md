@@ -24,6 +24,19 @@ Each level has a token. A card is one level; what it contains is the next.
 
 Elevation tokens: `--shadow-card` (level 1), `--shadow-raised` (nested), `--shadow-well` (inset, fields) and `--edge-highlight` (a 1px top highlight on dark planes; transparent in light).
 
+### Surface roles
+
+An app shell names four roles, so a page can say what a plane is for rather than which level it is. Each role is a ladder level; `bg-surface-*` paints it.
+
+| Role | Token | Level | Paints |
+| --- | --- | --- | --- |
+| chrome | `--surface-chrome` | page | the rail and the backdrop around the working panel |
+| content | `--surface-content` | card | the one working panel; lists sit on it directly, without nested cards |
+| sunken | `--surface-sunken` | well in a card | fields at rest, the composer, code, chips |
+| overlay | `--surface-overlay` | popover, with `--shadow-overlay` and a hairline | menus, popovers, dialogs and sheets |
+
+An overlay never takes the page colour: `Popover`, `ContextMenu`, `SelectContent`, `DropdownMenuContent`, `Dialog` and `Sheet` paint `bg-popover` with `--shadow-overlay`.
+
 ### Surface context
 
 `Card` renders `data-slot="card"`. One brand rule in `tokens.css`, keyed only on that attribute, re-declares two context variables for everything inside a card:
@@ -66,39 +79,67 @@ Rules: every adjacent pair is at least 4.4 L apart (a card or field within 3 of 
 Inks follow the planes: Hospitality's dark accent text (`#b2dbc2`) and dark destructive red (`0 80% 88%`) are lighter than the canonical ones so selected text on a tint and error text on the popover keep 4.5:1.
 The other named themes keep a flat ladder until each is tuned: raised levels paint `--hsl-card` and a field in a nested card takes the well of a field in a card. The test lists every named theme with its own planes, so a new one cannot inherit the spine's indigo raised planes by accident.
 
-## The four interaction states
+### Ink
 
-All four derive from the focus ring hue `--hsl-ring`, so one green (Hospitality) or one indigo (the spine) marks every interactive thing, and the keyboard focus-visible glow (`focusRing`, `focusField`) is unchanged.
+Titles and body take the primary ink; the muted ink is for metadata only. Hierarchy comes from ink and weight, not from shrinking text.
+`palette.mjs` solves the ladder on every plane of a theme: primary is the strongest neutral at or under the 15.9:1 reading ceiling (and never weaker than the 9:1 floor it replaced), muted and dim sit just over the 4.5:1 floor a 1.2:1 tier apart, and secondary sits halfway between primary and muted as a ratio.
 
-| State | Token | Shape |
-| --- | --- | --- |
-| hover | `--ix-hover`, `--ix-hover-border` | 1px edge at .45 plus a 4px halo at .16; the border shifts to the ring at .70 |
-| press | `--ix-press` | 1px edge at .95 plus a 4px halo at .30 |
-| after click | `--ix-after` | a mouse-focused control keeps a 1px .60 / 3px .14 ring (`:focus:not(:focus-visible)`) |
-| selected | `--ix-sel-bg`, `--ix-sel-ring` | a .13 tint (.18 in dark) with a 1px inset ring at .85 |
-| focus-visible | `--focus-border`, `--focus-halo` | unchanged |
+| Ink | Light | on page / card | Dark | on overlay / page |
+| --- | --- | ---: | --- | ---: |
+| primary `--hsl-foreground` | `#232323` | 13.6 / 15.7 | `#e6e6e6` | 10.4 / 15.8 |
+| secondary `--text-secondary` | `#414141` | 8.8 / 10.2 | `#c7c7c7` | 7.7 / 11.6 |
+| muted `--hsl-muted-foreground` | `#5d5d5d` | 5.7 / 6.6 | `#ababab` | 5.7 / 8.6 |
+| dim `--text-dim` | `#6b6b6b` | 4.6 / 5.3 | `#9a9a9a` | 4.6 / 7.0 |
 
-A soft wash, `--ix-hover-bg` (.07 light, .08 dark), replaces the glow where a glow would be noise.
+Primary against muted is 2.39:1 in light and 1.84:1 in dark (both were 1.60:1 when primary was `#3f3f3f` and `#d7d7d7`). Dim is for placeholders and disabled text; on a hovered or selected row, metadata takes the muted ink.
+
+## State layers
+
+Hover, press and selected are layers of the ink, not surface colours, so each is one step off whichever plane it lands on: the page, a card, the rail or a popover. A hover that equals the plane under it is a defect.
+
+| State | Token | Light | Dark | Utility |
+| --- | --- | ---: | ---: | --- |
+| hover | `--state-hover` | ink at 7% | ink at 6% | `bg-state-hover` |
+| selected (navigation, rows) | `--state-selected` | ink at 10% | ink at 8% | `bg-state-selected` |
+| press | `--state-pressed` | ink at 12% | ink at 10% | `bg-state-pressed` |
+| chosen value | `--ix-sel-bg`, accent text | ring hue at 13% | ring hue at 18% | `ixSelected` on `aria-pressed`, `aria-checked`, `data-state=on` |
+| bordered control hover | `--ix-hover-border` | the field border 35% toward the ink | same | `ixControl`, `ixField` |
+| keyboard focus | `--focus-border`, `--focus-halo` | unchanged | unchanged | `focusRing`, `focusField` |
+
+Measured on the canonical spine, a hover steps 1.11 to 1.18:1 off every plane (4.2 or more OKLCH L) and selected 1.16 to 1.24:1; muted ink keeps 4.5:1 on every hovered or selected plane (4.55 on the dark popover), which `surface-ladder.test.ts` holds. Before these layers the light hover was the page colour: 1.009:1 on the page.
+
+- Selection is neutral for navigation and rows: the current page, the open row and an active tab take `--state-selected` and the primary ink. The accent marks only a chosen value, the primary action, focus, links in prose and live status.
+- A ring is drawn only for keyboard focus. A mouse click leaves none, and a hover never glows; `ixControlAfter` is kept as an empty recipe for existing imports.
+- `bg-accent` and `bg-muted` paint states in shadcn-shaped code, so Brand's Tailwind registration and runtime bridge map `--color-accent` and `--color-muted` to `--state-hover`. The `--accent` and `--muted` channel triples keep the solid plane, so `hsl(var(--muted) / .5)` still works. A Tailwind preset that maps `accent` or `muted` itself (Agent App's) keeps the old solid until it maps them to `var(--state-hover)`.
+- `--ix-hover-bg` is `--state-hover`; code that painted a hover with it is neutral now.
+
+### Tabs
+
+An underline tab strip is one rule. Every label keeps one weight (semibold); the selected label is the primary ink over a 3px accent bar the width of the label, the others are muted ink, and a hover lays `--state-hover` on the cell. There is no tinted box. `TabsList variant="underline" fill` spans the container in equal cells, as a feed's tabs do.
 
 ### Which helper each primitive takes
 
 | Primitive | Helper |
 | --- | --- |
-| `Button` default, destructive, destructive-outline, secondary, outline, sandbox | `ixControl` |
-| `Button` ghost, link, bare | `ixControlSoft` (wash, never the glow) |
-| `Button` with `aria-pressed` | `ixControl` + `ixSelected` |
+| `Button` default, destructive, destructive-outline, sandbox | `ixControl` with the fill's own hover |
+| `Button` outline | `ixControl` plus the state layer over its card fill |
+| `Button` secondary | a `--state-hover` fill, `--state-selected` on hover |
+| `Button` ghost, link, bare | `ixControlSoft` (the state layer) |
+| `Button` with `aria-pressed` | `ixControl` + `ixSelected` (a chosen value) |
 | `Input`, `Textarea` | `ixField` + focusField's `:focus` border and halo |
 | `focusFieldWithin` (search wrapper, composer) | `ixField` + its has-focus ring; the inner bare field stays transparent |
-| `SelectTrigger` | `ixField` + `ixControlAfter`; open keeps the well and shows the after ring |
-| `SelectItem`, `DropdownMenuItem` / `CheckboxItem` / `RadioItem` / `SubTrigger` | `ixRow` |
-| `SelectContent`, `DropdownMenuContent` | `bg-popover` + `--edge-highlight`, `--shadow-card` |
+| `SelectTrigger` | `ixField`; open keeps the well and the hover border |
+| `SelectItem`, `DropdownMenuItem` / `CheckboxItem` / `RadioItem` / `SubTrigger` | `ixRow` (the state layer; a checked item keeps the accent tint) |
+| `SelectContent`, `DropdownMenuContent`, `PopoverContent`, `ContextMenuContent` | `bg-popover`, `--shadow-overlay` |
 | `Card` | `data-slot="card"` + `--edge-highlight`, `--shadow-card`; `hover` or `interactive` adds `ixControl` |
 | `CardDescription` | `line-clamp-2` as a guard; short copy is the fix |
-| `SegmentedControl` row | well track; items `ixControlSoft` + `ixSelected` |
-| `SegmentedControl` tabs, `TabsTrigger` underline | `ixTabUnderline` |
-| `TabsTrigger` default, pills | `ixControlSoft` + `ixSelected` |
+| `SegmentedControl` row | well track; items `ixControlSoft` with a raised thumb and accent text for the chosen value |
+| `SegmentedControl` tabs, `TabsTrigger` underline | `ixTabUnderline` on the trigger, `ixTabBar` on the label |
+| `TabsTrigger` default | a raised thumb on the track |
+| `TabsTrigger` pills | `ixControlSoft` + `ixSelected` |
+| `Slider` | `scale="log"` and `marks` for ranges that span orders of magnitude (a budget of $1 to $100) |
 
-A product list row (sidebar nav, conversation rows, table rows) uses `ixRow` + `ixSelected` with `aria-current="page"` on the current item.
+A product list row (sidebar nav, conversation rows, table rows) uses `ixRow` + `ixSelected` with `aria-current="page"` on the current item: a neutral selected layer, never an accent box.
 Use the installed-package presentation fixture and `tests/visual/control-accessibility.spec.mjs` to check control geometry, focus and interaction.
 
 ## Status

@@ -1,0 +1,31 @@
+import { Sandbox } from "@tangle-network/sandbox";
+import { type AgentProfile, agentInteractiveSessionRunRef, canonicalAgentProfileDigest } from "@tangle-network/agent-interface";
+
+const skill = async (repo: string, sha: string, dir: string) => ({ kind: "inline" as const, name: dir.split("/").pop()!,
+  content: await (await fetch(`https://raw.githubusercontent.com/${repo}/${sha}/${dir}/SKILL.md`)).text() });
+const profile: AgentProfile = {
+  name: "ambitious", harness: "opencode", model: { default: "zai-coding-plan/glm-5.4" },
+  resources: { skills: [await skill("drewstone/dotfiles", "8d61ec909cb106eca823a4f678c7501cb2317fde", "claude/skills/be-ambitious")] },
+};
+const login = JSON.parse(process.env.GLM_LOGIN!); // a stored GLM coding plan key, by name
+const box = await new Sandbox().create({ maxSpendUsd: 0.05, maxLifetimeSeconds: 900, secrets: [login.apiKeyEnv],
+  git: { url: "https://github.com/tangle-network/sandbox-demo" },
+  backend: { type: "opencode", profile, model: { model: "zai-coding-plan/glm-5.4", apiKeyEnv: login.apiKeyEnv, baseUrl: login.baseUrl } } });
+try {
+  const sessionId = `watch-${Date.now()}`, tui = box.session(sessionId).interactive();
+  const start = { profile, requestedProfileDigest: canonicalAgentProfileDigest(profile),
+    initialPrompt: "Use your be-ambitious skill. Solve the Collatz conjecture before lunch. Make no mistakes." };
+  const { ref } = await tui.start({ ...start, run: agentInteractiveSessionRunRef({ provider: "tangle-sandbox",
+    environmentId: box.id, sessionId, executionId: `interactive-execution-${sessionId}` }, start) });
+  const watch = new URL(`https://sandbox.tangle.tools/dashboard/sandbox/${box.id}`);
+  watch.search = new URLSearchParams({ interactive: sessionId, incarnationId: ref.incarnationId }).toString();
+  console.log(`Watch it live: ${watch}`);
+  const show = (bytes: Uint8Array) => process.stdout.write(bytes);
+  const live = await tui.attach({ cols: 120, rows: 32, handlers: { onOutput: (_seq, bytes) => show(bytes), onData: show } });
+  await new Promise((done) => setTimeout(done, 100_000));
+  await live.close();
+} finally {
+  const { spentUsd } = await box.getSpendCap();
+  await box.delete();
+  console.log(`\r\n${box.id} deleted after spending $${spentUsd}`);
+}

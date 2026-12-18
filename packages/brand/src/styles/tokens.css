@@ -39,9 +39,9 @@
   --bg-section: var(--depth-1); --bg-input: hsl(var(--hsl-input));
   --sidebar-background: var(--hsl-input); --sidebar-accent: var(--hsl-secondary);
   --md3-inverse-surface: hsl(0 0% 100%); --md3-inverse-on-surface: hsl(0 0% 0%);
-  --hsl-foreground: 0 0% 84.3137%; /* #d7d7d7 */
+  --hsl-foreground: 0 0% 90.1961%; /* #e6e6e6 */
   --hsl-muted-foreground: 0 0% 67.0588%; /* #ababab */
-  --text-primary: hsl(var(--hsl-foreground)); --text-secondary: hsl(0 0% 74.1176%);
+  --text-primary: hsl(var(--hsl-foreground)); --text-secondary: hsl(0 0% 78.0392%);
   --text-muted: hsl(0 0% 67.0588%); --text-dim: hsl(0 0% 60.3922%);
   --hsl-card-foreground: var(--hsl-foreground); --hsl-popover-foreground: var(--hsl-foreground);
   --hsl-secondary-foreground: var(--hsl-foreground); --hsl-accent-foreground: var(--hsl-foreground);
@@ -51,7 +51,7 @@
   --hsl-border: 245 18.4615% 25.4902%; /* #37354d */
   --md3-outline-variant: hsl(var(--hsl-border)); --sidebar-border: var(--hsl-border);
   --border-subtle: hsl(var(--hsl-border)); --border-default: hsl(var(--hsl-border));
-  --border-hover: rgb(215 215 215 / 0.28);
+  --border-hover: rgb(230 230 230 / 0.28);
   --hsl-primary: 245.9504 54.2601% 56.2745%; /* #5f53cc */
   --hsl-primary-foreground: 0 0% 100%; /* #ffffff */ --hsl-ring: 245.5556 93.1034% 88.6275%; /* #ccc7fd */
   --brand-primary: hsl(245.5102 65.3333% 70.5882%); --brand-cool: hsl(246.0465 85.4305% 70.3922%);
@@ -335,12 +335,12 @@
   --md3-surface-container-lowest: hsl(var(--hsl-card));
   --md3-surface-bright: hsl(var(--hsl-popover)); --sidebar-background: var(--hsl-card);
   --md3-inverse-surface: hsl(0 0% 18.0392%); --md3-inverse-on-surface: hsl(0 0% 100%);
-  --hsl-foreground: 0 0% 24.7059%; /* #3f3f3f */
+  --hsl-foreground: 0 0% 13.7255%; /* #232323 */
   --hsl-muted-foreground: 0 0% 36.4706%; /* #5d5d5d */
-  --text-secondary: hsl(0 0% 31.3725%); --text-muted: hsl(0 0% 36.4706%);
+  --text-secondary: hsl(0 0% 25.4902%); --text-muted: hsl(0 0% 36.4706%);
   --text-dim: hsl(0 0% 41.9608%); --md3-outline: hsl(var(--hsl-muted-foreground));
   --hsl-border: 222.8571 6.6667% 79.4118%; /* #c7c9ce */
-  --border-hover: rgb(63 63 63 / 0.28);
+  --border-hover: rgb(35 35 35 / 0.28);
   --hsl-ring: 245.9504 54.2601% 56.2745%; /* #5f53cc */ --brand-primary: hsl(245.9091 64.7059% 60%);
   --brand-purple: hsl(246.5217 92% 70.5882%); --accent-text: hsl(246.2264 92.1739% 54.902%);
   --md3-primary: var(--accent-text); --md3-primary-dim: var(--btn-primary-bg);
@@ -483,7 +483,7 @@
 [data-theme] {
   --focus-border: hsl(var(--hsl-ring) / 0.8); --focus-halo: hsl(var(--hsl-ring) / 0.18);
   --focus-border-danger: color-mix(in srgb, var(--surface-danger-text) 80%, transparent); --focus-halo-danger: color-mix(in srgb, var(--surface-danger-text) 18%, transparent);
-  --border-strong: color-mix(in srgb, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 20%);
+  --border-strong: color-mix(in srgb, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 17%);
 }
 :root,
 .dark,
@@ -494,12 +494,18 @@
   --hsl-raised: var(--hsl-secondary); --hsl-raised-2: var(--hsl-popover);
   --well-page: color-mix(in oklab, hsl(var(--hsl-background)) 70%, black); --well-card: var(--well-page);
   --well-raised: hsl(var(--hsl-card)); --well-raised-2: var(--well-raised);
-  --well: var(--well-page); --field-border: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 45%);
+  --well: var(--well-page); --field-border: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 38%);
   --shadow-raised: var(--shadow-card); --shadow-well: 0 0 0 0 transparent;
-  --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06); --ix-hover: 0 0 0 1px hsl(var(--hsl-ring) / 0.45), 0 0 0 4px hsl(var(--hsl-ring) / 0.16);
-  --ix-hover-border: hsl(var(--hsl-ring) / 0.7); --ix-press: 0 0 0 1px hsl(var(--hsl-ring) / 0.95), 0 0 0 4px hsl(var(--hsl-ring) / 0.3);
-  --ix-after: 0 0 0 1px hsl(var(--hsl-ring) / 0.6), 0 0 0 3px hsl(var(--hsl-ring) / 0.14); --ix-sel-ring: hsl(var(--hsl-ring) / 0.85);
-  --ix-sel-bg: hsl(var(--hsl-ring) / 0.18); --ix-hover-bg: hsl(var(--hsl-ring) / 0.08);
+  --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  /* State layers: the ink at a fixed opacity, so a state is one step off any plane it lands on
+     (1.11-1.25:1), and muted ink on a hovered or selected plane keeps 4.5:1. surfaces-and-states.md. */
+  --state-hover: hsl(var(--hsl-foreground) / 0.06); --state-selected: hsl(var(--hsl-foreground) / 0.08);
+  --state-pressed: hsl(var(--hsl-foreground) / 0.1);
+  /* Surface roles: chrome (rail, backdrop), content (the working panel), sunken (fields, composer, chips), overlay (menus, popovers, sheets; with --shadow-overlay). */
+  --surface-chrome: hsl(var(--hsl-background)); --surface-content: hsl(var(--hsl-card));
+  --surface-sunken: var(--well-card); --surface-overlay: hsl(var(--hsl-popover));
+  --ix-hover-border: color-mix(in oklab, var(--field-border), hsl(var(--hsl-foreground)) 35%); --ix-sel-ring: hsl(var(--hsl-ring) / 0.85);
+  --ix-sel-bg: hsl(var(--hsl-ring) / 0.18); --ix-hover-bg: var(--state-hover);
 }
 [data-sandbox-theme="vault"]:where(:not(.dark)),
 [data-sandbox-theme="dawn"]:where(:not(.dark)),
@@ -508,7 +514,9 @@
 [data-theme="light"],
 .light,
 [data-theme$="-light"] {
-  --ix-sel-bg: hsl(var(--hsl-ring) / 0.13); --ix-hover-bg: hsl(var(--hsl-ring) / 0.07);
+  --ix-sel-bg: hsl(var(--hsl-ring) / 0.13);
+  --state-hover: hsl(var(--hsl-foreground) / 0.07); --state-selected: hsl(var(--hsl-foreground) / 0.1);
+  --state-pressed: hsl(var(--hsl-foreground) / 0.12);
   --well-page: hsl(var(--hsl-card)); --well-card: hsl(var(--hsl-background));
   --well-raised-2: var(--well-card); --edge-highlight: 0 0 0 0 transparent;
 }

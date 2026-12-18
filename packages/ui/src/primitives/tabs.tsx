@@ -10,18 +10,16 @@ const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> & {
     variant?: "default" | "pills" | "underline";
+    /** Underline only: span the container and share it in equal cells, as a feed's tabs do. */
+    fill?: boolean;
   }
->(({ className, variant = "default", ...props }, ref) => {
-
-
-  return (
-    <TabsPrimitive.List
-      ref={ref}
-      className={cn(tabsPresentation.list[variant], className)}
-      {...props}
-    />
-  );
-});
+>(({ className, variant = "default", fill = false, ...props }, ref) => (
+  <TabsPrimitive.List
+    ref={ref}
+    className={cn(tabsPresentation.list[variant], fill && variant === "underline" && tabsPresentation.fill, className)}
+    {...props}
+  />
+));
 TabsList.displayName = TabsPrimitive.List.displayName;
 
 const TabsTrigger = React.forwardRef<
@@ -29,20 +27,20 @@ const TabsTrigger = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & {
     variant?: "default" | "pills" | "underline";
   }
->(({ className, variant = "default", ...props }, ref) => {
-  // Selection is the shared selected state (lib/interaction.ts): a tint and an
-  // inset ring for default and pills, a 2px underline for underline, whose
-  // border-b-2 slot stays transparent.
-
-
-  return (
-    <TabsPrimitive.Trigger
-      ref={ref}
-      className={cn(tabsPresentation.trigger[variant], className)}
-      {...props}
-    />
-  );
-});
+>(({ className, variant = "default", asChild, children, ...props }, ref) => (
+  // Selection (lib/interaction.ts): a raised thumb for default, the neutral
+  // selected layer for pills. An underline tab darkens its label and draws an
+  // accent bar under the label alone, so its label is wrapped unless the
+  // caller renders its own element (asChild).
+  <TabsPrimitive.Trigger
+    ref={ref}
+    asChild={asChild}
+    className={cn(tabsPresentation.trigger[variant], className)}
+    {...props}
+  >
+    {variant === "underline" && !asChild ? <span className={tabsPresentation.underlineLabel}>{children}</span> : children}
+  </TabsPrimitive.Trigger>
+));
 TabsTrigger.displayName = TabsPrimitive.Trigger.displayName;
 
 const TabsContent = React.forwardRef<

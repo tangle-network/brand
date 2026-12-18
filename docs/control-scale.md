@@ -21,7 +21,8 @@ A product picks a size name, never a pixel value.
 - Icon-only buttons use `icon-sm`, `icon` and `icon-lg`: squares on the same three heights, with a 44px minimum in both dimensions on coarse pointers.
 - `md` reads `--control-height`, the density knob; set it on a subtree to make that region denser or roomier.
 - Fields (`Input`, `Textarea`, `SelectTrigger`) render 16px text on a coarse pointer at every size, because iOS Safari zooms the page when a field under 16px takes focus.
-- `compact` and `touch` remain for existing callers: `compact` is `md` with tighter padding; `touch` is at least 44px with 16px text. `Button` keeps `xl` (52px) for a display call to action outside the scale.
+- `compact` and `touch` remain for existing callers: `compact` is `md` with tighter padding; `touch` is at least 44px with 16px text.
+- A display call to action sits outside the scale. In a product view it is `Button size="display"` (`--display-control-height`, 46px), as the [framework-neutral table](framework-neutral-presentation.md) says. On a marketing page styled by `@tangle-network/ui/styles/marketing.css` it is `.mk-btn`, 48px, the same height as the `.mk-install` command box beside it. `Button` keeps `xl` (52px) for existing callers; new code does not use it. These are three heights today: a row never mixes them, and making them one is a token change.
 - A `Textarea` keeps its 120px minimum height; its size sets text, padding and corner.
 
 ## Shell header
@@ -41,11 +42,12 @@ The person's and the agent's messages use one family, size and leading: `--trans
 - `DatePicker` replaces `<input type="date">`: a trigger on the scale that opens `Calendar` (a keyboard-navigable month grid) and reports `YYYY-MM-DD`; it shows the date in the viewer's locale, never a `mm/dd/yyyy` mask. `Calendar` stands alone for inline pickers.
 - `TimeSelect` replaces `<input type="time">`: a Select of `step`-minute slots (default 15) that reports `HH:MM`.
 - `Checkbox` and `RadioGroup` replace native checkbox and radio inputs.
+- `Slider` takes `scale="log"` for a range that spans orders of magnitude, so $1 to $10 gets the same travel as $10 to $100, and `marks` for labelled, clickable ticks under the track. In a log slider `step` rounds the value, a drag within 2% of a mark settles on it, and the arrow keys move from mark to mark; `formatValue` labels the marks and gives the thumb its spoken value.
 - `Button variant="bare"` is for rows, tiles and pills that draw their own layout: it keeps the shared focus ring and disabled behavior and adds no surface or size. Anything that reads as a button uses a styled variant.
 
 ## Field surfaces
 
-Fields fill with the well for the level they sit on (`--well`, re-declared by each card level) and draw a `--field-border` hairline; see [surfaces and interaction states](surfaces-and-states.md) for the ladder, the hover, press, after-click and selected states, and which helper each primitive takes. `Toolbar` sets `--field-surface` to the card surface, so every field inside it (Input, SelectTrigger, DatePicker, TimeSelect) reads as a raised control with its border and focus ring. Filter rows belong in `Toolbar` with `FilterField` labels.
+Fields fill with the well for the level they sit on (`--well`, re-declared by each card level) and draw a `--field-border` hairline; see [surfaces and interaction states](surfaces-and-states.md) for the ladder, the hover, press and selected state layers, and which helper each primitive takes. `Toolbar` sets `--field-surface` to the card surface, so every field inside it (Input, SelectTrigger, DatePicker, TimeSelect) reads as a raised control with its border and focus ring. Filter rows belong in `Toolbar` with `FilterField` labels.
 
 ## Form text
 

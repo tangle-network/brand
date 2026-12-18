@@ -80,6 +80,23 @@ export const Underline: Story = {
   ),
 }
 
+export const UnderlineFill: Story = {
+  render: () => (
+    <Tabs defaultValue="for-you" className="w-[min(36rem,calc(100vw-2rem))]">
+      <TabsList variant="underline" fill aria-label="Feeds">
+        <TabsTrigger value="for-you" variant="underline">For you</TabsTrigger>
+        <TabsTrigger value="following" variant="underline">Following</TabsTrigger>
+      </TabsList>
+      <TabsContent value="for-you">
+        <p className="text-sm text-muted-foreground">Posts picked for you.</p>
+      </TabsContent>
+      <TabsContent value="following">
+        <p className="text-sm text-muted-foreground">Posts from people you follow.</p>
+      </TabsContent>
+    </Tabs>
+  ),
+}
+
 export const WithDisabledTab: Story = {
   name: 'With Disabled Tab',
   render: () => (

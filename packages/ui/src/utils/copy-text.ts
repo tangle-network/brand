@@ -1,5 +1,5 @@
 /**
- * The package's one clipboard writer. CopyButton, bindCopyButton and copyText all
+ * The package's one clipboard writer. CopyButton, bindCopyButton, copyText and CodeRunPanel all
  * use it; @tangle-network/ui/code-presentation re-exports it.
  * The legacy fallback runs only when the Clipboard API is absent, so a refused
  * permission stays a visible failure instead of a second attempt.
