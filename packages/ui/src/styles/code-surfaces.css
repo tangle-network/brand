@@ -1,8 +1,6 @@
 /* Code surfaces: the command row, the terminal frame, inline code and the Copy chip.
    Every colour is a Brand --code-* role. A surface follows its section's color-scheme;
-   data-code-scheme pins one. A command row and a terminal are always ink. Requires Brand styles. */
-[data-code-scheme="dark"] { color-scheme: dark; }
-[data-code-scheme="light"] { color-scheme: light; }
+   Brand's [data-code-scheme="dark"|"light"] pins one. A command row is always ink. Requires Brand styles. */
 
 /* One line you paste into a terminal: "$", the command, then Copy. Long commands wrap under their own first letter and are never cut. */
 .tangle-command-row {

@@ -755,6 +755,14 @@ describe("code surfaces read one set of roles, one light and one dark value each
     }
   });
 
+  it("pins the same pairs under data-code-scheme, for builds that rewrite light-dark() where a role is declared", () => {
+    for (const [scheme, index] of [["dark", 1], ["light", 0]] as const) {
+      const pinned = blockIn(tokens, `[data-code-scheme="${scheme}"]`);
+      expect(pinned).toContain(`color-scheme: ${scheme};`);
+      for (const role of roles) expect(rgb(declIn(pinned, role)), `${role} ${scheme}`).toEqual(pair(role)[index]);
+    }
+  });
+
   it("keeps the ink surface the near-black the command row and terminal paint", () => {
     expect(declIn(CODE, "code-surface")).toBe("light-dark(#ffffff, #06070d)");
     expect(declIn(CODE, "code-prompt")).toBe("light-dark(#5f53cc, #b1a9ff)");
