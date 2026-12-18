@@ -1,11 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/react"
+import "../../styles/marketing.css"
 import "./money.css"
-import { CapBill, PaintingStage, PriceDay, type CapCall, type CapCharge, type PriceRow } from "./index"
+import { TerminalReplay } from "../../marketing/terminal-replay"
+import { CapBill, PaintingStage, PriceDay, type CapCall, type CapCharge, type CapMachine, type PriceRow } from "./index"
 // Prices for 2 vCPU and 4 GB, read from each provider's public price page on 18 Dec 2026; Tangle's from
-// https://sandbox.tangle.tools/v1/pricing/sandboxes. Providers that list a lower price for this machine are left off.
+// https://sandbox.tangle.tools/v1/pricing/sandboxes. Providers that list a lower price for this machine are left out of the data.
 // The cap run is the production test of one $1.00 key on 14 Dec 2026 (tangle-website src/components/home/runs/cap-run.json).
+// The three agents are real recordings of Claude Code and OpenCode in three sandboxes on 18 Dec 2026, each started by the
+// TypeScript SDK with box.session(id).interactive().start() and attach(), with the run's home path shortened in the first line.
 import capRun from "../../../fixtures/story/money/cap-run.json"
-import tangle from "../../../fixtures/story/money/logos/tangle.svg?url"
+import tangle from "../../../fixtures/story/money/logos/tangle-knot.svg?url"
+import claudeCast1 from "../../../fixtures/story/money/agents/claude-code-1.cast?url"
+import claudeCast2 from "../../../fixtures/story/money/agents/claude-code-2.cast?url"
+import opencodeCast from "../../../fixtures/story/money/agents/opencode.cast?url"
+import opencodeLogo from "../../../fixtures/marketing/logos/opencode.svg?url"
 import northflank from "../../../fixtures/story/money/logos/northflank.png?url"
 import morph from "../../../fixtures/story/money/logos/morph.png?url"
 import novita from "../../../fixtures/story/money/logos/novita.png?url"
@@ -44,19 +52,26 @@ const prices: PriceRow[] = [
 
 type Run = typeof capRun
 const charges: CapCharge[] = (capRun as Run).charges.map((c) => ({ atMs: c.tMs, usd: c.usd, kind: c.type === "compute" ? "machine" : "model" }))
-const calls: CapCall[] = [...(capRun as Run).requests].sort((a, b) => a.i - b.i).map((r) => ({ startMs: r.startMs, endMs: r.endMs, charged: r.state !== "refused" }))
-const machines = (capRun as Run).machines.map((m) => ({ stopMs: m.stopMs }))
+// Each call holds its own final charge against the cap while it runs.
+const calls: CapCall[] = [...(capRun as Run).requests].sort((a, b) => a.i - b.i)
+  .map((r) => ({ startMs: r.startMs, endMs: r.endMs, charged: r.state !== "refused", holdUsd: r.usd }))
+const machines: CapMachine[] = (capRun as Run).machines.map((m) => ({ stopMs: m.stopMs, stoppedBy: "cap" }))
 const gpt = { name: "gpt-6.2-sol", logo: openai }
 
-/** One machine for a day, priced by every provider that charges more than Tangle for it. */
+const six = ["Tangle", "E2B", "Daytona", "Modal", "Northflank", "Vercel Sandbox"]
+
+/** One machine for a day: Tangle and five providers people compare us with. */
 export const PriceDayOnPainting: Story = {
   name: "PriceDay",
-  render: () => page(<PaintingStage painting={{ src: switchyard, focus: [4, 92], zoom: 1.5 }}><PriceDay machine={{ cpu: 2, memoryGb: 4 }} rows={prices} /></PaintingStage>),
+  render: () => page(<PaintingStage painting={{ src: switchyard, focus: [4, 92], zoom: 1.5 }}>
+    <PriceDay machine={{ cpu: 2, memoryGb: 4 }} rows={prices.filter((row) => six.includes(row.name))} />
+  </PaintingStage>),
 }
 
 /**
  * Awkward data: one rival with a long name and no logo, Tangle's two machine kinds, and a provider cheaper than Tangle
- * (passed in on purpose; the component leaves it off).
+ * (passed in on purpose; the component draws every row it is given). Then all eleven rows cut to the cheapest three
+ * with `max`, and Tangle alone.
  */
 export const PriceDayAwkward: Story = {
   name: "PriceDay, awkward data",
@@ -67,6 +82,7 @@ export const PriceDayAwkward: Story = {
       { name: "Upstash Box", hourlyUsd: 0.0111 },
       { name: "Vercel Sandbox, both cores busy all day on the Pro plan", logo: vercel, hourlyUsd: 0.3408 },
     ]} />
+    <PriceDay machine={{ cpu: 2, memoryGb: 4 }} rows={prices} max={3} />
     <PriceDay machine={{ cpu: 2, memoryGb: 4 }} rows={[{ name: "Tangle", logo: tangle, hourlyUsd: 0.050563, ours: true }]} />
   </div>),
 }
@@ -76,6 +92,30 @@ export const CapBillOnPainting: Story = {
   name: "CapBill",
   render: () => page(<PaintingStage painting={{ src: switchyard, focus: [64, 40], zoom: 1.9 }}>
     <CapBill capUsd={(capRun as Run).capUsd} charges={charges} calls={calls} machines={machines} model={gpt} />
+  </PaintingStage>),
+}
+
+const claude = { name: "Claude Code", logo: claudeCode }
+const opencode = { name: "OpenCode", logo: opencodeLogo }
+const thumb = (src: string, stopMs: number) => (ms: number) => <TerminalReplay src={src} positionMs={Math.min(ms, stopMs)} title="Agent terminal" />
+// Three real sandboxes, each capped at $0.50 at create; the bill shows the three caps together. Times are from each recording's
+// own start, and each machine charge is that sandbox's spend read with getSpendCap() before it was deleted.
+const agentMachines: CapMachine[] = [
+  { startMs: 0, stopMs: 155_847, stoppedBy: "user", mark: claude, terminal: thumb(claudeCast1, 155_847) },
+  { startMs: 263_000, stopMs: 419_833, stoppedBy: "user", mark: claude, terminal: thumb(claudeCast2, 156_833) },
+  { startMs: 263_000, stopMs: 422_069, stoppedBy: "user", mark: opencode, terminal: thumb(opencodeCast, 159_069) },
+]
+const agentCharges: CapCharge[] = [
+  { atMs: 155_847, kind: "machine", usd: 0.001488429, mark: claude },
+  { atMs: 419_833, kind: "machine", usd: 0.001767694, mark: claude },
+  { atMs: 422_069, kind: "machine", usd: 0.001757553, mark: opencode },
+]
+
+/** Three coding agents in three sandboxes, each with its own start, stop and live terminal. */
+export const CapBillAgents: Story = {
+  name: "CapBill, three agents",
+  render: () => page(<PaintingStage painting={{ src: workshop, focus: [50, 40] }}>
+    <CapBill capUsd={1.5} charges={agentCharges} machines={agentMachines} />
   </PaintingStage>),
 }
 
@@ -89,8 +129,8 @@ export const CapBillAwkward: Story = {
   name: "CapBill, awkward data",
   render: () => page(<div style={{ display: "grid", gap: 32 }}>
     <CapBill capUsd={0.05} model={gpt}
-      machines={[{ stopMs: 61_000, mark: longAgent }]}
-      calls={Array.from({ length: 12 }, (_, k) => ({ startMs: 1_000 + k * 40, endMs: k === 0 ? 30_000 : 1_400 + k * 300, charged: k === 0 }))}
+      machines={[{ stopMs: 61_000, stoppedBy: "done", mark: longAgent }]}
+      calls={Array.from({ length: 12 }, (_, k) => ({ startMs: 1_000 + k * 40, endMs: k === 0 ? 30_000 : 1_400 + k * 300, charged: k === 0, holdUsd: k === 0 ? 0.04347022 : undefined }))}
       charges={[
         { atMs: 20_000, kind: "machine", usd: 0.000421375, mark: longAgent },
         { atMs: 30_000, kind: "model", usd: 0.04347022, mark: longAgent },

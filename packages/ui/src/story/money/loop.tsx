@@ -55,6 +55,11 @@ export function useLoop<T extends HTMLElement>(playMs: number, holdMs: number, c
   return { ref, progress, done, focusProps: { onFocus, onBlur } };
 }
 
+declare const process: { env: { NODE_ENV?: string } } | undefined;
+/** True outside a production build, where a component may warn the developer who misuses it. */
+export const developing = () => typeof process !== 'undefined' && process?.env?.NODE_ENV !== 'production';
+
+/** A logo on a tile: md is 32 px (rows and machine lanes), sm is 26 px (the list of charges). */
 export function LogoTile({ mark, size = 'md' }: { mark: NamedLogo; size?: 'sm' | 'md' }) {
   return (
     <span className="tg-mark" data-size={size} aria-hidden="true">
