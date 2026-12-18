@@ -96,16 +96,16 @@ const evolveTask: RunTask = {
   skills: ["evolve"],
   checks: { done: 6, total: 9 },
 }
-// Times are on each cast's own clock. Claude Code wrote its decision at 248.1 s; OpenCode was still benchmarking when the
+// Times are on each cast's own clock. Claude Code wrote its decision at 248.11 s; OpenCode was still benchmarking when the
 // 330 s watch ended. Tests (6 of 9, the same 3 failing before any change) and costs are read from each sandbox.
 const evolveRuns: AgentRun[] = [
-  { id: "claude-evolve", agent: claudeOpus, sandboxId: "sandbox-us1-21c0ad9c03d5", startMs: 0, endMs: 248_100, outcome: "stopped", costUsd: 0.004598,
+  { id: "claude-evolve", agent: claudeOpus, sandboxId: "sandbox-us1-21c0ad9c03d5", startMs: 0, endMs: 248_200, outcome: "stopped", costUsd: 0.004598,
     checks: { total: 9, done: 6 }, terminal: { kind: "cast", src: claudeEvolve } },
   { id: "opencode-evolve", agent: opencode, sandboxId: "sandbox-us1-52072cc53e81", startMs: 0, endMs: 334_000, outcome: "stopped", costUsd: 0.004573,
     checks: { total: 9, done: 6 }, terminal: { kind: "cast", src: opencodeEvolve } },
 ]
 const evolveOutcomes: RunOutcome[] = [
-  { agent: claudeOpus, sandboxId: "sandbox-us1-21c0ad9c03d5", durationMs: 248_100, costUsd: 0.004598, outcome: "stopped", tests: { before: 6, after: 6, total: 9 },
+  { agent: claudeOpus, sandboxId: "sandbox-us1-21c0ad9c03d5", durationMs: 248_200, costUsd: 0.004598, outcome: "stopped", tests: { before: 6, after: 6, total: 9 },
     files: [{ path: "bench/parse.js", added: 79, removed: 8 }], patch: claudeEvolvePatch,
     summary: "Decision: ITERATE. The 10x target would need an output change, such as lazy or columnar records, or a runtime GC setting. I haven't made either, because both change what the benchmark measures or how it runs." },
   { agent: opencode, sandboxId: "sandbox-us1-52072cc53e81", durationMs: 334_000, costUsd: 0.004573, outcome: "stopped", tests: { before: 6, after: 6, total: 9 },
@@ -167,7 +167,7 @@ const cardGrid = (list: typeof cards) => page(<div style={{ display: "grid", gri
 export const Cards: Story = { name: "AgentRunCard: real runs", render: () => cardGrid(cards) }
 export const CardsAwkward: Story = { name: "AgentRunCard: awkward data", render: () => cardGrid(awkwardCards) }
 
-export const Stage: Story = { name: "TerminalStage: one agent, pinned", render: () => page(<TerminalStage runs={evolveRuns} prompt={evolveTask.text} activeId="claude-evolve" clockMs={248_100} rows={30} pinned onFollow={() => {}} />) }
+export const Stage: Story = { name: "TerminalStage: one agent, pinned", render: () => page(<TerminalStage runs={evolveRuns} prompt={evolveTask.text} activeId="claude-evolve" clockMs={248_200} rows={30} pinned onFollow={() => {}} />) }
 
 export const Timeline: Story = { name: "RunTimeline: three agents", render: () => page(<RunTimeline runs={cronRuns} clockMs={36_000} activeId="codex-1" scoreLabel="Tests" thumbs onSelect={() => {}} />) }
 export const TimelineTwelve: Story = { name: "RunTimeline: twelve agents, a failure, scores", render: () => page(<RunTimeline runs={twelve} clockMs={30_000} activeId="t-opencode" scoreLabel="Tests" onSelect={() => {}} />) }
