@@ -65,6 +65,8 @@ export type { SliderMark, SliderProps } from "./slider";
 
 export { Input, Textarea } from "./input";
 export type { InputProps, TextareaProps } from "./input";
+export { CodeField, CODE_FIELD_ALPHABET, normalizeCode } from "./code-field";
+export type { CodeFieldProps } from "./code-field";
 
 export { HelpText } from "./help-text";
 export type { HelpTextProps } from "./help-text";
