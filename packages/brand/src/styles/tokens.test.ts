@@ -735,24 +735,29 @@ describe("code surfaces read one set of roles, one light and one dark value each
     "code-copy-fill-active", "code-copy-edge", "code-copy-edge-active", "code-copy-text", "code-copy-icon",
     "code-inline-fill", "code-inline-edge",
   ];
+  // Fixed pairs live in their own block beside the chart pairs, outside the generated spines.
+  const at = tokens.indexOf("--code-surface:");
+  const CODE = tokens.slice(tokens.lastIndexOf("{", at), tokens.indexOf("}", at));
   const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
   // [paper, ink]: the browser picks one from the color-scheme of the element that paints it.
   const pair = (role: string) => {
-    const m = /^light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)$/.exec(declIn(DARK, role));
+    const m = /^light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)$/.exec(declIn(CODE, role));
     if (!m) throw new Error(`--${role} is not light-dark(#paper, #ink)`);
     return [rgb(m[1] as string), rgb(m[2] as string)] as const;
   };
 
-  it("declares every role once, on the default spine, so a nested color-scheme flips it", () => {
+  it("declares every role once, as a fixed pair on every theme root, so a nested color-scheme flips it", () => {
+    expect(tokens.slice(tokens.lastIndexOf("}", at), at)).toMatch(/:root,\n\.dark,\n\.light,\n\[data-sandbox-ui\],\n\[data-sandbox-theme\],\n\[data-theme\] \{/);
     for (const role of roles) {
       expect(pair(role)).toHaveLength(2);
+      expect(() => declIn(DARK, role)).toThrow();
       expect(() => declIn(LIGHT, role)).toThrow();
     }
   });
 
   it("keeps the ink surface the near-black the command row and terminal paint", () => {
-    expect(declIn(DARK, "code-surface")).toBe("light-dark(#ffffff, #06070d)");
-    expect(declIn(DARK, "code-prompt")).toBe("light-dark(#5f53cc, #b1a9ff)");
+    expect(declIn(CODE, "code-surface")).toBe("light-dark(#ffffff, #06070d)");
+    expect(declIn(CODE, "code-prompt")).toBe("light-dark(#5f53cc, #b1a9ff)");
   });
 
   it("reads every code text role at 4.5:1 or better on its own surface, on paper and on ink", () => {
