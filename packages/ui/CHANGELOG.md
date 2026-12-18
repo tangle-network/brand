@@ -1,3 +1,10 @@
+## 11.51.102
+
+### Patch Changes
+
+- fa742d3: Add `CodeField`: a short code (default 8 symbols in two groups of four) drawn as cells over one real input with one-time-code autocomplete. Typing or pasting "wdjb mjht", "WDJB-MJHT" or "wdjbmjht" fills every cell; symbols outside the alphabet (no 0, 1, I or O) are dropped; the last cell calls `onComplete`. `busy` dims the cells and shows a spinner.
+- 3ec8485: Add `@tangle-network/ui/story` with two components a product and the website both draw: `CodeRunPanel` (pick an agent, see the program exactly as it ran beside its recorded or live terminal, and the watch link it printed) and `AgentProductsGrid` (many sandboxes building from one prompt, each showing its latest words, what it made and its bill).
+
 ## 11.51.101
 
 ### Patch Changes
