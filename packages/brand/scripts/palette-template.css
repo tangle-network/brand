@@ -123,6 +123,19 @@
   --code-function: var(--syntax-function); --code-number: var(--syntax-number);
   --code-success: var(--surface-success-text); --code-comment: var(--syntax-comment);
   --code-error: var(--syntax-error);
+  /* Code surfaces read these roles, each one light (paper) and one dark (ink) value. A surface follows its section's color-scheme; a command row or terminal sets color-scheme: dark on its own root. --syntax-* stays as served until its owners move. */
+  --code-surface: light-dark(#ffffff, #06070d); --code-edge: light-dark(#d0d0d9, #403d72);
+  --code-edge-active: light-dark(#5f53cc, #b1a9ff); --code-rule: light-dark(#d0d0d9, #1a1b20);
+  --code-text: light-dark(#3f3f3f, #eeeef0); --code-output: light-dark(#3f3f3f, #c8c8c8);
+  --code-dim: light-dark(#6b6b6b, #a4a4a4); --code-prompt: light-dark(#5f53cc, #b1a9ff);
+  --code-done: light-dark(#166745, #a6eccf); --code-selection: light-dark(#efeefa, #211e46);
+  --code-token-keyword: light-dark(#8a20e6, #dcbcf8); --code-token-string: light-dark(#166745, #a6eccf);
+  --code-token-function: light-dark(#1c6085, #c4e2f3); --code-token-number: light-dark(#775519, #f0dcb8);
+  --code-token-comment: light-dark(#6b6b6b, #a4a4a4);
+  --code-copy-fill: light-dark(#eeeef7, #1a1b20); --code-copy-fill-active: light-dark(#eeeef7, #2e2f34);
+  --code-copy-edge: light-dark(#d0d0d9, #1a1b20); --code-copy-edge-active: light-dark(#5f53cc, #2e2f34);
+  --code-copy-text: light-dark(#3f3f3f, #eeeef0); --code-copy-icon: light-dark(#5d5d5d, #eeeef0);
+  --code-inline-fill: light-dark(#eeeef7, #1a1b20); --code-inline-edge: light-dark(#d0d0d9, #1a1b20);
   --shadow-color: 0 0% 0%; --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.3);
   --shadow-dropdown: 0 8px 30px hsl(var(--shadow-color) / 0.45); --shadow-glow: none;
   --shadow-accent: var(--shadow-card); --shadow-overlay: 0 2px 6px hsl(var(--shadow-color) / 0.3), 0 16px 40px hsl(var(--shadow-color) / 0.5);

@@ -1,13 +1,2 @@
-import { CopyButton } from '../markdown/code-block';
-
-export function InstallRow({ command }: { command: string }) {
-  return (
-    <div className="mk mk-install">
-      <code>
-        <span className="mk-prompt">$ </span>
-        {command}
-      </code>
-      <CopyButton text={command} aria-label="Copy command" className="mk-copy" data-marketing-copy={command} />
-    </div>
-  );
-}
+// InstallRow is now the shared CommandRow primitive; the old name keeps working.
+export { CommandRow as InstallRow, type CommandRowProps as InstallRowProps } from '../primitives/command-row';

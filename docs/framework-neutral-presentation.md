@@ -76,6 +76,17 @@ including trailing newlines. Render `schemaRows` as escaped definition-list cont
 to retain the icon-only control. The shared clipboard owner uses a selection-
 preserving native copy fallback only when the Clipboard API is unavailable;
 permission rejection remains a visible failure, with no repeated permission attempt.
+### Code surfaces
+
+A command row and a terminal are always ink; a code block, inline code and the icon Copy follow their section.
+Every colour is a Brand `--code-*` role holding one light and one dark value in `light-dark()`, so a
+surface flips with the `color-scheme` of the element that paints it. `data-code-scheme="dark"` or
+`"light"` sets that scheme on a subtree. React uses `CommandRow` and `CopyChip` from
+`@tangle-network/ui/primitives`. Hono and Astro render the `codeSurfacePresentation` classes from
+`@tangle-network/ui/code-presentation` and call `bindCommandRow(row)` or `bindCopyButton`. Both set
+`data-copy-state` (`idle`, `done`, `failed`); `styles/presentation.css` draws "Copied" and the tick from
+it without changing the control's width. Pages never write to the clipboard or name a syntax theme
+themselves. Storybook's "Primitives/Code surfaces" page shows every surface on paper and on ink.
 ## Existing application selectors
 
 Platform can import `@tangle-network/ui/styles/compat.css` after Brand and Tailwind
