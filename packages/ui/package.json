@@ -14,7 +14,8 @@
   },
   "homepage": "https://github.com/tangle-network/brand",
   "sideEffects": [
-    "./src/styles/*.css"
+    "./src/styles/*.css",
+    "./src/story/**/*.css"
   ],
   "files": [
     "dist",
@@ -127,6 +128,12 @@
       "default": "./dist/marketing.js"
     },
     "./styles/marketing.css": "./src/styles/marketing.css",
+    "./story": {
+      "types": "./dist/story.d.ts",
+      "import": "./dist/story.js",
+      "default": "./dist/story.js"
+    },
+    "./styles/story-money.css": "./src/story/money/money.css",
     "./code-presentation": {
       "types": "./dist/code-presentation.d.ts",
       "import": "./dist/code-presentation.js",
