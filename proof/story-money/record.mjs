@@ -4,15 +4,18 @@ import { chromium } from "playwright";
 import { spawn, execSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 const out = "proof-out"; mkdirSync(out, { recursive: true });
-const server = spawn("python3", ["-m", "http.server", "6112", "--bind", "127.0.0.1", "--directory", "storybook-static"], { stdio: "ignore" });
+const port = String(20000 + Math.floor(Math.random() * 20000));
+const server = spawn("python3", ["-m", "http.server", port, "--bind", "127.0.0.1", "--directory", "storybook-static"], { stdio: "ignore" });
 await new Promise((r) => setTimeout(r, 2000));
 const found = execSync("ls -d $HOME/.cache/ms-playwright/chromium*/chrome-linux*/chrome $HOME/.cache/ms-playwright/chromium_headless_shell*/chrome-*/chrome-headless-shell /usr/bin/chromium /usr/bin/chromium-browser /usr/bin/google-chrome /snap/bin/chromium 2>/dev/null || true", { encoding: "utf8", shell: "/bin/bash" }).trim().split("\n").filter(Boolean);
 console.log("BROWSERS", JSON.stringify(found));
 const browser = await chromium.launch(found.length ? { executablePath: found.at(-1) } : {});
 const index = JSON.parse(readFileSync("storybook-static/index.json", "utf8"));
+const served = await (await fetch(`http://127.0.0.1:${port}/index.json`)).json();
+console.log("SERVED_MATCHES_DISK", JSON.stringify(served) === JSON.stringify(index));
 const ids = Object.keys(index.entries).filter((id) => id.startsWith("story-money--"));
 console.log("STORIES", JSON.stringify(ids));
-const url = (id, theme) => `http://127.0.0.1:6112/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`;
+const url = (id, theme) => `http://127.0.0.1:${port}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`;
 const settle = async (page) => {
   if (!page.__logged) { page.__logged = true; page.on("console", (m) => console.log("CONSOLE", m.type(), m.text().slice(0, 400))); page.on("pageerror", (e) => console.log("PAGEERROR", String(e).slice(0, 600))); }
   try { await page.waitForSelector(".tg-money", { state: "attached", timeout: 20000 }); }
