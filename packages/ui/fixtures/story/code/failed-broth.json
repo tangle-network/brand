@@ -1,0 +1,16 @@
+{
+ "prompt": "Build the landing page for Midnight Broth, a ramen stall that only opens after midnight. Write it as one file, site/index.html, with the CSS inline and no images or outside files. Make it unforgettable.",
+ "runs": [
+  {
+   "id": "opencode-1",
+   "harness": "opencode",
+   "sandboxId": "sandbox-us1-054684261e06",
+   "startMs": 0,
+   "endMs": 3616,
+   "outcome": "failed",
+   "lines": [],
+   "machineUsd": 0,
+   "error": "OpenCode prompt returned an invalid assistant message (APIError 400) (upstream code 1211): \u6a21\u578b\u4e0d\u5b58\u5728\uff0c\u8bf7\u68c0\u67e5\u6a21\u578b\u4ee3\u7801\u3002"
+  }
+ ]
+}
