@@ -46,7 +46,7 @@ Cut taglines, helper text and secondary labels; if a screen needs them to make s
 
 Every major brand page needs a visual idea: a deliberate brand atmosphere, real product composition, routing/trace diagram or research figure. Label concepts. Reject uncontrolled gradients, icon rows and decorative copy cards.
 
-Charts come from [`@tangle-network/charts`](https://github.com/tangle-network/charts); the [copy bible](copy-bible.md#charts-and-benchmark-pages) owns what a chart may print.
+Charts come from [`@tangle-network/charts`](https://github.com/tangle-network/charts); the [copy bible](copy-bible.md#charts-and-benchmark-pages) owns what a chart may print. A row, tab, tile or option that names an agent, a model maker or an app carries its logo; a name alone reads as a placeholder.
 
 ## Component standard
 
@@ -73,7 +73,7 @@ Record an observed pass, a specific failure or an untested case for each dimensi
 
 ## Theory
 
-1. Hierarchy follows the task. Keep one primary action per view; a modal temporarily owns priority.
+1. Hierarchy follows the task. Keep one primary action per view, with at most one outline action beside it at the same size; a modal temporarily owns priority. Any other route is a card or row the reader opens as a whole, never an underlined link beneath the actions. Show a fact inside the thing it proves: a time on its clock, a certification as its badge, a price on its bar. A link is not proof.
 2. Artifacts carry value. Show useful partial results and controls during execution, exact consequences during approval, and artifact use after completion.
 3. Trust requires provenance. Distinguish proposals, attempts, observations and verified results; reasoning summaries cannot establish correctness.
 4. Delegation preserves control. Design the complete journey from intent and first useful result through correction, completion and return. Interruption, approval, failure and reconciliation belong in that journey. Preserve work.
