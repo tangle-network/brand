@@ -21,7 +21,8 @@ A product picks a size name, never a pixel value.
 - Icon-only buttons use `icon-sm`, `icon` and `icon-lg`: squares on the same three heights, with a 44px minimum in both dimensions on coarse pointers.
 - `md` reads `--control-height`, the density knob; set it on a subtree to make that region denser or roomier.
 - Fields (`Input`, `Textarea`, `SelectTrigger`) render 16px text on a coarse pointer at every size, because iOS Safari zooms the page when a field under 16px takes focus.
-- `compact` and `touch` remain for existing callers: `compact` is `md` with tighter padding; `touch` is at least 44px with 16px text. `Button` keeps `xl` (52px) for a display call to action outside the scale.
+- `compact` and `touch` remain for existing callers: `compact` is `md` with tighter padding; `touch` is at least 44px with 16px text.
+- A display call to action sits outside the scale. In a product view it is `Button size="display"` (`--display-control-height`, 46px), as the [framework-neutral table](framework-neutral-presentation.md) says. On a marketing page styled by `@tangle-network/ui/styles/marketing.css` it is `.mk-btn`, 48px, the same height as the `.mk-install` command box beside it. `Button` keeps `xl` (52px) for existing callers; new code does not use it. These are three heights today: a row never mixes them, and making them one is a token change.
 - A `Textarea` keeps its 120px minimum height; its size sets text, padding and corner.
 
 ## Shell header
