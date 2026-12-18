@@ -67,6 +67,8 @@ const runAt = (anchors: [number, number][], p: number) => {
   return anchors[anchors.length - 1][1];
 };
 
+const allStoppedAt = (machines: CapMachine[], t: number) => machines.length > 0 && machines.every((m) => m.stopMs != null && m.stopMs <= t);
+
 export function CapBill({ capUsd, charges, calls = [], model, machines = [], spend, clockMs, className }: CapBillProps) {
   const sorted = useMemo(() => [...charges].sort((a, b) => a.atMs - b.atMs), [charges]);
   const endMs = useMemo(
@@ -75,6 +77,7 @@ export function CapBill({ capUsd, charges, calls = [], model, machines = [], spe
   );
   const anchors = useMemo(() => capAnchors([...sorted.map((c) => c.atMs), ...calls.map((c) => c.endMs)], endMs), [sorted, calls, endMs]);
   const live = spend != null && clockMs == null;
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const { ref, progress, done, focusProps } = useLoop<HTMLElement>(PLAY_MS, HOLD_MS, live ? 0 : clockMs);
   const t = live ? Infinity : clockMs != null ? clockMs : done ? endMs : runAt(anchors, progress);
   const finished = live ? machines.every((m) => m.stopMs != null) : t >= endMs;
@@ -91,7 +94,8 @@ export function CapBill({ capUsd, charges, calls = [], model, machines = [], spe
   const totalRefused = calls.filter((c) => !c.charged).length;
   const fill = Math.min(1, billed / capUsd), heldFill = Math.min(1 - fill, held / capUsd);
   const share = summed > 0 ? modelUsd / summed : 1;
-  const tail = posted.slice(-4).reverse();
+  const showStop = finished && allStoppedAt(machines, t);
+  const tail = posted.slice(showStop ? -3 : -4).reverse();
   const stopped = machines.filter((m) => m.stopMs != null && m.stopMs <= t).length;
   const capText = `$${capUsd < 1 ? capUsd.toFixed(2) : down(capUsd, 2).toFixed(2)}`;
   const runUsd = live ? billed : sorted.reduce((sum, c) => sum + c.usd, 0);
@@ -99,15 +103,15 @@ export function CapBill({ capUsd, charges, calls = [], model, machines = [], spe
   const allStopped = machines.length > 0 && machines.every((m) => m.stopMs != null);
   const summary = [
     `A ${capText} spending cap. Billed ${money(runUsd)}`,
-    calls.length ? `${calls.length - totalRefused} model calls charged and ${totalRefused} refused at the cap` : '',
-    machines.length ? `${machines.length} ${machines.length === 1 ? 'machine' : 'machines'}${allStopped ? ' stopped at the cap' : ' running'}` : '',
+    calls.length ? `${plural(calls.length - totalRefused, 'model call', 'model calls')} charged and ${totalRefused} refused at the cap` : '',
+    machines.length ? `${plural(machines.length, 'machine', 'machines')}${allStopped ? ' stopped at the cap' : ' running'}` : '',
   ].filter(Boolean).join('; ') + `. Charged past the cap ${money(live ? past : Math.max(0, runUsd - capUsd))}.`;
   const machineState = stopped === machines.length && finished ? 'stopped at the cap' : stopped ? `${stopped} stopped` : 'running';
 
   return (
-    <figure ref={ref} className={`tg-money tg-cb${className ? ` ${className}` : ''}`} data-done={finished ? '' : undefined}
+    <figure ref={ref} className={`tg-money tg-cb${className ? ` ${className}` : ''}`} data-done={finished || live ? '' : undefined}
       tabIndex={0} aria-label={summary} {...focusProps}>
-      <div className="tg-cb-body" aria-hidden="true">
+      <div className="tg-cb-body" data-calls={calls.length ? '' : undefined} aria-hidden="true">
         <div className="tg-cb-side">
           {calls.length > 0 && (
             <section>
@@ -174,6 +178,13 @@ export function CapBill({ capUsd, charges, calls = [], model, machines = [], spe
           </div>
           {!live && (
             <ol className="tg-cb-tail">
+              {showStop && (
+                <li data-stop="">
+                  <i className="tg-cb-k-stop" />
+                  <span>{plural(machines.length, 'machine', 'machines')} stopped at the cap</span>
+                  <b>cap</b>
+                </li>
+              )}
               {tail.map((c, k) => (
                 <li key={`${c.atMs}-${k}`}>
                   {c.mark ? <LogoTile mark={c.mark} size="sm" /> : <i className={c.kind === 'model' ? 'tg-cb-k-ok' : 'tg-cb-k-run'} />}
@@ -181,7 +192,7 @@ export function CapBill({ capUsd, charges, calls = [], model, machines = [], spe
                   <b>{money(c.usd)}</b>
                 </li>
               ))}
-              {Array.from({ length: Math.max(0, 4 - tail.length) }, (_, k) => <li key={`empty-${k}`} data-empty="" />)}
+              {Array.from({ length: Math.max(0, 4 - tail.length - (showStop ? 1 : 0)) }, (_, k) => <li key={`empty-${k}`} data-empty="" />)}
             </ol>
           )}
           <div className="tg-cb-past"><span>Charged past the cap</span><b>{money(pastUsd)}</b></div>

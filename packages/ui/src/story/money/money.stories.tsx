@@ -11,12 +11,13 @@ import morph from "../../../fixtures/story/money/logos/morph.png?url"
 import novita from "../../../fixtures/story/money/logos/novita.png?url"
 import freestyle from "../../../fixtures/story/money/logos/freestyle.png?url"
 import e2b from "../../../fixtures/story/money/logos/e2b.svg?url"
-import daytona from "../../../fixtures/story/money/logos/daytona.svg?url"
+import daytona from "../../../fixtures/story/money/logos/daytona.png?url"
 import blaxel from "../../../fixtures/story/money/logos/blaxel.svg?url"
 import modal from "../../../fixtures/story/money/logos/modal.svg?url"
 import vercel from "../../../fixtures/story/money/logos/vercel.svg?url"
 import switchyard from "../../../fixtures/story/money/paintings/company-switchyard.webp?url"
 import workshop from "../../../fixtures/story/money/paintings/router-workshop.webp?url"
+import openai from "../../../fixtures/story/money/logos/openai.svg?url"
 import claudeCode from "../../../fixtures/marketing/logos/claude-code.svg?url"
 
 const meta: Meta = { title: "Story/Money", parameters: { layout: "fullscreen" } }
@@ -45,7 +46,7 @@ type Run = typeof capRun
 const charges: CapCharge[] = (capRun as Run).charges.map((c) => ({ atMs: c.tMs, usd: c.usd, kind: c.type === "compute" ? "machine" : "model" }))
 const calls: CapCall[] = [...(capRun as Run).requests].sort((a, b) => a.i - b.i).map((r) => ({ startMs: r.startMs, endMs: r.endMs, charged: r.state !== "refused" }))
 const machines = (capRun as Run).machines.map((m) => ({ stopMs: m.stopMs }))
-const gpt = { name: "gpt-6.2-sol" }
+const gpt = { name: "gpt-6.2-sol", logo: openai }
 
 /** One machine for a day, priced by every provider that charges more than Tangle for it. */
 export const PriceDayOnPainting: Story = {
