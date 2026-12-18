@@ -24,6 +24,26 @@ Explore three genuinely different compositions using the same content and task: 
 
 Later rollouts include professional-document, creative and hospitality surfaces. They keep their domain tasks and approved scope. A legal work product may need a document-first composition rather than the same chat-first page as GTM.
 
+## Give an agent app a recognizable place to work
+
+Start with a familiar object from the user's day. Ask a practitioner to show the last one they corrected. Recreate that decision with fictional data. A drawing, a weekly log and a shift sheet carry different information. Each suggests what to align, what belongs together and which exception needs attention.
+
+**Write the return trip first.** Complete these sentences in the existing journey brief. “I am ___, returning to ___ on my phone. Since yesterday ___ changed. I need to check ___ against ___. The agent can prepare ___. Only ___ can release it. If I close the app now, reopening ___ should show ___.” Give the object a stable identity and include a late correction, a missing value and a second case with a similar name.
+
+**Compare work before styling it.** Give each candidate the same records, screen size, person and interruption. Try an agenda ordered by consequence, an inbox with the selected item beside its evidence, and an object index with history underneath. Ask the reader to find the urgent exception, verify the original, correct one thing and resume tomorrow. Record where they guessed, scrolled past the action, picked the wrong object or lost their place. Keep the chosen order and one concrete reason to reject each alternative. A design review is a hypothesis until someone performs the task.
+
+**Give the visual idea a stopping point.** Use a detail of the work object at arrival or at a meaningful change of state. Carry its alignment and terminology into the work. Let the motif disappear when the person starts reading, typing or comparing evidence. Cover the logo and check that the next decision still identifies the profession. Then cover the motif and check that every necessary fact and control remains.
+
+| Fictional rehearsal | At arrival | During the decision | After reopening |
+|---|---|---|---|
+| Contractor comparing a revised quote | A roof section on a small drawing grid frames the job address. | Align the two prices, revision and exclusions. Open the exact bid from the discrepancy. | Same job and quote version. The request for clarification is still a draft. |
+| Person correcting a weekly log | A week strip marks which days have entries. An empty day stays empty. | Place the entered time, source time and unit beside the correction. Show the original. | The revision survives. Check who can read it. A gap still means no entry. |
+| Shift lead handing off a late arrival | A shift sheet separates work due now from the next shift. | Keep local time, room, responsible person and last confirmed reply on one reading line. | The next authorized lead sees who accepted the handoff. An unsent note remains unsent. |
+
+**Run the awkward version.** Start with no records, a genuinely quiet day, then a crowded day. Hold the first read, interrupt the first script and resume a long conversation from history on a second device. Check that a slow read never announces failure, an interrupted start has an exit, new output follows only a reader at the end, and opening evidence preserves the unfinished reply. Inspect the recording with the keyboard up. Repeat with long labels and narrow space. Follow the [evidence contract](design-evidence-contract.md) for measurements. Less scrolling alone cannot establish faster completion.
+
+Share the recovery behavior, focus, scroll handling and saved-result links through the existing app owners. Keep drawings, terminology, decision rules and real records in the product. Before calling a starter improved, generate a fresh app and perform its first correction and return.
+
 ## What the system must resolve
 
 | Area | Required design outcome |
