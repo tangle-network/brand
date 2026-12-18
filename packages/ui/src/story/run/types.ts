@@ -79,8 +79,8 @@ export function followRun(runs: AgentRun[], clockMs: number, currentId?: string)
 }
 
 export const runClock = (ms: number) => {
-  const s = Math.floor(Math.max(0, ms) / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const s = Math.floor(Math.max(0, ms) / 1000), two = (n: number) => String(n).padStart(2, '0');
+  return s < 3600 ? `${Math.floor(s / 60)}:${two(s % 60)}` : `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
 };
 export const runSeconds = (ms: number) => ms < 60_000 ? `${(Math.floor(ms / 100) / 10).toFixed(1)} s` : runClock(ms);
 export const runUsd = (usd: number) => usd >= 1 ? `$${usd.toFixed(2)}` : `$${usd.toFixed(4)}`;
