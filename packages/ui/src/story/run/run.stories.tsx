@@ -92,7 +92,7 @@ const twelve: AgentRun[] = [
   { ...cronRuns[1], id: "t-codex" },
   { ...cronRuns[2], id: "t-kimi" },
   { id: "t-opencode", agent: { ...opencode, name: "OpenCode on zai-coding-plan/glm-5.4 through an OpenAI-compatible endpoint" }, sandboxId: "sandbox-us1-004e312f02d8",
-    startMs: 0, endMs: 25_000, outcome: "failed", costUsd: 0.001758, lastLine: "模型不存在，请检查模型代码。", terminal: { kind: "cast", src: opencodeCollatz } },
+    startMs: 0, endMs: 25_000, outcome: "failed", costUsd: 0.001758, terminal: { kind: "cast", src: opencodeCollatz } },
   // The catalog captures ran a different, short task; they are here for the layout of twelve.
   catalog("pi", "Pi", piLogo, "sandbox-0fc77bbecd11", piCast, 4_100, 8_000, 600),
   catalog("hermes", "Hermes", hermesLogo, "sandbox-a55b747b858f", hermesCast, 7_100, 17_500, 900),
@@ -109,7 +109,7 @@ const longTask: RunTask = {
   skills: ["evolve", "sharpen", "be-ambitious"],
 }
 
-export const Board: Story = { name: "Board: three agents, one task", render: () => page(<RunBoard task={cronTask} runs={cronRuns} initialId="claude-code-2" />) }
+export const Board: Story = { name: "Board: three agents, one task", render: () => page(<RunBoard task={cronTask} runs={cronRuns} initialId="claude-code-2" scoreLabel="Tests" formatScore={() => "41/41"} />) }
 export const BoardOneAgent: Story = { name: "Board: one agent with a skill", render: () => page(<RunBoard task={collatzTask} runs={[collatzRun]} />) }
 export const BoardTwelve: Story = { name: "Board: twelve agents, long names, a failed run", render: () => page(<RunBoard task={longTask} runs={twelve} scoreLabel="Tests" formatScore={() => "41/41"} />) }
 

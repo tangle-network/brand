@@ -20,7 +20,7 @@ function axisOf(ms: number) {
   const step = STEPS.find((s) => ms / s <= 6) ?? 3_600_000;
   return { step, end: Math.max(step, Math.ceil(ms / step) * step) };
 }
-const tick = (ms: number) => ms < 60_000 ? `${ms / 1000} s` : ms < 3_600_000 ? `${ms / 60_000} min` : `${ms / 3_600_000} h`;
+const tick = (ms: number) => ms < 60_000 ? `${ms / 1000} s` : ms < 3_600_000 ? `${Math.floor(ms / 60_000)}:${String((ms / 1000) % 60).padStart(2, '0')}` : `${ms / 3_600_000} h`;
 
 /** When each run started and finished, on one axis, grouped by agent, with the playhead on the shared clock. Click a bar to
  * put that run on the stage. With many runs it scrolls. */

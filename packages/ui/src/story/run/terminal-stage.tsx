@@ -30,7 +30,8 @@ export const INK_THEME: ITheme = {
 function statusLine(run: AgentRun, clockMs: number) {
   const state = runAt(run, clockMs);
   const checks = state.progress ? `${state.progress.done} of ${state.progress.total} pass · ` : '';
-  if (state.status === 'passed' || state.status === 'failed' || state.status === 'stopped') return `${checks}${state.status} · ${runSeconds(state.elapsedMs)}`;
+  if (state.status === 'passed') return `${checks || 'passed · '}${runSeconds(state.elapsedMs)}`;
+  if (state.status === 'failed' || state.status === 'stopped') return `${state.status} · ${checks}${runSeconds(state.elapsedMs)}`;
   if (state.status === 'working') return `working · ${runClock(state.elapsedMs)}`;
   return state.status === 'stalled' ? 'no output for 15 minutes' : 'starting';
 }
