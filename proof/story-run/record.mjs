@@ -4,18 +4,22 @@ import { chromium } from "playwright";
 import { execSync, spawn } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 
+const PORT = String(6200 + Math.floor(Math.random() * 500));
 const out = "proof-out"; mkdirSync(out, { recursive: true });
-const server = spawn("python3", ["-m", "http.server", "6112", "--bind", "127.0.0.1", "--directory", "storybook-static"], { stdio: "ignore" });
+const server = spawn("python3", ["-m", "http.server", PORT, "--bind", "127.0.0.1", "--directory", "storybook-static"], { stdio: "ignore" });
 await new Promise((r) => setTimeout(r, 2000));
 const found = execSync("ls -d $HOME/.cache/ms-playwright/chromium*/chrome-linux*/chrome $HOME/.cache/ms-playwright/chromium_headless_shell*/chrome-*/chrome-headless-shell /usr/bin/chromium /usr/bin/chromium-browser /usr/bin/google-chrome /snap/bin/chromium 2>/dev/null || true", { encoding: "utf8", shell: "/bin/bash" }).trim().split("\n").filter(Boolean);
 console.log("BROWSERS", JSON.stringify(found));
 const browser = await chromium.launch(found.length ? { executablePath: found.at(-1) } : {});
-const url = (id, theme) => `http://127.0.0.1:6112/iframe.html?id=story-run--${id}&viewMode=story&globals=theme:${theme}`;
+const url = (id, theme) => `http://127.0.0.1:${PORT}/iframe.html?id=story-run--${id}&viewMode=story&globals=theme:${theme}`;
 const stills = ["fanout", "cards", "cards-awkward", "stage", "timeline", "timeline-twelve", "outcomes", "outcomes-awkward"];
 const boards = ["board", "board-one-agent", "board-twelve"];
 const facts = {};
 const settle = async (page) => {
-  await page.waitForSelector(".sr, .sr-fan, .sr-card, .sr-tl, .sr-out, .sr-stage", { timeout: 30000 });
+  await page.waitForSelector(".sr, .sr-fan, .sr-card, .sr-tl, .sr-out, .sr-stage", { timeout: 60000 }).catch(async (error) => {
+    console.log("RENDER-FAIL", page.url(), JSON.stringify(await page.evaluate(() => document.body.innerText.slice(0, 600)).catch(() => "")));
+    throw error;
+  });
   await page.waitForFunction(() => [...document.querySelectorAll(".mk-term")].every((el) => el.getAttribute("data-state") !== "loading"), null, { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(800);
 };
@@ -25,6 +29,8 @@ try {
     for (const theme of ["tangle-light", "tangle-dark"]) {
       const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
       const page = await context.newPage();
+      page.on("pageerror", (error) => console.log("PAGEERROR", error.message));
+      page.on("console", (msg) => { if (msg.type() === "error") console.log("CONSOLE", msg.text().slice(0, 300)); });
       for (const id of [...stills, ...boards]) {
         await page.goto(url(id, theme)); await settle(page);
         await shot(page, `${id}-${width}-${theme.replace("tangle-", "")}`);
