@@ -8,6 +8,8 @@ export interface CapCharge {
   usd: number;
   /** Who ran up the charge, drawn by its mark beside the charge. */
   mark?: NamedLogo;
+  /** The `id` of the machine a machine charge belongs to, so its line shows what it cost. */
+  machineId?: string;
 }
 
 export interface CapCall {
@@ -21,6 +23,8 @@ export interface CapCall {
 }
 
 export interface CapMachine {
+  /** Names the machine for its charges (`CapCharge.machineId`). */
+  id?: string;
   /** When the machine started, in ms from the start of the run. Defaults to 0. */
   startMs?: number;
   /** When the machine stopped. Omit while it is still running. */
@@ -169,7 +173,7 @@ export function CapBill({ capUsd, charges, calls = [], model, machines = [], spe
           {machines.length > 0 && (
             <section>
               <div className="tg-cb-group">
-                <span>{machines.length === 1 ? 'Machine' : `${machines.length} machines`}</span>
+                <span>{machines.length === 1 ? 'Machine' : groups.length === 1 ? 'Machines' : `${machines.length} machines`}</span>
                 <span className="tg-cb-count">{machineState}</span>
               </div>
               <div className="tg-cb-machines">
@@ -179,7 +183,7 @@ export function CapBill({ capUsd, charges, calls = [], model, machines = [], spe
                   const runFrac = live ? 1 - from : endMs > 0 ? Math.max(0, Math.min(t, stop) - start) / endMs : 1;
                   const since = Math.max(0, Math.min(live ? Infinity : t, stop) - start);
                   const ownUsd = groups.length === 1 ? machineUsd
-                    : posted.reduce((sum, c) => sum + (c.kind === 'machine' && m.mark && c.mark?.name === m.mark.name ? c.usd : 0), 0);
+                    : m.id ? posted.reduce((sum, c) => sum + (c.kind === 'machine' && c.machineId === m.id ? c.usd : 0), 0) : 0;
                   const name = count > 1 ? `${count} machines` : m.mark?.name ?? 'Machine';
                   const thumb = typeof m.terminal === 'function' ? m.terminal(live ? Infinity : since) : m.terminal;
                   return (

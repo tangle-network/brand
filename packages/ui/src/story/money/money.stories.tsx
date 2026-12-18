@@ -101,14 +101,14 @@ const thumb = (src: string, stopMs: number) => (ms: number) => <TerminalReplay s
 // Three real sandboxes, each capped at $0.50 at create; the bill shows the three caps together. Times are from each recording's
 // own start, and each machine charge is that sandbox's spend read with getSpendCap() before it was deleted.
 const agentMachines: CapMachine[] = [
-  { startMs: 0, stopMs: 155_847, stoppedBy: "user", mark: claude, terminal: thumb(claudeCast1, 155_847) },
-  { startMs: 263_000, stopMs: 419_833, stoppedBy: "user", mark: claude, terminal: thumb(claudeCast2, 156_833) },
-  { startMs: 263_000, stopMs: 422_069, stoppedBy: "user", mark: opencode, terminal: thumb(opencodeCast, 159_069) },
+  { id: "sandbox-us1-3cf763224890", startMs: 0, stopMs: 155_847, stoppedBy: "user", mark: claude, terminal: thumb(claudeCast1, 155_847) },
+  { id: "sandbox-us1-ff4829d59cd9", startMs: 263_000, stopMs: 419_833, stoppedBy: "user", mark: claude, terminal: thumb(claudeCast2, 156_833) },
+  { id: "sandbox-us1-004e312f02d8", startMs: 263_000, stopMs: 422_069, stoppedBy: "user", mark: opencode, terminal: thumb(opencodeCast, 159_069) },
 ]
 const agentCharges: CapCharge[] = [
-  { atMs: 155_847, kind: "machine", usd: 0.001488429, mark: claude },
-  { atMs: 419_833, kind: "machine", usd: 0.001767694, mark: claude },
-  { atMs: 422_069, kind: "machine", usd: 0.001757553, mark: opencode },
+  { atMs: 155_847, kind: "machine", usd: 0.001488429, mark: claude, machineId: "sandbox-us1-3cf763224890" },
+  { atMs: 419_833, kind: "machine", usd: 0.001767694, mark: claude, machineId: "sandbox-us1-ff4829d59cd9" },
+  { atMs: 422_069, kind: "machine", usd: 0.001757553, mark: opencode, machineId: "sandbox-us1-004e312f02d8" },
 ]
 
 /** Three coding agents in three sandboxes, each with its own start, stop and live terminal. */

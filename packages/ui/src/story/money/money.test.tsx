@@ -38,7 +38,7 @@ describe("PriceDay", () => {
     ]} />)
     const totals = [...container.querySelectorAll(".tg-pd-total")].map((el) => el.textContent)
     expect(totals).toEqual(["$1.21", "$0.43", "$2.79"])
-    expect(container.querySelector(".tg-pd-hero b")?.textContent).toBe("$1.21")
+    expect(container.querySelector(".tg-pd-hero > b")?.textContent).toBe("$1.21")
     expect(container.textContent).toContain("Same CPU and memory on every row.")
     expect(container.textContent).not.toMatch(/Rate card|Dec|\d+:\d\d/)
     expect(screen.getByRole("figure").getAttribute("tabindex")).toBe("0")
@@ -92,6 +92,16 @@ describe("CapBill", () => {
     expect(container.querySelector(".tg-cb-who em")?.textContent).toBe("×10")
   })
 
+  it("shows each machine's own cost on its line", () => {
+    setReducedMotion()
+    const agent = { name: "Claude Code" }
+    const { container } = render(<CapBill capUsd={1} machines={[
+      { id: "a", startMs: 0, stopMs: 100, mark: agent }, { id: "b", startMs: 50, stopMs: 200, mark: agent },
+    ]} charges={[{ atMs: 100, kind: "machine", usd: 0.25, machineId: "a", mark: agent }, { atMs: 200, kind: "machine", usd: 0.5, machineId: "b", mark: agent }]} />)
+    const costs = [...container.querySelectorAll(".tg-cb-lane-head b")].map((el) => el.textContent)
+    expect(costs).toEqual(["0s · $0.250000", "0s · $0.500000"])
+  })
+
   it("labels each charge by its kind and merges back-to-back charges of one kind", () => {
     const agent = { name: "Claude Code on a very long task" }
     const rows = chargeRows([
@@ -103,7 +113,7 @@ describe("CapBill", () => {
     const { container } = render(<CapBill capUsd={1} charges={[
       { atMs: 1, kind: "machine", usd: 0.25, mark: agent }, { atMs: 3, kind: "model", usd: 0.5, mark: agent },
     ]} />)
-    const labels = [...container.querySelectorAll(".tg-cb-tail li:not([data-empty]) span")].map((el) => el.textContent)
+    const labels = [...container.querySelectorAll(".tg-cb-tail li:not([data-empty]) > span:not(.tg-mark)")].map((el) => el.textContent)
     expect(labels).toEqual(["Model call", "Machine time"])
   })
 
