@@ -14,6 +14,8 @@ Encode this judgment in existing templates, starters and shared compositions wit
 
 Use the [reference-journey brief](design-refresh.md) to apply this vision across products. It adds no role, approval service or merge gate; detailed measurement remains in the [evidence contract](design-evidence-contract.md).
 
+For agent apps, [start from the object someone will return to](design-refresh.md#give-an-agent-app-a-recognizable-place-to-work). Take one cue from that object for orientation, then give its evidence and next decision the space. Test the same correction across competing layouts and a second visit. Keep the behavior reusable and the illustration local.
+
 ## Visual grammar
 
 Keep the canonical knot intact; crop or scale supplied assets. Router’s grid, centered composition, badges and loops are choices for that page. Use supplied smooth waves for launches and light wave/paper assets for editorial work.
