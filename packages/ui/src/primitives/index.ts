@@ -61,6 +61,7 @@ export {
 export { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "./popover";
 
 export { Slider } from "./slider";
+export type { SliderMark, SliderProps } from "./slider";
 
 export { Input, Textarea } from "./input";
 export type { InputProps, TextareaProps } from "./input";

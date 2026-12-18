@@ -21,7 +21,9 @@ export {
   ixControlAfter,
   ixControlSoft,
   ixField,
+  ixFillLayer,
   ixRow,
   ixSelected,
+  ixTabBar,
   ixTabUnderline,
 } from '../lib/interaction';

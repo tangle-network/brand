@@ -41,11 +41,12 @@ The person's and the agent's messages use one family, size and leading: `--trans
 - `DatePicker` replaces `<input type="date">`: a trigger on the scale that opens `Calendar` (a keyboard-navigable month grid) and reports `YYYY-MM-DD`; it shows the date in the viewer's locale, never a `mm/dd/yyyy` mask. `Calendar` stands alone for inline pickers.
 - `TimeSelect` replaces `<input type="time">`: a Select of `step`-minute slots (default 15) that reports `HH:MM`.
 - `Checkbox` and `RadioGroup` replace native checkbox and radio inputs.
+- `Slider` takes `scale="log"` for a range that spans orders of magnitude, so $1 to $10 gets the same travel as $10 to $100, and `marks` for labelled, clickable ticks under the track. In a log slider `step` rounds the value, a drag within 2% of a mark settles on it, and the arrow keys move from mark to mark; `formatValue` labels the marks and gives the thumb its spoken value.
 - `Button variant="bare"` is for rows, tiles and pills that draw their own layout: it keeps the shared focus ring and disabled behavior and adds no surface or size. Anything that reads as a button uses a styled variant.
 
 ## Field surfaces
 
-Fields fill with the well for the level they sit on (`--well`, re-declared by each card level) and draw a `--field-border` hairline; see [surfaces and interaction states](surfaces-and-states.md) for the ladder, the hover, press, after-click and selected states, and which helper each primitive takes. `Toolbar` sets `--field-surface` to the card surface, so every field inside it (Input, SelectTrigger, DatePicker, TimeSelect) reads as a raised control with its border and focus ring. Filter rows belong in `Toolbar` with `FilterField` labels.
+Fields fill with the well for the level they sit on (`--well`, re-declared by each card level) and draw a `--field-border` hairline; see [surfaces and interaction states](surfaces-and-states.md) for the ladder, the hover, press and selected state layers, and which helper each primitive takes. `Toolbar` sets `--field-surface` to the card surface, so every field inside it (Input, SelectTrigger, DatePicker, TimeSelect) reads as a raised control with its border and focus ring. Filter rows belong in `Toolbar` with `FilterField` labels.
 
 ## Form text
 

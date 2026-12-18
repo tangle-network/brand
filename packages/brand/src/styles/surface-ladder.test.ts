@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { blockIn, blocksIn, contrastRatio, declIn, hexIn, hslIn, hslToRgb, oklchLightness, resolveIn } from "./css-test-utils";
+import { blockIn, blocksIn, compositeOver, contrastRatio, declIn, hexIn, hslIn, hslToRgb, oklchLightness, resolveIn } from "./css-test-utils";
 
 /**
  * The surface ladder and the interaction palette.
@@ -180,18 +180,47 @@ describe("shared surface context and interaction tokens (tokens.css)", () => {
     expect(declIn(body, "shadow-well")).toBe("0 0 0 0 transparent");
   });
 
-  it("derives the four interaction states from the focus ring at the specified alphas", () => {
-    expect(declIn(body, "ix-hover")).toBe("0 0 0 1px hsl(var(--hsl-ring) / 0.45), 0 0 0 4px hsl(var(--hsl-ring) / 0.16)");
-    expect(declIn(body, "ix-hover-border")).toBe("hsl(var(--hsl-ring) / 0.7)");
-    expect(declIn(body, "ix-press")).toBe("0 0 0 1px hsl(var(--hsl-ring) / 0.95), 0 0 0 4px hsl(var(--hsl-ring) / 0.3)");
-    expect(declIn(body, "ix-after")).toBe("0 0 0 1px hsl(var(--hsl-ring) / 0.6), 0 0 0 3px hsl(var(--hsl-ring) / 0.14)");
-    expect(declIn(body, "ix-sel-ring")).toBe("hsl(var(--hsl-ring) / 0.85)");
+  it("paints hover, selected and press as layers of the ink, and draws no glow", () => {
+    // The ink at a fixed opacity is one step off whatever plane it lands on. A
+    // solid surface colour is one step off one plane only: --hsl-accent is the
+    // page colour in light, so hover:bg-accent on a card painted a page-coloured hole.
+    expect(declIn(body, "state-hover")).toBe("hsl(var(--hsl-foreground) / 0.06)");
+    expect(declIn(body, "state-selected")).toBe("hsl(var(--hsl-foreground) / 0.08)");
+    expect(declIn(body, "state-pressed")).toBe("hsl(var(--hsl-foreground) / 0.1)");
+    expect(declIn(body, "ix-hover-bg")).toBe("var(--state-hover)");
     expect(declIn(body, "ix-sel-bg")).toBe("hsl(var(--hsl-ring) / 0.18)");
-    expect(declIn(body, "ix-hover-bg")).toBe("hsl(var(--hsl-ring) / 0.08)");
-    const lightTint = css.match(/([^{}]*)\{\s*--ix-sel-bg:\s*hsl\(var\(--hsl-ring\) \/ 0\.13\);\s*--ix-hover-bg:\s*hsl\(var\(--hsl-ring\) \/ 0\.07\);[^{}]*\}/);
-    expect(lightTint, "light tint override").not.toBeNull();
-    expect(lightTint![1]).toContain('[data-theme="hospitality"]:where(:not(.dark))');
-    expect(lightTint![1]).toContain(".light");
+    expect(declIn(body, "ix-sel-ring")).toBe("hsl(var(--hsl-ring) / 0.85)");
+    expect(declIn(body, "ix-hover-border")).toBe("color-mix(in oklab, var(--field-border), hsl(var(--hsl-foreground)) 35%)");
+    // Focus is a ring for the keyboard only: no hover halo, press glow or after-click ring.
+    for (const gone of ["ix-hover", "ix-press", "ix-after"]) expect(tokens).not.toMatch(new RegExp(`--${gone}:`));
+    const lightLayers = css.match(/([^{}]*)\{\s*--ix-sel-bg:\s*hsl\(var\(--hsl-ring\) \/ 0\.13\);\s*--state-hover:\s*hsl\(var\(--hsl-foreground\) \/ 0\.07\);\s*--state-selected:\s*hsl\(var\(--hsl-foreground\) \/ 0\.1\);\s*--state-pressed:\s*hsl\(var\(--hsl-foreground\) \/ 0\.12\);[^{}]*\}/);
+    expect(lightLayers, "light state-layer override").not.toBeNull();
+    expect(lightLayers![1]).toContain('[data-theme="hospitality"]:where(:not(.dark))');
+    expect(lightLayers![1]).toContain(".light");
+  });
+
+  it.each([
+    ["dark", ".dark", { hover: 0.06, selected: 0.08 }],
+    ["light", ".light", { hover: 0.07, selected: 0.1 }],
+  ] as const)("steps every %s plane at least 1.1:1 on hover and keeps muted ink at 4.5:1 on it", (_mode, selector, alphas) => {
+    const spine = blockIn(tokens, selector);
+    const ink = hslToRgb(hslIn(spine, "hsl-foreground"));
+    const muted = hslToRgb(hslIn(spine, "hsl-muted-foreground"));
+    for (const plane of ["hsl-background", "hsl-input", "hsl-card", "hsl-secondary", "hsl-popover"]) {
+      const bg = hslToRgb(hslIn(spine, plane));
+      for (const [state, alpha] of Object.entries(alphas)) {
+        const layer = compositeOver(ink, bg, alpha);
+        expect(contrastRatio(layer, bg), `${state} on --${plane}`).toBeGreaterThanOrEqual(1.1);
+        expect(contrastRatio(muted, layer), `muted ink on ${state} --${plane}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("names the four surface roles on the spine's planes", () => {
+    expect(declIn(body, "surface-chrome")).toBe("hsl(var(--hsl-background))");
+    expect(declIn(body, "surface-content")).toBe("hsl(var(--hsl-card))");
+    expect(declIn(body, "surface-sunken")).toBe("var(--well-card)");
+    expect(declIn(body, "surface-overlay")).toBe("hsl(var(--hsl-popover))");
   });
 
   it("re-declares --card and --well per card level, keyed only on the Card primitive", () => {
@@ -322,8 +351,9 @@ describe("Canonical surface ladder (the spine: :root, .dark, .light, dark, light
     ["dark", DARK],
     ["light", LIGHT],
   ])("draws a field border that clears 3:1 on the page, card and raised plane in %s (WCAG 1.4.11)", (_mode, sources) => {
-    expect(declIn(shared, "field-border")).toBe("color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 45%)");
-    const border = mix(rgb(sources, "hsl-border"), rgb(sources, "hsl-foreground"), 0.45);
+    // 38% of the ink: the ink retune of the state-layer release kept this hairline where it was.
+    expect(declIn(shared, "field-border")).toBe("color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 38%)");
+    const border = mix(rgb(sources, "hsl-border"), rgb(sources, "hsl-foreground"), 0.38);
     for (const plane of ["hsl-background", "hsl-card", "hsl-raised"]) {
       expect(contrastRatio(border, rgb(sources, plane)), `on --${plane}`).toBeGreaterThanOrEqual(3);
     }

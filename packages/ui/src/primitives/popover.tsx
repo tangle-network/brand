@@ -36,7 +36,7 @@ const PopoverContent = React.forwardRef<
         if (activeElement && activeElement !== body && !panel.contains(activeElement)) event.preventDefault();
       }}
       className={cn(
-        "z-50 w-72 max-w-[calc(100vw-2rem)] origin-(--radix-popover-content-transform-origin) rounded-xl border border-border bg-card p-4 text-foreground shadow-[var(--shadow-card)] outline-hidden",
+        "z-50 w-72 max-w-[calc(100vw-2rem)] origin-(--radix-popover-content-transform-origin) rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-[var(--shadow-overlay)] outline-hidden",
         surfaceMotion,
         className,
       )}

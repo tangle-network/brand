@@ -4,7 +4,7 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import * as React from "react";
 import { controlSizes, fieldPresentation, fieldSizes, fieldTouchText } from "../lib/control-presentation";
-import { choiceSurface, ixControlAfter, ixRow } from "../lib/interaction";
+import { choiceSurface, ixRow } from "../lib/interaction";
 import { cn } from "../lib/utils";
 
 const Select = SelectPrimitive.Root;
@@ -24,10 +24,8 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       "font-sans flex w-full items-center justify-between gap-2 whitespace-nowrap border py-1 placeholder:text-[var(--text-dim)] disabled:cursor-not-allowed disabled:opacity-50",
-      // A field (ixField, via fieldPresentation) that keeps a soft ring after a
-      // mouse click, like every control.
+      // A field (ixField, via fieldPresentation); only keyboard focus draws a ring.
       fieldPresentation,
-      ixControlAfter,
       fieldTouchText,
       // A long value ends in an ellipsis before the chevron: line-clamp cannot
       // ellipsize a nowrap line, so it clipped mid-glyph under the icon.

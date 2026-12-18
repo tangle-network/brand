@@ -37,7 +37,7 @@ SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 const sheetVariants = cva(
   [
-    "fixed z-50 flex flex-col gap-4 border-border bg-card shadow-lg",
+    "fixed z-50 flex flex-col gap-4 border-border bg-popover text-popover-foreground shadow-[var(--shadow-overlay)]",
     surfaceMotion,
   ],
   {
