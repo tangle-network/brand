@@ -26,7 +26,7 @@ Shapes to never copy, from the same market: "Your AI Agent Accelerator" (Runloop
 1. **Start with what the reader can do.** "Give each agent its own machine." The next sentence can show what the agent does there.
 2. **Verb + what you get.** "Run any coding agent. On any cloud." One command at most; two or three in a row shout at the reader.
 3. **The reader's noun first.** "Every coding agent, installed." "Every agent gets a machine."
-4. **A fact with a number.** "Pay only for the seconds they run." Only with today's measurement and its benchmark link.
+4. **A fact with a number.** "Pay only for the seconds they run." Only with today's measurement, sourced once in the section's footer.
 5. **Division of labor.** "You ship the agent. We run the machine."
 
 A subline exists only to add a fact the headline lacks. If it restates, delete it.
