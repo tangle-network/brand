@@ -1,5 +1,5 @@
 import { useMemo, type CSSProperties } from 'react';
-import { down, LogoTile, useLoop, type NamedLogo } from './loop';
+import { developing, down, LogoTile, useLoop, type NamedLogo } from './loop';
 
 export interface PriceRow extends NamedLogo {
   /** Price of this machine for one hour, in US dollars. */
@@ -16,6 +16,10 @@ export interface PriceDayProps {
   hours?: number;
   /** The one line that says what is being compared. */
   caption?: string;
+  /** Keep only the cheapest this many rows besides ours. */
+  max?: number;
+  /** Leave off every row that charges less than our cheapest row. Off by default, so every row passed in is drawn. */
+  onlyPricier?: boolean;
   /** Shared page clock in ms; without it the component plays by itself when in view. */
   clockMs?: number;
   className?: string;
@@ -24,27 +28,29 @@ export interface PriceDayProps {
 const PLAY_MS = 9600;
 const HOLD_MS = 4400;
 
-/**
- * The rows the component draws: ours first, then everyone else from cheapest to dearest.
- * A provider that charges less than our cheapest row is left off; this component never claims to be cheapest.
- */
-export function priceDayRows(rows: PriceRow[]): PriceRow[] {
+/** The rows the component draws: ours first, then everyone else from cheapest to dearest. */
+export function priceDayRows(rows: PriceRow[], { max, onlyPricier = false }: { max?: number; onlyPricier?: boolean } = {}): PriceRow[] {
   const ours = rows.filter((row) => row.ours).sort((a, b) => a.hourlyUsd - b.hourlyUsd);
-  const floor = ours.length ? ours[0].hourlyUsd : -Infinity;
-  const rivals = rows.filter((row) => !row.ours && row.hourlyUsd >= floor).sort((a, b) => a.hourlyUsd - b.hourlyUsd);
-  return [...ours, ...rivals];
+  const floor = onlyPricier && ours.length ? ours[0].hourlyUsd : -Infinity;
+  const others = rows.filter((row) => !row.ours).sort((a, b) => a.hourlyUsd - b.hourlyUsd);
+  const pricier = others.filter((row) => row.hourlyUsd >= floor);
+  if (pricier.length < others.length && developing()) {
+    console.warn(`[PriceDay] onlyPricier left off ${others.filter((row) => row.hourlyUsd < floor).map((row) => row.name).join(', ')}`);
+  }
+  return [...ours, ...(max != null ? pricier.slice(0, Math.max(0, max)) : pricier)];
 }
 
 const dollars = (n: number) => `$${down(n, 2).toFixed(2)}`;
 /** An hourly price to four places, rounded down, with trailing zeros trimmed to two. */
 export const hourly = (n: number) => `$${down(n, 4).toFixed(4).replace(/(\.\d\d\d?)0+$/, '$1').replace(/(\.\d\d)0$/, '$1')}`;
 
-export function PriceDay({ machine, rows, hours = 24, caption = 'Same CPU and memory. One day.', clockMs, className }: PriceDayProps) {
-  const shown = useMemo(() => priceDayRows(rows), [rows]);
+export function PriceDay({ machine, rows, hours = 24, caption = 'Same CPU and memory on every row.', max, onlyPricier, clockMs, className }: PriceDayProps) {
+  const shown = useMemo(() => priceDayRows(rows, { max, onlyPricier }), [rows, max, onlyPricier]);
   const { ref, progress, done, focusProps } = useLoop<HTMLElement>(PLAY_MS, HOLD_MS, clockMs);
   const h = progress * hours;
   const scale = Math.max(...shown.map((row) => row.hourlyUsd * hours), 1e-9);
   const spec = `${machine.cpu} vCPU · ${machine.memoryGb} GB`;
+  const hero = shown.find((row) => row.ours);
   const summary = `${caption} One machine with ${machine.cpu} vCPU and ${machine.memoryGb} GB of memory, running ${hours} hours. `
     + shown.map((row) => `${row.name}: ${dollars(row.hourlyUsd * hours)}`).join('; ') + '.';
   const marks = hours % 6 === 0 && hours >= 12 ? [0, 0.25, 0.5, 0.75, 1] : [0, 1];
@@ -52,11 +58,19 @@ export function PriceDay({ machine, rows, hours = 24, caption = 'Same CPU and me
     <figure ref={ref} className={`tg-money tg-pd${className ? ` ${className}` : ''}`} data-done={done || progress >= 1 ? '' : undefined}
       tabIndex={0} aria-label={summary} {...focusProps}>
       <figcaption className="tg-pd-head">
-        <span className="tg-pd-machine">
-          <svg viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="1" width="24" height="14" rx="2.5" /><path d="M8 19h10M13 15v4" /></svg>
-          {spec}
+        <span className="tg-pd-say">
+          <span className="tg-pd-machine">
+            <svg viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="1" width="24" height="14" rx="2.5" /><path d="M8 19h10M13 15v4" /></svg>
+            {spec}
+          </span>
+          <span className="tg-pd-caption">{caption}</span>
         </span>
-        <span className="tg-pd-caption">{caption}</span>
+        {hero && (
+          <span className="tg-pd-hero" aria-hidden="true">
+            <LogoTile mark={hero} />
+            <b>{dollars(hero.hourlyUsd * h)}</b>
+          </span>
+        )}
       </figcaption>
 
       <div className="tg-pd-day" aria-hidden="true" style={{ '--tg-pd-hours': hours } as CSSProperties}>
