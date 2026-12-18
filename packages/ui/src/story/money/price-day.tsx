@@ -44,7 +44,7 @@ const dollars = (n: number) => `$${down(n, 2).toFixed(2)}`;
 /** An hourly price to four places, rounded down, with trailing zeros trimmed to two. */
 export const hourly = (n: number) => `$${down(n, 4).toFixed(4).replace(/(\.\d\d\d?)0+$/, '$1').replace(/(\.\d\d)0$/, '$1')}`;
 
-export function PriceDay({ machine, rows, hours = 24, caption = 'Same CPU and memory on every row.', max, onlyPricier, clockMs, className }: PriceDayProps) {
+export function PriceDay({ machine, rows, hours = 24, caption = 'Same CPU and RAM. This is the price across these providers.', max, onlyPricier, clockMs, className }: PriceDayProps) {
   const shown = useMemo(() => priceDayRows(rows, { max, onlyPricier }), [rows, max, onlyPricier]);
   const { ref, progress, done, focusProps } = useLoop<HTMLElement>(PLAY_MS, HOLD_MS, clockMs);
   const h = progress * hours;
