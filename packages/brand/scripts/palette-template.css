@@ -322,6 +322,57 @@
 [data-sandbox-ui],
 [data-sandbox-theme],
 [data-theme] {
+  /* Code surfaces read these roles, each one light (paper) and one dark (ink) value. A surface follows its section's color-scheme; a command row or terminal sets color-scheme: dark on its own root. --syntax-* stays as served until its owners move. */
+  --code-surface: light-dark(#ffffff, #06070d); --code-edge: light-dark(#d0d0d9, #403d72);
+  --code-edge-active: light-dark(#5f53cc, #b1a9ff); --code-rule: light-dark(#d0d0d9, #1a1b20);
+  --code-text: light-dark(#3f3f3f, #eeeef0); --code-output: light-dark(#3f3f3f, #c8c8c8);
+  --code-dim: light-dark(#6b6b6b, #a4a4a4); --code-prompt: light-dark(#5f53cc, #b1a9ff);
+  --code-done: light-dark(#166745, #a6eccf); --code-selection: light-dark(#efeefa, #211e46);
+  --code-token-keyword: light-dark(#8a20e6, #dcbcf8); --code-token-string: light-dark(#166745, #a6eccf);
+  --code-token-function: light-dark(#1c6085, #c4e2f3); --code-token-number: light-dark(#775519, #f0dcb8);
+  --code-token-comment: light-dark(#6b6b6b, #a4a4a4);
+  --code-copy-fill: light-dark(#eeeef7, #1a1b20); --code-copy-fill-active: light-dark(#eeeef7, #2e2f34);
+  --code-copy-edge: light-dark(#d0d0d9, #1a1b20); --code-copy-edge-active: light-dark(#5f53cc, #2e2f34);
+  --code-copy-text: light-dark(#3f3f3f, #eeeef0); --code-copy-icon: light-dark(#5d5d5d, #eeeef0);
+  --code-inline-fill: light-dark(#eeeef7, #1a1b20); --code-inline-edge: light-dark(#d0d0d9, #1a1b20);
+}
+/* The same pairs, pinned: data-code-scheme sets a subtree to ink or paper even where a build rewrites light-dark() at the root. */
+[data-code-scheme="dark"] {
+  color-scheme: dark;
+  --code-surface: #06070d; --code-edge: #403d72;
+  --code-edge-active: #b1a9ff; --code-rule: #1a1b20;
+  --code-text: #eeeef0; --code-output: #c8c8c8;
+  --code-dim: #a4a4a4; --code-prompt: #b1a9ff;
+  --code-done: #a6eccf; --code-selection: #211e46;
+  --code-token-keyword: #dcbcf8; --code-token-string: #a6eccf;
+  --code-token-function: #c4e2f3; --code-token-number: #f0dcb8;
+  --code-token-comment: #a4a4a4; --code-copy-fill: #1a1b20;
+  --code-copy-fill-active: #2e2f34; --code-copy-edge: #1a1b20;
+  --code-copy-edge-active: #2e2f34; --code-copy-text: #eeeef0;
+  --code-copy-icon: #eeeef0; --code-inline-fill: #1a1b20;
+  --code-inline-edge: #1a1b20;
+}
+[data-code-scheme="light"] {
+  color-scheme: light;
+  --code-surface: #ffffff; --code-edge: #d0d0d9;
+  --code-edge-active: #5f53cc; --code-rule: #d0d0d9;
+  --code-text: #3f3f3f; --code-output: #3f3f3f;
+  --code-dim: #6b6b6b; --code-prompt: #5f53cc;
+  --code-done: #166745; --code-selection: #efeefa;
+  --code-token-keyword: #8a20e6; --code-token-string: #166745;
+  --code-token-function: #1c6085; --code-token-number: #775519;
+  --code-token-comment: #6b6b6b; --code-copy-fill: #eeeef7;
+  --code-copy-fill-active: #eeeef7; --code-copy-edge: #d0d0d9;
+  --code-copy-edge-active: #5f53cc; --code-copy-text: #3f3f3f;
+  --code-copy-icon: #5d5d5d; --code-inline-fill: #eeeef7;
+  --code-inline-edge: #d0d0d9;
+}
+:root,
+.dark,
+.light,
+[data-sandbox-ui],
+[data-sandbox-theme],
+[data-theme] {
   --chart-ink: var(--text-primary); --chart-ink-muted: var(--text-dim);
   --chart-series-1: var(--chart-accent); --chart-series-2: light-dark(#2a7fa8, #6cc0e8);
   --chart-series-3: light-dark(#7b4fc0, #b99af0); --chart-series-4: light-dark(#1f7f88, #5fc2c9);

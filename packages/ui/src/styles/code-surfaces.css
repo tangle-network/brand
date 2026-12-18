@@ -1,0 +1,86 @@
+/* Code surfaces: the command row, the terminal frame, inline code and the Copy chip.
+   Every colour is a Brand --code-* role. A surface follows its section's color-scheme;
+   Brand's [data-code-scheme="dark"|"light"] pins one. A command row is always ink. Requires Brand styles. */
+
+/* One line you paste into a terminal: "$", the command, then Copy. Long commands wrap under their own first letter and are never cut. */
+.tangle-command-row {
+  display: grid; grid-template-columns: 1ch minmax(0, 1fr) auto; align-items: start; column-gap: 1ch;
+  box-sizing: border-box; min-width: 0; min-height: 3rem; padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border: 1px solid var(--code-edge); border-radius: var(--radius-xl, 12px);
+  background: var(--code-surface); color: var(--code-text);
+  font-family: var(--font-mono); font-size: 0.875rem; font-weight: 500; line-height: 1.375rem; text-align: start;
+  transition: border-color var(--transition-default, 0.16s ease);
+}
+.tangle-command-row:hover, .tangle-command-row:focus-within { border-color: var(--code-edge-active); }
+.tangle-command-row ::selection { background: var(--code-selection); }
+.tangle-command-prompt, .tangle-command-text { padding-block: 0.3125rem; }
+.tangle-command-text { margin: 0; min-width: 0; font: inherit; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The "$" is drawn, never text, so it cannot be selected or copied. After a copy it becomes a tick. */
+.tangle-command-prompt { display: grid; justify-items: start; color: var(--code-prompt); user-select: none; -webkit-user-select: none; }
+.tangle-command-prompt::before { content: "$"; grid-area: 1 / 1; }
+.tangle-command-prompt::after {
+  content: ""; grid-area: 1 / 1; align-self: center; width: 0.875rem; height: 0.875rem; visibility: hidden;
+  background: var(--code-done);
+  -webkit-mask: var(--tangle-tick-mask) center / contain no-repeat; mask: var(--tangle-tick-mask) center / contain no-repeat;
+}
+.tangle-command-row, .tangle-copy {
+  --tangle-tick-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+.tangle-command-row:has(.tangle-copy[data-copy-state="done"]) .tangle-command-prompt::before { visibility: hidden; }
+.tangle-command-row:has(.tangle-copy[data-copy-state="done"]) .tangle-command-prompt::after { visibility: visible; }
+
+/* Copy: 32px tall (44px touch area), 80px with the word on a command row or terminal, 32px icon-only elsewhere.
+   bindCopyButton and CopyButton set data-copy-state; the label swaps in place, so the width never changes. */
+.tangle-copy {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  box-sizing: border-box; width: 2rem; height: 2rem; padding: 0; margin: 0;
+  border: 1px solid var(--code-copy-edge); border-radius: var(--radius-md, 8px);
+  background: var(--code-copy-fill); color: var(--code-copy-icon);
+  font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; line-height: 1; cursor: pointer;
+  transition: background-color var(--transition-default, 0.16s ease), border-color var(--transition-default, 0.16s ease);
+}
+.tangle-copy[data-copy-size="word"] { width: 5rem; color: var(--code-copy-text); }
+.tangle-copy:hover, .tangle-copy:focus-visible, .tangle-command-row:hover .tangle-copy { background: var(--code-copy-fill-active); border-color: var(--code-copy-edge-active); }
+.tangle-copy:focus-visible { outline: 2px solid var(--code-edge-active); outline-offset: 2px; }
+.tangle-copy[aria-disabled="true"] { cursor: progress; }
+@media (pointer: coarse) { .tangle-copy::after { content: ""; position: absolute; inset: -0.375rem; } }
+.tangle-copy-face { display: grid; place-items: center; }
+.tangle-copy-face > * { grid-area: 1 / 1; }
+.tangle-copy-face > [data-copy-show] { visibility: hidden; }
+.tangle-copy:not([data-copy-state="done"]) .tangle-copy-face > [data-copy-show="idle"],
+.tangle-copy[data-copy-state="done"] .tangle-copy-face > [data-copy-show="done"] { visibility: visible; }
+.tangle-copy-face > svg { width: 0.875rem; height: 0.875rem; }
+.tangle-copy-face > svg[data-copy-show="done"] { color: var(--code-done); }
+
+/* A command with its output: the same ink frame (its root carries data-code-scheme="dark"), the command row on top, output lined up under the command's first letter. */
+.tangle-terminal {
+  box-sizing: border-box; min-width: 0; overflow: hidden;
+  border: 1px solid var(--code-edge); border-radius: var(--radius-xl, 12px);
+  background: var(--code-surface); color: var(--code-output);
+  font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; line-height: 1.375rem;
+}
+.tangle-terminal > .tangle-command-row { border: 0; border-bottom: 1px solid var(--code-rule); border-radius: 0; }
+.tangle-terminal-output { margin: 0; padding: 0.75rem 1rem 1rem calc(1rem + 2ch); font: inherit; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tangle-terminal-output ::selection { background: var(--code-selection); }
+.tangle-terminal-dim { color: var(--code-dim); }
+
+/* A code word inside a sentence: the sentence's colour, never the link colour. */
+.tangle-inline-code {
+  padding: 1px 5px; border: 1px solid var(--code-inline-edge); border-radius: var(--radius-tag, 4px);
+  background: var(--code-inline-fill); color: inherit; font-family: var(--font-mono); font-size: 0.875em;
+}
+
+/* Opt in a CodeBlock (or any highlighted block) to the code roles: paper on a light section, ink on a dark one. */
+.tangle-code-roles {
+  --syntax-foreground: var(--code-text); --syntax-variable: var(--code-text); --syntax-comment: var(--code-token-comment);
+  --syntax-keyword: var(--code-token-keyword); --syntax-meta: var(--code-prompt); --syntax-function: var(--code-token-function);
+  --syntax-string: var(--code-token-string); --syntax-number: var(--code-token-number); --code-header-bg: var(--code-surface);
+  border-color: var(--code-edge); border-radius: var(--radius-xl, 12px); background: var(--code-surface); color: var(--code-text);
+  --code-font-size: 0.875rem; --code-line-height: 1.375rem; --code-padding-x: 1rem; --code-padding-y: 1rem;
+}
+.tangle-code-roles > * { border-color: var(--code-rule); }
+/* The block's header reads the code roles too, not the page theme's muted text. */
+.tangle-code-roles :where([class*="text-muted-foreground"]) { color: var(--code-dim); }
+.tangle-code-roles :where([class*="text-foreground"]) { color: var(--code-text); }
+
+@media (prefers-reduced-motion: reduce) { .tangle-command-row, .tangle-copy { transition: none; } }

@@ -1,4 +1,5 @@
 import { tokenMilliseconds } from "../utils/token-milliseconds";
+import { writeClipboard } from "../utils/copy-text";
 import { tabsPresentation } from "../presentation";
 import type { GrammarState, HighlighterCore, LanguageRegistration, ThemedToken } from "shiki/core";
 // Leave variables unresolved: the browser resolves them on each token span,
@@ -193,6 +194,12 @@ export const codePresentation = {
   copy: "flex items-center justify-center min-w-8 min-h-8 pointer-coarse:min-w-11 pointer-coarse:min-h-11 rounded-md bg-muted border border-border hover:border-[var(--border-strong)] transition-colors data-[copy-loading=true]:after:content-['…'] data-[copy-loading=true]:gap-1",
   copyStatus: "sr-only data-[copy-long-work=true]:not-sr-only data-[copy-long-work=true]:text-xs data-[copy-long-work=true]:text-muted-foreground",
 };
+/** Class names for code surfaces, drawn by @tangle-network/ui/styles/presentation.css from Brand --code-* roles. */
+export const codeSurfacePresentation = {
+  commandRow: "tangle-command-row", prompt: "tangle-command-prompt", command: "tangle-command-text",
+  copy: "tangle-copy", copyFace: "tangle-copy-face", terminal: "tangle-terminal", output: "tangle-terminal-output",
+  dim: "tangle-terminal-dim", inline: "tangle-inline-code", codeRoles: "tangle-code-roles",
+} as const;
 export interface CodeExample {label:string;code:string;language?:string;filename?:string;}
 export interface ApiMetadata {kind:"request"|"response"|"error";method?:string;status?:number;contentType?:string;}
 export const apiMetadataText = (meta:ApiMetadata) => [meta.kind,meta.method,meta.status,meta.contentType].filter(v=>v!==undefined).join(" · ");
@@ -203,17 +210,8 @@ export async function highlightCode(code:string,language?:string) {
  if(!grammar)return code.split("\n").map(content=>[{content,style:undefined as TokenStyle|undefined}]);
  return (await tokenize(code,grammar)).map(line=>line.map(token=>({content:token.content,style:tokenStyle(token)})));
 }
-/** Legacy fallback is used only when the modern clipboard API is absent. */
-export async function writeClipboard(text:string):Promise<void> {
- if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return;}
- const active=document.activeElement as HTMLElement|null,selection=document.getSelection();
- const ranges=selection?Array.from({length:selection.rangeCount},(_,i)=>selection.getRangeAt(i).cloneRange()):[];
- const field=document.createElement("textarea");field.value=text;field.readOnly=true;field.tabIndex=-1;
- field.setAttribute("aria-hidden","true");field.style.position="fixed";field.style.left="-9999px";
- document.body.append(field);
- try {field.select();if(!document.execCommand?.("copy"))throw Error("Clipboard unavailable");}
- finally {field.remove();active?.focus({preventScroll:true});if(selection){selection.removeAllRanges();for(const range of ranges)selection.addRange(range);}}
-}
+// The package's one clipboard writer lives in utils/copy-text; this module re-exports it.
+export { writeClipboard };
 const COPY_FEEDBACK_MS=2000;
 export interface InteractionBudgets { feedback?:number; pending?:number; longWork?:number; mutation?:number; }
 /** Resolve scoped Brand times, including calc(), without duplicating token values. */
@@ -257,18 +255,42 @@ export function createCopyFeedback(change:(state:CopyFeedback)=>void,write:(text
   dispose(){disposed=true;clearPending();if(timer)clearTimeout(timer);},
  };
 }
+/** The visible Copy state the shared stylesheet draws: "Copied" and a tick on done, no width change. */
+export type CopyState="idle"|"done"|"failed";
+export const copyState=(state:CopyFeedback):CopyState=>state.pending?"idle":state.copied?"done":state.status?"failed":"idle";
 export function bindCopyButton(button:HTMLButtonElement,status:HTMLElement,text:()=>string) {
- const previous={label:button.getAttribute("aria-label"),status:status.textContent,disabled:button.getAttribute("aria-disabled"),busy:button.getAttribute("aria-busy"),loading:button.getAttribute("data-copy-loading"),long:status.getAttribute("data-copy-long-work")};
+ const previous={label:button.getAttribute("aria-label"),status:status.textContent,disabled:button.getAttribute("aria-disabled"),busy:button.getAttribute("aria-busy"),loading:button.getAttribute("data-copy-loading"),long:status.getAttribute("data-copy-long-work"),state:button.getAttribute("data-copy-state")};
  const restore=(element:HTMLElement,name:string,value:string|null)=>{if(value===null)element.removeAttribute(name);else element.setAttribute(name,value);};
  const feedback=createCopyFeedback(state=>{
   status.textContent=state.status;status.setAttribute("data-copy-long-work",String(!!state.longRunning));
   button.setAttribute("data-copy-loading",String(!!state.loading));
-  button.setAttribute("aria-label",state.pending?"Copying to clipboard":state.copied?"Copied":"Copy to clipboard");
+  button.setAttribute("data-copy-state",copyState(state));
+  // Idle keeps the caller's name for what is copied ("Copy install command").
+  button.setAttribute("aria-label",state.pending?"Copying to clipboard":state.copied?"Copied":previous.label??"Copy to clipboard");
   if(state.pending){button.setAttribute("aria-disabled","true");button.setAttribute("aria-busy","true");}
   else {restore(button,"aria-disabled",previous.disabled);restore(button,"aria-busy",previous.busy);}
  },writeClipboard,button);
+ button.setAttribute("data-copy-state","idle");
  const click=()=>{if(!button.disabled&&button.getAttribute("aria-disabled")!=="true")void feedback.copy(text());};button.addEventListener("click",click);
- return ()=>{button.removeEventListener("click",click);feedback.dispose();restore(button,"aria-label",previous.label);status.textContent=previous.status;restore(button,"aria-disabled",previous.disabled);restore(button,"aria-busy",previous.busy);restore(button,"data-copy-loading",previous.loading);restore(status,"data-copy-long-work",previous.long);};
+ return ()=>{button.removeEventListener("click",click);feedback.dispose();restore(button,"aria-label",previous.label);restore(button,"data-copy-state",previous.state);status.textContent=previous.status;restore(button,"aria-disabled",previous.disabled);restore(button,"aria-busy",previous.busy);restore(button,"data-copy-loading",previous.loading);restore(status,"data-copy-long-work",previous.long);};
+}
+/**
+ * Command row adapter: binds its Copy chip, and a click anywhere else on the row also copies
+ * unless the reader has selected text in it. Copies the command only, never the "$".
+ */
+export function bindCommandRow(row:HTMLElement) {
+ const button=row.querySelector<HTMLButtonElement>(`.${codeSurfacePresentation.copy}`),status=row.querySelector<HTMLElement>('[role="status"]');
+ const command=row.querySelector<HTMLElement>(`.${codeSurfacePresentation.command}`);
+ if(!button||!status||!command)return ()=>{};
+ const unbind=bindCopyButton(button,status,()=>command.dataset.command??command.textContent??"");
+ const click=(event:MouseEvent)=>{
+  if(button.contains(event.target as Node))return;
+  const selection=row.ownerDocument.getSelection();
+  if(selection&&!selection.isCollapsed&&row.contains(selection.anchorNode))return;
+  button.click();
+ };
+ row.addEventListener("click",click);
+ return ()=>{row.removeEventListener("click",click);unbind();};
 }
 /** Native tabs adapter. The consumer owns labels, IDs and escaped panel content. */
 export function bindCodeTabs(list:HTMLElement,onSelect?:(index:number)=>void) {

@@ -222,6 +222,8 @@ export type { ArtifactPaneProps } from "./artifact-pane";
 
 export { CodeBlock, CopyButton, InlineCode } from "./code-block";
 export type { CodeBlockProps, InlineCodeProps } from "./code-block";
+export { CommandRow, CopyChip } from "./command-row";
+export type { CommandRowProps, CopyChipProps } from "./command-row";
 
 export { ThemeToggle, useTheme, createThemeController } from "./theme-toggle";
 

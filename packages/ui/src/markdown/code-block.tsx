@@ -14,7 +14,7 @@ import type { ThemedToken } from "shiki/core";
 import { Check, Copy, FileCode2 } from "lucide-react";
 import { focusRing, focusRingInset } from "../lib/focus";
 import { cn } from "../lib/utils";
-import { SYNTAX, LANGUAGE_NAMES, PLAIN_TEXT, codeBlockGrammar, createCodeTokenizer, tokenStyle, codePreStyle, codeTextStyle, codePresentation, createCopyFeedback, bindCodeTabs, apiMetadataText, type CopyFeedback, type CodeExample, type ApiMetadata } from "../lib/code-presentation";
+import { SYNTAX, LANGUAGE_NAMES, PLAIN_TEXT, codeBlockGrammar, createCodeTokenizer, tokenStyle, codePreStyle, codeTextStyle, codePresentation, createCopyFeedback, copyState, bindCodeTabs, apiMetadataText, type CopyFeedback, type CodeExample, type ApiMetadata } from "../lib/code-presentation";
 export { codeBlockGrammar } from "../lib/code-presentation";
 
 
@@ -220,6 +220,7 @@ export const CopyButton = memo(({ text, label: actionLabel, copiedLabel="Copied"
         {...props}
         ref={button}
         data-copy-loading={!!loading}
+        data-copy-state={previous ? "idle" : copyState(state)}
         type="button"
         onClick={handleCopy}
         className={cn(

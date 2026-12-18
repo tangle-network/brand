@@ -726,3 +726,63 @@ describe("long-form reading pair", () => {
     expect(stack.endsWith(", serif")).toBe(true);
   });
 });
+
+describe("code surfaces read one set of roles, one light and one dark value each", () => {
+  const roles = [
+    "code-surface", "code-edge", "code-edge-active", "code-rule", "code-text", "code-output", "code-dim",
+    "code-prompt", "code-done", "code-selection", "code-token-keyword", "code-token-string",
+    "code-token-function", "code-token-number", "code-token-comment", "code-copy-fill",
+    "code-copy-fill-active", "code-copy-edge", "code-copy-edge-active", "code-copy-text", "code-copy-icon",
+    "code-inline-fill", "code-inline-edge",
+  ];
+  // Fixed pairs live in their own block beside the chart pairs, outside the generated spines.
+  const at = tokens.indexOf("--code-surface:");
+  const CODE = tokens.slice(tokens.lastIndexOf("{", at), tokens.indexOf("}", at));
+  const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+  // [paper, ink]: the browser picks one from the color-scheme of the element that paints it.
+  const pair = (role: string) => {
+    const m = /^light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)$/.exec(declIn(CODE, role));
+    if (!m) throw new Error(`--${role} is not light-dark(#paper, #ink)`);
+    return [rgb(m[1] as string), rgb(m[2] as string)] as const;
+  };
+
+  it("declares every role once, as a fixed pair on every theme root, so a nested color-scheme flips it", () => {
+    expect(tokens.slice(tokens.lastIndexOf("}", at), at)).toMatch(/:root,\n\.dark,\n\.light,\n\[data-sandbox-ui\],\n\[data-sandbox-theme\],\n\[data-theme\] \{/);
+    for (const role of roles) {
+      expect(pair(role)).toHaveLength(2);
+      expect(() => declIn(DARK, role)).toThrow();
+      expect(() => declIn(LIGHT, role)).toThrow();
+    }
+  });
+
+  it("pins the same pairs under data-code-scheme, for builds that rewrite light-dark() where a role is declared", () => {
+    for (const [scheme, index] of [["dark", 1], ["light", 0]] as const) {
+      const pinned = blockIn(tokens, `[data-code-scheme="${scheme}"]`);
+      expect(pinned).toContain(`color-scheme: ${scheme};`);
+      for (const role of roles) expect(rgb(declIn(pinned, role)), `${role} ${scheme}`).toEqual(pair(role)[index]);
+    }
+  });
+
+  it("keeps the ink surface the near-black the command row and terminal paint", () => {
+    expect(declIn(CODE, "code-surface")).toBe("light-dark(#ffffff, #06070d)");
+    expect(declIn(CODE, "code-prompt")).toBe("light-dark(#5f53cc, #b1a9ff)");
+  });
+
+  it("reads every code text role at 4.5:1 or better on its own surface, on paper and on ink", () => {
+    const pairs: Array<[string, string]> = [
+      ...["code-text", "code-output", "code-dim", "code-prompt", "code-done", "code-token-keyword",
+        "code-token-string", "code-token-function", "code-token-number", "code-token-comment"]
+        .map((role): [string, string] => [role, "code-surface"]),
+      ["code-text", "code-selection"],
+      ["code-copy-text", "code-copy-fill"],
+      ["code-copy-icon", "code-copy-fill"],
+      ["code-copy-text", "code-copy-fill-active"],
+      ["code-done", "code-copy-fill"],
+    ];
+    for (const scheme of [0, 1] as const) {
+      for (const [text, ground] of pairs) {
+        expect(contrastRatio(pair(text)[scheme], pair(ground)[scheme]), `${text} on ${ground}, ${scheme ? "ink" : "paper"}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+});

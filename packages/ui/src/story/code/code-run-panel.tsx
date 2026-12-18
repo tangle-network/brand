@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { TerminalReplay } from '../../marketing/terminal-replay';
+import { writeClipboard } from '../../utils/copy-text';
 import type { AgentRef } from '../agent';
 import { changedLines, tokenize, type CodeLanguage } from './highlight';
 import { STORY_CODE_CSS } from './styles';
@@ -50,8 +51,7 @@ function CopyChip({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
   const copy = () => {
     const done = (next: 'done' | 'failed') => { setState(next); setTimeout(() => setState('idle'), 2000); };
-    if (!navigator.clipboard) return done('failed');
-    navigator.clipboard.writeText(text).then(() => done('done'), () => done('failed'));
+    writeClipboard(text).then(() => done('done'), () => done('failed'));
   };
   return <button type="button" className="sc-copy" data-copy-state={state} onClick={copy} aria-label={state === 'done' ? 'Copied' : label}>
     {state === 'done' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
