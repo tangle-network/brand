@@ -61,9 +61,12 @@ export function RunFanout({ task, runs, clockMs, activeId, pinnedId, onSelect, s
     if (!el) return;
     const narrow = el.clientWidth < 640;
     const ticket = el.querySelector<HTMLElement>('[data-ticket]');
-    const cards = [...el.querySelectorAll<HTMLElement>('[data-run-slot]')];
-    if (!ticket || !cards.length) return;
     const box = el.getBoundingClientRect();
+    // A card scrolled out of the row has no wire, so many agents never draw a fan of wires off the edge.
+    const slots = [...el.querySelectorAll<HTMLElement>('[data-run-slot]')].map((card, index) => ({ card, run: runs[index] }))
+      .filter(({ card }) => { const r = card.getBoundingClientRect(), mid = r.left + r.width / 2; return mid >= box.left && mid <= box.right; });
+    const cards = slots.map((slot) => slot.card);
+    if (!ticket || !cards.length) return;
     const t = ticket.getBoundingClientRect();
     const rect = (card: HTMLElement) => card.getBoundingClientRect();
     const list: Wire[] = [];
@@ -82,13 +85,13 @@ export function RunFanout({ task, runs, clockMs, activeId, pinnedId, onSelect, s
         if (Math.abs(to - x) < 2 * R) return `M${x} ${yTop} V${roof}`;
         return `M${x} ${yTop} V${yh - R} Q${x} ${yh} ${x + dir * R} ${yh} H${to - dir * R} Q${to} ${yh} ${to} ${yh + R} V${roof}`;
       };
-      left.forEach((index, k) => list.push({ id: runs[index].id, d: path(index, k, -1) }));
-      right.forEach((index, k) => list.push({ id: runs[index].id, d: path(index, k, 1) }));
+      left.forEach((index, k) => list.push({ id: slots[index].run.id, d: path(index, k, -1) }));
+      right.forEach((index, k) => list.push({ id: slots[index].run.id, d: path(index, k, 1) }));
     } else {
       const gap = 8, r = 10, n = cards.length, x0 = t.left - box.left + 14;
       cards.forEach((card, index) => {
         const c = rect(card), x = x0 + (n - 1 - index) * gap, y = c.top - box.top + Math.min(28, c.height / 2), xe = c.left - box.left + 1;
-        list.push({ id: runs[index].id, d: `M${x} ${yTop} V${y - r} Q${x} ${y} ${x + r} ${y} H${xe}` });
+        list.push({ id: slots[index].run.id, d: `M${x} ${yTop} V${y - r} Q${x} ${y} ${x + r} ${y} H${xe}` });
       });
     }
     setWires({ list, width: el.clientWidth, height: el.scrollHeight, narrow });
@@ -106,8 +109,9 @@ export function RunFanout({ task, runs, clockMs, activeId, pinnedId, onSelect, s
     return () => { observer.disconnect(); row?.removeEventListener('scroll', draw); };
   }, [draw]);
 
-  const lanes = runs.length;
-  return <div className="sr-fan" ref={root} data-narrow={wires.narrow || undefined} style={{ ['--sr-lanes' as string]: lanes }}>
+  // Wide, the wires split left and right of the ticket, so each side needs about half the lanes; narrow, every card has a riser.
+  const style = { ['--sr-lanes' as string]: Math.ceil(Math.min(runs.length, 8) / 2) + 1, ['--sr-risers' as string]: runs.length };
+  return <div className="sr-fan" ref={root} data-narrow={wires.narrow || undefined} style={style}>
     <svg className="sr-wires" width={wires.width} height={wires.height} viewBox={`0 0 ${wires.width || 1} ${wires.height || 1}`} aria-hidden="true">
       {wires.list.map((wire) => {
         const run = runs.find((item) => item.id === wire.id)!;
