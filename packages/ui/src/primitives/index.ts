@@ -207,6 +207,7 @@ export type { StatCardProps } from "./stat-card";
 export { Logo, TangleKnot, type LogoProps } from "@tangle-network/brand";
 
 export { TerminalDisplay, TerminalLine, TerminalInput, TerminalCursor } from "./terminal-display";
+export { terminalTheme } from "../lib/terminal-theme";
 
 export { DropZone } from "./drop-zone";
 export type { DropZoneProps } from "./drop-zone";

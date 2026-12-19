@@ -32,7 +32,8 @@ export interface TerminalReplayProps {
   revealText?: string;
   /** Text size in px when the replay is not shrunk to fit its box. Default 13. */
   fontSize?: number;
-  /** Terminal colours over the defaults (a transparent background and the box's text colour), for an ink stage. */
+  /** Terminal colours over the defaults (the box's text colour). Pass `terminalTheme`, the one Tangle terminal palette, on
+   * an ink stage. The replay always draws on its box's ground, so any background here is ignored. */
   theme?: ITheme;
 }
 
@@ -140,7 +141,7 @@ export function TerminalReplay({ src, title = 'Recorded terminal session', input
       made = new Terminal({
         cols: cast.width, rows: cast.height, fontSize, fontFamily: style.fontFamily, scrollback: 0,
         disableStdin: true, cursorBlink: false, allowTransparency: true,
-        theme: { background: 'rgba(0, 0, 0, 0)', foreground: style.color, cursor: style.color, ...theme },
+        theme: { foreground: style.color, cursor: style.color, ...theme, background: 'rgba(0, 0, 0, 0)' },
       });
       made.open(el);
       if (addon) {

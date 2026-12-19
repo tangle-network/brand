@@ -343,6 +343,13 @@
   --code-copy-edge: light-dark(#d0d0d9, #1a1b20); --code-copy-edge-active: light-dark(#5f53cc, #2e2f34);
   --code-copy-text: light-dark(#3f3f3f, #eeeef0); --code-copy-icon: light-dark(#5d5d5d, #eeeef0);
   --code-inline-fill: light-dark(#eeeef7, #1a1b20); --code-inline-edge: light-dark(#d0d0d9, #1a1b20);
+  /* The terminal is ink on every page: one value per role. xterm paints a canvas, so it reads these resolved through palette.generated.ts (terminalPalette) and ui's terminalTheme. The cursor takes the ground, so a replay shows no cursor block. */
+  --terminal-background: #06070d; --terminal-foreground: #c8c8d0;
+  --terminal-cursor: #06070d; --terminal-cursor-accent: #06070d; --terminal-selection: #211e46;
+  --terminal-black: #1a1b20; --terminal-red: #ff8a8a; --terminal-green: #7ee2b8; --terminal-yellow: #f0dcb8;
+  --terminal-blue: #9ab8ff; --terminal-magenta: #dcbcf8; --terminal-cyan: #9fe0f0; --terminal-white: #c8c8d0;
+  --terminal-bright-black: #6b6b7a; --terminal-bright-red: #ffb0b0; --terminal-bright-green: #a6eccf; --terminal-bright-yellow: #f7e6c4;
+  --terminal-bright-blue: #b1a9ff; --terminal-bright-magenta: #e6d0fb; --terminal-bright-cyan: #c4e2f3; --terminal-bright-white: #eeeef0;
 }
 /* The same pairs, pinned: data-code-scheme sets a subtree to ink or paper even where a build rewrites light-dark() at the root. */
 [data-code-scheme="dark"] {
