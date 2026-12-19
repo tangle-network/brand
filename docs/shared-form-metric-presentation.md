@@ -28,7 +28,7 @@ No new package entry or dependency is introduced.
 
 Fields use `bg-[var(--bg-input)]`, not `bg-input` and not `bg-card`.
 Brand's `--input` / Tailwind `--color-input` is the shadcn border/off-track role;
-`--bg-input` is the recessed fill. The established `focusField` resting hairline,
+`--bg-input` is the field fill (the field well; see [surfaces and states](surfaces-and-states.md)). The established `focusField` resting hairline,
 hover border, focus border/halo and invalid palette remain in use. Explicit
 `aria-invalid` receives the same invalid presentation as the existing error prop.
 Foreground and autofill ink resolve in the local scope. Autofill uses an inset

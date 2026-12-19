@@ -2,7 +2,7 @@
 
 The reader is a developer who has never heard of Tangle, deciding in five seconds whether this does their job. Every heading, subline, button, meta description and example comment on tangle.tools, in the docs and in launches passes one test: **would that developer care?** If the line is about us (our process, our proof, our effort, our architecture) and not about what they get, it fails.
 
-Use this guide for product language, headline examples and chart labels. The [post guide](post-bible.md) covers examples for developer audiences.
+This guide owns every rule about words: voice, headlines, product UI words, vocabulary, rivals, chart labels and the lines Drew rejected. The [post guide](post-bible.md) covers posts. [`@tangle-network/agent-app/copy-quality`](https://github.com/tangle-network/agent-app/tree/main/src/copy-quality) is the enforced word list: it scores a draft before a person reads it.
 
 ## How the best pages in our market write
 
@@ -19,26 +19,26 @@ Home pages fetched 2026-11-02. Copy the shape, not the words.
 | Northflank | Run agents and everything they build. | Verb plus the outcome. |
 | Modal | Create over a million Sandboxes in under a minute | A number, a unit, a verb. |
 
-Shapes to never copy, from the same market: "Your AI Agent Accelerator" (Runloop: says nothing), "Secure and Elastic Infrastructure for Running Your AI-Generated Code" (Daytona: adjective stack), "Start Small. Scale Fast." (Replit: any product could say it), "Agentic Infrastructure" (Vercel: a category label as a headline).
+Shapes to never copy from the same market are in [Rejected lines](#rejected-lines).
 
 ## Headline patterns
 
-1. **Start with what the reader can do.** "Give each agent its own machine." The next sentence can show what the agent does there.
+1. **Say what it is, plainly.** "A computer for every agent." The next sentence can show what the agent does there.
 2. **Verb + what you get.** "Run any coding agent. On any cloud." One command at most; two or three in a row shout at the reader.
 3. **The reader's noun first.** "Every coding agent, installed." "Every agent gets a machine."
-4. **A fact with a number.** "Pay only for the seconds they run." Only with today's measurement, sourced once in the section's footer.
+4. **A fact with a number.** "Pay only for the seconds they run." Only with today's measurement.
 5. **Division of labor.** "You ship the agent. We run the machine."
 
 A subline exists only to add a fact the headline lacks. If it restates, delete it.
 
 ## Voice
 
-- Nouns developers already use: coding agent, sandbox, key, bill, file, command, snapshot. Not harness (code only), primitive, substrate, surface, tile, tooling.
+- Nouns developers already use: coding agent, sandbox, key, bill, file, command, snapshot. Not primitive, substrate, surface, tile, tooling.
+- **Harness.** Marketing headlines and body copy say "coding agent". Product controls and benchmark pages may say "harness" where the reader picks or compares one, such as a harness picker or a benchmark's harness column.
 - Sentence case. One claim per sentence. Verbs over adjectives. No adjective you cannot measure.
-- A heading may say what Tangle does. It is never about our proof: "Ran on production", "built with", "powered by", "proof over positioning" go next to the thing as a dated fact, never as the headline.
+- A heading may say what Tangle does. It is never about our proof: "Ran on production", "built with", "powered by", "proof over positioning" do not appear.
 - Counts are not quality. Thirty-five examples is a number in a table; the page shows the examples.
 - No labels above headings. No slogan a competitor could paste onto their page.
-- Buttons name the action and its object: "Create a sandbox", "Copy file", "See plans".
 - Meta descriptions say what the page gives in one sentence, in the reader's nouns.
 
 ## Charts and benchmark pages
@@ -50,12 +50,33 @@ A benchmark page is a one-line head, its headline numbers, and a dense grid of s
 - Draw the uncertainty on the chart. A latency row is a p50 dot, a p95 diamond and each one's 95% confidence band, with p50, p95 and n lined up at the row's end.
 - A score board is columns: model and harness across, score up, a confidence whisker on each.
 - Hover adds what the chart cannot hold. A tooltip is a bold title, then aligned key and value lines, never wrapped or cut.
-- No competitors on a benchmark page until we are competitive.
 - One row per entrant. A second run is history, not a second row.
 - One chart per measure. Never the same numbers as a chart and a table.
 - A printed rate comes from the record that states it. If a run failed a check, the row says so. Nothing partial goes up: every cell shown ran to completion with a valid grade.
-- Sources and caveats get one short footer, not a line under every chart.
 - Every chart comes from [`@tangle-network/charts`](https://github.com/tangle-network/charts), rendered with `{ presentation: "panel" }` in a grid. Never hand-roll one in a page.
+
+## Sources, dates and method
+
+A marketing page carries no source, date, version, method or "recorded on production" caption, and a component carries no date, clock or provenance header. Every number on the page is real; its source lives in the run records, the code and the benchmark pages. The one exception is a research-result page, where the citations are the point. (Drew, 14 and 18 Dec 2026.)
+
+## Rivals
+
+Compare loudly, with true numbers. Put Tangle beside named rivals on price and on measured numbers, each rival shown with its logo, at the same CPU and RAM: "Same CPU and RAM. This is the price on each provider." Never recommend a rival, never tell a reader when to pick one, never reprint a rival's claims or link its pricing, and never explain a rival's plan in a footnote. Where a rival wins is an internal battlecard fact. (Drew, 23 Nov, 17 Dec and 18 Dec 2026.)
+
+## Product UI words
+
+<a name="product-language"></a>
+
+Name the action and its object: "Create a sandbox", "Copy file", "See plans". "Save draft" and "Approve and send" describe different effects. A task is the intended work, a run is one execution, and an artifact is the output a reader can open. An approval records a decision. Show a pending state until the operation confirms its result.
+
+| State | What to show |
+| --- | --- |
+| Empty | Name what is missing. Offer a first action when the reader can take it, such as "Create snapshot". |
+| Loading or disabled | Say what is pending or which input is required. Keep the control's name stable. |
+| Error | Name the failed action and offer a retry when it is safe. Keep a draft or uploaded file available if it can be recovered. |
+| Confirmation | Say which object changes and what the confirming button does. Use the same verb as the trigger. |
+
+Cut taglines, helper text and secondary labels; if a screen needs them to make sense, fix the layout. Control labels stay visible. Each product names its own domain objects and writes its own confirmation text; which package owns which control is in the [package boundary](brand-guidelines.md#package-boundary).
 
 ## Code comments in public examples
 
@@ -68,13 +89,25 @@ One line, under 90 characters, saying what the code cannot: a fact about the pla
 + // Daytona runs the command; the snapshot must have claude installed and logged in.
 ```
 
-## Homepage copy examples
+## Rejected lines
 
-| Was | Now | Why |
+The running list of lines and shapes Drew or the market rejected. Add a row when a line is rejected; never reuse one.
+
+| Rejected | Write instead | Why |
 |---|---|---|
-| Every example ran on production. | Give each agent its own machine. | The reader can picture where their code will run. |
-| Pick a job. Copy the file. Run it. | Give each agent its own machine. It can edit your repo and run the tests. You get a patch to review. | The subline names the work and what the developer gets back. |
-| Run any harness. On any cloud. | Run any coding agent. On any cloud. | "Harness" is our word. |
+| Close the laptop. It keeps working. | A computer for every agent. | A plain line saying what it is beats a poetic promise (Drew, 16 Dec 2026). |
+| Give each agent its own machine. | A computer for every agent. | Drew's keep for the home headline (16 and 18 Dec 2026). |
+| Every example ran on production. | A computer for every agent. | The reader can picture where their code will run; our proof is not their reason. |
+| Recorded on production, Dec 14 · All timings, with p95 (captions under a product picture) | No caption. | A caption about our method reads as hedging and makes a page a lab report (Drew, 14 Dec 2026). |
+| Production test · Rate card · a date or a clock on a component | No header. | Over-labelling makes a component worse (Drew, 18 Dec 2026). |
+| E2B hobby is 2 vCPU and 4 GB RAM. (a footnote) | Same CPU and RAM. This is the price on each provider. | Never explain a rival's plan; compare at the same configuration, with logos (Drew, 18 Dec 2026). |
+| Pick E2B when you want… | Leave it out. | Our page never sends a buyer to a rival (Drew, 23 Nov 2026). |
+| Pick a job. Copy the file. Run it. | A computer for every agent. It can edit your repo and run the tests. You get a patch to review. | The subline names the work and what the developer gets back. |
+| Run any harness. On any cloud. | Run any coding agent. On any cloud. | Marketing says "coding agent"; "harness" is for product controls and benchmarks. |
 | Installed in every sandbox, keys set. Click one to start it. (under "Every coding agent, installed.") | Click one to start it in a new sandbox. | The subline restated the heading. |
 | One SDK. | Run any coding agent. | A slogan any SDK could use. |
-| Run agents on the harnesses you already use, on any cloud: Claude Code, Codex, OpenCode and more, each in its own sandbox on Tangle. | Claude Code, Codex, OpenCode and more, each in its own sandbox, on any cloud. | Shorter, reader's nouns. |
+| Run agents on the harnesses you already use, on any cloud: Claude Code, Codex, OpenCode and more, each in its own sandbox on Tangle. | Claude Code, Codex, OpenCode and more, each in its own sandbox, on any cloud. | Shorter, in the reader's nouns. |
+| Your AI Agent Accelerator (Runloop) | A verb and the reader's noun. | Says nothing. |
+| Secure and Elastic Infrastructure for Running Your AI-Generated Code (Daytona) | One fact the reader checks. | An adjective stack. |
+| Start Small. Scale Fast. (Replit) | A line only Tangle could say. | Any product could say it. |
+| Agentic Infrastructure (Vercel) | Say what it does. | A category label as a headline. |

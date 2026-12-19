@@ -65,7 +65,7 @@ References: [WCAG reflow](https://www.w3.org/TR/WCAG22/#reflow), [target size](h
 
 ## Craft and user-study decisions
 
-For a major redesign, the accountable designer explores three materially different compositions or interaction models, using the same task, content and constraints. Keep the comparison bounded to the journey. Use the existing variants workflow. Choose a direction and record why it wins before extracting shared recipes.
+For a major redesign, the accountable designer compares several materially different compositions or interaction models ([design bible](design-bible.md#principles-and-evidence)), using the same task, content and constraints. Keep the comparison bounded to the journey. Use the existing variants workflow. Choose a direction and record why it wins before extracting shared recipes.
 
 Review equivalent stills and uncut interactions at matched viewport, content density and playback speed. Name the exact reference example and property. Review hierarchy, optical alignment, typography and measure, contrast, continuity including reversal, material consistency and Tangle recognition separately. Record a verdict and specific evidence for each. Any unresolved defect that obscures a decision, loses continuity, violates the chosen grammar or compares poorly on the named property blocks the craft pass. Aesthetic approval is a human judgment, not an automated score or a passing usability result.
 

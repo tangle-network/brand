@@ -1,6 +1,6 @@
 # Shared React and Hono presentation
 
-Brand owns palette, type, effects and canonical knot. UI owns generic presentation.
+Owners are in the [package boundary](brand-guidelines.md#package-boundary).
 Router keeps Hono; Sandbox and Platform keep React. Consumer adapters own markup,
 route data, IDs, ARIA relationships and event registration, never copied style values.
 
