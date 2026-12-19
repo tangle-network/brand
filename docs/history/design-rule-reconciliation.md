@@ -1,5 +1,7 @@
 # Rule reconciliation and adoption record
 
+> History: superseded. The [design bible](../design-bible.md) and the [package boundary](../brand-guidelines.md#package-boundary) own these rules now.
+
 Publication record, October 15, 2026. The migration manifest retains the supplied inventory; its future actions do not claim completed adoption. The section handoff below records the clauses consolidated in this delivery. Other manifest entries retain their owners.
 
 Rules not explicitly replaced below stay in their current owner. A merge action transfers only reconciled clauses, not an entire file by implication. Keep existing text and incoming links until the destination, live readers, approved examples and authority are verified. Count consumers before retaining compatibility or removing an export. Do not delete historical audits. Source snapshots are fixed evidence; fetch the default branch and reconcile changes before authoring an adoption PR.

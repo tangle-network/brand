@@ -2,7 +2,7 @@
 
 ## Vision
 
-Tangle makes delegated work visible, usable and controllable. A cropped canonical knot and restrained indigo establish identity. In a workspace the material sets the composition. Keep the assignment, the evidence that changed the answer and the delivered work within reach of each other. In approval, foreground the consequence. On completion, foreground the artifact. Marketing makes a memorable argument backed by product proof. Editorial pages use paper, ink and sustained reading.
+Tangle makes delegated work visible, usable and controllable. A cropped canonical knot and a restrained accent establish identity. In a workspace the material sets the composition. Keep the assignment, the evidence that changed the answer and the delivered work within reach of each other. In approval, foreground the consequence. On completion, foreground the artifact. Marketing makes a memorable argument backed by product proof. Editorial pages use paper, ink and sustained reading.
 
 Open **Corpus verification, August 5** in the public record viewer. Choose a verifier, open a tool call, and read what came back. Six sessions share one investigation. Its capture preserves 400 calls and 399 results. That missing result matters as much as a success when someone returns to decide which evidence they can trust. [Explore the recorded investigation](https://drewstone.github.io/agent-record/) · [Capture and source hashes](https://github.com/drewstone/agent-record/blob/main/docs/evidence/README.md)
 
@@ -12,15 +12,35 @@ Before composing screens, name the user's job, the first useful artifact and wha
 
 Encode this judgment in existing templates, starters and shared compositions with runnable examples. Skills link to this policy and teach its application. Verify that an instantiated template or generated app inherits the intended experience; updated instructions alone do not establish adoption. Label sample data and simulated outcomes.
 
-Use the [reference-journey brief](design-refresh.md) to apply this vision across products. It adds no role, approval service or merge gate; detailed measurement remains in the [evidence contract](design-evidence-contract.md).
+Detailed measurement remains in the [evidence contract](design-evidence-contract.md).
 
-For agent apps, [start from the object someone will return to](design-refresh.md#give-an-agent-app-a-recognizable-place-to-work). Take one cue from that object for orientation, then give its evidence and next decision the space. Test the same correction across competing layouts and a second visit. Keep the behavior reusable and the illustration local.
+For agent apps, [start from the object someone will return to](#give-an-agent-app-a-recognizable-place-to-work). Take one cue from that object for orientation, then give its evidence and next decision the space. Test the same correction across competing layouts and a second visit. Keep the behavior reusable and the illustration local.
+
+### Give an agent app a recognizable place to work
+
+Start with a familiar object from the user's day. Ask a practitioner to show the last one they corrected. Recreate that decision with fictional data. A drawing, a weekly log and a shift sheet carry different information. Each suggests what to align, what belongs together and which exception needs attention.
+
+**Write the return trip first.** Complete these sentences in the existing journey brief. “I am ___, returning to ___ on my phone. Since yesterday ___ changed. I need to check ___ against ___. The agent can prepare ___. Only ___ can release it. If I close the app now, reopening ___ should show ___.” Give the object a stable identity and include a late correction, a missing value and a second case with a similar name.
+
+**Compare work before styling it.** Give each candidate the same records, screen size, person and interruption. Try an agenda ordered by consequence, an inbox with the selected item beside its evidence, and an object index with history underneath. Ask the reader to find the urgent exception, verify the original, correct one thing and resume tomorrow. Record where they guessed, scrolled past the action, picked the wrong object or lost their place. Keep the chosen order and one concrete reason to reject each alternative. A design review is a hypothesis until someone performs the task.
+
+**Give the visual idea a stopping point.** Use a detail of the work object at arrival or at a meaningful change of state. Carry its alignment and terminology into the work. Let the motif disappear when the person starts reading, typing or comparing evidence. Cover the logo and check that the next decision still identifies the profession. Then cover the motif and check that every necessary fact and control remains.
+
+| Fictional rehearsal | At arrival | During the decision | After reopening |
+|---|---|---|---|
+| Contractor comparing a revised quote | A roof section on a small drawing grid frames the job address. | Align the two prices, revision and exclusions. Open the exact bid from the discrepancy. | Same job and quote version. The request for clarification is still a draft. |
+| Person correcting a weekly log | A week strip marks which days have entries. An empty day stays empty. | Place the entered time, source time and unit beside the correction. Show the original. | The revision survives. Check who can read it. A gap still means no entry. |
+| Shift lead handing off a late arrival | A shift sheet separates work due now from the next shift. | Keep local time, room, responsible person and last confirmed reply on one reading line. | The next authorized lead sees who accepted the handoff. An unsent note remains unsent. |
+
+**Run the awkward version.** Start with no records, a genuinely quiet day, then a crowded day. Hold the first read, interrupt the first script and resume a long conversation from history on a second device. Check that a slow read never announces failure, an interrupted start has an exit, new output follows only a reader at the end, and opening evidence preserves the unfinished reply. Inspect the recording with the keyboard up. Repeat with long labels and narrow space. Follow the [evidence contract](design-evidence-contract.md) for measurements. Less scrolling alone cannot establish faster completion.
+
+Share the recovery behavior, focus, scroll handling and saved-result links through the existing app owners. Keep drawings, terminology, decision rules and real records in the product. Before calling a starter improved, generate a fresh app and perform its first correction and return.
 
 ## Visual grammar
 
 Keep the canonical knot intact; crop or scale supplied assets. Router’s grid, centered composition, badges and loops are choices for that page. Use supplied smooth waves for launches and light wave/paper assets for editorial work.
 
-Use Brand’s indigo/periwinkle accents, cool surfaces and paper/ink. Named themes own variations. Display type carries short claims; sans carries work and reading; mono carries code and aligned identifiers. Align optical edges, constrain reading measure and remove redundancy before reducing type. Recompose for phones.
+Use **the accent** (`--brand-primary`, with `--hsl-primary` for fills and `--accent-text` for text), cool surfaces and paper/ink. Documents call it "the accent", not by a hue name. Named themes own variations. Display type carries short claims; sans carries work and reading; mono carries code and aligned identifiers. Align optical edges, constrain reading measure and remove redundancy before reducing type. Recompose for phones.
 
 Borders explain grouping; elevation explains overlap. Avoid meaningless nested cards. Executable tokens own values; follow the [control](control-scale.md) and [surface](surfaces-and-states.md) contracts.
 
@@ -34,13 +54,11 @@ Working views inherit the active product theme through the conversation, graph, 
 
 ## Product hierarchy
 
-Lead with Sandbox, Router and Intelligence. Open-source tools provide supporting proof and adoption paths; specialized agents are examples. Each section makes one decision easier.
+Which product leads, and how each is positioned, lives in the [gtm product hubs](https://github.com/tangle-network/gtm/tree/master/products). Each section makes one decision easier.
 
 ## Copy standard
 
-The [copy bible](copy-bible.md) owns voice, headline patterns, example-comment rules and edited examples. Name the product, value or decision directly. Explain what changes for the buyer or builder. Use evidence to carry detail; earn the CTA. Remove invented labels, internal taxonomy, obvious mechanics and repeated claims.
-
-Cut taglines, helper text and secondary labels; if a screen needs them to make sense, fix the layout. Control labels stay visible (see Interaction).
+See the [copy bible](copy-bible.md).
 
 ## Graphic standard
 
@@ -73,7 +91,7 @@ Record an observed pass, a specific failure or an untested case for each dimensi
 
 ## Theory
 
-1. Hierarchy follows the task. Keep one primary action per view, with at most one outline action beside it at the same size; a modal temporarily owns priority. Any other route is a card or row the reader opens as a whole, never an underlined link beneath the actions. Show a fact inside the thing it proves: a time on its clock, a certification as its badge, a price on its bar. A link is not proof.
+1. Hierarchy follows the task. Keep one primary action per view or header, with at most one outline action beside it at the same size; a modal temporarily owns priority. Any other route is a card or row the reader opens as a whole, never an underlined link beneath the actions. Show a fact inside the thing it proves: a time on its clock, a certification as its badge, a price on its bar. A link is not proof.
 2. Artifacts carry value. Show useful partial results and controls during execution, exact consequences during approval, and artifact use after completion.
 3. Trust requires provenance. Distinguish proposals, attempts, observations and verified results; reasoning summaries cannot establish correctness.
 4. Delegation preserves control. Design the complete journey from intent and first useful result through correction, completion and return. Interruption, approval, failure and reconciliation belong in that journey. Preserve work.
@@ -82,8 +100,6 @@ Record an observed pass, a specific failure or an untested case for each dimensi
 7. Shared behavior builds recognition. Preserve action names, semantics, keyboard behavior and consequences across products.
 
 ## Examples
-
-Replace the five HTML wireframe pairs with shipped surfaces as they land: [Router hero](https://router.tangle.tools/) first, then GTM chat after #10193.
 
 ### Open the work from a conversation
 
@@ -110,7 +126,7 @@ Use the same run, worker and event IDs across surfaces. A person following a mes
 
 Keep the reading column at a comfortable measure. Let the graph or document use the rest of the available width. Open a second pane only after it has an object to show. A wide outer window can still contain a narrow workspace beside the chat rail. At that width, open the inspector as a sheet. On a phone, the selected conversation or artifact fills the reading surface. Back restores the worker, message and scroll position.
 
-Use the product sans for working headings, conversation and controls. Reserve monospace for code, values that align and identifiers. Use the active theme's foreground for messages, worker names, selected events and tool results. Give secondary time and source labels the muted foreground. An indigo focus ring marks the keyboard target. A selected worker also has a visible name and selection state. Check both themes with two text-heavy workers side by side and a long filename on a phone. [Surface and contrast roles](surfaces-and-states.md)
+Use the product sans for working headings, conversation and controls. Reserve monospace for code, values that align and identifiers. Use the active theme's foreground for messages, worker names, selected events and tool results. Give secondary time and source labels the muted foreground. A focus ring marks the keyboard target. A selected worker also has a visible name and selection state. Check both themes with two text-heavy workers side by side and a long filename on a phone. [Surface and contrast roles](surfaces-and-states.md)
 
 A skeleton belongs to a specific pending read. Place it where that worker or file will appear, and remove it when the request settles. An unselected inspector occupies no space. When a selected worker has no captured transcript, show its recorded assignment and say what the capture lacks. If a read fails, keep the selection and expose the error and available retry. Let the reader scroll up while new chunks arrive. [Handoff and pending-state stories](../packages/ui/src/chat/work-reader.stories.tsx)
 
@@ -152,7 +168,11 @@ Keep the shell anchored and controls locally responsive. Panels emerge from trig
 | Phone navigation | Reveal anchored overlay/expansion, preserve page position and keep dismissal available. |
 | Stream or complete | Render new text on arrival. Keep completed lines, keyboard focus and the reader's scroll position stable as chunks arrive. |
 
-Consume Brand’s `--motion-control`, `--motion-surface`, `--motion-dismiss`, `--motion-stream` and `--motion-arrive` [roles](../packages/brand/src/styles/tokens.css). Prefer transform/opacity; justify layout animation with a trace. Never use `transition: all`, delay input, stagger actions or animate individual output tokens. Reduced motion removes spatial movement, blur, parallax, smooth scrolling and loops. State, focus and cancellation must work without animation-end events. Decorative loops need pause/still alternatives and stop during task work.
+Consume Brand’s `--motion-control`, `--motion-surface`, `--motion-dismiss`, `--motion-stream` and `--motion-arrive` [roles](../packages/brand/src/styles/tokens.css). Prefer transform/opacity; justify layout animation with a trace. Never use `transition: all`, delay input, stagger actions or animate individual output tokens. Reduced motion removes spatial movement, blur, parallax, smooth scrolling and loops. State, focus and cancellation must work without animation-end events. Decorative loops stop during task work.
+
+### Looping recordings
+
+A looping recording, such as a terminal replay or a product clip, plays when it is on screen, loops, pauses when it leaves the screen, and shows its last frame under reduced motion. It has no visible play, pause or replay control. WCAG 2.2.2 asks for a pause control on movement longer than five seconds; accepting that trade on marketing pages is Drew's call.
 
 ## Interaction
 
@@ -185,4 +205,4 @@ Optimism requires reversibility, pending identity and rollback. Acknowledge exte
 | Survive real content | Empty, long, large, slow and failed fixtures. |
 | Spend motion deliberately | Purposeful continuity, immediate reversal and reduced-motion behavior. |
 
-For major redesigns compare three materially different compositions or interaction models on the same real task, content and constraints. Change hierarchy, density or interaction emphasis, not only decoration. Critique the running product while performing the journey; use matched evidence to identify what to keep, change and verify, and repeat the affected path after revisions. Small fixes can reuse unaffected evidence without a new exploration exercise. Judge craft separately from task success, using [Apple’s fluid interfaces](https://developer.apple.com/videos/play/wwdc2018/803/) and shipped products. The product owner approves design direction. The [evidence contract](design-evidence-contract.md) owns measurement and study protocols. Brand owns shared policy, tokens and recipes; product docs own composition/recovery, skills own procedures. The [reconciliation](design-rule-reconciliation.md) records rule ownership.
+For major redesigns compare several materially different compositions or interaction models on the same real task, content and constraints. Change hierarchy, density or interaction emphasis, not only decoration. Critique the running product while performing the journey; use matched evidence to identify what to keep, change and verify, and repeat the affected path after revisions. Small fixes can reuse unaffected evidence without a new exploration exercise. Judge craft separately from task success, using [Apple’s fluid interfaces](https://developer.apple.com/videos/play/wwdc2018/803/) and shipped products. The product owner approves design direction. The [evidence contract](design-evidence-contract.md) owns measurement and study protocols. Which document owns which rule is in the [package boundary](brand-guidelines.md#which-document-owns-a-rule); the superseded briefs are in [history](history/).

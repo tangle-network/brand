@@ -4,24 +4,39 @@ Read the [Tangle design bible](design-bible.md) first for shared principles, vis
 
 ## Package boundary
 
-`@tangle-network/brand` owns:
+This is the one table of which package owns which piece. Other documents link here instead of restating it. A piece has one owner; a copy elsewhere is deleted, not kept in sync.
 
-- Logo and knot usage.
-- Color, type, radius, motion, shadow, status, and semantic CSS tokens.
-- Theme contracts for dark, light, and product-specific surfaces.
-- Brand assets and guidance for generated atmospheres, diagrams, and editorial imagery.
+| Piece | Owner | Notes |
+| --- | --- | --- |
+| Colours, planes, ink, state layers, field wells, status and category tones | `@tangle-network/brand` tokens (`scripts/palette.mjs` → `src/styles/tokens.css`) | Values and their rules: [surfaces and states](surfaces-and-states.md) |
+| Code surfaces, syntax colours and the terminal palette | Brand tokens: `--code-*`, `--syntax-*`, `--terminal-*` | Canvas renderers read the resolved values: `palettes` and `terminalPalette` from `@tangle-network/brand` |
+| Type, control sizes, radius, shadow and motion | Brand tokens and its typography entry | Sizes: [control scale](control-scale.md). Motion: `--motion-*` |
+| Logo, knot, brand assets (atmospheres, the SOC 2 badge) and named themes | Brand (`named-themes.css`, `src/assets`) | A customer preset is a named theme, never a consumer stylesheet |
+| Primitives: Button, Input, Select, Checkbox, RadioGroup, Switch, DatePicker, Field, Dialog, AlertDialog, Sheet, Popover, DropdownMenu, Command, Table, DataTable, Pagination, StatusPill, Chip, Avatar, Progress, CopyButton, ItemActions, EmptyState, PageHeader, Heading | `@tangle-network/ui/primitives` | One primary fill: `buttonVariants` `default` |
+| Class helpers for pages rendered on the server (Hono) | `@tangle-network/ui/presentation` and `/code-presentation` | [Shared React and Hono presentation](framework-neutral-presentation.md) |
+| Code block, command row, terminal frame and the xterm theme (`terminalTheme`) | `@tangle-network/ui` | The live terminal socket stays in Sandbox UI `TerminalView` |
+| Chat transcript and run rendering, files, editor, auth, markdown and tool previews | `@tangle-network/ui` (`/chat`, `/run`, `/files`, `/editor`, `/auth`, `/markdown`, `/tool-previews`) | |
+| Marketing shell, 404 page and story components | `@tangle-network/ui` (`/marketing`, `/story`) | |
+| Model, effort and harness pickers, the composer and the chat shell | `@tangle-network/agent-app` (`web-react`) | [Picker canon](https://github.com/tangle-network/agent-app/blob/main/docs/ui-picker-canon.md). Sandbox UI's older pickers are deleted at its next major |
+| Settings sections: members, invites, workspace switcher, typed confirmation | `@tangle-network/agent-app` (`settings-react`, `web-react`) | [Product surfaces](https://github.com/tangle-network/agent-app/blob/main/docs/product-surfaces.md) |
+| Provider, model, harness and integration logos | `@tangle-network/sandbox-ui` (`ProviderMark`, `HarnessLogo`, integrations `provider-logo`) | Other logo tables are deleted as their products adopt these |
+| Sandbox dashboard pieces (resource snapshot, activity feed, sandbox status), the live terminal, the workspace layout and the run viewers (`LiveRun`, `TraceWorkspace`, `AgentRecord`) | `@tangle-network/sandbox-ui` | [Sandbox UI direction](https://github.com/tangle-network/sandbox-ui/blob/main/UI-DIRECTION.md) |
+| Composition, page copy, navigation, positioning, screenshots and demos with real data | Each product | Positioning lives in the [gtm product hubs](https://github.com/tangle-network/gtm/tree/master/products) |
 
-`@tangle-network/ui` owns:
+A piece missing from its owner is added there, with a story and a consumer, before a product draws it locally.
 
-- Reusable React primitives and product components.
-- Chat, run, file, editor, auth, markdown, and tool-preview components that are actively consumed by apps.
-- Storybook examples that demonstrate real product states, not decorative marketing rows.
+### Which document owns a rule
 
-Consumer apps own:
-
-- Product-specific composition.
-- Screenshots, demos, and diagrams using real UI and real data.
-- Page-level copy, navigation, and product hierarchy.
+| Rule | Owner |
+| --- | --- |
+| Token values, planes, ink, state layers, field wells | [Surfaces and states](surfaces-and-states.md) |
+| Control sizes, type sizes, page title, shell header | [Control scale](control-scale.md) |
+| Which package owns which piece | This section |
+| Visual policy: action priority, logos, motion, loops, the accent | [Design bible](design-bible.md) |
+| Words: voice, headlines, product UI words, vocabulary, rejected lines, rivals | [Copy bible](copy-bible.md) |
+| Posts | [Post bible](post-bible.md) |
+| Evidence a UI change needs | [Design evidence contract](design-evidence-contract.md) |
+| Product hierarchy and positioning | [gtm product hubs](https://github.com/tangle-network/gtm/tree/master/products) |
 
 ## Theme contract and authoring
 
@@ -41,7 +56,7 @@ Product UI uses color for three separate jobs. A component picks one role and ne
 
 | Role | Job | Source | Rule |
 | --- | --- | --- | --- |
-| Brand | Identity and the primary action | The iris accent tokens | See [action priority](design-bible.md#theory). |
+| Brand | Identity and the primary action | The accent (`--brand-primary`) | See [action priority](design-bible.md#theory). |
 | Category | Tell kinds of things apart: file types, entities, capabilities, chart series | Categorical tone families | Always paired with a label or icon. A category color never means success, failure, or progress. |
 | Status | Report a state the product observed | Success, warning, danger, info, and neutral tones | Unknown or unrecorded states stay neutral. |
 
@@ -68,22 +83,13 @@ See the [design bible](design-bible.md#theme-roles).
 
 ### Product hierarchy
 
-See the [design bible](design-bible.md#product-hierarchy).
+See the [gtm product hubs](https://github.com/tangle-network/gtm/tree/master/products).
 
 <a name="copy-standard"></a>
 
 ### Product language
 
-Name the action and its object. “Save draft” and “Approve and send” describe different effects. A task is the intended work, a run is one execution, and an artifact is the output a reader can open. An approval records a decision. Show a pending state until the operation confirms its result.
-
-| State | What to show |
-| --- | --- |
-| Empty | Name what is missing. Offer a first action when the reader can take it, such as “Create snapshot”. |
-| Loading or disabled | Say what is pending or which input is required. Keep the control’s name stable. |
-| Error | Name the failed action and offer a retry when it is safe. Keep a draft or uploaded file available if it can be recovered. |
-| Confirmation | Say which object changes and what the confirming button does. Use the same verb as the trigger. |
-
-Brand owns tokens and generic UI behavior. Sandbox UI composes those controls for workspaces, files and sessions. Agent App owns its application flows and the names of its domain objects. Products own their positioning, supported actions and confirmation text. The [copy guide](copy-bible.md) covers headlines and examples.
+See the [copy bible](copy-bible.md#product-ui-words).
 
 ### Graphic standard
 
