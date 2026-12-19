@@ -78,8 +78,13 @@ export const STORY_CODE_CSS = `
 .sc-install .sc-copy { background: transparent; color: var(--sc-ink-text); border-color: var(--sc-ink-edge); }
 .sc-prompt { color: var(--sc-lilac); user-select: none; }
 .sc-run { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sc-caption { display: grid; gap: 4px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--sc-page-text); overflow-wrap: anywhere; }
+.sc-caption q { quotes: none; }
+.sc-caption-label { font: 600 12px/1.4 var(--sc-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--sc-page-dim); }
 .sc-term { background: var(--sc-ink); color: var(--sc-ink-text); border: 1px solid var(--sc-ink-edge); border-radius: 16px; padding: 12px; overflow: hidden; }
 @media (max-width: 600px) { .sc-term { padding: 8px; border-radius: 12px; } }
+/* A wrapped recording is taller than its box: the box keeps to a phone screen and follows the agent's cursor. */
+.sc-term .mk-term[data-readable] .mk-term-screen { max-height: 420px; }
 .sc-term .mk-term { border: 0; background: transparent; border-radius: 0; }
 .sc-term .mk-term-host { color: var(--sc-ink-text); }
 .sc-term .mk-term-note { color: var(--sc-ink-dim); }
