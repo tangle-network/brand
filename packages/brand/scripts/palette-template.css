@@ -604,6 +604,7 @@
   --hsl-background: @palette-hsl-background@; --hsl-card: @palette-hsl-card@;
   --hsl-popover: @palette-hsl-popover@; --hsl-secondary: @palette-hsl-secondary@;
   --hsl-muted: @palette-hsl-muted@; --hsl-muted-foreground: @palette-hsl-muted-foreground@;
+  --text-muted: @palette-text-muted@; --text-dim: @palette-text-dim@;
   --hsl-accent: @palette-hsl-accent@; --hsl-border: @palette-hsl-border@;
   --hsl-input: @palette-hsl-input@;
   --sidebar-background: @palette-sidebar-background@; --sidebar-accent: @palette-sidebar-accent@;

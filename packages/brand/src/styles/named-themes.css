@@ -174,6 +174,7 @@
   --hsl-background: 260 23.0769% 5.098%; /* #0c0a10 */ --hsl-card: 260 16.6667% 14.1176%; /* #221e2a */
   --hsl-popover: 260 14.7541% 23.9216%; /* #3a3446 */ --hsl-secondary: 264 15.7895% 18.6275%; /* #2e2837 */
   --hsl-muted: var(--hsl-secondary); --hsl-muted-foreground: 265.7143 4.698% 70.7843%; /* #b4b1b8 */
+  --text-muted: hsl(265.7143 4.698% 70.7843%); --text-dim: hsl(260 3.2609% 63.9216%);
   --hsl-accent: var(--hsl-secondary); --hsl-border: 261 14.2857% 27.451%; /* #433c50 */
   --hsl-input: 264 20.8333% 9.4118%; /* #17131d */
   --sidebar-background: 264 20.8333% 9.4118%; /* #17131d */ --sidebar-accent: var(--hsl-secondary);
