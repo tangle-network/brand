@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ITheme } from '@xterm/xterm';
 import { TerminalReplay } from '../../marketing/terminal-replay';
+import { terminalTheme } from '../../lib/terminal-theme';
 import { runClock } from '../code/story-clock';
 import { runAt, runSeconds, type AgentRun } from './types';
 import { DIFF_TINTS } from '../terminal-colors';
@@ -28,14 +28,11 @@ export interface TerminalStageProps {
 /** A phone never draws terminal text under this size: the recording keeps its columns and scrolls sideways instead. */
 export const STAGE_MIN_FONT_PX = 12;
 
-/** The ink palette: near-black ground, lilac prompt, soft colours that read on it. */
-export const INK_THEME: ITheme = {
-  foreground: '#c8c8d0', cursor: '#06070d', cursorAccent: '#06070d', selectionBackground: '#211e46',
-  black: '#1a1b20', red: '#ff8a8a', green: '#7ee2b8', yellow: '#f0dcb8', blue: '#9ab8ff', magenta: '#dcbcf8', cyan: '#9fe0f0', white: '#c8c8d0',
-  brightBlack: '#6b6b7a', brightRed: '#ffb0b0', brightGreen: '#a6eccf', brightYellow: '#f7e6c4', brightBlue: '#b1a9ff', brightMagenta: '#e6d0fb',
-  brightCyan: '#c4e2f3', brightWhite: '#eeeef0',
-  extendedAnsi: DIFF_TINTS,
-};
+/** @deprecated Use `terminalTheme`, the one terminal palette; this name goes at the next major. */
+export const INK_THEME = terminalTheme;
+
+/** The stage's palette: the one terminal palette, with a diff's backgrounds drawn as a quiet tint (DIFF_TINTS). */
+const STAGE_THEME = { ...terminalTheme, extendedAnsi: DIFF_TINTS };
 
 /** What the run is doing, and its time. The time is its own element so a narrow header can keep it when the words go. */
 function statusLine(run: AgentRun, clockMs: number): [string, string] {
@@ -100,7 +97,7 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
     <div className="sr-stage-screen" ref={box} data-cut={cut || undefined} data-narrow={narrow || undefined} style={{ height: Math.ceil(rows * fontSize * 1.25) + 36 }}>
       {source?.kind === 'cast' && width > 0 && <div className="sr-stage-wide">
         <TerminalReplay key={`${run.id}-${fontSize}`} src={source.src} inputs={source.inputs} title={`${run.agent.name} in ${run.sandboxId}`}
-          positionMs={position} fontSize={fontSize} theme={INK_THEME} />
+          positionMs={position} fontSize={fontSize} theme={STAGE_THEME} />
       </div>}
       {source?.kind === 'live' && source.node}
       {!source && <p className="sr-stage-empty">No terminal for this run.</p>}

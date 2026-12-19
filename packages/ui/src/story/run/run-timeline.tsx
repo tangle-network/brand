@@ -1,6 +1,6 @@
 import type { AgentRef } from '../agent';
 import { TerminalReplay } from '../../marketing/terminal-replay';
-import { INK_THEME } from './terminal-stage';
+import { terminalTheme } from '../../lib/terminal-theme';
 import { runAt, runSeconds, runUsd, type AgentRun } from './types';
 
 export interface RunTimelineProps {
@@ -26,7 +26,7 @@ function Thumb({ run, clockMs }: { run: AgentRun; clockMs: number }) {
   const span = run.endMs != null ? run.endMs - run.startMs : Infinity;
   const position = (source.fromMs ?? 0) + Math.min(span, Math.max(0, clockMs - run.startMs));
   return <span className="sr-tl-thumb" aria-hidden="true">
-    <TerminalReplay src={source.src} title={`${run.agent.name}'s terminal`} positionMs={position} fontSize={4} theme={INK_THEME} />
+    <TerminalReplay src={source.src} title={`${run.agent.name}'s terminal`} positionMs={position} fontSize={4} theme={terminalTheme} />
   </span>;
 }
 

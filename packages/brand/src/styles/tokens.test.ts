@@ -800,3 +800,29 @@ describe("code surfaces read one set of roles, one light and one dark value each
     }
   });
 });
+
+describe("the terminal reads one ink palette, declared once beside the code surfaces", () => {
+  const roles = [
+    "background", "foreground", "cursor", "cursor-accent", "selection",
+    "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
+    "bright-black", "bright-red", "bright-green", "bright-yellow", "bright-blue", "bright-magenta", "bright-cyan", "bright-white",
+  ];
+  const at = tokens.indexOf("--code-surface:");
+  const CODE = tokens.slice(tokens.lastIndexOf("{", at), tokens.indexOf("}", at));
+  const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+
+  it("declares every role once, as one hex on the code-surface roots, and nowhere else", () => {
+    for (const role of roles) {
+      expect(declIn(CODE, `terminal-${role}`), role).toMatch(/^#[0-9a-f]{6}$/);
+      expect(tokens.split(`--terminal-${role}:`).length - 1, role).toBe(1);
+    }
+  });
+
+  it("grounds on the ink code surface and reads its text at 4.5:1 or better", () => {
+    expect(declIn(CODE, "terminal-background")).toBe("#06070d");
+    const ground = rgb(declIn(CODE, "terminal-background"));
+    for (const role of ["foreground", "white", "red", "green", "yellow", "blue", "magenta", "cyan", "bright-white"]) {
+      expect(contrastRatio(rgb(declIn(CODE, `terminal-${role}`)), ground), role).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});

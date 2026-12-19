@@ -4,6 +4,7 @@
 export { AgentRunCard, type AgentRunCardProps } from './agent-run-card';
 export { RunFanout, type RunFanoutProps } from './run-fanout';
 export { TerminalStage, INK_THEME, type TerminalStageProps } from './terminal-stage';
+export { terminalTheme } from '../../lib/terminal-theme';
 export { RunTimeline, type RunTimelineProps } from './run-timeline';
 export { RunOutcomes, type RunOutcomesProps, type RunOutcome } from './run-outcomes';
 export { RunBoard, type RunBoardProps } from './run-board';

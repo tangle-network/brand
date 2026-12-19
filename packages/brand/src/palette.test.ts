@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { palettes } from "./palette.generated";
+import { readFileSync } from "node:fs";
+import { palettes, terminalPalette } from "./palette.generated";
 
 describe("resolved palettes", () => {
   it("are fresh against tokens.css and named-themes.css", () => {
@@ -21,5 +22,14 @@ describe("resolved palettes", () => {
     expect(palettes.light.card).toBe("#ffffff");
     expect(palettes.light.canvas).not.toBe(palettes.light.card);
     expect(palettes.dark.canvas).not.toBe(palettes.dark.card);
+  });
+
+  it("carry the terminal's tokens.css values for xterm", () => {
+    const tokens = readFileSync(path.resolve(import.meta.dirname, "styles", "tokens.css"), "utf8");
+    for (const [role, value] of Object.entries(terminalPalette)) {
+      const name = role.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(tokens, role).toContain(`--terminal-${name}: ${value};`);
+    }
+    expect(Object.keys(terminalPalette)).toHaveLength(21);
   });
 });
