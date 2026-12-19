@@ -197,3 +197,28 @@ export const palettes = {
     chartFail: "#dc5878",
   },
 } as const satisfies Record<string, BrandPalette>;
+
+/** The terminal's one ink palette (--terminal-* in tokens.css), for xterm and other canvas renderers. */
+export const terminalPalette = {
+  background: "#06070d",
+  foreground: "#c8c8d0",
+  cursor: "#06070d",
+  cursorAccent: "#06070d",
+  selection: "#211e46",
+  black: "#1a1b20",
+  red: "#ff8a8a",
+  green: "#7ee2b8",
+  yellow: "#f0dcb8",
+  blue: "#9ab8ff",
+  magenta: "#dcbcf8",
+  cyan: "#9fe0f0",
+  white: "#c8c8d0",
+  brightBlack: "#6b6b7a",
+  brightRed: "#ffb0b0",
+  brightGreen: "#a6eccf",
+  brightYellow: "#f7e6c4",
+  brightBlue: "#b1a9ff",
+  brightMagenta: "#e6d0fb",
+  brightCyan: "#c4e2f3",
+  brightWhite: "#eeeef0",
+} as const;

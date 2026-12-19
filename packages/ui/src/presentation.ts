@@ -7,13 +7,15 @@ import { ixControl, ixControlSoft, ixFillLayer, ixSelected, ixTabBar, ixTabUnder
 import { cn } from "./lib/utils";
 export { controlHeight, controlMotion, controlRadius, controlSizes, controlText, fieldPresentation, fieldSizes, fieldTouchText } from "./lib/control-presentation";
 
+// The one primary fill. `sandbox` is an alias of `default`, kept so its callers render the same button; it goes at the next major.
+const primaryButton = `bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.97] ${ixControl}`;
+
 export const buttonVariants = cva(
   `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium ${controlMotion} ${focusRing} disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0`,
   {
     variants: {
       variant: {
-        default:
-          `bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.97] ${ixControl}`,
+        default: primaryButton,
         destructive:
           `bg-destructive text-destructive-foreground hover:bg-destructive/90 active:scale-[0.97] ${ixControl}`,
         outline:
@@ -25,8 +27,8 @@ export const buttonVariants = cva(
         ghost:
           `hover:text-foreground text-muted-foreground border border-transparent ${ixControlSoft}`,
         link: `text-[var(--accent-text)] underline-offset-4 hover:underline ${ixControlSoft}`,
-        sandbox:
-          `bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] border border-[var(--border-accent)] hover:bg-[var(--btn-primary-hover)] active:scale-[0.97] ${ixControl}`,
+        /** @deprecated Renders `default`; use it. */
+        sandbox: primaryButton,
       },
       size: {
         default: `${controlHeight.md} ${controlText.md} ${controlRadius.md} ${touchTarget} px-4 py-2`,

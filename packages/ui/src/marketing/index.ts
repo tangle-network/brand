@@ -8,6 +8,7 @@ export { InstallRow } from './install-row';
 export { RunTrace, type RunTraceProps } from './run-trace';
 export { HarnessStrip, type HarnessStripProps, type Harness, type HarnessCapture } from './harness-strip';
 export { TerminalReplay, type TerminalReplayProps } from './terminal-replay';
+export { terminalTheme } from '../lib/terminal-theme';
 export { CliPlayground, type CliPlaygroundProps, type CliCommand } from './cli-playground';
 export { UseCaseCards, type UseCaseCardsProps, type UseCase } from './use-case-cards';
 export { LatencyPanel } from './latency-panel';
