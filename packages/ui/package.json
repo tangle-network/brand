@@ -191,7 +191,8 @@
       "import": "./dist/primitives/hover-card.js",
       "default": "./dist/primitives/hover-card.js"
     },
-    "./styles/command.css": "./src/styles/command.css"
+    "./styles/command.css": "./src/styles/command.css",
+    "./styles/story-run.css": "./src/story/run/run.css"
   },
   "scripts": {
     "build": "node scripts/generate-openui-validators.mjs --check && tsdown && node scripts/generate-presentation-css.mjs --check && node ../../scripts/validate-dist.mjs && node scripts/probe-openui-worker.mjs",

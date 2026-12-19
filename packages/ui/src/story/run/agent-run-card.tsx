@@ -1,0 +1,65 @@
+import type { AgentRef } from '../agent';
+import { runClock } from '../code/story-clock';
+import { runSeconds, runUsd, type AgentRunStatus } from './types';
+
+export interface AgentRunCardProps {
+  agent: AgentRef;
+  sandboxId: string;
+  status: AgentRunStatus;
+  elapsedMs: number;
+  /** Checks passed, for example 29 of 41 tests. Without it the bar shows that the agent is busy. */
+  progress?: { done: number; total: number };
+  costUsd?: number;
+  lastLine?: string;
+  selected?: boolean;
+  /** Pressed when a reader pinned this run to the stage. */
+  pinned?: boolean;
+  onSelect?: () => void;
+  /** A link instead of a button, for a product page that opens the sandbox. */
+  href?: string;
+  /** The live dot, the green bar and the clock still draw; nothing pulses. */
+  still?: boolean;
+}
+
+const STATUS_WORDS: Record<AgentRunStatus, string> = {
+  starting: 'starting', working: 'working', passed: 'passed', failed: 'failed', stalled: 'no output for 15 minutes', stopped: 'stopped',
+};
+
+/** Draws a bar of cells when the total is small enough to count, otherwise a filled track. */
+function Checks({ progress, status }: Pick<AgentRunCardProps, 'progress' | 'status'>) {
+  // Without a count, a finished run fills its track: green when it passed, grey when it stopped, red when it failed.
+  if (!progress) return <span className="sr-bar" data-busy={status === 'working' || undefined} data-status={status}>
+    <i style={{ width: status === 'passed' || status === 'stopped' || status === 'failed' ? '100%' : undefined }} /></span>;
+  const { done, total } = progress;
+  if (total <= 60) {
+    return <span className="sr-cells" aria-hidden="true">
+      {Array.from({ length: total }, (_, index) => <i key={index} data-ok={index < done || undefined} />)}
+    </span>;
+  }
+  return <span className="sr-bar"><i style={{ width: `${(done / Math.max(1, total)) * 100}%` }} /></span>;
+}
+
+/** One agent's run: its mark, how long it has run, the green bar of checks passed, the sandbox id and a status dot. */
+export function AgentRunCard({ agent, sandboxId, status, elapsedMs, progress, costUsd, lastLine, selected, pinned, onSelect, href, still }: AgentRunCardProps) {
+  const time = status === 'passed' || status === 'failed' || status === 'stopped' ? runSeconds(elapsedMs) : runClock(elapsedMs);
+  const checks = progress ? `${progress.done} of ${progress.total} checks pass` : '';
+  const label = `${agent.name}, ${STATUS_WORDS[status]}, ${time}${checks ? `, ${checks}` : ''}. Sandbox ${sandboxId}.`;
+  const body = <>
+    <span className="sr-card-h">
+      <img src={agent.logo} alt="" />
+      <strong>{agent.name}</strong>
+      <time>{time}</time>
+      <span className="sr-lamp" aria-hidden="true" />
+    </span>
+    <Checks progress={progress} status={status} />
+    <span className="sr-card-f">
+      <span className="sr-card-id">{sandboxId}</span>
+      {progress && <span className="sr-card-n">{progress.done}/{progress.total}</span>}
+      {costUsd != null && <span className="sr-card-n">{runUsd(costUsd)}</span>}
+    </span>
+    {lastLine && <span className="sr-card-line">{lastLine}</span>}
+  </>;
+  const common = { className: 'sr-card', 'data-status': status, 'data-selected': selected || undefined, 'data-still': still || undefined, 'aria-label': label, title: label };
+  if (href) return <a {...common} href={href}>{body}</a>;
+  return <button type="button" {...common} aria-pressed={onSelect ? !!pinned : undefined} onClick={onSelect}>{body}</button>;
+}
