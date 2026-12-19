@@ -10,6 +10,9 @@ export interface RunOutcome {
   outcome: 'passed' | 'failed' | 'stopped';
   /** Tests passing before the agent started and after it finished. */
   tests?: { before: number; after: number; total: number };
+  /** A measured result, such as a benchmark before and after the run. It leads the row, and its `result` replaces the
+   * outcome on the badge: `{ label: 'bench/parse.js', before: '1,330 ms', after: '224 ms', result: '5.9× faster' }`. */
+  measure?: { label: string; before: string; after: string; result: string };
   /** Files the agent changed. Lines added and removed show when they are known. */
   files?: { path: string; added?: number; removed?: number }[];
   /** Lines added and removed across every file, when only the total is known. */
@@ -73,7 +76,7 @@ export function RunOutcomes({ rows, commandLimit = 3, openDiffs }: RunOutcomesPr
         <header className="sr-out-who">
           <img src={row.agent.logo} alt="" />
           <span><b>{row.agent.name}</b>{row.agent.model && <small>{row.agent.model.name}</small>}</span>
-          <span className="sr-out-badge" data-outcome={row.outcome}>{row.outcome}</span>
+          <span className="sr-out-badge" data-outcome={row.outcome} data-measured={row.measure ? '' : undefined}>{row.measure?.result ?? row.outcome}</span>
         </header>
         <div className="sr-out-work">
           {row.summary && <blockquote className="sr-out-said">{row.summary}</blockquote>}
@@ -93,6 +96,8 @@ export function RunOutcomes({ rows, commandLimit = 3, openDiffs }: RunOutcomesPr
             <span key={index} data-line={line.startsWith('+') && !line.startsWith('+++') ? 'add' : line.startsWith('-') && !line.startsWith('---') ? 'del' : undefined}>{line}{'\n'}</span>)}</pre></details>}
         </div>
         <dl className="sr-out-facts">
+          {row.measure && <div className="sr-out-measure"><dt>{row.measure.label}</dt>
+            <dd><span>{row.measure.before}</span> → <b>{row.measure.after}</b></dd></div>}
           {row.tests && <Tests tests={row.tests} outcome={row.outcome} />}
           <div className="sr-out-time"><dt className="sr-out-sr">Time and sandbox cost</dt><dd>{runSeconds(row.durationMs)}{row.costUsd != null && <> · {runUsd(row.costUsd)}</>}</dd></div>
         </dl>

@@ -153,7 +153,7 @@
 .tg-cb-k-stop { width: 2px !important; height: 14px !important; border-radius: 1px !important; background: var(--mn-text); }
 .tg-cb-body:not([data-calls]) { grid-template-columns: minmax(0, 1fr); }
 .tg-cb-body:not([data-calls]) .tg-cb-side { order: 2; border-right: 0; border-top: 1px solid var(--mn-edge); padding-top: 22px; }
-.tg-cb-past { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--mn-edge); display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.tg-cb-past { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--mn-edge); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .tg-cb-tail + .tg-cb-past { margin-top: 14px; }
 .tg-cb-past span { font: 600 17px/1.25 var(--mn-sans); color: var(--mn-text); }
 .tg-cb-past b { font: 600 clamp(24px, 2.6vw, 34px)/1 var(--mn-mono); letter-spacing: -.03em; color: var(--mn-primary-text); opacity: .35; transition: opacity .4s; white-space: nowrap; }

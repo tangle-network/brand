@@ -73,6 +73,8 @@
 .sr-card-h time { margin-left: auto; flex: none; font: 500 12px/1 var(--sr-mono); font-variant-numeric: tabular-nums; color: var(--sr-muted); }
 .sr-card[data-status="passed"] .sr-card-h time { color: var(--sr-green); }
 .sr-card[data-status="failed"] .sr-card-h time { color: var(--sr-red); }
+.sr-card-h time[data-result] { font: 600 13px/1 var(--sr-sans); color: var(--sr-text); }
+.sr-card[data-status="passed"] .sr-card-h time[data-result] { color: var(--sr-green); }
 .sr-lamp { flex: none; width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--sr-muted) 60%, transparent); }
 .sr-card[data-status="working"] .sr-lamp { background: var(--sr-amber); box-shadow: 0 0 0 3px rgba(242, 154, 46, .2), 0 0 10px rgba(242, 154, 46, .8); animation: sr-blink 1.2s ease-in-out infinite; }
 .sr-card[data-status="passed"] .sr-lamp { background: var(--sr-green-lit); box-shadow: 0 0 0 3px rgba(60, 207, 145, .2); }
@@ -119,7 +121,9 @@
 .sr-stage-screen[data-cut] { opacity: .3; }
 .sr-stage-screen[data-narrow] { overflow-x: auto; scrollbar-width: none; }
 /* A phone keeps the terminal at a readable size and scrolls it sideways; the fade at the right edge says there is more. */
-.sr-stage-screen[data-narrow] .sr-stage-wide { width: 560px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+.sr-stage-screen[data-narrow] .sr-stage-wide { width: max-content; }
+/* The mask sits on the scroller's own box, so the fade stays on the visible right edge as the recording scrolls. */
+.sr-stage-screen[data-narrow] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
 .sr-stage-screen[data-narrow]::-webkit-scrollbar { display: none; }
 .sr-stage-empty { margin: 0; padding: 40px 0; text-align: center; color: #7d7d93; font: 500 13px/1 var(--sr-mono); }
 .sr-stage .mk-term { display: block; border: 0; border-radius: 0; background: transparent; }
@@ -141,7 +145,8 @@
 .sr-stage .xterm-dim { opacity: 1 !important; }
 @media (max-width: 640px) {
   .sr-stage-h { gap: 8px; padding: 0 12px; height: 48px; }
-  .sr-stage-id, .sr-stage-model { display: none; }
+  /* The logo names the agent; the narrow header keeps what it is doing and how far it got. */
+  .sr-stage-id, .sr-stage-model, .sr-stage-h strong { display: none; }
   .sr-stage-follow { width: 28px; padding: 0; justify-content: center; }
   .sr-stage-follow span { display: none; }
   .sr-stage-prompt { padding: 10px 12px 0; font-size: 12.5px; }
@@ -225,6 +230,11 @@
   background: color-mix(in srgb, var(--sr-green) 14%, transparent); color: color-mix(in srgb, var(--sr-green) 80%, var(--sr-text)); }
 .sr-out-badge[data-outcome="failed"] { background: color-mix(in srgb, var(--sr-red) 14%, transparent); color: color-mix(in srgb, var(--sr-red) 80%, var(--sr-text)); }
 .sr-out-badge[data-outcome="stopped"] { background: var(--sr-chip); color: var(--sr-muted); }
+.sr-out-badge[data-measured] { background: color-mix(in srgb, var(--sr-green) 16%, transparent); color: color-mix(in srgb, var(--sr-green) 85%, var(--sr-text)); font-size: 13px; }
+.sr-out-badge[data-measured][data-outcome="stopped"], .sr-out-badge[data-measured][data-outcome="failed"] { background: var(--sr-chip); color: var(--sr-muted); }
+.sr-out-measure dd { font: 600 20px/1.2 var(--sr-mono); letter-spacing: -.01em; }
+.sr-out-measure dd span { color: var(--sr-muted); font-weight: 500; }
+.sr-out-measure dt { text-transform: none; letter-spacing: 0; }
 .sr-out-work { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .sr-out-said { margin: 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--sr-lilac); font: 400 15.5px/1.55 var(--sr-sans); color: var(--sr-text); overflow-wrap: anywhere; }
 .sr-out-row[data-outcome="failed"] .sr-out-said { border-left-color: var(--sr-red); }

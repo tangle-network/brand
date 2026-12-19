@@ -25,8 +25,10 @@ export interface PriceDayProps {
   className?: string;
 }
 
-const PLAY_MS = 9600;
-const HOLD_MS = 4400;
+// The day sweeps in about two seconds, easing out, so a reader who looks for three seconds sees every bar at its total.
+const PLAY_MS = 2200;
+const HOLD_MS = 12000;
+const easeOut = (p: number) => 1 - (1 - p) ** 3;
 
 /** The rows the component draws: ours first, then everyone else from cheapest to dearest. */
 export function priceDayRows(rows: PriceRow[], { max, onlyPricier = false }: { max?: number; onlyPricier?: boolean } = {}): PriceRow[] {
@@ -47,7 +49,7 @@ export const hourly = (n: number) => `$${down(n, 4).toFixed(4).replace(/(\.\d\d\
 export function PriceDay({ machine, rows, hours = 24, caption = 'Same CPU and RAM. This is the price across these providers.', max, onlyPricier, clockMs, className }: PriceDayProps) {
   const shown = useMemo(() => priceDayRows(rows, { max, onlyPricier }), [rows, max, onlyPricier]);
   const { ref, progress, done, focusProps } = useLoop<HTMLElement>(PLAY_MS, HOLD_MS, clockMs);
-  const h = progress * hours;
+  const h = easeOut(progress) * hours;
   const scale = Math.max(...shown.map((row) => row.hourlyUsd * hours), 1e-9);
   const spec = `${machine.cpu} vCPU · ${machine.memoryGb} GB`;
   const hero = shown.find((row) => row.ours);
@@ -90,7 +92,7 @@ export function PriceDay({ machine, rows, hours = 24, caption = 'Same CPU and RA
             <LogoTile mark={row} />
             <span className="tg-pd-name"><b>{row.name}</b><small>{hourly(row.hourlyUsd)} an hour</small></span>
             <span className="tg-pd-track"><i style={{ transform: `scaleX(${(row.hourlyUsd * h) / scale})` }} /></span>
-            <b className="tg-pd-total">{dollars(row.hourlyUsd * h)}</b>
+            <b className="tg-pd-total">{dollars(row.hourlyUsd * hours)}</b>
           </li>
         ))}
       </ol>

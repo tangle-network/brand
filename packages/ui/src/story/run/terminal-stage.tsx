@@ -3,6 +3,7 @@ import { TerminalReplay } from '../../marketing/terminal-replay';
 import { terminalTheme } from '../../lib/terminal-theme';
 import { runClock } from '../code/story-clock';
 import { runAt, runSeconds, type AgentRun } from './types';
+import { DIFF_TINTS } from '../terminal-colors';
 
 export interface TerminalStageProps {
   runs: AgentRun[];
@@ -18,10 +19,20 @@ export interface TerminalStageProps {
   rows?: number;
   /** The task as typed. It stays readable on one wrapping line above the terminal, whatever the terminal has scrolled to. */
   prompt?: string;
+  /** Draw the run's clock in the header. Default true. A page that lets the terminal and its progress carry the time turns it off. */
+  clock?: boolean;
+  /** Draw the sandbox id in the header. Default true. It stays in the terminal's accessible name either way. */
+  sandbox?: boolean;
 }
+
+/** A phone never draws terminal text under this size: the recording keeps its columns and scrolls sideways instead. */
+export const STAGE_MIN_FONT_PX = 12;
 
 /** @deprecated Use `terminalTheme`, the one terminal palette; this name goes at the next major. */
 export const INK_THEME = terminalTheme;
+
+/** The stage's palette: the one terminal palette, with a diff's backgrounds drawn as a quiet tint (DIFF_TINTS). */
+const STAGE_THEME = { ...terminalTheme, extendedAnsi: DIFF_TINTS };
 
 /** What the run is doing, and its time. The time is its own element so a narrow header can keep it when the words go. */
 function statusLine(run: AgentRun, clockMs: number): [string, string] {
@@ -29,6 +40,7 @@ function statusLine(run: AgentRun, clockMs: number): [string, string] {
   const checks = state.progress ? `${state.progress.done} of ${state.progress.total} pass` : '';
   const done = state.status === 'passed' || state.status === 'failed' || state.status === 'stopped';
   const time = done ? runSeconds(state.elapsedMs) : state.status === 'working' ? runClock(state.elapsedMs) : '';
+  if (done && run.result) return [run.result, time];
   if (state.status === 'passed') return [checks || 'passed', time];
   if (done) return [checks ? `${state.status} · ${checks}` : state.status, time];
   if (state.status === 'working') return [checks ? `working · ${checks}` : 'working', time];
@@ -37,7 +49,7 @@ function statusLine(run: AgentRun, clockMs: number): [string, string] {
 
 /** One agent's terminal, large. A recording plays on the shared clock; a live terminal is whatever the product passes in,
  * such as sandbox-ui's TerminalView in watch-only mode. There are no transport controls. */
-export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows = 32, prompt }: TerminalStageProps) {
+export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows = 32, prompt, clock = true, sandbox = true }: TerminalStageProps) {
   const run = runs.find((item) => item.id === activeId) ?? runs[0];
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -61,8 +73,9 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
   if (!run) return null;
   const state = runAt(run, clockMs);
   const [what, time] = statusLine(run, clockMs);
-  const fontSize = width >= 1040 ? 15 : width >= 720 ? 13 : 11;
-  // A phone keeps the recording at a readable size and scrolls it sideways, instead of shrinking 120 columns to fit.
+  const fontSize = width >= 1040 ? 15 : width >= 720 ? 13 : STAGE_MIN_FONT_PX;
+  // A phone keeps the recording at a readable size and scrolls it sideways, instead of shrinking 120 columns to fit: the
+  // wide box takes the recording's own width, so the replay never scales it down, and a fade on the right edge shows more.
   const narrow = width > 0 && width < 720;
   const source = run.terminal;
   const from = source?.kind === 'cast' ? source.fromMs ?? 0 : 0;
@@ -73,8 +86,8 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
       <img src={run.agent.logo} alt="" />
       <strong>{run.agent.name}</strong>
       {run.agent.model && <span className="sr-stage-model">{run.agent.model.name}</span>}
-      <span className="sr-stage-id">{run.sandboxId}</span>
-      <span className="sr-stage-st" data-status={state.status}><i aria-hidden="true" /><span className="sr-stage-what">{what}</span>{time && <time>{time}</time>}</span>
+      {sandbox && <span className="sr-stage-id">{run.sandboxId}</span>}
+      <span className="sr-stage-st" data-status={state.status}><i aria-hidden="true" /><span className="sr-stage-what">{what}</span>{clock && time && <time>{time}</time>}</span>
       {pinned && onFollow && <button type="button" className="sr-stage-follow" onClick={onFollow} aria-label="Follow the run" title="Follow the run">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 8h9M8 4.5 11.5 8 8 11.5M14 3v10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         <span>Follow the run</span>
@@ -84,7 +97,7 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
     <div className="sr-stage-screen" ref={box} data-cut={cut || undefined} data-narrow={narrow || undefined} style={{ height: Math.ceil(rows * fontSize * 1.25) + 36 }}>
       {source?.kind === 'cast' && width > 0 && <div className="sr-stage-wide">
         <TerminalReplay key={`${run.id}-${fontSize}`} src={source.src} inputs={source.inputs} title={`${run.agent.name} in ${run.sandboxId}`}
-          positionMs={position} fontSize={fontSize} theme={terminalTheme} />
+          positionMs={position} fontSize={fontSize} theme={STAGE_THEME} />
       </div>}
       {source?.kind === 'live' && source.node}
       {!source && <p className="sr-stage-empty">No terminal for this run.</p>}

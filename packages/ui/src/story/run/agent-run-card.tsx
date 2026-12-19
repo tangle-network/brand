@@ -19,6 +19,12 @@ export interface AgentRunCardProps {
   href?: string;
   /** The live dot, the green bar and the clock still draw; nothing pulses. */
   still?: boolean;
+  /** Draw the run's clock. Default true. With it off, the card says how far the run got and, once it ends, its result. */
+  clock?: boolean;
+  /** What the run achieved, shown in the clock's place once it ends. */
+  result?: string;
+  /** Draw the sandbox id under the bar. Default true. */
+  sandbox?: boolean;
 }
 
 const STATUS_WORDS: Record<AgentRunStatus, string> = {
@@ -40,20 +46,22 @@ function Checks({ progress, status }: Pick<AgentRunCardProps, 'progress' | 'stat
 }
 
 /** One agent's run: its mark, how long it has run, the green bar of checks passed, the sandbox id and a status dot. */
-export function AgentRunCard({ agent, sandboxId, status, elapsedMs, progress, costUsd, lastLine, selected, pinned, onSelect, href, still }: AgentRunCardProps) {
-  const time = status === 'passed' || status === 'failed' || status === 'stopped' ? runSeconds(elapsedMs) : runClock(elapsedMs);
+export function AgentRunCard({ agent, sandboxId, status, elapsedMs, progress, costUsd, lastLine, selected, pinned, onSelect, href, still, clock = true, result, sandbox = true }: AgentRunCardProps) {
+  const ended = status === 'passed' || status === 'failed' || status === 'stopped';
+  const time = ended ? runSeconds(elapsedMs) : runClock(elapsedMs);
+  const corner = ended && result ? result : clock ? time : undefined;
   const checks = progress ? `${progress.done} of ${progress.total} checks pass` : '';
-  const label = `${agent.name}, ${STATUS_WORDS[status]}, ${time}${checks ? `, ${checks}` : ''}. Sandbox ${sandboxId}.`;
+  const label = `${agent.name}, ${STATUS_WORDS[status]}, ${time}${checks ? `, ${checks}` : ''}${ended && result ? `, ${result}` : ''}. Sandbox ${sandboxId}.`;
   const body = <>
     <span className="sr-card-h">
       <img src={agent.logo} alt="" />
       <strong>{agent.name}</strong>
-      <time>{time}</time>
+      {corner && <time data-result={ended && result ? '' : undefined}>{corner}</time>}
       <span className="sr-lamp" aria-hidden="true" />
     </span>
     <Checks progress={progress} status={status} />
     <span className="sr-card-f">
-      <span className="sr-card-id">{sandboxId}</span>
+      <span className="sr-card-id">{sandbox ? sandboxId : ''}</span>
       {progress && <span className="sr-card-n">{progress.done}/{progress.total}</span>}
       {costUsd != null && <span className="sr-card-n">{runUsd(costUsd)}</span>}
     </span>

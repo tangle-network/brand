@@ -102,6 +102,13 @@ describe("RunOutcomes", () => {
     expect(shown.join(" ")).not.toContain("PROMPT.md");
   });
 
+  it("leads with a measured result and puts it on the badge", () => {
+    render(<RunOutcomes rows={[{ agent: agent("claude"), sandboxId: "sandbox-5", durationMs: 248_200, outcome: "stopped", summary: "",
+      measure: { label: "bench/parse.js", before: "1,330 ms", after: "224 ms", result: "5.9× faster" } }]} />);
+    expect(screen.getByText("5.9× faster")).toBeInTheDocument();
+    expect(screen.getByText("224 ms")).toBeInTheDocument();
+  });
+
   it("shows what the agent did, not only that it ran", () => {
     render(<RunOutcomes rows={[{ agent: agent("kimi"), sandboxId: "sandbox-3", durationMs: 77_500, costUsd: 0.009809, outcome: "passed",
       tests: { before: 2, after: 41, total: 41 }, files: [{ path: "src/cron.js" }, { path: "PROGRESS.md" }], diff: { added: 139, removed: 3 },
