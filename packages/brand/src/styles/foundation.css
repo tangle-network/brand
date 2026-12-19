@@ -13,7 +13,7 @@ html :is([data-sandbox-ui], [data-sandbox-theme], [data-theme], .dark, .light) {
   /* Surfaces. */
   --field-fill: light-dark(hsl(var(--hsl-foreground) / 0.06), hsl(var(--hsl-foreground) / 0.07));
   --control-fill: var(--field-fill);
-  --control-fill-selected: hsl(var(--hsl-foreground) / 0.12);
+  --control-fill-selected: hsl(var(--hsl-foreground) / 0.09); /* over a track on a sheet: +4.4 L, accent text 4.59:1 */
   --container-fill: hsl(var(--hsl-foreground) / 0.05); /* a block inside a panel: one step above it (+3.5 to +5 L dark) */
   --well-page: var(--field-fill); --well-card: var(--field-fill); --well-raised: var(--field-fill);
   --well-raised-2: var(--field-fill); --well-overlay: var(--field-fill); --well: var(--field-fill);
