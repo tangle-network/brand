@@ -59,6 +59,8 @@ test("a compact workspace gives the document its reading width back", async ({ p
       return controls.length === 3 && el.scrollWidth <= el.clientWidth &&
         Math.max(...centers) - Math.min(...centers) < 2
     })).toBe(true)
+    // A phone's header is the shell's 56px row, border included.
+    if (width <= 640) expect(await header.evaluate(el => el.getBoundingClientRect().height)).toBe(56)
     await page.screenshot({ path: testInfo.outputPath(`workspace-${width}.png`) })
   }
   const body = reader.locator("[data-reader-page]")

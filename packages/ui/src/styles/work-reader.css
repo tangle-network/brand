@@ -109,3 +109,15 @@
     position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden;
   }
 }
+
+/* On a phone the reader is a pushed page, so its header is one 56px row like the shell's: a 44px control centred in it,
+   the notch's safe area added above. A reading header that carries a meta line under the title may grow past it. */
+@media (max-width: 40rem) {
+  [data-reader-header],
+  [data-reader-layout] [data-reader-header] {
+    box-sizing: border-box;
+    min-height: calc(3.5rem + env(safe-area-inset-top));
+    padding-block: 0;
+    padding-top: env(safe-area-inset-top);
+  }
+}

@@ -118,13 +118,21 @@ export const TONE_CLASSES: Record<Tone, ToneClasses> = {
  * name — for things that need telling apart but have no category of their own.
  * The same key always gets the same tone, in every product and session.
  * Distinct keys can share a tone, so the label or glyph must still name it.
+ *
+ * Pass `palette` to choose from fewer tones, such as a place or an agent that
+ * must not borrow a hue a status already uses on the same screen. The key is
+ * hashed the same way, so a given palette always gives a key the same tone, but
+ * a key's tone under one palette says nothing about its tone under another:
+ * every surface that shows one entity must pass the same palette. An empty
+ * palette falls back to every tone.
  */
-export function toneFor(key: string): CategoryTone {
+export function toneFor(key: string, palette: readonly CategoryTone[] = CATEGORY_TONES): CategoryTone {
+  const tones = palette.length > 0 ? palette : CATEGORY_TONES;
   // FNV-1a: a few lines, no dependency, and well spread over short strings.
   let hash = 0x811c9dc5;
   for (let i = 0; i < key.length; i++) {
     hash ^= key.charCodeAt(i);
     hash = Math.imul(hash, 0x01000193);
   }
-  return CATEGORY_TONES[(hash >>> 0) % CATEGORY_TONES.length];
+  return tones[(hash >>> 0) % tones.length];
 }
