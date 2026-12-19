@@ -35,7 +35,7 @@ export const STORY_CODE_CSS = `
   .sc-agent { flex: none; width: 76px; grid-template-columns: 1fr; justify-items: center; gap: 6px; padding: 8px 4px 10px; text-align: center; }
   .sc-agent .sc-mark { width: 56px; height: 56px; border-radius: 14px; }
   .sc-agent .sc-mark img { width: 34px; height: 34px; }
-  .sc-agent-name b { font-size: 12px; }
+  .sc-agent-name b { font-size: 12px; line-height: 1.2; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
   .sc-agent-name small, .sc-agent-time { display: none; }
   .sc-agent-bar { left: 10px; right: 10px; bottom: 4px; }
 }
