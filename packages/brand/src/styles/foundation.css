@@ -1,0 +1,128 @@
+/* Foundation: an opt-in surface ladder, type ramp, inset, control and icon scale, and context colours, for an app that
+ * imports it after the brand tokens (`import "@tangle-network/brand/styles/foundation.css"`). Disco is its first consumer.
+ *
+ * The ladder, dark (OKLCH L): page 15.1, rail 18.5, card 21.7, raised 26.6, popover 31.6. A field, a segmented track, an
+ * outline button, the composer and a hovered row are their parent plus 7% of the text colour: +6.9 L on the page, +5.2 on
+ * a card, +4.9 on a dialog, so they sit lighter than whatever holds them. On light a 6% wash sits darker than its parent
+ * (-3.7 on the page, -4.0 on white), which is the light rule. Text keeps 4.78:1 at worst (muted ink on a field in a
+ * dialog). The type ramp has one size per role and a 15 px floor; brand's --font-size-* and --text-* steps map onto it.
+ * Selectors are one step more specific than tokens.css (html plus its scope), so a nested theme scope cannot undo them.
+ * docs/surfaces-and-states.md describes the default ladder this file replaces for its consumers. */
+html,
+html :is([data-sandbox-ui], [data-sandbox-theme], [data-theme], .dark, .light) {
+  /* Surfaces. */
+  --field-fill: light-dark(hsl(var(--hsl-foreground) / 0.06), hsl(var(--hsl-foreground) / 0.07));
+  --control-fill: var(--field-fill);
+  --control-fill-selected: hsl(var(--hsl-foreground) / 0.12);
+  --container-fill: hsl(var(--hsl-foreground) / 0.05); /* a block inside a panel: one step above it (+3.5 to +5 L dark) */
+  --well-page: var(--field-fill); --well-card: var(--field-fill); --well-raised: var(--field-fill);
+  --well-raised-2: var(--field-fill); --well-overlay: var(--field-fill); --well: var(--field-fill);
+  --surface-sunken: var(--field-fill); --bg-input: var(--field-fill);
+  --field-border: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 30%);
+
+  /* Type ramp: one size per role, 15 px floor. Brand's scale steps map onto it, so every var(--font-size-*),
+     text-* utility and control text lands on a role. */
+  --type-display: 2rem;        --type-display-lh: 2.25rem;  /* 32/36 600 -0.02em tabular: a number that is the point */
+  --type-figure: 2.75rem;      --type-figure-lh: 2.75rem;   /* 44/44 600 -0.02em: the one hero figure on a page */
+  --type-title: 1.375rem;      --type-title-lh: 1.75rem;    /* 22/28 700 -0.01em: page title */
+  --type-composer: 1.25rem;    --type-composer-lh: 1.75rem; /* 20/28 400: what a person types into a composer */
+  --type-section: 1.125rem;    --type-section-lh: 1.5rem;   /* 18/24 650: section title */
+  --type-body: 1rem;           --type-body-lh: 1.5rem;      /* 16/24 400; body strong is 600 */
+  --type-secondary: 0.9375rem; --type-secondary-lh: 1.25rem; /* 15/20 400-500: UI, nav, byline, meta, counts */
+  --type-caption: 0.9375rem;   --type-caption-lh: 1.25rem;  /* 15/20 400 muted ink: help, timestamps */
+  --type-code: 0.9375rem;      --type-code-lh: 1.375rem;    /* 15/22 mono */
+  --font-size-xs: var(--type-caption); --font-size-sm: var(--type-secondary); --font-size-base: var(--type-body);
+  --font-size-lg: var(--type-section); --font-size-xl: var(--type-composer); --font-size-2xl: var(--type-title);
+  --font-size-3xl: var(--type-title); --font-size-4xl: var(--type-display); --font-size-hero: var(--type-display);
+  --font-size-display: var(--type-figure); --font-size-label: var(--type-secondary); --font-size-help: var(--type-caption);
+  --text-xs: var(--type-caption); --text-xs--line-height: var(--type-caption-lh);
+  --text-sm: var(--type-secondary); --text-sm--line-height: var(--type-secondary-lh);
+  --text-base: var(--type-body); --text-base--line-height: var(--type-body-lh);
+  --text-lg: var(--type-section); --text-lg--line-height: var(--type-section-lh);
+  --text-xl: var(--type-composer); --text-xl--line-height: var(--type-composer-lh);
+  --text-2xl: var(--type-title); --text-2xl--line-height: var(--type-title-lh);
+  --text-3xl: var(--type-title); --text-3xl--line-height: var(--type-title-lh);
+  --text-page: var(--type-title); --text-section: var(--type-section); --text-title: var(--type-title);
+  --text-lead: var(--type-section); --text-chat: var(--type-body); --text-chat--line-height: var(--type-body-lh);
+  --text-figure: var(--type-display); --text-figure--line-height: var(--type-display-lh);
+  --text-label: var(--type-secondary); --text-help: var(--type-caption); --text-eyebrow: var(--type-caption);
+  --control-text-sm: var(--type-secondary); --control-text-md: var(--type-secondary); --control-text-lg: var(--type-body);
+  --ar-text-s: var(--type-secondary);
+
+  /* Space: a 4 px base. Every container takes an inset; nothing touches its parent's edge. */
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem;
+  --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+  --inset-row: var(--space-3);     /* a list row, a menu item */
+  --inset-card: var(--space-4);    /* a card, a rail panel, a field group */
+  --inset-dialog: var(--space-6);  /* a dialog or sheet body */
+  --inset-page: var(--space-4);    /* the page gutter at phone width; 24 px from 768 */
+
+  /* Controls 32 / 36 / 44 and the icon that sits in each. */
+  --control-height-sm: 2rem; --control-height: 2.25rem; --control-height-lg: 2.75rem;
+  --icon-sm: 1rem; --icon-md: 1.25rem; --icon-lg: 1.5rem; /* in a 32, 36 and 44 control; a feed action is --icon-md */
+
+  /* Radii and strokes. */
+  --radius-control: 0.5rem; --radius-card: 0.75rem; --radius-dialog: 1rem; --radius-composer-ring: 1.25rem; --radius-pill: 999px;
+  --stroke-hairline: 1px; --stroke-ring: 1.5px; --stroke-focus: 2px;
+}
+/* Dark only: bg-accent and bg-muted (agent-app's preset inlines hsl(var(--accent))) become the state layer, not the
+   solid #242335 that sat darker than every menu and dialog; light keeps its solid grey, which is already darker than
+   white. Raw alpha composes use --hsl-muted / --hsl-accent, which stay solid triplets. */
+html:is(.dark, [data-theme="dark"]),
+html:is(.dark, [data-theme="dark"]) :is([data-sandbox-ui], [data-sandbox-theme], [data-theme="dark"], .dark) {
+  --accent: var(--hsl-foreground) / 0.07;
+  --muted: var(--hsl-foreground) / 0.07;
+}
+html,
+html :is([data-sandbox-ui], [data-sandbox-theme], [data-theme], .dark, .light) {
+  /* Context colour: where the person is and who they are talking to. Two or three stops and a glow; every stop is at
+     least 4.46:1 on the page in its theme. Set data-context on the element that owns the context; the composer and chrome
+     builders paint with .tangle-context-ring or the variables. */
+  --context-home-1: light-dark(#9333ea, #d8b4fe); --context-home-2: light-dark(#7c3aed, #a78bfa); --context-home-3: light-dark(#4f46e5, #818cf8);
+  --context-study-1: light-dark(#0f766e, #5eead4); --context-study-2: light-dark(#0369a1, #38bdf8); --context-study-3: light-dark(#4f46e5, #818cf8);
+  --context-play-1: light-dark(#c2410c, #fdba74); --context-play-2: light-dark(#be185d, #fb923c); --context-play-3: light-dark(#a21caf, #f472b6);
+  --context-1: var(--context-home-1); --context-2: var(--context-home-2); --context-3: var(--context-home-3);
+}
+[data-context="home"] { --context-1: var(--context-home-1); --context-2: var(--context-home-2); --context-3: var(--context-home-3); }
+[data-context="study"] { --context-1: var(--context-study-1); --context-2: var(--context-study-2); --context-3: var(--context-study-3); }
+[data-context="play"] { --context-1: var(--context-play-1); --context-2: var(--context-play-2); --context-3: var(--context-play-3); }
+/* An agent: its own hue (0-360) on the element, e.g. style="--context-hue: 168". */
+[data-context="agent"] {
+  --context-1: light-dark(hsl(var(--context-hue, 280) 75% 38%), hsl(var(--context-hue, 280) 90% 80%));
+  --context-2: light-dark(hsl(calc(var(--context-hue, 280) + 25) 72% 40%), hsl(calc(var(--context-hue, 280) + 25) 88% 70%));
+  --context-3: light-dark(hsl(calc(var(--context-hue, 280) + 50) 70% 42%), hsl(calc(var(--context-hue, 280) + 50) 85% 66%));
+}
+:where([data-context]) {
+  --context-gradient: linear-gradient(135deg, var(--context-1), var(--context-2) 50%, var(--context-3));
+  --context-glow: 0 0 0 1px color-mix(in oklab, var(--context-2) 30%, transparent), 0 0 22px -6px color-mix(in oklab, var(--context-2) 55%, transparent);
+}
+/* Toolbar raises its fields to the card plane (--field-surface); on light that is white on grey, so it takes the wash. */
+html [class*="[--field-surface:hsl(var(--card))]"] { --field-surface: var(--field-fill); }
+
+/* A gradient ring with a soft glow around a field-filled box; the fill stays the ladder's. */
+.tangle-context-ring {
+  border: var(--stroke-ring) solid transparent;
+  background: linear-gradient(var(--field-fill), var(--field-fill)) padding-box, linear-gradient(hsl(var(--background)), hsl(var(--background))) padding-box, var(--context-gradient) border-box;
+  box-shadow: var(--context-glow);
+}
+.tangle-context-ring:focus-within { box-shadow: var(--context-glow), 0 0 28px -4px color-mix(in oklab, var(--context-2) 60%, transparent); }
+
+/* Dialogs and sheets are the popover plane, the lightest surface. A card inside one rises above it instead of falling
+   back to the page's card (#191826 inside #302f45 was 9.9 L darker than its dialog). */
+html:is(.dark, [data-theme="dark"]) :is([role="dialog"], [role="alertdialog"]) :where(*) { --card: 242.9 14.9% 27.6%; } /* #3d3c51 = popover + 7% ink */
+
+/* Outline buttons (ui's outline recipe paints bg-card: flat on a card, dark in a dialog) take the control fill on dark.
+   On light the white button already reads as a control on grey, and muted ink keeps its contrast. */
+html:is(.dark, [data-theme="dark"]) .bg-card[class*="hover:bg-[image:linear-gradient(var(--state-hover)"], html:is(.dark, [data-theme="dark"]) button.bg-card.border-border { background-color: var(--control-fill); }
+
+/* The segmented control's selected segment: one step above its track, which is itself one step above its parent. */
+[role="radiogroup"][class*="bg-[var(--well)]"] > [role="radio"][aria-checked="true"] {
+  background-color: var(--control-fill-selected);
+  border-color: var(--field-border);
+}
+
+/* The chat composer may float over the transcript, so it takes the same step as an opaque fill over the page. */
+[data-testid="composer-card"] { background: linear-gradient(var(--field-fill), var(--field-fill)), hsl(var(--background)); }
+
+/* agent-runtime's record view sets its small step on itself (14px); it takes the floor. */
+html .agent-record { --ar-text-s: var(--type-secondary); }
