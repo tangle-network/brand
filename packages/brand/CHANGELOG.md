@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.31.20
+
+### Patch Changes
+
+- 047d69f: Chart tokens that carry one meaning each: `--chart-focus` and `--chart-focus-tint` (the subject of a figure), `--chart-pass` (verified), `--chart-caution` (not first, not shown, prior art) and `--chart-fail` (refused, bounced). Each is a `light-dark()` pair validated with the dataviz validator against its card (dark `#191826`, light `#ffffff`): lightness band, chroma floor, colour-blind separation (worst 9.7 dark, 9.8 light) and normal-vision floor (17.2, 17.4) all pass. The resolved hex values are in `palettes.*` as `chartFocus`, `chartFocusTint`, `chartPass`, `chartCaution` and `chartFail`, so figure renderers that cannot read CSS (the Disco present-media kit) read them from Brand instead of keeping a second palette.
+- 2fcc54e: Add `styles/foundation.css`, an opt-in surface ladder for apps on dark: every well, field, segmented track, outline button and `bg-accent`/`bg-muted` hover is a 7% wash of the text colour over its parent, so it sits lighter than whatever holds it on dark and darker on light (6%); a card inside a dialog rises above the dialog. It also maps brand's font-size steps onto one ramp of roles with a 15px floor (`--type-*`), and adds a spacing and inset scale, icon sizes tied to the control scale, and context gradients with a glow (`--context-*`, `.tangle-context-ring`). Disco is the first consumer.
+
 ## 1.31.19
 
 ### Patch Changes
