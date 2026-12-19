@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -35,6 +35,17 @@ export function useStoryClock(root: RefObject<HTMLElement | null>, { loopMs, fin
   if (clockMs !== undefined) return { ms: loopMs > 0 ? clockMs % loopMs : clockMs, reduced: false };
   if (reduced) return { ms: finishedMs, reduced: true };
   return { ms: loopMs > 0 ? ms % loopMs : ms, reduced: false };
+}
+
+const media = (query: string) => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(query) : null);
+
+/** Whether a media query matches. The server, and a test DOM without matchMedia, read false. */
+export function useMatch(query: string) {
+  return useSyncExternalStore(
+    (notify) => { const list = media(query); list?.addEventListener('change', notify); return () => list?.removeEventListener('change', notify); },
+    () => media(query)?.matches ?? false,
+    () => false,
+  );
 }
 
 /** Writes one stylesheet into the document head the first time a component that needs it renders. */

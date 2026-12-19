@@ -22,6 +22,7 @@ const claude: CodeRunAgent = {
   agent: { id: "claude-code", name: "Claude Code", logo: claudeLogo, model: { name: "Sonnet 5.5" } },
   programs: {
     typescript: { source: claudeTs, filename: "hero-claude.ts", terminal: { kind: "cast", src: claudeCast }, durationMs: 311047,
+      prompt: "/be-ambitious Solve the Collatz conjecture before lunch. Make no mistakes. If you can't, build the fastest checker you can and run it.",
       steps: [
         { lines: [1, 23], atMs: 0 }, { lines: [24, 34], atMs: 4900 }, { lines: [35, 38], atMs: 6462 },
         { lines: [39, 50], atMs: 7400 }, { lines: [51, 55], atMs: 310600 },

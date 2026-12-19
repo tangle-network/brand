@@ -5,7 +5,7 @@ import { writeClipboard } from '../../utils/copy-text';
 import type { AgentRef } from '../agent';
 import { changedLines, tokenize, type CodeLanguage } from './highlight';
 import { STORY_CODE_CSS } from './styles';
-import { runClock, useStoryClock, useStyleSheet } from './story-clock';
+import { runClock, useMatch, useStoryClock, useStyleSheet } from './story-clock';
 
 /** What fills the terminal: a recording of a real run, or a live view the product renders (sandbox-ui's TerminalView). */
 export type TerminalSource = { kind: 'cast'; src: string; inputs?: string[] } | { kind: 'live'; node: ReactNode };
@@ -24,6 +24,9 @@ export interface CodeRunProgram {
   /** Lines that light while the recording plays the output they cause: `lines` is a 1-based inclusive range. */
   steps?: { lines: [number, number]; atMs: number }[];
   filename?: string;
+  /** The prompt the program gave the agent, shown in full above its terminal: an agent's screen often cuts it short or has
+   * scrolled it away by the part of the run the recording shows. */
+  prompt?: string;
 }
 
 export interface CodeRunAgent {
@@ -45,6 +48,8 @@ export interface CodeRunPanelProps {
 
 const LANGUAGE_NAME: Record<CodeLanguage, string> = { typescript: 'TypeScript', python: 'Python' };
 const HOLD_MS = 4000;
+/** Where the editor and terminal stack and a recording is too wide to shrink: its text is wrapped at a readable size. */
+const NARROW = '(max-width: 600px)';
 const PULSE_MS = 2200;
 
 function CopyChip({ text, label }: { text: string; label: string }) {
@@ -90,6 +95,7 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
   const live = program?.terminal.kind === 'live';
   const duration = live ? 0 : program?.durationMs ?? 0;
   const root = useRef<HTMLElement>(null);
+  const narrow = useMatch(NARROW);
   const loopMs = live ? 0 : duration + HOLD_MS;
   const { ms, reduced } = useStoryClock(root, { loopMs, finishedMs: duration, clockMs, resetKey: `${active?.agent.id}:${language}` });
   const position = live ? ms : Math.min(ms, duration);
@@ -152,11 +158,12 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
         </div>}
       </div>
       <div className="sc-run">
+        {program.prompt && <p className="sc-caption"><span className="sc-caption-label">Prompt</span><q>{program.prompt}</q></p>}
         <div className="sc-term" data-code-scheme="dark">
           {program.terminal.kind === 'live' ? program.terminal.node
             : <TerminalReplay key={`${active.agent.id}:${language}`} src={program.terminal.src} inputs={program.terminal.inputs}
               title={`${active.agent.name} running the ${LANGUAGE_NAME[language]} program`} positionMs={reduced ? Number.MAX_SAFE_INTEGER : position}
-              fontSize={14} />}
+              fontSize={14} readable={narrow} />}
         </div>
         {program.watch && <div className="sc-watch" data-open={program.watch.open || undefined}>
           <span className="sc-watch-label">{program.watch.label ?? (program.watch.open ? 'Watch link' : 'The program printed')}</span>

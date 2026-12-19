@@ -4,7 +4,7 @@ import { AgentProductsGrid, CodeRunPanel, type CodeRunAgent, type ProductRun } f
 import { changedLines, tokenize } from "./highlight"
 import { latestActions } from "./agent-products-grid"
 
-vi.mock("../../marketing/terminal-replay", () => ({ TerminalReplay: ({ src, positionMs }: { src: string; positionMs?: number }) => <div data-testid="replay" data-src={src} data-position={positionMs} /> }))
+vi.mock("../../marketing/terminal-replay", () => ({ TerminalReplay: ({ src, positionMs, readable }: { src: string; positionMs?: number; readable?: boolean }) => <div data-testid="replay" data-src={src} data-position={positionMs} data-readable={readable ? "" : undefined} /> }))
 
 const logo = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>"
 const program = (name: string, extra = "") => `import { Sandbox } from "@tangle-network/sandbox";\nconst box = await new Sandbox().create({ backend: { type: "${name}" } });${extra}\nawait box.delete();`
@@ -42,6 +42,22 @@ describe("CodeRunPanel", () => {
     render(<CodeRunPanel agents={[agents[1]]} />)
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["TypeScript"])
     expect(screen.queryByRole("radiogroup")).toBeNull()
+  })
+
+  it("shows the program's prompt in full above the terminal, and wraps the recording on a phone", () => {
+    const prompt = "Use your tdd skill. Find the last digit of pi. Write the failing test first. No rush, the computer is yours, but there is no internet."
+    const withPrompt = [{ ...agents[1], programs: { typescript: { ...agents[1].programs.typescript!, prompt } } }]
+    const { unmount } = render(<CodeRunPanel agents={withPrompt} />)
+    expect(document.querySelector(".sc-caption q")?.textContent).toBe(prompt)
+    expect(screen.getByTestId("replay").dataset.readable).toBeUndefined()
+    unmount()
+    const phone = vi.fn((query: string) => ({ matches: query === "(max-width: 600px)", addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    vi.stubGlobal("matchMedia", phone)
+    try {
+      render(<CodeRunPanel agents={agents} />)
+      expect(screen.getByTestId("replay").dataset.readable).toBe("")
+      expect(document.querySelector(".sc-caption")).toBeNull() // a program without a prompt draws no caption
+    } finally { vi.unstubAllGlobals() }
   })
 
   it("follows a shared clock and lights the step the recording has reached", () => {
