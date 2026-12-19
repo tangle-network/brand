@@ -60,7 +60,8 @@
       "import": "./dist/social.js",
       "default": "./dist/social.js"
     },
-    "./styles/presentation.css": "./src/styles/presentation.css"
+    "./styles/presentation.css": "./src/styles/presentation.css",
+    "./styles/foundation.css": "./src/styles/foundation.css"
   },
   "scripts": {
     "build": "node scripts/gen-ladders.mjs --check && node scripts/gen-compat.mjs --check && node scripts/gen-palette.mjs --check && tsdown",
