@@ -601,6 +601,9 @@
   --chart-series-7: light-dark(#45507a, #c0c4dc); --chart-series-8: var(--text-muted);
   --chart-category-1: light-dark(#2a78d6, #3987e5); --chart-category-2: light-dark(#eb6834, #d95926);
   --chart-category-3: light-dark(#1baf7a, #199e70); --chart-category-other: var(--text-muted);
+  --chart-focus: light-dark(#5f53cc, #8073f4); --chart-focus-tint: light-dark(#a9a1ee, #ccc7fd);
+  --chart-pass: light-dark(#00897b, #20a898); --chart-caution: light-dark(#b7791f, #c08512);
+  --chart-fail: light-dark(#c93b64, #dc5878);
   --chart-muted: var(--md3-outline); --chart-grid: var(--md3-surface-container-high);
   --chart-rule: var(--md3-outline-variant); --chart-shade: var(--bg-hover);
   --chart-accent: var(--brand-cool); --chart-tier-c: hsl(246.1017 55.1402% 41.9608%);
