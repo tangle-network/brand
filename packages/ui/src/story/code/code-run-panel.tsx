@@ -78,10 +78,15 @@ function CopyChip({ text, label }: { text: string; label: string }) {
 
 function CodeLines({ source, language, changed, lit, focusLine }: { source: string; language: CodeLanguage; changed: Set<number>; lit?: [number, number]; focusLine?: number }) {
   const pre = useRef<HTMLPreElement>(null);
-  // Open at the focus line: the editor body scrolls so the line sits one line under its top edge.
+  // Open at the focus line: the editor body scrolls so the line sits one line under its top edge. It waits a frame, for
+  // the panel's stylesheet (written by the panel's own effect, which runs after this one) to give the body its height.
   useEffect(() => {
-    const body = pre.current?.parentElement, line = focusLine && pre.current?.children[0]?.children[focusLine - 1];
-    if (body && line instanceof HTMLElement) body.scrollTop = Math.max(0, line.offsetTop - line.offsetHeight - 4);
+    if (!focusLine) return;
+    const frame = requestAnimationFrame(() => {
+      const body = pre.current?.parentElement, line = pre.current?.children[0]?.children[focusLine - 1];
+      if (body && line instanceof HTMLElement) body.scrollTop = Math.max(0, line.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - line.offsetHeight - 4);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [source, focusLine]);
   const lines = useMemo(() => source.replace(/\n$/, '').split('\n').map((line) => tokenize(line, language)), [source, language]);
   return <pre ref={pre} className="sc-code" tabIndex={0} aria-label={`${LANGUAGE_NAME[language]} program`}><code>

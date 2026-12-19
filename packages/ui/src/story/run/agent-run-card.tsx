@@ -23,6 +23,8 @@ export interface AgentRunCardProps {
   clock?: boolean;
   /** What the run achieved, shown in the clock's place once it ends. */
   result?: string;
+  /** Draw the sandbox id under the bar. Default true. */
+  sandbox?: boolean;
 }
 
 const STATUS_WORDS: Record<AgentRunStatus, string> = {
@@ -44,7 +46,7 @@ function Checks({ progress, status }: Pick<AgentRunCardProps, 'progress' | 'stat
 }
 
 /** One agent's run: its mark, how long it has run, the green bar of checks passed, the sandbox id and a status dot. */
-export function AgentRunCard({ agent, sandboxId, status, elapsedMs, progress, costUsd, lastLine, selected, pinned, onSelect, href, still, clock = true, result }: AgentRunCardProps) {
+export function AgentRunCard({ agent, sandboxId, status, elapsedMs, progress, costUsd, lastLine, selected, pinned, onSelect, href, still, clock = true, result, sandbox = true }: AgentRunCardProps) {
   const ended = status === 'passed' || status === 'failed' || status === 'stopped';
   const time = ended ? runSeconds(elapsedMs) : runClock(elapsedMs);
   const corner = ended && result ? result : clock ? time : undefined;
@@ -59,7 +61,7 @@ export function AgentRunCard({ agent, sandboxId, status, elapsedMs, progress, co
     </span>
     <Checks progress={progress} status={status} />
     <span className="sr-card-f">
-      <span className="sr-card-id">{sandboxId}</span>
+      <span className="sr-card-id">{sandbox ? sandboxId : ''}</span>
       {progress && <span className="sr-card-n">{progress.done}/{progress.total}</span>}
       {costUsd != null && <span className="sr-card-n">{runUsd(costUsd)}</span>}
     </span>

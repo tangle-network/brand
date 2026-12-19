@@ -17,6 +17,8 @@ export interface RunFanoutProps {
   still?: boolean;
   /** Draw each card's clock. Default true. */
   clock?: boolean;
+  /** Draw each card's sandbox id. Default true. */
+  sandbox?: boolean;
 }
 
 /** The prompt with any slash command drawn as a chip, so `/be-ambitious` reads at a glance. */
@@ -56,7 +58,7 @@ type Wire = { id: string; d: string };
 /** The task, wired to one card per agent. A wire carries a moving pulse while its agent works; clicking a wire or a card picks
  * the run the stage shows. Wide, the cards sit in one row (scrolling sideways when there are many); narrow, they stack and
  * the wires come down a riser on the left. */
-export function RunFanout({ task, runs, clockMs, activeId, pinnedId, onSelect, still, clock = true }: RunFanoutProps) {
+export function RunFanout({ task, runs, clockMs, activeId, pinnedId, onSelect, still, clock = true, sandbox = true }: RunFanoutProps) {
   const root = useRef<HTMLDivElement>(null);
   const [wires, setWires] = useState<{ list: Wire[]; width: number; height: number; narrow: boolean }>({ list: [], width: 0, height: 0, narrow: false });
 
@@ -137,7 +139,7 @@ export function RunFanout({ task, runs, clockMs, activeId, pinnedId, onSelect, s
         return <div key={run.id} className="sr-fan-slot" data-run-slot>
           <AgentRunCard agent={run.agent} sandboxId={run.sandboxId} status={state.status} elapsedMs={state.elapsedMs} progress={state.progress}
             costUsd={state.status === 'passed' || state.status === 'failed' ? run.costUsd : undefined} lastLine={run.lastLine}
-            selected={run.id === activeId} pinned={run.id === pinnedId} still={still} clock={clock} result={run.result} href={onSelect ? undefined : run.href}
+            selected={run.id === activeId} pinned={run.id === pinnedId} still={still} clock={clock} sandbox={sandbox} result={run.result} href={onSelect ? undefined : run.href}
             onSelect={onSelect ? () => onSelect(run.id) : undefined} />
         </div>;
       })}

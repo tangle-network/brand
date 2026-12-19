@@ -46,7 +46,7 @@ export function RunBoard({ task, runs, clockMs: fixed, holdMs, initialId, timeli
   useEffect(() => { if (activeId) onActiveChange?.(activeId); }, [activeId, onActiveChange]);
   const pick = (id: string) => setPinnedId((current) => (current === id ? undefined : id));
   return <div className="sr" ref={ref}>
-    <RunFanout task={task} runs={runs} clockMs={clockMs} activeId={activeId} pinnedId={pinnedId} onSelect={pick} still={still} clock={clock} />
+    <RunFanout task={task} runs={runs} clockMs={clockMs} activeId={activeId} pinnedId={pinnedId} onSelect={pick} still={still} clock={clock} sandbox={sandbox} />
     <TerminalStage runs={runs} prompt={task.text} activeId={activeId} clockMs={clockMs} pinned={!!pinnedId} onFollow={() => setPinnedId(undefined)}
       clock={clock} sandbox={sandbox} />
     {timeline && <RunTimeline runs={runs} clockMs={clockMs} activeId={activeId} onSelect={pick} scoreLabel={scoreLabel} formatScore={formatScore} thumbs={thumbs} />}

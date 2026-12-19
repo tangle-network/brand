@@ -231,6 +231,7 @@
 .sr-out-badge[data-outcome="failed"] { background: color-mix(in srgb, var(--sr-red) 14%, transparent); color: color-mix(in srgb, var(--sr-red) 80%, var(--sr-text)); }
 .sr-out-badge[data-outcome="stopped"] { background: var(--sr-chip); color: var(--sr-muted); }
 .sr-out-badge[data-measured] { background: color-mix(in srgb, var(--sr-green) 16%, transparent); color: color-mix(in srgb, var(--sr-green) 85%, var(--sr-text)); font-size: 13px; }
+.sr-out-badge[data-measured][data-outcome="stopped"], .sr-out-badge[data-measured][data-outcome="failed"] { background: var(--sr-chip); color: var(--sr-muted); }
 .sr-out-measure dd { font: 600 20px/1.2 var(--sr-mono); letter-spacing: -.01em; }
 .sr-out-measure dd span { color: var(--sr-muted); font-weight: 500; }
 .sr-out-measure dt { text-transform: none; letter-spacing: 0; }
