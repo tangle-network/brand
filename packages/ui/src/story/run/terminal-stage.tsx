@@ -3,6 +3,7 @@ import type { ITheme } from '@xterm/xterm';
 import { TerminalReplay } from '../../marketing/terminal-replay';
 import { runClock } from '../code/story-clock';
 import { runAt, runSeconds, type AgentRun } from './types';
+import { DIFF_TINTS } from '../terminal-colors';
 
 export interface TerminalStageProps {
   runs: AgentRun[];
@@ -33,6 +34,7 @@ export const INK_THEME: ITheme = {
   black: '#1a1b20', red: '#ff8a8a', green: '#7ee2b8', yellow: '#f0dcb8', blue: '#9ab8ff', magenta: '#dcbcf8', cyan: '#9fe0f0', white: '#c8c8d0',
   brightBlack: '#6b6b7a', brightRed: '#ffb0b0', brightGreen: '#a6eccf', brightYellow: '#f7e6c4', brightBlue: '#b1a9ff', brightMagenta: '#e6d0fb',
   brightCyan: '#c4e2f3', brightWhite: '#eeeef0',
+  extendedAnsi: DIFF_TINTS,
 };
 
 /** What the run is doing, and its time. The time is its own element so a narrow header can keep it when the words go. */

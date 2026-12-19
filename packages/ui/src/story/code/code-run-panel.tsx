@@ -6,6 +6,10 @@ import type { AgentRef } from '../agent';
 import { changedLines, tokenize, type CodeLanguage } from './highlight';
 import { STORY_CODE_CSS } from './styles';
 import { runClock, useStoryClock, useStyleSheet } from './story-clock';
+import { DIFF_TINTS } from '../terminal-colors';
+
+/** The panel's terminal keeps the box's own colours, with diffs drawn as a quiet tint (see DIFF_TINTS). */
+const PANEL_THEME = { extendedAnsi: DIFF_TINTS };
 
 /** What fills the terminal: a recording of a real run, or a live view the product renders (sandbox-ui's TerminalView). */
 export type TerminalSource = { kind: 'cast'; src: string; inputs?: string[] } | { kind: 'live'; node: ReactNode };
@@ -202,7 +206,7 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
             {program.terminal.kind === 'live' ? program.terminal.node
               : <div className="sc-term-wide"><TerminalReplay key={`${active.agent.id}:${language}:${narrow}`} src={program.terminal.src} inputs={program.terminal.inputs}
                 title={`${active.agent.name} running the ${LANGUAGE_NAME[language]} program`} positionMs={reduced ? Number.MAX_SAFE_INTEGER : position}
-                fontSize={narrow ? MIN_TERM_PX : 14} /></div>}
+                fontSize={narrow ? MIN_TERM_PX : 14} theme={PANEL_THEME} /></div>}
           </div>
         </div>
         {program.watch && <div className="sc-watch" data-open={program.watch.open || undefined}>
