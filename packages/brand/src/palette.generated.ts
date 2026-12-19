@@ -35,6 +35,11 @@ export interface BrandPalette {
   brandCool: string;
   brandGlow: string;
   brandPurple: string;
+  chartFocus: string;
+  chartFocusTint: string;
+  chartPass: string;
+  chartCaution: string;
+  chartFail: string;
 }
 
 /** Resolved palettes for the canonical light and dark themes and the website named theme. */
@@ -71,6 +76,11 @@ export const palettes = {
     brandCool: "#8073f4",
     brandGlow: "#3822f6",
     brandPurple: "#7e6ff9",
+    chartFocus: "#5f53cc",
+    chartFocusTint: "#a9a1ee",
+    chartPass: "#00897b",
+    chartCaution: "#b7791f",
+    chartFail: "#c93b64",
   },
   dark: {
     canvas: "#0b0a13",
@@ -104,6 +114,11 @@ export const palettes = {
     brandCool: "#8073f4",
     brandGlow: "#ccc7fd",
     brandPurple: "#dedbfe",
+    chartFocus: "#8073f4",
+    chartFocusTint: "#ccc7fd",
+    chartPass: "#20a898",
+    chartCaution: "#c08512",
+    chartFail: "#dc5878",
   },
   websiteLight: {
     canvas: "#efeff8",
@@ -137,6 +152,11 @@ export const palettes = {
     brandCool: "#8073f4",
     brandGlow: "#3822f6",
     brandPurple: "#7e6ff9",
+    chartFocus: "#5f53cc",
+    chartFocusTint: "#a9a1ee",
+    chartPass: "#00897b",
+    chartCaution: "#b7791f",
+    chartFail: "#c93b64",
   },
   websiteDark: {
     canvas: "#0c0b1d",
@@ -170,5 +190,10 @@ export const palettes = {
     brandCool: "#8073f4",
     brandGlow: "#ccc7fd",
     brandPurple: "#dedbfe",
+    chartFocus: "#8073f4",
+    chartFocusTint: "#ccc7fd",
+    chartPass: "#20a898",
+    chartCaution: "#c08512",
+    chartFail: "#dc5878",
   },
 } as const satisfies Record<string, BrandPalette>;
