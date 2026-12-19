@@ -39,10 +39,10 @@
   --bg-section: var(--depth-1); --bg-input: hsl(var(--hsl-input));
   --sidebar-background: var(--hsl-input); --sidebar-accent: var(--hsl-secondary);
   --md3-inverse-surface: hsl(0 0% 100%); --md3-inverse-on-surface: hsl(0 0% 0%);
-  --hsl-foreground: 0 0% 90.1961%; /* #e6e6e6 */
-  --hsl-muted-foreground: 0 0% 67.0588%; /* #ababab */
-  --text-primary: hsl(var(--hsl-foreground)); --text-secondary: hsl(0 0% 78.0392%);
-  --text-muted: hsl(0 0% 67.0588%); --text-dim: hsl(0 0% 60.3922%);
+  --hsl-foreground: 247.5 19.0476% 91.7647%; /* #e7e6ee */
+  --hsl-muted-foreground: 240 4.2945% 68.0392%; /* #aaaab1 */
+  --text-primary: hsl(var(--hsl-foreground)); --text-secondary: hsl(240 6.6667% 79.4118%);
+  --text-muted: hsl(240 4.2945% 68.0392%); --text-dim: hsl(240 3.0303% 61.1765%);
   --hsl-card-foreground: var(--hsl-foreground); --hsl-popover-foreground: var(--hsl-foreground);
   --hsl-secondary-foreground: var(--hsl-foreground); --hsl-accent-foreground: var(--hsl-foreground);
   --sidebar-foreground: var(--hsl-foreground); --sidebar-accent-foreground: var(--hsl-foreground);
@@ -51,7 +51,7 @@
   --hsl-border: 245 18.4615% 25.4902%; /* #37354d */
   --md3-outline-variant: hsl(var(--hsl-border)); --sidebar-border: var(--hsl-border);
   --border-subtle: hsl(var(--hsl-border)); --border-default: hsl(var(--hsl-border));
-  --border-hover: rgb(230 230 230 / 0.28);
+  --border-hover: rgb(231 230 238 / 0.28);
   --hsl-primary: 245.9504 54.2601% 56.2745%; /* #5f53cc */
   --hsl-primary-foreground: 0 0% 100%; /* #ffffff */ --hsl-ring: 245.5556 93.1034% 88.6275%; /* #ccc7fd */
   --brand-primary: hsl(245.5102 65.3333% 70.5882%); --brand-cool: hsl(246.0465 85.4305% 70.3922%);
@@ -334,13 +334,13 @@
   --md3-surface-dim: hsl(231.4286 11.4754% 88.0392%);
   --md3-surface-container-lowest: hsl(var(--hsl-card));
   --md3-surface-bright: hsl(var(--hsl-popover)); --sidebar-background: var(--hsl-card);
-  --md3-inverse-surface: hsl(0 0% 18.0392%); --md3-inverse-on-surface: hsl(0 0% 100%);
-  --hsl-foreground: 0 0% 13.7255%; /* #232323 */
-  --hsl-muted-foreground: 0 0% 36.4706%; /* #5d5d5d */
-  --text-secondary: hsl(0 0% 25.4902%); --text-muted: hsl(0 0% 36.4706%);
-  --text-dim: hsl(0 0% 41.9608%); --md3-outline: hsl(var(--hsl-muted-foreground));
+  --md3-inverse-surface: hsl(222.8571 7.3684% 18.6275%); --md3-inverse-on-surface: hsl(0 0% 100%);
+  --hsl-foreground: 230 8.3333% 14.1176%; /* #212227 */
+  --hsl-muted-foreground: 232.5 4.1667% 37.6471%; /* #5c5d64 */
+  --text-secondary: hsl(225 5.9701% 26.2745%); --text-muted: hsl(232.5 4.1667% 37.6471%);
+  --text-dim: hsl(225 3.6697% 42.7451%); --md3-outline: hsl(var(--hsl-muted-foreground));
   --hsl-border: 222.8571 6.6667% 79.4118%; /* #c7c9ce */
-  --border-hover: rgb(35 35 35 / 0.28);
+  --border-hover: rgb(33 34 39 / 0.28);
   --hsl-ring: 245.9504 54.2601% 56.2745%; /* #5f53cc */ --brand-primary: hsl(245.9091 64.7059% 60%);
   --brand-purple: hsl(246.5217 92% 70.5882%); --accent-text: hsl(246.2264 92.1739% 54.902%);
   --md3-primary: var(--accent-text); --md3-primary-dim: var(--btn-primary-bg);
@@ -492,9 +492,12 @@
 [data-sandbox-theme],
 [data-theme] {
   --hsl-raised: var(--hsl-secondary); --hsl-raised-2: var(--hsl-popover);
-  --well-page: color-mix(in oklab, hsl(var(--hsl-background)) 70%, black); --well-card: var(--well-page);
-  --well-raised: hsl(var(--hsl-card)); --well-raised-2: var(--well-raised);
-  --well: var(--well-page); --field-border: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 38%);
+  /* Dark fields sit one plane above what holds them (page < card < field < popover); on the top
+     plane, in a dialog or three cards deep, one plane below, so the popover stays the lightest.
+     Every well is a plane the ink solver proves text on. surfaces-and-states.md. */
+  --well-page: hsl(var(--hsl-card)); --well-card: hsl(var(--hsl-raised));
+  --well-raised: hsl(var(--hsl-popover)); --well-raised-2: hsl(var(--hsl-raised));
+  --well-overlay: hsl(var(--hsl-raised)); --well: var(--well-page); --field-border: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 38%);
   --shadow-raised: var(--shadow-card); --shadow-well: 0 0 0 0 transparent;
   --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   /* State layers: the ink at a fixed opacity, so a state is one step off any plane it lands on
@@ -518,7 +521,12 @@
   --state-hover: hsl(var(--hsl-foreground) / 0.07); --state-selected: hsl(var(--hsl-foreground) / 0.1);
   --state-pressed: hsl(var(--hsl-foreground) / 0.12);
   --well-page: hsl(var(--hsl-card)); --well-card: hsl(var(--hsl-background));
-  --well-raised-2: var(--well-card); --edge-highlight: 0 0 0 0 transparent;
+  --well-raised: hsl(var(--hsl-card)); --well-raised-2: var(--well-card);
+  --well-overlay: var(--well-page); --edge-highlight: 0 0 0 0 transparent;
+}
+[role="dialog"] :where(*),
+[role="alertdialog"] :where(*) {
+  --well: var(--well-overlay);
 }
 [data-slot="card"] :where(*) {
   --card: var(--hsl-raised); --well: var(--well-card);

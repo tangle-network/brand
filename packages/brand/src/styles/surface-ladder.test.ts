@@ -175,6 +175,12 @@ describe("shared surface context and interaction tokens (tokens.css)", () => {
     expect(declIn(body, "hsl-raised")).toBe("var(--hsl-secondary)");
     expect(declIn(body, "hsl-raised-2")).toBe("var(--hsl-popover)");
     expect(declIn(body, "well")).toBe("var(--well-page)");
+    // Dark wells are ladder planes, so the ink solver has already proved every text tier on them.
+    expect(declIn(body, "well-page")).toBe("hsl(var(--hsl-card))");
+    expect(declIn(body, "well-card")).toBe("hsl(var(--hsl-raised))");
+    expect(declIn(body, "well-raised")).toBe("hsl(var(--hsl-popover))");
+    expect(declIn(body, "well-raised-2")).toBe("hsl(var(--hsl-raised))");
+    expect(declIn(body, "well-overlay")).toBe("hsl(var(--hsl-raised))");
     expect(declIn(body, "shadow-raised")).toBe("var(--shadow-card)");
     // A shadow token joins a comma list; "none" would void the list.
     expect(declIn(body, "shadow-well")).toBe("0 0 0 0 transparent");
@@ -233,6 +239,11 @@ describe("shared surface context and interaction tokens (tokens.css)", () => {
     expect(declIn(two, "well")).toBe("var(--well-raised)");
     const three = level('[data-slot="card"] [data-slot="card"] [data-slot="card"] :where(*)');
     expect(declIn(three, "well")).toBe("var(--well-raised-2)");
+    // A dialog, alert dialog or popover is the top plane: its fields take the overlay well.
+    // The rule comes before the card rules, so a card inside a dialog still re-declares its own.
+    const overlay = level('[role="alertdialog"] :where(*)');
+    expect(declIn(overlay, "well")).toBe("var(--well-overlay)");
+    expect(css.indexOf('[role="dialog"] :where(*)')).toBeLessThan(css.indexOf('[data-slot="card"] :where(*)'));
     // Never an app class: the rule is the brand's, the adoption is the Card's.
     const contextSelectors = [...css.matchAll(/([^{}]*\[data-slot="card"\][^{}]*)\{/g)].map((m) => m[1]);
     expect(contextSelectors.length).toBe(3);
@@ -297,10 +308,11 @@ describe("Canonical surface ladder (the spine: :root, .dark, .light, dark, light
     ["raised", "hsl-raised", 95.2, 26.6],
     ["raised-2", "hsl-raised-2", 100, 31.6],
     ["popover", "hsl-popover", 100, 31.6],
-    ["well on page", "well-page", 100, 10.2],
-    ["well in card", "well-card", 94.9, 10.2],
-    ["well in raised", "well-raised", 100, 21.7],
-    ["well in raised-2", "well-raised-2", 94.9, 21.7],
+    ["well on page", "well-page", 100, 21.7],
+    ["well in card", "well-card", 94.9, 26.6],
+    ["well in raised", "well-raised", 100, 31.6],
+    ["well in raised-2", "well-raised-2", 94.9, 26.6],
+    ["well in an overlay", "well-overlay", 100, 26.6],
     ["hairline", "hsl-border", 83.5, 34.1],
   ];
   for (const [role, token, lightL, darkL] of ladder) {
@@ -328,10 +340,45 @@ describe("Canonical surface ladder (the spine: :root, .dark, .light, dark, light
     }
   });
 
-  it("sinks every dark well below the plane it sits on, and lifts dark planes with a top highlight", () => {
-    for (const [well, parent] of steps.filter(([child]) => child.startsWith("well"))) {
-      expect(Lof(DARK, well), `${well} under ${parent}`).toBeLessThan(Lof(DARK, parent));
+  it("orders dark as page, card, field, popover: a field is lighter than what holds it, never lighter than the popover", () => {
+    // Drew, 19 Dec: form elements were the DARKEST thing on a dark page. The page
+    // is darkest, a card is lighter, a field on it lighter again, and a popover
+    // is the lightest plane; a field on the top plane steps one plane down.
+    const popover = Lof(DARK, "hsl-popover");
+    for (const [well, parent] of [["well-page", "hsl-background"], ["well-card", "hsl-card"], ["well-raised", "hsl-raised"]]) {
+      expect(Lof(DARK, well!), `${well} over ${parent}`).toBeGreaterThan(Lof(DARK, parent!));
     }
+    for (const well of ["well-page", "well-card", "well-raised", "well-raised-2", "well-overlay"]) {
+      expect(Lof(DARK, well), `${well} under the popover`).toBeLessThanOrEqual(popover + 0.05);
+    }
+    for (const well of ["well-raised-2", "well-overlay"]) {
+      expect(popover - Lof(DARK, well), `${well} on the top plane`).toBeGreaterThanOrEqual(4.4);
+    }
+    expect(Lof(DARK, "hsl-background")).toBeLessThan(Lof(DARK, "hsl-card"));
+    expect(Lof(DARK, "hsl-card")).toBeLessThan(Lof(DARK, "well-card"));
+    expect(Lof(DARK, "well-card")).toBeLessThan(popover);
+  });
+
+  it("leaves light fields where they were: the opposite step from the parent, white in a dialog", () => {
+    expect(declIn(lightRule, "well-page")).toBe("hsl(var(--hsl-card))");
+    expect(declIn(lightRule, "well-card")).toBe("hsl(var(--hsl-background))");
+    expect(declIn(lightRule, "well-raised")).toBe("hsl(var(--hsl-card))");
+    expect(declIn(lightRule, "well-raised-2")).toBe("var(--well-card)");
+    expect(declIn(lightRule, "well-overlay")).toBe("var(--well-page)");
+  });
+
+  it.each([
+    ["light", LIGHT],
+    ["dark", DARK],
+  ])("keeps placeholder (dim) and muted ink at 4.5:1 on every field well in %s", (_mode, sources) => {
+    for (const well of ["well-page", "well-card", "well-raised", "well-raised-2", "well-overlay"]) {
+      for (const ink of ["text-dim", "text-muted"]) {
+        expect(contrastRatio(rgb(sources, ink), rgb(sources, well)), `--${ink} on --${well}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("lifts dark planes with a top highlight and leaves light planes to the shadow", () => {
     expect(declIn(shared, "edge-highlight")).toBe("inset 0 1px 0 rgba(255, 255, 255, 0.06)");
     expect(declIn(lightRule, "edge-highlight")).toBe("0 0 0 0 transparent");
   });
@@ -366,6 +413,24 @@ describe("Canonical surface ladder (the spine: :root, .dark, .light, dark, light
       expect(resolveIn(own, "hsl-raised"), "raised must differ from the card").not.toBe(resolveIn(own, "hsl-card"));
       for (const role of ["well-page", "well-card", "well-raised", "well-raised-2"]) {
         expect(own, role).toContain(`--${role}:`);
+      }
+    }
+  });
+
+  it("lifts every named dark theme's fields one plane over what holds them, never past the popover", () => {
+    const own = (selector: string) => blocksIn(themes, selector).find((b) => /--hsl-background:/.test(b))!;
+    const named = ["aubergine", "arena", "super", "agents"].map((name) => [name, own(`[data-theme="${name}"]`)] as const);
+    for (const name of ["intelligence", "website"]) named.push([name, own(`.dark[data-theme="${name}"]`)]);
+    for (const [name, block] of named) {
+      expect(block, name).toBeDefined();
+      const sources = [block, shared, blockIn(tokens, ".dark")];
+      const popover = Lof(sources, "hsl-popover");
+      for (const [well, parent] of [["well-page", "hsl-background"], ["well-card", "hsl-card"], ["well-raised", "hsl-raised"]]) {
+        expect(Lof(sources, well!) - Lof(sources, parent!), `${name}: ${well} over ${parent}`).toBeGreaterThanOrEqual(4.4);
+      }
+      for (const well of ["well-page", "well-card", "well-raised", "well-raised-2"]) {
+        expect(Lof(sources, well), `${name}: ${well} under the popover`).toBeLessThanOrEqual(popover + 0.05);
+        expect(contrastRatio(rgb(sources, "text-dim"), rgb(sources, well)), `${name}: dim ink on ${well}`).toBeGreaterThanOrEqual(4.5);
       }
     }
   });});
