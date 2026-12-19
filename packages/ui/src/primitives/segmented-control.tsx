@@ -9,9 +9,13 @@ import { focusRing, focusRingInset } from "../lib/focus"
 import { ixControlSoft, ixTabBar, ixTabUnderline } from "../lib/interaction"
 import { cn } from "../lib/utils"
 
-/** The row variant's selected segment: a raised thumb on the well, not a tint inside a ring. */
+/**
+ * The row variant's selected segment: a raised thumb on the well, not a tint inside a ring.
+ * The thumb takes the overlay plane: in dark the well already sits one plane over its parent,
+ * so a card-coloured thumb would match the track.
+ */
 const rowThumb =
-  "aria-checked:bg-card aria-checked:border-border aria-checked:shadow-[0_1px_2px_rgb(0_0_0/0.08)] hover:aria-checked:bg-card"
+  "aria-checked:bg-popover aria-checked:border-border aria-checked:shadow-[0_1px_2px_rgb(0_0_0/0.08)] hover:aria-checked:bg-popover"
 
 /**
  * Visually lightweight segmented control for single-value selection.
@@ -29,7 +33,7 @@ const rowThumb =
  *     the control reads as one inset group on whatever plane it sits on, and
  *     it is compact (36px) so it sits inside a 44px toolbar with air above
  *     and below instead of touching its edges.
- *   - Only the SELECTED segment shows a surface: a raised thumb (the card
+ *   - Only the SELECTED segment shows a surface: a raised thumb (the overlay
  *     colour with a hairline and a soft shadow) with accent text. No ring is
  *     drawn around the track's segments, so the group never stacks rings. A tab
  *     shows it as primary ink over a short accent bar instead (`ixTabBar`).

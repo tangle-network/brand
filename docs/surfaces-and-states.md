@@ -18,7 +18,7 @@ Each level has a token. A card is one level; what it contains is the next.
 | raised | `--hsl-raised` | a card or `bg-card` box inside a card |
 | raised-2 | `--hsl-raised-2` | a card inside that |
 | popover | `--hsl-popover` | `SelectContent`, `DropdownMenuContent` (a portal never takes the card level) |
-| well | `--well-page`, `--well-card`, `--well-raised`, `--well-raised-2` | a field's fill on each level |
+| well | `--well-page`, `--well-card`, `--well-raised`, `--well-raised-2`, `--well-overlay` | a field's fill on each level, and in a dialog or popover |
 | field border | `--field-border` | a field's hairline, at least 3:1 against the card |
 | hairline | `--hsl-border` | every divider, card edge and table rule; `--border-subtle` and `--border-default` are its older names |
 
@@ -32,7 +32,7 @@ An app shell names four roles, so a page can say what a plane is for rather than
 | --- | --- | --- | --- |
 | chrome | `--surface-chrome` | page | the rail and the backdrop around the working panel |
 | content | `--surface-content` | card | the one working panel; lists sit on it directly, without nested cards |
-| sunken | `--surface-sunken` | well in a card | fields at rest, the composer, code, chips |
+| sunken | `--surface-sunken` | well in a card | fields at rest, the composer, code, chips (the name is historical: in dark this sits one plane above the card) |
 | overlay | `--surface-overlay` | popover, with `--shadow-overlay` and a hairline | menus, popovers, dialogs and sheets |
 
 An overlay never takes the page colour: `Popover`, `ContextMenu`, `SelectContent`, `DropdownMenuContent`, `Dialog` and `Sheet` paint `bg-popover` with `--shadow-overlay`.
@@ -42,9 +42,14 @@ An overlay never takes the page colour: `Popover`, `ContextMenu`, `SelectContent
 `Card` renders `data-slot="card"`. One brand rule in `tokens.css`, keyed only on that attribute, re-declares two context variables for everything inside a card:
 
 - `--card` becomes `--hsl-raised` one level in and `--hsl-raised-2` two levels in, so a nested `Card` or `bg-card` box steps without a prop.
-- `--well` becomes `--well-card`, then `--well-raised`, then `--well-raised-2`, so a field is never the colour of its parent: in light it is the opposite step from its parent, in dark it always sits deeper.
+- `--well` becomes `--well-card`, then `--well-raised`, then `--well-raised-2`, so a field is never the colour of its parent: in light it is the opposite step from its parent; in dark it sits one plane above its parent.
 
-Fields read `--well` through `ixField`. `Toolbar` still sets `--field-surface` to lift its filters onto the card surface.
+Dark reads in one order: the page is darkest, a card is lighter, a field on the card is lighter again, and a popover is the lightest plane. So a dark field takes the next plane up (on the page the card plane, in a card the raised plane, in a raised card the popover plane), and on the top plane, three cards deep or inside a dialog, it takes one plane down so the popover stays the lightest. Every dark well is a plane the ink solver already proves text on, so placeholder (`--text-dim`) and muted ink keep 4.5:1 on every field.
+
+A dialog, alert dialog or popover (`role="dialog"` or `"alertdialog"`) re-declares `--well` as `--well-overlay` for everything inside it. That rule sits before the card rules, so a card inside a dialog still sets its own well.
+
+Fields read `--well` through `ixField`. `Toolbar` still sets `--field-surface` to lift its filters onto the card surface. A `SegmentedControl` track is a well, so its selected thumb takes the popover plane.
+A panel painted with `bg-card` or `bg-surface-content` by hand is not a card to this rule, so a field inside it takes the page well, which in dark is the card plane: the same colour as that panel. Render `Card`, or set `data-slot="card"` on the panel, so its fields step up.
 
 ### Values
 
@@ -56,8 +61,9 @@ The canonical spine (`:root`, `.dark`, `.light`, `data-theme="dark"`, `"light"` 
 | card | 100 `#ffffff` + shadow | 21.7 `#191826` |
 | raised | 95.2 `#edeff4` | 26.6 `#252237` + top highlight |
 | raised-2, popover | 100 `#ffffff` | 31.6 `#312e47` |
-| well on page / in card | 100 / 94.9 | 10.2 (page + 30% black) / 10.2 |
-| well in raised / raised-2 | 100 / 94.9 | 21.7 (the card) / 21.7 |
+| well on page / in card | 100 / 94.9 | 21.7 (the card) / 26.6 (raised) |
+| well in raised / raised-2 | 100 / 94.9 | 31.6 (the popover) / 26.6 (raised) |
+| well in a dialog or popover | 100 | 26.6 (raised) |
 | hairline | 83.5 `#c8c7d6` | 34.1 `#37364a` (1.5:1 on the card) |
 
 Hospitality tunes its own ladder:
@@ -75,23 +81,26 @@ Hospitality tunes its own ladder:
 | hairline | 85.0 `#c9d0c7` | 42.0 `#494f4a` |
 | field border | 60.0 `#798479` | 64.0 `#868f87` |
 
-Rules: every adjacent pair is at least 4.4 L apart (a card or field within 3 of its parent reads as flat); dark wells sit at least 4.5 below what holds them; field borders clear 3:1 against the card (WCAG 1.4.11).
+Rules: every adjacent pair is at least 4.4 L apart (a card or field within 3 of its parent reads as flat); a dark well sits one plane above what holds it and never above the popover, and on the top plane one plane below; field borders clear 3:1 against the card (WCAG 1.4.11). The named dark themes follow the same order from their own planes. Hospitality keeps its tuned, deeper wells (above) until that ladder is retuned.
+
+Until December 2026 dark wells sat deeper than the page (`--well-page` was the page mixed 30% toward black, `#040307` under a `#0b0a13` page), so a field was the darkest thing on a dark screen.
 Inks follow the planes: Hospitality's dark accent text (`#b2dbc2`) and dark destructive red (`0 80% 88%`) are lighter than the canonical ones so selected text on a tint and error text on the popover keep 4.5:1.
 The other named themes keep a flat ladder until each is tuned: raised levels paint `--hsl-card` and a field in a nested card takes the well of a field in a card. The test lists every named theme with its own planes, so a new one cannot inherit the spine's indigo raised planes by accident.
 
 ### Ink
 
 Titles and body take the primary ink; the muted ink is for metadata only. Hierarchy comes from ink and weight, not from shrinking text.
-`palette.mjs` solves the ladder on every plane of a theme: primary is the strongest neutral at or under the 15.9:1 reading ceiling (and never weaker than the 9:1 floor it replaced), muted and dim sit just over the 4.5:1 floor a 1.2:1 tier apart, and secondary sits halfway between primary and muted as a ratio.
+Ink is not a separate grey: every tier takes the theme's own hue at OKLCH chroma 0.01, so text, planes and lines read as one neutral family and the accent alone signals interaction. A hue-0 grey ink beside the tinted planes read as a third neutral.
+`palette.mjs` solves the ladder on every plane of a theme: primary is the strongest ink at or under the 15.9:1 reading ceiling (and never weaker than the 9:1 floor it replaced), muted and dim sit just over the 4.5:1 floor a 1.2:1 tier apart, and secondary sits halfway between primary and muted as a ratio.
 
 | Ink | Light | on page / card | Dark | on overlay / page |
 | --- | --- | ---: | --- | ---: |
-| primary `--hsl-foreground` | `#232323` | 13.6 / 15.7 | `#e6e6e6` | 10.4 / 15.8 |
-| secondary `--text-secondary` | `#414141` | 8.8 / 10.2 | `#c7c7c7` | 7.7 / 11.6 |
-| muted `--hsl-muted-foreground` | `#5d5d5d` | 5.7 / 6.6 | `#ababab` | 5.7 / 8.6 |
-| dim `--text-dim` | `#6b6b6b` | 4.6 / 5.3 | `#9a9a9a` | 4.6 / 7.0 |
+| primary `--hsl-foreground` | `#212227` | 13.7 / 15.9 | `#e7e6ee` | 10.5 / 15.9 |
+| secondary `--text-secondary` | `#3f4147` | 8.8 / 10.2 | `#c7c7ce` | 7.7 / 11.7 |
+| muted `--hsl-muted-foreground` | `#5c5d64` | 5.6 / 6.6 | `#aaaab1` | 5.6 / 8.5 |
+| dim `--text-dim` | `#696b71` | 4.6 / 5.3 | `#99999f` | 4.6 / 6.9 |
 
-Primary against muted is 2.39:1 in light and 1.84:1 in dark (both were 1.60:1 when primary was `#3f3f3f` and `#d7d7d7`). Dim is for placeholders and disabled text; on a hovered or selected row, metadata takes the muted ink.
+Primary against muted is 2.42:1 in light and 1.86:1 in dark (both were 1.60:1 when primary was `#3f3f3f` and `#d7d7d7`). Dim is for placeholders and disabled text; on a hovered or selected row, metadata takes the muted ink.
 
 ## State layers
 

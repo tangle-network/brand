@@ -16,9 +16,9 @@ import {
 /**
  * The canonical spine's structural contract.
  *
- * The canonical ink is neutral and the surfaces carry one faint indigo cast (the
- * ladder GTM proved out), kept low in chroma so the saturated accent still
- * signals interaction.
+ * The surfaces carry one faint indigo cast (the ladder GTM proved out), and the
+ * ink takes the same hue at a whisper of chroma, so text and planes read as one
+ * neutral family while the saturated accent still signals interaction.
  * Each surface remains distinct by fill and elevation. These assertions pin that
  * structure without fixing every shade, so the ladder can be retuned safely.
  */
@@ -33,7 +33,7 @@ const tokens = readFileSync(
 const DARK = blockIn(tokens, ".dark");
 const LIGHT = blockIn(tokens, ".light");
 
-describe("canonical ink is neutral; surfaces share one faint indigo cast", () => {
+describe("canonical ink and surfaces share one faint indigo cast", () => {
   const inkHslRoles = [
     "hsl-foreground",
     "hsl-card-foreground",
@@ -81,6 +81,17 @@ describe("canonical ink is neutral; surfaces share one faint indigo cast", () =>
   const inIndigoBand = (h: number) => h >= 220 && h <= 255;
   const hexOf = (spine: string, token: string) =>
     `#${hexIn(spine, token).map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+  /** OKLCH chroma and hue (degrees) of an sRGB colour. */
+  const oklch = (rgb: [number, number, number]) => {
+    const lin = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const [r, g, b] = rgb.map(lin) as [number, number, number];
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+    const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675778 * s;
+    return { c: Math.hypot(A, B), h: ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360 };
+  };
   const hexHueChroma = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
     const max = Math.max(r, g, b);
@@ -94,13 +105,16 @@ describe("canonical ink is neutral; surfaces share one faint indigo cast", () =>
     ["dark", DARK],
     ["light", LIGHT],
   ] as const) {
-    it(`${theme}: ink roles are achromatic`, () => {
-      for (const token of inkHslRoles) {
-        expect(hslIn(spine, token).s, `--${token}`).toBe(0);
-      }
-      for (const token of inkHexRoles) {
-        const hex = hexOf(spine, token);
-        expect(hexHueChroma(hex!).c, `--${token} is achromatic`).toBe(0);
+    it(`${theme}: ink roles take the page's hue at OKLCH chroma 0.004-0.016`, () => {
+      // A hue-0 grey ink beside the indigo planes read as a third neutral (Drew,
+      // 19 Dec). palette.mjs solves every tier at chroma 0.01 in the theme's hue;
+      // sRGB rounding moves a channel by one step, hence the band.
+      const page = oklch(hexIn(spine, "hsl-background"));
+      for (const token of [...inkHslRoles, ...inkHexRoles]) {
+        const { c, h } = oklch(hexIn(spine, token));
+        expect(c, `--${token} chroma`).toBeGreaterThanOrEqual(0.004);
+        expect(c, `--${token} chroma`).toBeLessThanOrEqual(0.016);
+        expect(Math.abs(((h - page.h + 540) % 360) - 180), `--${token} hue ${h.toFixed(0)} against the page's ${page.h.toFixed(0)}`).toBeLessThanOrEqual(20);
       }
     });
 

@@ -1,6 +1,8 @@
 // Palette inputs and role derivation. gen-ladders.mjs is the only writer.
 // L is OKLCH lightness ×100. Dark chroma grows with L; light chroma recedes
-// toward paper. Ink stays neutral, leaving the accent to signal interaction.
+// toward paper. Ink takes the theme's own hue at a whisper of chroma (INK_CHROMA),
+// so text, planes and lines read as one neutral family and the accent alone
+// signals interaction.
 import { hslHex } from './css-resolve.mjs'
 
 // hue, chroma, [page, chrome, card, raised, overlay, hairline, backdrop], accent hue
@@ -63,7 +65,10 @@ function solve(make, accepts, descending = false) {
   }
   throw new Error('Palette has no colour satisfying its contrast target')
 }
-const inkOn = (planes, target, dark, make = (L) => hslHex(0, 0, L)) => solve(make, (c) => planes.every((p) => contrast(c, p) >= target), !dark)
+// OKLCH chroma of every ink tier. A hue-0 grey beside violet-tinted planes read
+// as a third neutral; at 0.01 the ink joins the planes' family and stays grey.
+const INK_CHROMA = .01
+const inkOn = (planes, target, dark, make) => solve(make, (c) => planes.every((p) => contrast(c, p) >= target), !dark)
 const colour = (hue, sat, L) => hslHex(hue, sat, L)
 const hueInk = (hue, sat, planes, target, dark) => inkOn(planes, target, dark, (L) => colour(hue, sat, L))
 const alpha = (hex, opacity) => `rgb(${rgb(hex).map((c) => Math.round(c * 255)).join(' ')} / ${opacity})`
@@ -81,9 +86,10 @@ export function palette(name) {
   const plane = (L) => lch(L, L === 100 ? 0 : dark ? chroma * L / 100 : chroma, hue)
   const [page, chrome, card, raised, overlay, hairline, backdrop] = levels.map(plane)
   const planes = [page, chrome, card, raised, overlay, ...(name === 'hospitality' ? [plane(43.9)] : [])]
-  const dim = inkOn(planes, 4.58, dark)
+  const ink = (L) => lch(L, INK_CHROMA, hue)
+  const dim = inkOn(planes, 4.58, dark, ink)
   const muted = inkOn([...planes, dim], 1.22, dark, (L) => {
-    const c = colour(0, 0, L)
+    const c = ink(L)
     return planes.every((p) => contrast(c, p) >= 5.55) ? c : dim
   })
   // Primary ink is the strongest neutral at or under the 15.9:1 reading
@@ -92,11 +98,11 @@ export function palette(name) {
   // apart from the metadata ink, which the 4.5:1 floor and the tier step pin
   // near the plane. Secondary sits halfway between them, as a ratio.
   const weakest = (c) => Math.min(...planes.map((p) => contrast(c, p)))
-  const floor = inkOn(planes, Math.min(9, ...planes.map((p) => contrast(dark ? WHITE : BLACK, p) - .15)), dark)
-  const ceiling = solve((L) => hslHex(0, 0, L),
+  const floor = inkOn(planes, Math.min(9, ...planes.map((p) => contrast(dark ? WHITE : BLACK, p) - .15)), dark, ink)
+  const ceiling = solve(ink,
     (c) => contrast(c, dark ? WHITE : BLACK) >= 1.2 && planes.every((p) => contrast(c, p) <= 15.9), dark)
   const primary = weakest(ceiling) > weakest(floor) ? ceiling : floor
-  const secondary = inkOn(planes, Math.max(6.85, Math.sqrt(weakest(primary) * weakest(muted))), dark)
+  const secondary = inkOn(planes, Math.max(6.85, Math.sqrt(weakest(primary) * weakest(muted))), dark, ink)
   const fill = solve((L) => colour(accentHue, 54, L), (c) => contrast(WHITE, mix(WHITE, c, .1)) >= 4.7, true)
   const accentPlanes = ['dark', 'light'].includes(name) ? envelope(dark) : planes
   const accent = hueInk(accentHue, 92, [...accentPlanes, ...accentPlanes.map((p) => mix(fill, p, .2))], 4.65, dark)
@@ -129,7 +135,7 @@ export function palette(name) {
     'md3-on-secondary': dark ? v('brand-purple') : WHITE, 'md3-on-primary': WHITE, 'md3-on-primary-container': dark ? v('brand-purple') : WHITE,
     'md3-primary-fixed': dark ? v('accent-text') : mix(accent, WHITE, .12),
     'md3-inverse-primary': dark ? v('btn-primary-bg') : mix(WHITE, mark, .4), 'md3-surface-tint': v('accent-text'),
-    'md3-inverse-surface': dark ? WHITE : colour(0, 0, 18), 'md3-inverse-on-surface': dark ? BLACK : WHITE,
+    'md3-inverse-surface': dark ? WHITE : ink(lab(colour(0, 0, 18))[0] * 100), 'md3-inverse-on-surface': dark ? BLACK : WHITE,
     'border-subtle': h('hsl-border'), 'border-default': h('hsl-border'), 'border-hover': alpha(primary, .28),
     'bg-hover': `color-mix(in srgb, var(--accent-text) ${dark ? 7 : 5}%, transparent)`,
     'bg-selection': `color-mix(in srgb, var(--btn-primary-bg) ${dark ? 28 : 16}%, transparent)`,
@@ -170,8 +176,11 @@ export function palette(name) {
     out['bg-root'] = h('hsl-background')
     out['md3-surface'] = v('bg-root')
     Object.assign(out, { 'hsl-raised': v('hsl-secondary'), 'hsl-raised-2': v('hsl-popover'),
-      'well-page': dark ? backdrop : WHITE, 'well-card': dark ? backdrop : page,
-      'well-raised': dark ? card : WHITE, 'well-raised-2': dark ? card : page })
+      // Dark fields step up the ladder (page to card, card to raised, raised to
+      // the overlay) and one step down on the top plane, so the popover stays
+      // the lightest plane. Light alternates paper and well.
+      'well-page': dark ? card : WHITE, 'well-card': dark ? raised : page,
+      'well-raised': dark ? overlay : WHITE, 'well-raised-2': dark ? raised : page })
   }
   if (name.startsWith('hospitality')) {
     out['hsl-input'] = dark ? hsl(backdrop) : '0 0% 100%'
