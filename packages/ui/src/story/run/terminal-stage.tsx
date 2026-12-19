@@ -41,6 +41,7 @@ function statusLine(run: AgentRun, clockMs: number): [string, string] {
   const checks = state.progress ? `${state.progress.done} of ${state.progress.total} pass` : '';
   const done = state.status === 'passed' || state.status === 'failed' || state.status === 'stopped';
   const time = done ? runSeconds(state.elapsedMs) : state.status === 'working' ? runClock(state.elapsedMs) : '';
+  if (done && run.result) return [run.result, time];
   if (state.status === 'passed') return [checks || 'passed', time];
   if (done) return [checks ? `${state.status} · ${checks}` : state.status, time];
   if (state.status === 'working') return [checks ? `working · ${checks}` : 'working', time];
