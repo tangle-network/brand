@@ -18,7 +18,14 @@ export interface TerminalStageProps {
   rows?: number;
   /** The task as typed. It stays readable on one wrapping line above the terminal, whatever the terminal has scrolled to. */
   prompt?: string;
+  /** Draw the run's clock in the header. Default true. A page that lets the terminal and its progress carry the time turns it off. */
+  clock?: boolean;
+  /** Draw the sandbox id in the header. Default true. It stays in the terminal's accessible name either way. */
+  sandbox?: boolean;
 }
+
+/** A phone never draws terminal text under this size: the recording keeps its columns and scrolls sideways instead. */
+export const STAGE_MIN_FONT_PX = 12;
 
 /** The ink palette: near-black ground, lilac prompt, soft colours that read on it. */
 export const INK_THEME: ITheme = {
@@ -42,7 +49,7 @@ function statusLine(run: AgentRun, clockMs: number): [string, string] {
 
 /** One agent's terminal, large. A recording plays on the shared clock; a live terminal is whatever the product passes in,
  * such as sandbox-ui's TerminalView in watch-only mode. There are no transport controls. */
-export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows = 32, prompt }: TerminalStageProps) {
+export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows = 32, prompt, clock = true, sandbox = true }: TerminalStageProps) {
   const run = runs.find((item) => item.id === activeId) ?? runs[0];
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -66,8 +73,9 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
   if (!run) return null;
   const state = runAt(run, clockMs);
   const [what, time] = statusLine(run, clockMs);
-  const fontSize = width >= 1040 ? 15 : width >= 720 ? 13 : 11;
-  // A phone keeps the recording at a readable size and scrolls it sideways, instead of shrinking 120 columns to fit.
+  const fontSize = width >= 1040 ? 15 : width >= 720 ? 13 : STAGE_MIN_FONT_PX;
+  // A phone keeps the recording at a readable size and scrolls it sideways, instead of shrinking 120 columns to fit: the
+  // wide box takes the recording's own width, so the replay never scales it down, and a fade on the right edge shows more.
   const narrow = width > 0 && width < 720;
   const source = run.terminal;
   const from = source?.kind === 'cast' ? source.fromMs ?? 0 : 0;
@@ -78,8 +86,8 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
       <img src={run.agent.logo} alt="" />
       <strong>{run.agent.name}</strong>
       {run.agent.model && <span className="sr-stage-model">{run.agent.model.name}</span>}
-      <span className="sr-stage-id">{run.sandboxId}</span>
-      <span className="sr-stage-st" data-status={state.status}><i aria-hidden="true" /><span className="sr-stage-what">{what}</span>{time && <time>{time}</time>}</span>
+      {sandbox && <span className="sr-stage-id">{run.sandboxId}</span>}
+      <span className="sr-stage-st" data-status={state.status}><i aria-hidden="true" /><span className="sr-stage-what">{what}</span>{clock && time && <time>{time}</time>}</span>
       {pinned && onFollow && <button type="button" className="sr-stage-follow" onClick={onFollow} aria-label="Follow the run" title="Follow the run">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 8h9M8 4.5 11.5 8 8 11.5M14 3v10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         <span>Follow the run</span>

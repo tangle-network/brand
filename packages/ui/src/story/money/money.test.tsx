@@ -69,6 +69,15 @@ describe("CapBill", () => {
     expect(container.textContent).not.toMatch(/Production|Key cap|UTC/)
   })
 
+  it("draws the plain bill in cents with no machine lanes, ledger or legend", () => {
+    setReducedMotion()
+    const { container } = render(<CapBill plain capUsd={1} charges={charges}
+      calls={[{ startMs: 0, endMs: 200, charged: true }]} machines={[{ stopMs: 320, stoppedBy: "cap" }]} />)
+    expect(container.querySelector(".tg-cb-total")?.textContent).toBe("$0.87")
+    expect(container.querySelector(".tg-cb-past b")?.textContent).toBe("$0.00")
+    expect(container.querySelector(".tg-cb-tail, .tg-cb-legend, .tg-cb-machines")).toBeNull()
+  })
+
   it("draws live spend numbers in place of the replay", () => {
     const { container } = render(<CapBill capUsd={1} charges={[]} spend={{ spentUsd: 0.4, heldUsd: 0.05 }} />)
     expect(container.querySelector(".tg-cb-total")?.textContent).toBe("$0.400000")

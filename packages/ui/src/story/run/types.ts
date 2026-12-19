@@ -26,6 +26,8 @@ export interface AgentRun {
   checks?: { total: number; done?: number; steps?: { atMs: number; done: number }[] };
   costUsd?: number;
   score?: number;
+  /** What the run achieved, in a few words, shown once it ends: "5.9× faster", "no change". */
+  result?: string;
   lastLine?: string;
   /** For live data: when the agent last printed, on the shared clock. Auto follow moves to the most recent. */
   lastOutputAtMs?: number;

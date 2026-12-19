@@ -41,7 +41,7 @@ export const STORY_CODE_CSS = `
 }
 
 /* Editor beside terminal */
-.sc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; align-items: start; }
+.sc-split { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 16fr); gap: 14px; align-items: start; }
 @media (max-width: 900px) { .sc-split { grid-template-columns: minmax(0, 1fr); } }
 .sc-editor { display: flex; flex-direction: column; min-width: 0; background: var(--sc-paper); color: var(--sc-paper-text); border: 1px solid var(--sc-paper-edge); border-radius: 16px; overflow: hidden; }
 .sc-editor-bar { display: flex; align-items: center; gap: 10px; padding: 0 10px 0 14px; min-height: 48px; border-bottom: 1px solid var(--sc-paper-edge); }
@@ -59,7 +59,9 @@ export const STORY_CODE_CSS = `
 .sc-line[data-lit] { background: #ecebff; }
 .sc-ln { color: #a5a7b8; text-align: right; padding-right: 10px; margin-right: 4px; user-select: none; border-radius: 0 4px 4px 0; }
 .sc-line[data-changed] .sc-ln { animation: sc-changed 2.2s ease-out both; }
+.sc-line[data-changed] { animation: sc-changed-line 2.2s ease-out both; }
 @keyframes sc-changed { 0%, 55% { background: #b1a9ff; color: #1b1c2a; } 100% { background: transparent; color: #a5a7b8; } }
+@keyframes sc-changed-line { 0%, 55% { background: #ecebff; } 100% { background: transparent; } }
 .sc-src { white-space: pre; }
 @media (max-width: 900px) {
   .sc-code { min-width: 0; }
@@ -79,7 +81,15 @@ export const STORY_CODE_CSS = `
 .sc-prompt { color: var(--sc-lilac); user-select: none; }
 .sc-run { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .sc-term { background: var(--sc-ink); color: var(--sc-ink-text); border: 1px solid var(--sc-ink-edge); border-radius: 16px; padding: 12px; overflow: hidden; }
-@media (max-width: 600px) { .sc-term { padding: 8px; border-radius: 12px; } }
+/* The prompt is the terminal's first line. Its box is three lines tall, so switching agents never moves the panel. */
+.sc-term-prompt { margin: 0 0 10px; padding: 2px 4px 10px; min-height: calc(3 * 1.45em + 12px); border-bottom: 1px solid var(--sc-ink-edge); font: 500 14px/1.45 var(--sc-mono); color: var(--sc-ink-text); overflow-wrap: anywhere; }
+.sc-term-prompt b { color: var(--sc-lilac); font-weight: 600; }
+.sc-term-screen { min-width: 0; }
+/* A phone keeps the clip at 12 px and scrolls it sideways; the mask on the scroller fades its visible right edge. */
+.sc-term-screen[data-narrow] { overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+.sc-term-screen[data-narrow]::-webkit-scrollbar { display: none; }
+.sc-term-screen[data-narrow] .sc-term-wide { width: max-content; }
+@media (max-width: 600px) { .sc-term { padding: 8px; border-radius: 12px; } .sc-term-prompt { font-size: 13px; min-height: calc(4 * 1.45em + 12px); } }
 .sc-term .mk-term { border: 0; background: transparent; border-radius: 0; }
 .sc-term .mk-term-host { color: var(--sc-ink-text); }
 .sc-term .mk-term-note { color: var(--sc-ink-dim); }
@@ -154,8 +164,26 @@ button.sc-card, a.sc-card { cursor: pointer; }
 @keyframes sc-pop { 0% { transform: scale(1); } 35% { transform: scale(1.035); } 100% { transform: scale(1); } }
 @keyframes sc-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 @keyframes sc-reveal { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+/* Compact cards: the page and one line. While the run works its page fills in from the top, faint until done. */
+.sc-products[data-compact] .sc-ask { grid-template-columns: auto minmax(0, 1fr); }
+.sc-products[data-compact] .sc-ask-count { grid-column: 2; white-space: normal; }
+.sc-card[data-compact] { gap: 10px; padding: 10px; border-radius: 16px; }
+.sc-fill { position: absolute; inset: 0; border-radius: 12px; overflow: hidden; background: var(--sc-ink); }
+.sc-fill .sc-preview { animation: none; clip-path: inset(0 0 calc((1 - var(--sc-fill, 0)) * 100%) 0); opacity: calc(.35 + var(--sc-fill, 0) * .45); filter: saturate(calc(.4 + var(--sc-fill, 0) * .6)); }
+.sc-fill[data-done] .sc-preview { opacity: 1; filter: none; transition: opacity .35s, filter .35s; }
+.sc-card-note { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; font-size: 14px; }
+.sc-card-note b { font-weight: 600; }
+.sc-card-note span { font: 13px/1.3 var(--sc-mono); color: var(--sc-page-dim); }
+@media (max-width: 600px) {
+  .sc-products[data-compact] .sc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sc-products[data-compact] .sc-ask { grid-template-columns: minmax(0, 1fr); }
+  .sc-products[data-compact] .sc-ask-count { grid-column: 1; }
+  .sc-card[data-compact] { padding: 6px; gap: 6px; border-radius: 12px; }
+  .sc-card[data-compact] .sc-card-stage, .sc-fill, .sc-fill .sc-preview { border-radius: 8px; }
+  .sc-card-note { font-size: 12px; } .sc-card-note span { font-size: 11px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .sc-card, .sc-preview, .sc-burst i, .sc-card-bar i, .sc-ln { animation: none !important; }
+  .sc-card, .sc-preview, .sc-burst i, .sc-card-bar i, .sc-ln, .sc-line { animation: none !important; }
   .sc-burst { display: none; }
 }
 `;

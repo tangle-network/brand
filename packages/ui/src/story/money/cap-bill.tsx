@@ -51,12 +51,16 @@ export interface CapBillProps {
   spend?: { spentUsd: number; heldUsd?: number };
   /** Shared clock in run ms; without it the component replays the run by itself when in view. */
   clockMs?: number;
+  /** The bill alone: the call grid, the total in cents, what each kind cost and what was charged past the cap. No machine
+   * lanes, no list of the last charges and no legend. */
+  plain?: boolean;
   className?: string;
 }
 
 const PLAY_MS = 11600;
 const HOLD_MS = 5000;
-const money = (n: number) => `$${down(Math.max(0, n), 6).toFixed(6)}`;
+const exact = (n: number) => `$${down(Math.max(0, n), 6).toFixed(6)}`;
+const cents = (n: number) => `$${down(Math.max(0, n), 2).toFixed(2)}`;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const span = (ms: number) => { const s = Math.round(ms / 1000); return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`; };
 
@@ -108,7 +112,8 @@ export function chargeRows(charges: CapCharge[]): ChargeRow[] {
   return rows;
 }
 
-export function CapBill({ capUsd, charges, calls = [], model, machines = [], spend, clockMs, className }: CapBillProps) {
+export function CapBill({ capUsd, charges, calls = [], model, machines = [], spend, clockMs, plain = false, className }: CapBillProps) {
+  const money = plain ? cents : exact;
   const sorted = useMemo(() => [...charges].sort((a, b) => a.atMs - b.atMs), [charges]);
   const groups = useMemo(() => machineGroups(machines), [machines]);
   const endMs = useMemo(
@@ -170,7 +175,7 @@ export function CapBill({ capUsd, charges, calls = [], model, machines = [], spe
               </div>
             </section>
           )}
-          {machines.length > 0 && (
+          {machines.length > 0 && !plain && (
             <section>
               <div className="tg-cb-group">
                 <span>{machines.length === 1 ? 'Machine' : groups.length === 1 ? 'Machines' : `${machines.length} machines`}</span>
@@ -207,12 +212,12 @@ export function CapBill({ capUsd, charges, calls = [], model, machines = [], spe
               </div>
             </section>
           )}
-          <div className="tg-cb-legend">
+          {!plain && <div className="tg-cb-legend">
             {calls.length > 0 && <span><i className="tg-cb-k-ok" />Charged</span>}
             {(holds || live) && <span><i className="tg-cb-k-held" />Held for calls still running</span>}
             {totalRefused > 0 && <span><i className="tg-cb-k-no" />Refused: would pass the cap</span>}
             {machines.length > 0 && <span><i className="tg-cb-k-run" />{live ? 'Machine running now' : 'Machine running'}</span>}
-          </div>
+          </div>}
         </div>
 
         <div className="tg-cb-main">
@@ -238,7 +243,7 @@ export function CapBill({ capUsd, charges, calls = [], model, machines = [], spe
               </>
             )}
           </div>
-          {!live && (
+          {!live && !plain && (
             <ol className="tg-cb-tail">
               {showStop && (
                 <li data-stop="">

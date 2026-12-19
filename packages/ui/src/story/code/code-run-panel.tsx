@@ -24,6 +24,11 @@ export interface CodeRunProgram {
   /** Lines that light while the recording plays the output they cause: `lines` is a 1-based inclusive range. */
   steps?: { lines: [number, number]; atMs: number }[];
   filename?: string;
+  /** The prompt the program gave the agent. It is drawn as the terminal's first line, in a box three lines tall, so the
+   * panel keeps its height whichever agent is picked. */
+  prompt?: string;
+  /** The line the editor opens at, such as the start of the profile, so what changes between agents is in view. */
+  focusLine?: number;
 }
 
 export interface CodeRunAgent {
@@ -40,12 +45,20 @@ export interface CodeRunPanelProps {
   onSelect?: (id: string) => void;
   /** A shared clock in milliseconds; without it the panel keeps its own, which runs only while the panel is in view. */
   clockMs?: number;
+  /** When a recording ends, rest on it, then pick the next agent. The bar under each agent is the only timer. */
+  autoAdvance?: boolean;
+  /** Draw the clip's time on the agent cards. Default true. */
+  clock?: boolean;
   className?: string;
 }
 
 const LANGUAGE_NAME: Record<CodeLanguage, string> = { typescript: 'TypeScript', python: 'Python' };
 const HOLD_MS = 4000;
+/** With autoAdvance, how long the last frame rests before the next agent. */
+const NEXT_MS = 2500;
 const PULSE_MS = 2200;
+/** A phone never draws terminal text under this size: the clip keeps its columns and scrolls sideways instead. */
+const MIN_TERM_PX = 12;
 
 function CopyChip({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
@@ -59,9 +72,15 @@ function CopyChip({ text, label }: { text: string; label: string }) {
   </button>;
 }
 
-function CodeLines({ source, language, changed, lit }: { source: string; language: CodeLanguage; changed: Set<number>; lit?: [number, number] }) {
+function CodeLines({ source, language, changed, lit, focusLine }: { source: string; language: CodeLanguage; changed: Set<number>; lit?: [number, number]; focusLine?: number }) {
+  const pre = useRef<HTMLPreElement>(null);
+  // Open at the focus line: the editor body scrolls so the line sits one line under its top edge.
+  useEffect(() => {
+    const body = pre.current?.parentElement, line = focusLine && pre.current?.children[0]?.children[focusLine - 1];
+    if (body && line instanceof HTMLElement) body.scrollTop = Math.max(0, line.offsetTop - line.offsetHeight - 4);
+  }, [source, focusLine]);
   const lines = useMemo(() => source.replace(/\n$/, '').split('\n').map((line) => tokenize(line, language)), [source, language]);
-  return <pre className="sc-code" tabIndex={0} aria-label={`${LANGUAGE_NAME[language]} program`}><code>
+  return <pre ref={pre} className="sc-code" tabIndex={0} aria-label={`${LANGUAGE_NAME[language]} program`}><code>
     {lines.map((tokens, index) => {
       const n = index + 1, on = !!lit && n >= lit[0] && n <= lit[1];
       return <span key={index} className="sc-line" data-changed={changed.has(n) || undefined} data-lit={on || undefined}>
@@ -78,7 +97,7 @@ function CodeLines({ source, language, changed, lit }: { source: string; languag
  * with the lines that differ for this agent marked and the lines lit as the recording reaches the output they cause.
  * Under the terminal is the watch link the program printed, when it printed one.
  */
-export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'typescript', install, onSelect, clockMs, className }: CodeRunPanelProps) {
+export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'typescript', install, onSelect, clockMs, autoAdvance = false, clock = true, className }: CodeRunPanelProps) {
   useStyleSheet('tangle-story-code', STORY_CODE_CSS);
   const agents = given.filter((entry) => entry.programs.typescript || entry.programs.python); // an agent with no program has no run to show
   const [activeId, setActiveId] = useState(initialId ?? agents[0]?.agent.id);
@@ -90,7 +109,9 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
   const live = program?.terminal.kind === 'live';
   const duration = live ? 0 : program?.durationMs ?? 0;
   const root = useRef<HTMLElement>(null);
-  const loopMs = live ? 0 : duration + HOLD_MS;
+  const advancing = autoAdvance && agents.length > 1 && clockMs === undefined;
+  // An advancing panel never wraps: it moves on to the next agent first.
+  const loopMs = live ? 0 : advancing ? duration + NEXT_MS + 60_000 : duration + HOLD_MS;
   const { ms, reduced } = useStoryClock(root, { loopMs, finishedMs: duration, clockMs, resetKey: `${active?.agent.id}:${language}` });
   const position = live ? ms : Math.min(ms, duration);
   // After a switch, the lines that differ from the agent shown before pulse for a moment. The first agent shown marks none.
@@ -105,15 +126,38 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
     return new Set(program && base ? changedLines(program.source, base) : []);
   }, [agents, previous, language, program]);
   const lit = program?.steps?.findLast((step) => step.atMs <= position)?.lines;
-  if (!active || !program) return null;
+  // The terminal's width picks its text size: wide enough, the clip is drawn to fit; on a phone it keeps 12 px and scrolls.
+  const term = useRef<HTMLDivElement>(null);
+  const [termWidth, setTermWidth] = useState(0);
+  useEffect(() => {
+    const el = term.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => setTermWidth(entry.contentRect.width));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const narrow = termWidth > 0 && termWidth < 560;
   const pick = (id: string) => {
-    if (id !== active.agent.id) setPrevious({ id: active.agent.id, at: Date.now() });
+    if (!active || id !== active.agent.id) setPrevious({ id: active?.agent.id ?? id, at: Date.now() });
     setActiveId(id);
     onSelect?.(id);
   };
+  // Advance once the clip has played from its start (`fresh`), so the render after a switch, which still carries the old
+  // clip's time until the clock resets, cannot advance a second time.
+  const next = agents[(agents.indexOf(active as CodeRunAgent) + 1) % Math.max(1, agents.length)];
+  const key = `${active?.agent.id}:${language}`;
+  const fresh = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (ms < 500) { fresh.current = key; return; }
+    if (advancing && !live && !reduced && duration > 0 && ms >= duration + NEXT_MS && fresh.current === key && next) {
+      fresh.current = undefined;
+      pick(next.agent.id);
+    }
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!active || !program) return null;
   const tabId = (lang: CodeLanguage) => `sc-tab-${active.agent.id}-${lang}`;
   const timeOf = (own: CodeRunProgram | undefined, on: boolean) => {
-    if (!own) return undefined;
+    if (!own || !clock) return undefined;
     if (own.terminal.kind === 'live') return own.startedAt ? runClock(Math.max(0, Date.now() - own.startedAt)) : undefined;
     return runClock(on ? position : own.durationMs ?? 0);
   };
@@ -144,7 +188,7 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
           <CopyChip text={program.source} label={`Copy the ${LANGUAGE_NAME[language]} program`} />
         </div>
         <div role="tabpanel" id={`${tabId(language)}-panel`} aria-labelledby={tabId(language)} className="sc-editor-body">
-          <CodeLines key={previous?.at ?? 0} source={program.source} language={language} changed={changed} lit={lit} />
+          <CodeLines key={previous?.at ?? 0} source={program.source} language={language} changed={changed} lit={lit} focusLine={program.focusLine} />
         </div>
         {install?.[language] && <div className="sc-install" data-code-scheme="dark">
           <span className="sc-install-line"><span className="sc-prompt" aria-hidden="true">$</span><code>{install[language]}</code></span>
@@ -153,10 +197,13 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
       </div>
       <div className="sc-run">
         <div className="sc-term" data-code-scheme="dark">
-          {program.terminal.kind === 'live' ? program.terminal.node
-            : <TerminalReplay key={`${active.agent.id}:${language}`} src={program.terminal.src} inputs={program.terminal.inputs}
-              title={`${active.agent.name} running the ${LANGUAGE_NAME[language]} program`} positionMs={reduced ? Number.MAX_SAFE_INTEGER : position}
-              fontSize={14} />}
+          {program.prompt && <p className="sc-term-prompt"><b aria-hidden="true">❯ </b>{program.prompt}</p>}
+          <div className="sc-term-screen" ref={term} data-narrow={narrow || undefined}>
+            {program.terminal.kind === 'live' ? program.terminal.node
+              : <div className="sc-term-wide"><TerminalReplay key={`${active.agent.id}:${language}:${narrow}`} src={program.terminal.src} inputs={program.terminal.inputs}
+                title={`${active.agent.name} running the ${LANGUAGE_NAME[language]} program`} positionMs={reduced ? Number.MAX_SAFE_INTEGER : position}
+                fontSize={narrow ? MIN_TERM_PX : 14} /></div>}
+          </div>
         </div>
         {program.watch && <div className="sc-watch" data-open={program.watch.open || undefined}>
           <span className="sc-watch-label">{program.watch.label ?? (program.watch.open ? 'Watch link' : 'The program printed')}</span>

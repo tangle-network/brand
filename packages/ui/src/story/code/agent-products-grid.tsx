@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AgentRef } from '../agent';
 import { STORY_CODE_CSS } from './styles';
 import { dollars, runClock, useStoryClock, useStyleSheet } from './story-clock';
@@ -29,6 +29,8 @@ export interface ProductRun {
   /** The error the run ended with. */
   error?: string;
   bill?: { machineUsd: number; modelUsd?: number; modelNote?: string };
+  /** A compact card's one line under its picture, after the label: "1:02 · $0.000887". */
+  note?: string;
   href?: string;
 }
 
@@ -47,6 +49,11 @@ export interface AgentProductsGridProps {
   onSelect?: (id: string) => void;
   /** Turns off the bursts when a run finishes. Reduced motion turns them off too. */
   celebrate?: boolean;
+  /** Each card is its picture and one line. While a run works, its page fills in from the top as the run goes; the agent
+   * is named once, in `byline`, instead of on every card. A phone keeps two columns. */
+  compact?: boolean;
+  /** Who ran every card, shown once in the prompt bar of a compact grid. */
+  byline?: ReactNode;
   className?: string;
 }
 
@@ -95,6 +102,27 @@ function runState(run: ProductRun, at: number): ProductRunStatus {
   if (at < start) return 'starting';
   if (run.endMs === undefined || at < run.endMs) return 'working';
   return run.outcome ?? 'done';
+}
+
+/** A compact card: the page it made, filling in from the top while the run works, and one line under it. */
+function CompactCard({ run, at, celebrate }: { run: ProductRun; at: number; celebrate: boolean }) {
+  const state = runState(run, at);
+  const start = run.startMs ?? 0, span = Math.max(1, (run.endMs ?? start + 1) - start);
+  const part = state === 'done' || state === 'failed' ? 1 : state === 'starting' ? 0 : Math.min(1, (at - start) / span);
+  const title = run.result?.title ?? `${run.agent.name}'s version`;
+  return <article className="sc-card" data-compact="" data-state={state} data-celebrate={celebrate || undefined} aria-label={`${run.label ?? title}: ${state}`}>
+    <div className="sc-card-stage">
+      {run.result ? <div className="sc-fill" style={{ ['--sc-fill' as string]: part }} data-done={part >= 1 || undefined}>
+        <Preview result={run.result} title={title} />
+      </div> : <ol className="sc-trace" data-code-scheme="dark"><li className="sc-trace-wait">{run.error ?? 'Working'}</li></ol>}
+      {celebrate && state === 'done' && <span className="sc-burst" aria-hidden="true">
+        {PIECES.map((piece, i) => <i key={i} data-tone={piece.tone} data-wide={piece.wide || undefined}
+          style={{ ['--dx' as string]: `${piece.dx}px`, ['--dy' as string]: `${piece.dy}px`, ['--turn' as string]: `${piece.turn}deg` }} />)}
+      </span>}
+    </div>
+    <div className="sc-card-bar" aria-hidden="true"><i style={{ transform: `scaleX(${part})` }} /></div>
+    <p className="sc-card-note"><b>{run.label ?? title}</b>{run.note && <span>{run.note}</span>}</p>
+  </article>;
 }
 
 function RunCard({ run, at, now, celebrate, shared, onSelect }: { run: ProductRun; at: number; now: number; celebrate: boolean; shared?: string; onSelect?: (id: string) => void }) {
@@ -151,7 +179,7 @@ function RunCard({ run, at, now, celebrate, shared, onSelect }: { run: ProductRu
  * Many sandboxes, each building from a prompt at once: the agent's mark, its latest words, a bar for its run, and what
  * it made the moment it finishes, with a burst of confetti. Built for a fleet of customers or many versions of one idea.
  */
-export function AgentProductsGrid({ prompt, runs, clockMs, holdMs = 6000, speed = 1, onSelect, celebrate = true, className }: AgentProductsGridProps) {
+export function AgentProductsGrid({ prompt, runs, clockMs, holdMs = 6000, speed = 1, onSelect, celebrate = true, compact = false, byline, className }: AgentProductsGridProps) {
   useStyleSheet('tangle-story-code', STORY_CODE_CSS);
   const root = useRef<HTMLElement>(null);
   const live = runs.some((run) => run.status);
@@ -162,14 +190,16 @@ export function AgentProductsGrid({ prompt, runs, clockMs, holdMs = 6000, speed 
   const states = runs.map((run) => runState(run, at));
   const built = states.filter((state) => state === 'done').length, failed = states.filter((state) => state === 'failed').length;
   const columns = runs.length <= 1 ? 1 : runs.length <= 4 ? 2 : 3;
-  return <section ref={root} className={['sc-products', className].filter(Boolean).join(' ')} aria-label="Runs from one prompt">
+  return <section ref={root} className={['sc-products', className].filter(Boolean).join(' ')} data-compact={compact || undefined} aria-label="Runs from one prompt">
     {prompt && <div className="sc-ask">
       <span className="sc-ask-label">Prompt</span>
       <p className="sc-ask-text">{prompt}</p>
-      <span className="sc-ask-count">{failed ? <><b>{built}</b> built · <b>{failed}</b> failed</> : <><b>{built}</b> of {runs.length} built</>}</span>
+      {compact ? byline && <span className="sc-ask-count">{byline}</span>
+        : <span className="sc-ask-count">{failed ? <><b>{built}</b> built · <b>{failed}</b> failed</> : <><b>{built}</b> of {runs.length} built</>}</span>}
     </div>}
     <div className="sc-grid" style={{ ['--sc-cols' as string]: columns }}>
-      {runs.map((run) => <RunCard key={run.id} run={run} at={at} now={now} celebrate={celebrate && !reduced} shared={prompt} onSelect={onSelect} />)}
+      {runs.map((run) => compact ? <CompactCard key={run.id} run={run} at={at} celebrate={celebrate && !reduced} />
+        : <RunCard key={run.id} run={run} at={at} now={now} celebrate={celebrate && !reduced} shared={prompt} onSelect={onSelect} />)}
     </div>
   </section>;
 }
