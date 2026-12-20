@@ -28,15 +28,23 @@ for (const width of [1440, 390]) {
           // Wait for the drawer's entrance before measuring row movement.
           await expect.poll(async () => (await page.getByRole("dialog").boundingBox())?.x).toBe(0)
         }
-        const bounds = await Promise.all(["Recents", "Field observations", "Sort the archive", "New chat"].map(
+        const bounds = await Promise.all(["Recents", "Field observations", "Sort the archive"].map(
           text => page.getByRole("complementary").getByText(text, { exact: true }).boundingBox()
         ))
-        for (const box of bounds) expect(box.x).toBeCloseTo(52, 1)
+        const navIcon = await page.getByRole("button", { name: "New chat" }).locator("svg").boundingBox()
+        for (const box of bounds) expect(box.x).toBeCloseTo(navIcon.x, 1)
+        expect(navIcon.x).toBeCloseTo(23, 1)
+        await expect(recent).toHaveCSS("font-weight", "600")
+        const rail = page.getByRole("complementary")
+        const ink = await rail.evaluate(node => getComputedStyle(node).color)
+        await expect(recent).toHaveCSS("color", ink)
+        await expect(rail).toHaveCSS("border-right-width", "1px")
+        await expect(running).toContainText("3:08")
         const before = await running.boundingBox()
         await recent.hover()
         await recent.focus()
         expect(await running.boundingBox()).toEqual(before)
-        expect((await recent.boundingBox()).height).toBe(40)
+        expect((await recent.boundingBox()).height).toBe(phone ? 44 : 40)
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
         if (media) {
           await mkdir(media, { recursive: true })
@@ -145,7 +153,7 @@ for (const width of [1440, 390]) {
       }
       await show("statusStyle:signal")
       const aside = page.getByRole("complementary")
-      await expect(aside.getByText("Scheduled", { exact: true })).toBeVisible()
+      await expect(aside.getByText("9:00", { exact: true })).toBeVisible()
       await expect(aside.getByText("Finished", { exact: true })).toBeVisible()
       await expect(aside.getByText("Failed", { exact: true })).toBeVisible()
       await expect(aside.getByRole("button", { name: "Export archive" })).toBeDisabled()
@@ -155,7 +163,7 @@ for (const width of [1440, 390]) {
       await aside.getByRole("button", { name: /Review samples/ }).focus()
       await capture("focus")
       await aside.getByRole("button", { name: /Recents/ }).click()
-      await expect(aside.getByRole("button", { name: /Recents/ })).toHaveText("Recents1")
+      await expect(aside.getByRole("button", { name: /Recents/ })).toHaveText("Recents1 working")
       await capture("disclosure")
       await show("collection:empty")
       await expect(aside.getByRole("button", { name: /Recents/ })).toHaveText("Recents0")
@@ -220,6 +228,59 @@ for (const width of [1440, 390]) {
           await expect(row).toBeFocused()
           await capture(story)
         }
+      }
+    })
+  }
+}
+
+for (const width of [1440, 390]) {
+  for (const theme of ["light", "dark"]) {
+    test(`More and account menus at ${width} in ${theme} with reduced motion`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+      await page.emulateMedia({ reducedMotion: "reduce" })
+      await page.goto(`/iframe.html?id=chat-sidebar--${theme}-${width === 390 ? "phone" : "desktop"}&viewMode=story`)
+      const more = page.getByRole("button", { name: "More", exact: true })
+      const trigger = await more.boundingBox()
+      await more.focus()
+      await page.keyboard.press("Enter")
+      const first = page.getByRole("menuitem", { name: "Replays" })
+      await expect(first).toBeFocused()
+      const item = await first.boundingBox()
+      expect(Math.abs(item.y - trigger.y)).toBeLessThan(2)
+      if (width === 1440) expect(item.x).toBeGreaterThan(trigger.x + trigger.width)
+      expect(item.x + item.width).toBeLessThanOrEqual(width)
+      await expect(page.getByRole("menu")).toHaveCSS("animation-name", "none")
+      await page.keyboard.press("Escape")
+      await expect(more).toBeFocused()
+      await more.click()
+      await expect(first).toBeVisible()
+      await expect(page.getByRole("menuitem", { name: "Customize sidebar" })).toBeVisible()
+      await page.keyboard.press("Escape")
+      const account = page.getByRole("button", { name: /Account for/ })
+      await expect(account).toContainText("$41.20 left")
+      await account.focus()
+      await page.keyboard.press("Enter")
+      await expect(page.getByRole("menuitem", { name: "Profile" })).toBeFocused()
+      await expect(page.getByRole("menu")).toHaveCSS("animation-name", "none")
+    })
+  }
+}
+
+for (const width of [1440, 390]) {
+  for (const theme of ["light", "dark"]) {
+    test(`activity and account finishes at ${width} in ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+      for (const [look, signal] of [["ink", ".tangle-working-orbit circle:last-child"], ["desk", ".tangle-working-bars i"], ["lamp", ".tangle-working-dot"]]) {
+        await page.emulateMedia({ reducedMotion: "no-preference" })
+        await page.goto(`/iframe.html?id=chat-sidebar--${look}&viewMode=story&globals=theme:${theme}`)
+        const activity = page.getByRole("button", { name: /Trail survey/ }).locator(signal).first()
+        await expect(activity).toBeVisible()
+        const animation = () => activity.evaluate(el => getComputedStyle(el, el.classList.contains("tangle-working-dot") ? "::after" : null).animationName)
+        await expect.poll(animation).not.toBe("none")
+        await page.emulateMedia({ reducedMotion: "reduce" })
+        await expect.poll(animation).toBe("none")
+        await page.getByRole("button", { name: /Account for/ }).click()
+        await expect(page.getByRole("menu")).toHaveAttribute("data-chat-look", look)
       }
     })
   }

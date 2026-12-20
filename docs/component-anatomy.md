@@ -168,18 +168,18 @@ Use the default Spring light for chat. Choose `motion="orbit"` for Ink’s movin
 
 > “The indentation needs to go.”
 
-![In the audited history the first letters fell on three guides. The shared chat row uses one text edge 44px from the row start.](design-examples/row-edges.svg)
+![Section, chat and child titles share the same left edge.](design-examples/row-edges.svg)
 
-**Reference.** Use [`ChatSidebarRow` and `ChatSidebarSection`](../packages/ui/src/chat/chat-sidebar.tsx) with the [shared styles](../packages/ui/src/styles/chat-sidebar.css). The [story](../packages/ui/src/chat/chat-sidebar.stories.tsx) gives the rail an 8px gutter. From each **row** edge, 15px inset + 18px icon slot + 11px gap put the label at 44px. From the **rail** edge that is 52px. Keep the slot even without an icon. Use the same label edge for the section title, navigation, chats, plays, topics and their children. Keep the trailing inset at 12px.
+**Reference.** The [shared sidebar](../packages/ui/src/chat/chat-sidebar.tsx) has 8px outer padding. The first navigation icon, section title and chat title start 15px inside the row, 23px from the rail edge. Keep 12px at the trailing edge. The [browser checks](../tests/visual/chat-sidebar.spec.mjs) measure these positions in both themes and on the phone.
 
-The row is 40px high with 10px corners and 15px text on 20px lines. The [current browser check](../tests/visual/chat-sidebar.spec.mjs) expects 40px even on the phone. That leaves a gap to the 44px coarse target in the control scale. Check the actual hit area in the consumer and resolve undersizing in the shared component before claiming touch coverage.
+**Build.** Use 40px rows on desktop and 44px rows in the drawer, with 10px corners and 15px type on 20px lines. Group related chats by heading and space. Give product destinations their shared marks. Check the compact flyout separately.
 
-**Build.** Align the first letters with a guide. In the audited shell a 19px heading edge and a 45px title edge exposed a reserved status column. A further 28px play indent compounded it. Remove both offsets. Group by heading and space. Check the collapsed flyout separately.
-
-- Put a short label first in the reading order. Let it ellipsise before the trailing status shrinks. Choose one `status` kind. Use `running` for activity, `reply` when an answer is needed, `time` for a 13px tabular time or `progress` for a measured value out of 100 in a 3rem by 5px track. Put any additional action beside the row with its own contextual name. Expose it to touch and keyboard.
-- Use `link` for a destination and the default button for an in-place action. A current row takes `selected` and `aria-current="page"`. The current recipe pairs `--chat-row-selected` with medium `--chat-gold` ink. Hover takes `--chat-row-hover`. Check the [light contrast gap](surfaces-and-states.md#chat-shell) before reuse. Keyboard focus adds a 2px `--chat-focus` outline with 2px offset. Verify focus on a selected row. Keep unread independent. Outside chat use the [general list states](surfaces-and-states.md#state-layers).
-- Give the section a 14px semibold title, a 6px gap to its 14px chevron, and a trailing count. Check `aria-expanded`, `aria-controls` and the hidden panel. Keep full history in the independent `action` so it works when the list is closed.
+- Put the title first and let it truncate at the trailing status. Running work has a dot, an optional elapsed time and a thin line below the title. Use a ring-check for completion, “Reply” for an answer the person owes, a clock for scheduled work and a progress bar for a measured percentage. Give a separate action its own accessible name.
+- Use `link` for a destination and the default button for an in-place action. The current row uses `aria-current="page"`, a raised `--chat-row-selected` fill, and `--chat-ink` at weight 600. Keyboard focus adds an inset ring. Keep unread independent. Outside chat use the [general list states](surfaces-and-states.md#state-layers).
+- Give the section a 14px semibold title and a 6px gap to its chevron. Show the working count when the section is closed. Keep full history in the independent `action` so it remains reachable.
 - Preserve the active row, expansion, draft and scroll on collapse and return. While loading reserve the same slots. Show a genuine empty list, a failed read with retry and a no-match search with Clear as separate states.
+
+**Options.** Spring is the default. Choose Ink for a quiet rail with an orbit around running work, Desk for a three-bar activity meter, or Lamp for a soft light around activity and the account balance. Set `look` on `ChatSidebar`. Its account menu and flyouts inherit it.
 
 **Exercise.** Mark an item unread, open its play, rename a neighbour and collapse the rail. Compare text starts before and after every change. Restore the rail on a phone, dismiss it, then return by keyboard. Selecting overflow must never open the chat underneath.
 

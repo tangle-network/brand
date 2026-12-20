@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { TangleKnot } from "@tangle-network/brand";
-import { Calendar, Check, Folder, Layers, MessageCircle, Orbit, Pencil } from "lucide-react";
+import { Compass, Ellipsis, FlaskConical, Folder, Hash, History, Inbox, Layers, Pencil, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
+import { accountActions } from "./chat-account-menu.stories";
 import { ChatAccountMenu } from "./chat-account-menu";
 import { DropdownMenuItem } from "../primitives/dropdown-menu";
 import { createThemeController } from "../primitives/theme-toggle";
@@ -9,19 +10,21 @@ import { ChatSidebar, type ChatSidebarEntry } from "./chat-sidebar";
 
 type Fixture = {
   selectionTone?: "warm" | "neutral";
+  look?: "spring" | "ink" | "desk" | "lamp";
   statusStyle?: "spring" | "signal";
   initialCollapsed?: boolean;
   drawerOpen?: boolean;
   collection?: "standard" | "empty" | "overflow";
   accountOpen?: boolean;
+  moreOpen?: boolean;
   balance?: "positive" | "zero" | "omitted";
   rowState?: "rest" | "hover" | "focus" | "disclosure";
   focusTone?: "brand" | "warm";
   initialTheme?: "dark" | "light";
 };
 const themes = createThemeController();
-function SidebarExample({ selectionTone = "warm", statusStyle = "spring", initialCollapsed = false,
-  focusTone = "brand", accountOpen = false, rowState = "rest", drawerOpen = true, collection = "standard", balance = "positive", initialTheme = "dark" }: Fixture) {
+function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle = "spring", initialCollapsed = false,
+  focusTone = "brand", accountOpen = false, moreOpen = false, rowState = "rest", drawerOpen = true, collection = "standard", balance = "positive", initialTheme = "dark" }: Fixture) {
   const [selected, select] = useState("Field observations");
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [phoneOpen, setPhoneOpen] = useState(drawerOpen);
@@ -29,42 +32,45 @@ function SidebarExample({ selectionTone = "warm", statusStyle = "spring", initia
   const [theme, setTheme] = useState<"dark" | "light" | "system">(initialTheme);
   function section(label: string, rows: ChatSidebarEntry[], count = rows.length, action?: React.ReactNode) {
     return { id: label, label, rows: rows.map(row => ({ ...row, selectionTone,
-      selected: selected === row.label, onClick: () => select(row.label) })),
+      selected: selected === row.label, onClick: row.menu ? undefined : () => select(row.label) })),
       count, action, open: !closed.includes(label), onOpenChange: (open: boolean) =>
         setClosed(previous => open ? previous.filter(id => id !== label) : [...previous, label]) };
   }
   const recents: ChatSidebarEntry[] = [
-    { id: "field", label: "Field observations", icon: <Folder/>,
+    { id: "field", label: "Field observations", unread: true,
       link: <a href="#field" onClick={() => select("Field observations")}/> },
-    { id: "trail", parentId: "field", label: "Trail survey", icon: <Layers/>, status: { kind: "running" } },
-    { id: "review", label: "Review samples", icon: <MessageCircle/>,
+    { id: "trail", parentId: "field", label: "Trail survey", status: { kind: "running", elapsed: "3:08" } },
+    { id: "review", label: "Review samples",
       style: rowState === "hover" ? { backgroundColor: "var(--chat-row-hover)" } : undefined, status: { kind: "reply" } },
-    { id: "report", label: "Morning report", icon: <Calendar/>, status: { kind: "time", text: "9:00" } },
-    { id: "archive", label: "Sort the archive", icon: <Folder/>, status: { kind: "progress", value: 50 } },
-    { id: "plan", label: "Survey the eastern ridge after rainfall", icon: <Calendar/>, status: { kind: "scheduled", text: "Scheduled" } },
-    { id: "log", label: "Station log", icon: <Check/>, status: { kind: "finished", text: "Finished" } },
-    { id: "sync", label: "Sync readings", icon: <Orbit/>, status: { kind: "failed", text: "Failed" } },
+    { id: "report", label: "Morning report", status: { kind: "scheduled", text: "9:00" } },
+    { id: "archive", label: "Sort the archive", status: { kind: "progress", value: 50 } },
+    { id: "plan", label: "Survey the eastern ridge after rainfall", status: { kind: "time", text: "Fri" } },
+    { id: "log", label: "Station log", status: { kind: "finished", text: "Finished" } },
+    { id: "sync", label: "Sync readings", status: { kind: "failed", text: "Failed" } },
   ];
   if (collection === "overflow") {
     for (let i = 0; i < 32; i++) recents.push({ id: String(i), label: `Station ${i + 1}`, status: { kind: "progress", value: i ? 100 : 0 } });
   }
-  return <ChatSidebar label="Workspace sidebar" collapsed={collapsed} onCollapsedChange={setCollapsed}
+  return <ChatSidebar look={look} label="Workspace sidebar" collapsed={collapsed} onCollapsedChange={setCollapsed}
     phoneOpen={phoneOpen} onPhoneOpenChange={setPhoneOpen} statusStyle={statusStyle} focusTone={focusTone}
-    header={<span className="flex items-center gap-2 pl-3 font-semibold"><TangleKnot size={24} label=""/>Workspace</span>}
+    header={<span className="flex items-center gap-2 pl-3 text-[18px] font-[650] tracking-[-.01em]"><TangleKnot size={24} label=""/>Workspace</span>}
     sections={[
-      section("Workspace", [{ id: "new", label: "New chat", icon: <Pencil/> },
-        { id: "all", label: "All chats", icon: <Layers/>, link: <a href="#history" onClick={() => select("All chats")}/> }]),
-      section("Recents", collection === "empty" ? [] : recents, collection === "empty" ? 0 : 1,
+      { ...section("Workspace", [{ id: "new", label: "New chat", icon: <Pencil/> },
+        { id: "all", label: "All chats", icon: <Layers/>, link: <a href="#history" onClick={() => select("All chats")}/> },
+        { id: "more", label: "More", icon: <Ellipsis/>, menuDefaultOpen: moreOpen, menu: <>
+          {([[History, "Replays"], [Compass, "Explore"], [Inbox, "Inbox"], [Hash, "Topics"], [FlaskConical, "Lab records"], [SlidersHorizontal, "Customize sidebar"]] as const).map(([Icon, name]) =>
+            <DropdownMenuItem key={name} className={name === "Customize sidebar" ? "mt-2" : undefined} onSelect={() => select(name)}><Icon size={18}/>{name}</DropdownMenuItem>)}
+        </> }]), standalone: true },
+      section("Recents", collection === "empty" ? [] : recents, collection === "empty" ? 0 : recents.length,
         <a className="px-2 text-sm text-[var(--chat-muted)]" href="#history" onClick={() => select("History")}>History</a>),
-      section("Agents", ["Codex", "Claude Code"].map(name => ({ id: name, label: name, agent: name }))),
+      { ...section("Agents", ["Codex", "Claude Code"].map(name => ({ id: name, label: name, agent: name }))), icon: <Layers/> },
       section("Archive", [{ id: "export", label: "Export archive", icon: <Folder/>, disabled: true }]),
     ]}
     account={<ChatAccountMenu defaultOpen={accountOpen} name="Rowan Vale" initials="RV" plan="Pro plan"
       balance={balance === "omitted" ? undefined : { amount: balance === "zero" ? "$0" : "$41.20",
-        detail: "left of $50", summary: balance === "zero" ? "$0 left" : "$41.20 left" }}
-      appearance={{ value: theme, onChange: value => { setTheme(value); themes.applyTheme(value); } }}>
-      <DropdownMenuItem asChild><a href="#settings" onClick={() => select("Settings")}>Settings</a></DropdownMenuItem>
-    </ChatAccountMenu>}>
+        detail: "left of $50", percent: balance === "zero" ? 0 : 82.4, summary: balance === "zero" ? "$0 left" : "$41.20 left" }}
+      appearance={{ value: theme, onChange: value => { setTheme(value); themes.applyTheme(value); } }}
+      {...accountActions(select)} />}>
     <main id="history" className="m-2 flex min-h-[calc(100%-1rem)] flex-col rounded-2xl bg-[var(--chat-panel)] p-6 sm:p-10">
       <div className="m-auto w-full max-w-xl">
         <p className="mb-3 text-sm text-[var(--chat-muted)]">Field notebook / April survey</p>
@@ -87,7 +93,7 @@ const meta = {
   render: (args, context) => <SidebarExample key={JSON.stringify(args)} {...args} initialTheme={context.globals.theme === "light" ? "light" : "dark"}/>,
   parameters: {
     layout: "fullscreen",
-    docs: { description: { component: "Warm selection helps the current destination stand out in a busy sidebar. Choose neutral selection when another status already carries the accent." } },
+    docs: { description: { component: "Chats and section labels share the navigation icon edge. A filled row marks the current chat. Activity, reply requests and times sit on the right." } },
     viewport: { options: {
       desktop: { name: "Desktop 1440", styles: { width: "1440px", height: "900px" } },
       phone: { name: "Phone 390", styles: { width: "390px", height: "844px" } },
@@ -130,3 +136,8 @@ export const FocusedRow: Story = {
 };
 export const WarmFocus: Story = { ...FocusedRow, args: { rowState: "focus", focusTone: "warm" } };
 export const ClosedSection: Story = { args: { rowState: "disclosure" } };
+
+export const More: Story = { args: { moreOpen: true } };
+export const Ink: Story = { args: { look: "ink" } };
+export const Desk: Story = { args: { look: "desk" } };
+export const Lamp: Story = { args: { look: "lamp" } };
