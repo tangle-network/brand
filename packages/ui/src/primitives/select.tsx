@@ -20,18 +20,17 @@ const SelectTrigger = React.forwardRef<
     /** The shared control scale: sm 32px, default/md 36px, lg 44px. compact follows density, touch is at least 44px. */
     size?: "default" | "sm" | "md" | "lg" | "compact" | "touch";
   }
->(({ className, children, size: ownSize, id, "aria-describedby": describedBy, ...props }, ref) => {
+>(({ className, children, size: ownSize, id, "aria-describedby": describedBy, "aria-invalid": invalid, ...props }, ref) => {
   const field = useFieldContext(id);
   const size = ownSize ?? field?.size ?? "default";
   return (
     <SelectPrimitive.Trigger
       ref={ref}
       id={id ?? field?.id}
-      aria-invalid={field?.invalid}
+      aria-invalid={invalid ?? field?.invalid}
       aria-describedby={descriptionIds(describedBy, field?.messageId)}
       className={cn(
         "font-sans flex w-full items-center justify-between gap-2 whitespace-nowrap border py-1 disabled:cursor-not-allowed disabled:opacity-50",
-        // A field (ixField, via fieldPresentation); only keyboard focus draws a ring.
         fieldPresentation,
         fieldTouchText,
         // A long value ends in an ellipsis before the chevron: line-clamp cannot
@@ -143,7 +142,9 @@ const SelectItem = React.forwardRef<
     <SelectPrimitive.Item
       ref={ref}
       className={cn(
-        "relative flex w-full cursor-default select-none items-center rounded-md py-1.5 pr-8 pl-2 text-sm outline-none transition-[color,background-color,box-shadow] focus:text-foreground data-[state=checked]:font-medium data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex w-full cursor-default select-none items-center rounded-md py-1.5 pr-8 pl-2 outline-none",
+        "transition-[color,background-color,box-shadow] focus:text-foreground data-[state=checked]:font-medium",
+        "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         ixRow,
         controlText[field?.size ?? "md"],
         controlMinHeight[field?.size ?? "md"],

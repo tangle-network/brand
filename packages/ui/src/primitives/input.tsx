@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { controlRadius, controlSizes, controlText, fieldPresentation, fieldTouchText } from "../lib/control-presentation";
+import { controlRadius, controlSizes, controlText, fieldLabelText, fieldPresentation, fieldTouchText } from "../lib/control-presentation";
 import { focusFieldInvalid } from "../lib/focus";
 import { cn } from "../lib/utils";
 import { descriptionIds, useFieldContext } from "./field-context";
@@ -10,10 +10,6 @@ import { Label } from "./label";
 
 import { inputVariants } from "../presentation";
 import { type VariantProps } from "class-variance-authority";
-
-function labelText(size?: TextareaProps["size"]) {
-  return cn("block leading-5", fieldTouchText, size === "sm" ? controlText.sm : size === "lg" || size === "touch" ? controlText.lg : controlText.md);
-}
 
 export interface InputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size">,
@@ -54,7 +50,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
     return (
       <div className="w-full space-y-1.5">
-        {label && <Label htmlFor={inputId} className={labelText(size)}>{label}</Label>}
+        {label && <Label htmlFor={inputId} className={cn("block", fieldLabelText(size))}>{label}</Label>}
         {input}
         {error && <HelpText id={errorId} tone="error">{error}</HelpText>}
         {hint && <HelpText id={hintId}>{hint}</HelpText>}
@@ -117,7 +113,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
 
     return (
       <div className="w-full space-y-1.5">
-        {label && <Label htmlFor={textareaId} className={labelText(size)}>{label}</Label>}
+        {label && <Label htmlFor={textareaId} className={cn("block", fieldLabelText(size))}>{label}</Label>}
         {textarea}
         {error && <HelpText id={errorId} tone="error">{error}</HelpText>}
         {hint && <HelpText id={hintId}>{hint}</HelpText>}

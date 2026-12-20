@@ -8,7 +8,7 @@ A product picks a size name, never a pixel value.
 
 ## Sizes
 
-Use one `size` for a row of `Button`, `Input`, `SelectTrigger`, horizontal `Slider` and `SegmentedControl` controls. The slider height includes the space you can press around the track. Marks sit below it.
+Use the same `size` for `Button`, `Input`, `SelectTrigger`, horizontal `Slider` and `SegmentedControl` in a row. The slider height includes the space you can press around the track. Marks sit below it.
 
 | Size | Height | Text | Corner | Token |
 | --- | ---: | ---: | --- | --- |

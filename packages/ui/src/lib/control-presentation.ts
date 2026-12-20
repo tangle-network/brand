@@ -52,6 +52,12 @@ export const controlSquare = {
  */
 export const fieldTouchText = "pointer-coarse:text-base";
 
+/** Field labels and readings follow the control, including the older size names. */
+export function fieldLabelText(size?: ControlSize | "default" | "compact" | "touch") {
+  const step = size === "sm" ? "sm" : size === "lg" || size === "touch" ? "lg" : "md";
+  return cn(controlText[step], fieldTouchText, "leading-5");
+}
+
 /**
  * A control smaller than 44px on a fine pointer still gets a 44px target
  * in both dimensions on a coarse one (WCAG 2.5.5, Apple HIG). Same floor as `touch`.

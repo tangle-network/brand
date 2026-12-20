@@ -15,7 +15,8 @@ const rowThumb = [
   "isolate before:pointer-events-none before:absolute before:inset-x-0 before:inset-y-[3px] before:-z-10",
   "before:rounded-[inherit] before:transition-[background-color,box-shadow] motion-reduce:before:transition-none",
   "hover:before:bg-[var(--state-hover)] active:before:bg-[var(--state-pressed)]",
-  "aria-checked:before:bg-popover aria-checked:before:shadow-[var(--shadow-raised)] hover:aria-checked:before:bg-popover",
+  "aria-checked:before:bg-[var(--control-fill-selected,hsl(var(--popover)))] aria-checked:before:shadow-[var(--shadow-raised)]",
+  "hover:aria-checked:before:bg-[var(--control-fill-selected,hsl(var(--popover)))]",
   "forced-colors:aria-checked:before:border-2 forced-colors:aria-checked:before:border-current",
 ]
 

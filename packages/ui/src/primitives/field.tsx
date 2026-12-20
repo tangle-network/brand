@@ -2,7 +2,7 @@
 
 import { CircleAlert } from "lucide-react";
 import * as React from "react";
-import { type ControlSize, controlText, fieldTouchText } from "../lib/control-presentation";
+import { type ControlSize, fieldLabelText } from "../lib/control-presentation";
 import { cn } from "../lib/utils";
 import { helpPresentation } from "../presentation";
 import { FieldContext } from "./field-context";
@@ -44,7 +44,7 @@ export function Field({ label, htmlFor, size = "md", value, info, hint, error, s
     () => ({ id: htmlFor, size, labelId, messageId, invalid }),
     [htmlFor, size, labelId, messageId, invalid],
   );
-  const text = cn(controlText[size], fieldTouchText, "leading-5");
+  const text = fieldLabelText(size);
   return (
     <div className={cn("grid min-w-0 grid-cols-1 gap-1.5", className)} data-field-size={size}>
       <div className="flex min-h-5 items-center gap-3">

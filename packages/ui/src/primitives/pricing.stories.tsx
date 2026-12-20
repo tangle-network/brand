@@ -105,7 +105,7 @@ function Plans() {
     <Table variant="comparison" aria-label="Sandbox plans">
       <TableHeader>
         <TableRow>
-          <TableHead scope="col">Plan</TableHead>
+          <TableHead scope="col">Feature</TableHead>
           {plans.map((plan) => (
             <TableHead scope="col" key={plan.name} data-featured={plan.featured}>{plan.name}</TableHead>
           ))}

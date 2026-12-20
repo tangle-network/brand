@@ -115,7 +115,7 @@ html:is(.dark, [data-theme="dark"]) :is([role="dialog"], [role="alertdialog"]) :
    On light the white button already reads as a control on grey, and muted ink keeps its contrast. */
 html:is(.dark, [data-theme="dark"]) .bg-card[class*="hover:bg-[image:linear-gradient(var(--state-hover)"], html:is(.dark, [data-theme="dark"]) button.bg-card.border-border { background-color: var(--control-fill); }
 
-/* The segmented control's selected segment: one step above its track, which is itself one step above its parent. */
+/* Older segmented controls painted the button. The inset thumb reads --control-fill-selected directly. */
 [role="radiogroup"][class*="bg-[var(--well)]"] > [role="radio"][aria-checked="true"] {
   background-color: var(--control-fill-selected);
   border-color: var(--field-border);

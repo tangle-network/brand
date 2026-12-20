@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { Input, Textarea, Button, Select, SelectTrigger, SelectValue, Metric, MetricStrip } from "@tangle-network/ui/primitives";
+import {
+  Button, Field, Input, Metric, MetricStrip, Select, SelectTrigger, SelectValue, Slider,
+  Table, TableBody, TableCell, TableCheck, TableRow, Textarea,
+} from "@tangle-network/ui/primitives";
 import { createElement as h } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -42,6 +45,14 @@ export async function verify() {
     assert.match(html, /aria-busy="true"/);
     assert.match(html, /Save changes/);
   }
+  const namedSlider = renderToStaticMarkup(h(Field, { label: "Hours", htmlFor: "hours", value: 4, hint: "Per day" },
+    h(Slider, { defaultValue: [4] })));
+  assert.match(namedSlider, /aria-labelledby="hours-label"/);
+  assert.match(namedSlider, /aria-describedby="hours-message"/);
+  const plans = renderToStaticMarkup(h(Table, { variant: "comparison" },
+    h(TableBody, null, h(TableRow, null, h(TableCell, null, h(TableCheck, { included: true }))))));
+  assert.match(plans, /tangle-comparison-table/);
+  assert.match(plans, />Included</);
   for (const columns of [3, 4, 5, 6]) {
     const html = renderToStaticMarkup(h(MetricStrip, { columns },
       Array.from({ length: columns }, (_, index) => h(Metric, {

@@ -112,7 +112,17 @@
     font-size: var(--font-size-sm);
   }
   .tangle-comparison-table thead th { padding-block: 0.875rem; font-size: var(--font-size-base); }
-  .tangle-comparison-table thead th:first-child { display: none; }
+  /* Keep the first column in the accessibility tree so the plan names
+     still correspond to columns two, three and four. */
+  .tangle-comparison-table thead th:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .tangle-comparison-table [scope="row"],
   .tangle-comparison-table [scope="rowgroup"] {
     flex-basis: 100%;

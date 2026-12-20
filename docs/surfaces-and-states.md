@@ -45,7 +45,7 @@ An overlay never takes the page colour: `Popover`, `ContextMenu`, `SelectContent
 - `--card` becomes `--hsl-raised` one level in and `--hsl-raised-2` two levels in, so a nested `Card` or `bg-card` box steps without a prop.
 - `--well` becomes `--well-card`, then `--well-raised`, then `--well-raised-2`, so an opaque well changes with the card behind it.
 
-Dark reads in one order: the page is darkest, a card is lighter, a well on the card is lighter again, and a popover is the lightest plane. A dark well takes the next plane up (on the page the card plane, in a card the raised plane, in a raised card the popover plane), and on the top plane, three cards deep or inside a dialog, it takes one plane down so the popover stays the lightest. Every dark well is a plane the ink solver already proves text on, so placeholder (`--text-dim`) and muted ink keep 4.5:1 on every field.
+In dark mode the page is darkest. A card is lighter, a well on the card is lighter again, and a popover is the lightest plane. An opaque well moves one step up this ladder. On the top plane, three cards deep or inside a dialog, it moves one step down. Both dim and muted ink keep 4.5:1 contrast on these opaque wells.
 
 A dialog, alert dialog or popover (`role="dialog"` or `"alertdialog"`) re-declares `--well` as `--well-overlay` for everything inside it. That rule sits before the card rules, so a card inside a dialog still sets its own well.
 

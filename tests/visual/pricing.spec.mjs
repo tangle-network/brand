@@ -49,14 +49,17 @@ async function checkScale(page, height, font) {
   }
   const row = await page.getByRole("radiogroup").evaluate((group) => {
     const track = group.getBoundingClientRect()
-    const [a, b] = [...group.querySelectorAll('[role="radio"]')].map((button) => button.getBoundingClientRect())
+    const options = [...group.querySelectorAll('[role="radio"]')]
+    const [a, b] = options.map((button) => button.getBoundingClientRect())
     return {
+      fills: options.map((button) => getComputedStyle(button, "::before").backgroundColor),
       inset: Math.max(a.left - track.left, track.right - b.right),
       gap: b.left - a.right,
       difference: Math.abs(a.width - b.width),
       unused: group.parentElement.clientWidth - track.width,
     }
   })
+  expect(row.fills[0], "the selected option has a visible thumb").not.toBe(row.fills[1])
   expect(row.inset).toBeLessThanOrEqual(4)
   expect(row.gap).toBeCloseTo(4)
   return row
@@ -108,6 +111,7 @@ for (const width of [1440, 390]) {
         await expect(days).not.toHaveAttribute("aria-invalid", "true")
 
         const table = page.getByRole("table", { name: "Sandbox plans" })
+        await expect(table.getByRole("columnheader")).toHaveCount(4)
         await expect(table.getByRole("rowheader", { name: "GPU access" })).toBeVisible()
         await expect(table.getByRole("cell", { name: "Included", exact: true })).toHaveCount(2)
         await expect(table.getByRole("cell", { name: "Not included" })).toHaveCount(1)

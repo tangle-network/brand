@@ -133,6 +133,7 @@ function SettingsPage({ sectionsLoadLater = false, withoutNavigation = false, cl
           <SettingsRow label="Approval notices" htmlFor="approval-mode">
             <SegmentedControl
               id="approval-mode"
+              fill
               aria-label="Approval notices"
               value={approval}
               onValueChange={setApproval}
@@ -229,12 +230,12 @@ function FieldsExample() {
     <div className="mx-auto max-w-xl p-6">
       <Card className="space-y-4 p-4">
         <Field label="Display name" htmlFor="display-name" hint="Use 40 characters or fewer.">
-          <Input id="display-name" defaultValue="Research agent" aria-describedby={fieldMessageId("display-name")} />
+          <Input defaultValue="Research agent" />
         </Field>
         <Field label="Default model" htmlFor="default-model" info="Replaces the profile's model for new chats." aside={<Button type="button" variant="ghost">Use default</Button>}
           error={model.startsWith("claude") ? "This project's catalog refuses Anthropic models. Pick another." : undefined}>
           <Select value={model} onValueChange={setModel}>
-            <SelectTrigger id="default-model" aria-invalid={model.startsWith("claude") || undefined} aria-describedby={fieldMessageId("default-model")}><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="claude-sonnet">claude-sonnet</SelectItem>
               <SelectItem value="gpt-6.1-sol">gpt-6.1-sol</SelectItem>
@@ -242,7 +243,7 @@ function FieldsExample() {
           </Select>
         </Field>
         <Field label="Webhook URL" htmlFor="webhook" status="Reachable: the last check returned 200.">
-          <Input id="webhook" defaultValue="https://hooks.fieldnote.example/gtm/leads" aria-describedby={fieldMessageId("webhook")} />
+          <Input defaultValue="https://hooks.fieldnote.example/gtm/leads" />
         </Field>
       </Card>
     </div>
