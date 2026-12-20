@@ -69,6 +69,8 @@ A sprite depicts the job. Use a dial for time travel, a toaster for a toast expe
 
 For six objects use a transparent sheet of three columns and two rows of equal squares. Keep clear space inside every cell. Set a square crop, `background-size: 300% 200%`, horizontal positions 0%, 50%, 100% and vertical positions 0%, 100%. Change cell with the task ID. Inspect the edge of each crop at device scale. Mark redundant art decorative. Never bake words, provider marks or prices into the sheet.
 
+**Preserve the crop when restyling.** The asset owner sets the background image, sheet scale and cell position. The component sizes and places the square. A `background` shorthand resets the crop. `contain` shows the entire sheet as a cluster of tiny machines. Switch jobs and verify a single different object appears each time.
+
 ### Give light a job
 
 Purple carries the available route. Gold follows the chosen connection. The moving light shows direction. Trace it between two actual sockets at rest, while scrolling and after resize. On light paper a white pulse disappears. Give it a contrasting core and casing. Keep the selected card outlined and named when colour or motion goes away. Use the [wire construction and state rules](component-anatomy.md#wire).

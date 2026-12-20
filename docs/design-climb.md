@@ -112,7 +112,7 @@ Use the [evidence contract](design-evidence-contract.md) for methods and thresho
 
 - [ ] **Match.** Verify the served SHA and fixture. Open the same route and state at 1440, 1024 and 390. Include the widths just before and after a layout change.
 - [ ] **Orient.** Cover the headline, then the art. Find the task, one primary action, a useful result and who can act on it. Cut repeated labels, captions about the process and words that narrate the picture.
-- [ ] **Inspect.** View at reading size in both modes. Trace text edges, baseline, control heights, tonal steps and focus. Check mark accuracy, silhouettes, limbs, crop, quiet space, wire endpoints and pulse visibility. Hide decorative layers.
+- [ ] **Inspect.** View at reading size in both modes. Trace text edges, baseline, control heights, tonal steps and focus. Check mark accuracy, silhouettes, limbs, crop, quiet space, wire endpoints and pulse visibility. Switch jobs and check that exactly one matching sprite replaces the previous one. Hide decorative layers.
 - [ ] **Operate.** Start cold. Use the first control immediately. Repeat quickly during loading. Catch stale work, a dead click, movement of the next target or a late response. Use the [latency protocol](design-evidence-contract.md#latency-protocol) for speed claims.
 - [ ] **Verify.** Pick one number or claim. Follow it to the data and reproduce it. Try a different disk, a missing grade or an unfavourable comparison. Copy and run the actual example. Open the changed artifact.
 - [ ] **Recover.** Check empty, long, unavailable, slow, failed, interrupted and completed cases. Move away during output. Stop, reopen and find the same item, draft, focus and reading position. Verify external effects exactly once.
