@@ -1,3 +1,10 @@
+## 11.51.110
+
+### Patch Changes
+
+- 0e52743: Use the run board’s Wire in other diagrams, with light travelling in either direction or both. Show the Tangle sandbox and region alongside a terminal. Use ProgramEditor to show the code beside other results. PriceDay keeps the machine size and drops the default caption. Storybook uses Pi’s official mark.
+- 7c7feea: Match field labels, values and control heights across forms. Fields take their fill from the panel underneath. Segmented choices fit their labels or share the row equally. Comparison tables keep plan names in view on phones and desktops.
+
 ## 11.51.109
 
 ### Patch Changes
