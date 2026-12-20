@@ -8,10 +8,15 @@ import { ChatAccountMenu } from "./chat-account-menu";
 import { ChatSidebarRow, ChatSidebarSection } from "./chat-sidebar";
 import { ComposerExample } from "./composer.example";
 
-function WorkspaceExample() {
+function WorkspaceExample({ saved = false, failFirstUpload = false }: { saved?: boolean; failFirstUpload?: boolean }) {
   const [selection, setSelection] = useState("New chat");
+  const [visited, setVisited] = useState(["New chat"]);
   const [drawer, setDrawer] = useState(false);
-  const select = (name: string) => { setSelection(name); setDrawer(false); };
+  const select = (name: string) => {
+    setVisited(chats => chats.includes(name) ? chats : [...chats, name]);
+    setSelection(name);
+    setDrawer(false);
+  };
   const row = (label: string) => ({ label, selected: selection === label, onClick: () => select(label) });
   const sidebar = (
     <div className="flex h-full flex-col bg-[var(--chat-rail)] px-2 pb-2">
@@ -59,12 +64,15 @@ function WorkspaceExample() {
           <span className="flex items-center justify-center gap-2 font-semibold"><TangleKnot size={22} label="" />Disco</span>
           <button type="button" className="grid size-11 place-items-center" aria-label="New chat" onClick={() => select("New chat")}><Pencil size={20} /></button>
         </header>
-        <div className="mx-auto flex w-full max-w-[824px] grow flex-col px-4 pt-12 pb-4 md:block md:grow-0 md:px-8 md:py-8">
+        <div className="mx-auto flex w-full max-w-[824px] grow flex-col px-4 pt-12 pb-[max(16px,env(safe-area-inset-bottom))] md:block md:grow-0 md:px-8 md:py-8">
           <h1 className="mb-7 text-balance text-[32px] leading-tight font-semibold tracking-tight md:text-center md:text-[38px]">
             {selection === "New chat" ? "What should we figure out today?" : selection}
           </h1>
           <div className="flex flex-1 flex-col max-md:[&_.tc-example]:flex max-md:[&_.tc-example]:grow max-md:[&_.tc-example]:flex-col max-md:[&_.tc-composer]:order-last max-md:[&_.tc-composer]:mt-auto">
-            <ComposerExample />
+            {visited.map(chat => <div key={chat} hidden={chat !== selection} className={chat === selection ? "contents" : undefined}>
+              <ComposerExample failFirstUpload={failFirstUpload} initialDraft={saved && chat === "New chat" ? "Resume the habitat survey." : ""}
+                initialFile={saved && chat === "New chat" ? "survey.csv" : ""} />
+            </div>)}
           </div>
         </div>
       </main>
@@ -89,3 +97,5 @@ export const DarkDesktop: Story = { globals: { theme: "dark", viewport: { value:
 export const LightDesktop: Story = { globals: { theme: "light", viewport: { value: "desktop" } } };
 export const DarkPhone: Story = { globals: { theme: "dark", viewport: { value: "phone" } } };
 export const LightPhone: Story = { globals: { theme: "light", viewport: { value: "phone" } } };
+
+export const SavedDraft: Story = { args: { saved: true, failFirstUpload: false } };

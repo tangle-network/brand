@@ -59,3 +59,51 @@ for (const width of [1440, 390]) {
     })
   }
 }
+
+for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
+  test.describe(`Saved draft at ${width} in ${theme}`, () => {
+    const phone = width === 390
+    test.use({ viewport: { width, height: phone ? 844 : 900 }, hasTouch: phone, colorScheme: theme })
+    for (const failUpload of [false, true]) test(`revises attachments and model, then returns to the queued draft (upload retry: ${failUpload})`, async ({ page }) => {
+      await page.goto(`/iframe.html?id=chat-workspace--saved-draft&globals=theme:${theme}&args=failFirstUpload:${failUpload}`)
+      const input = page.getByRole("textbox", { name: "Message" })
+      await expect(input).toHaveValue("Resume the habitat survey.")
+      await page.getByRole("button", { name: "Remove survey.csv" }).click()
+      const attach = page.getByRole("button", { name: "Add to chat" })
+      if (phone) await attach.tap()
+      else await attach.press("Enter")
+      await page.getByRole("menuitem", { name: /notes.md/ }).press("Enter")
+      // The attach menu hands focus back to its button a moment after it closes.
+      // A menu opened before that loses focus and closes again.
+      if (!phone) await expect(attach).toBeFocused()
+      if (failUpload) {
+        await expect(page.getByRole("button", { name: "Send message" })).toBeDisabled()
+        await page.getByRole("button", { name: "Retry", exact: true }).press("Enter")
+      }
+      const model = page.getByRole("button", { name: "Model GLM 5.3" })
+      const older = page.getByRole("menuitem", { name: "Older models" })
+      const choice = page.getByRole("menuitemradio", { name: /GPT-4.1 mini/ })
+      if (phone) {
+        await page.getByRole("button", { name: /^Agent OpenCode/ }).tap()
+        await model.tap()
+        await older.tap()
+        await choice.tap()
+        await page.keyboard.press("Escape")
+      } else {
+        await model.press("Enter")
+        await older.press("ArrowRight")
+        await choice.press("Enter")
+      }
+      await expect(input).toHaveValue("Resume the habitat survey.")
+      await input.press("Enter")
+      await input.fill("Compare the next site.")
+      await page.getByRole("button", { name: "Stop", exact: true }).click()
+      for (const label of ["Habitat survey", "New chat"]) {
+        if (phone) await page.getByRole("button", { name: "Open sidebar" }).tap()
+        await page.getByRole("navigation").getByRole("button", { name: new RegExp(`^${label}`) }).click()
+      }
+      await expect(input).toHaveValue("Compare the next site.")
+      if (media) await page.screenshot({ path: path.join(media, `saved-${theme}-${width}-${failUpload ? "retry" : "ready"}.png`) })
+    })
+  })
+}

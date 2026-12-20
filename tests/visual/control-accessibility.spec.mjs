@@ -13,6 +13,7 @@ async function openStory(page, id, theme) {
   const errors = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`)
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme)
   await page.locator("#storybook-root").waitFor()
   await page.evaluate(() => document.fonts.ready)
   return errors
