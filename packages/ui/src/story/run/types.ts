@@ -1,8 +1,14 @@
 import type { ReactNode } from 'react';
 import type { AgentRef } from '../agent';
+import type { WireAppearance } from './wire';
 import { runClock } from '../code/story-clock';
 
-export type AgentRunStatus = 'starting' | 'working' | 'passed' | 'failed' | 'stalled' | 'stopped';
+export type AgentRunStatus = 'starting' | 'working' | 'passed' | 'failed' | 'stalled' | 'stopped' | 'needs-you' | 'waiting' | 'running';
+
+/** Keep the original recording vocabulary for existing clock and chart clients. */
+export function recordingStatus(status: AgentRunStatus) {
+  return status === 'running' ? 'working' : status === 'waiting' ? 'starting' : status;
+}
 
 /** What the terminal stage plays: a recording (asciinema v2) or a live terminal the product renders. */
 export type RunTerminalSource =
@@ -14,6 +20,7 @@ export interface AgentRun {
   id: string;
   agent: AgentRef;
   sandboxId: string;
+  wire?: WireAppearance;
   /** When the run started on the shared clock, in ms. */
   startMs: number;
   /** When it ended. Leave it out while the run is still going. */
@@ -37,6 +44,8 @@ export interface AgentRun {
 
 /** The task every run was given. */
 export interface RunTask {
+  /** Optional painted object for this assignment, hidden from assistive technology. */
+  artwork?: string;
   /** The prompt exactly as typed, slash command and all. */
   text: string;
   repo?: { url: string; ref?: string };
@@ -55,7 +64,7 @@ export interface RunState {
 
 export function runAt(run: AgentRun, clockMs: number): RunState {
   const end = run.endMs ?? Infinity;
-  const status: AgentRunStatus = run.status ?? (clockMs < run.startMs ? 'starting' : clockMs < end ? 'working' : run.outcome ?? 'passed');
+  const status: AgentRunStatus = run.status ? recordingStatus(run.status) : (clockMs < run.startMs ? 'starting' : clockMs < end ? 'working' : run.outcome ?? 'passed');
   const elapsedMs = Math.max(0, Math.min(clockMs, end) - run.startMs);
   let progress: RunState['progress'];
   if (run.checks) {

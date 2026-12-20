@@ -56,7 +56,7 @@ describe("AgentRunCard", () => {
   it("is a button that reports the pin and says what the bar shows", () => {
     const onSelect = vi.fn();
     render(<AgentRunCard agent={agent("codex")} sandboxId="sandbox-1" status="working" elapsedMs={31_000} progress={{ done: 29, total: 41 }} pinned onSelect={onSelect} />);
-    const button = screen.getByRole("button", { name: /codex, working, 0:31, 29 of 41 checks pass/ });
+    const button = screen.getByRole("button", { name: /codex, running, 0:31, 29 of 41 checks pass/ });
     expect(button).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(button);
     expect(onSelect).toHaveBeenCalledOnce();
@@ -95,6 +95,7 @@ describe("RunOutcomes", () => {
   it("puts tests and writes before reading files", () => {
     render(<RunOutcomes rows={[{ agent: agent("claude"), sandboxId: "sandbox-4", durationMs: 27_900, outcome: "passed", summary: "Done.",
       commands: ["cat PROMPT.md PROGRESS.md | head -40", "ls . src", "cat > src/cron.js <<'EOF'", "npm test 2>&1 | tail -5"] }]} />);
+    fireEvent.click(screen.getByRole("link", { name: /View run record/ }));
     const shown = screen.getAllByRole("listitem").map((item) => item.textContent);
     expect(shown).toContain("npm test 2>&1 | tail -5");
     expect(shown).toContain("wrote src/cron.js");
@@ -102,10 +103,11 @@ describe("RunOutcomes", () => {
     expect(shown.join(" ")).not.toContain("PROMPT.md");
   });
 
-  it("leads with a measured result and puts it on the badge", () => {
+  it("leads with a measured result and retains the stopped verdict", () => {
     render(<RunOutcomes rows={[{ agent: agent("claude"), sandboxId: "sandbox-5", durationMs: 248_200, outcome: "stopped", summary: "",
       measure: { label: "bench/parse.js", before: "1,330 ms", after: "224 ms", result: "5.9× faster" } }]} />);
-    expect(screen.getByText("5.9× faster")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "5.9× faster" })).toBeInTheDocument();
+    expect(screen.getByText("Stopped")).toBeInTheDocument();
     expect(screen.getByText("224 ms")).toBeInTheDocument();
   });
 

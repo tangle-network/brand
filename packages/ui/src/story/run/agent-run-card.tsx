@@ -1,6 +1,8 @@
+import { ProductMark } from '../../primitives/product-mark';
+import { statusMeta, runStateLabel } from '../../run/status-meta';
 import type { AgentRef } from '../agent';
 import { runClock } from '../code/story-clock';
-import { runSeconds, runUsd, type AgentRunStatus } from './types';
+import { recordingStatus, runSeconds, runUsd, type AgentRunStatus } from './types';
 
 export interface AgentRunCardProps {
   agent: AgentRef;
@@ -27,10 +29,6 @@ export interface AgentRunCardProps {
   sandbox?: boolean;
 }
 
-const STATUS_WORDS: Record<AgentRunStatus, string> = {
-  starting: 'starting', working: 'working', passed: 'passed', failed: 'failed', stalled: 'no output for 15 minutes', stopped: 'stopped',
-};
-
 /** Draws a bar of cells when the total is small enough to count, otherwise a filled track. */
 function Checks({ progress, status }: Pick<AgentRunCardProps, 'progress' | 'status'>) {
   // Without a count, a finished run fills its track: green when it passed, grey when it stopped, red when it failed.
@@ -46,19 +44,22 @@ function Checks({ progress, status }: Pick<AgentRunCardProps, 'progress' | 'stat
 }
 
 /** One agent's run: its mark, how long it has run, the green bar of checks passed, the sandbox id and a status dot. */
-export function AgentRunCard({ agent, sandboxId, status, elapsedMs, progress, costUsd, lastLine, selected, pinned, onSelect, href, still, clock = true, result, sandbox = true }: AgentRunCardProps) {
+export function AgentRunCard({ agent, sandboxId, status: inputStatus, elapsedMs, progress, costUsd, lastLine, selected, pinned, onSelect, href, still, clock = true, result, sandbox = true }: AgentRunCardProps) {
+  const status = recordingStatus(inputStatus);
+  const state = statusMeta(status);
+  const stateLabel = runStateLabel(status);
   const ended = status === 'passed' || status === 'failed' || status === 'stopped';
   const time = ended ? runSeconds(elapsedMs) : runClock(elapsedMs);
   const corner = ended && result ? result : clock ? time : undefined;
   const checks = progress ? `${progress.done} of ${progress.total} checks pass` : '';
-  const label = `${agent.name}, ${STATUS_WORDS[status]}, ${time}${checks ? `, ${checks}` : ''}${ended && result ? `, ${result}` : ''}. Sandbox ${sandboxId}.`;
+  const label = `${agent.name}, ${stateLabel.toLowerCase()}, ${time}${checks ? `, ${checks}` : ''}${ended && result ? `, ${result}` : ''}. Sandbox ${sandboxId}.`;
   const body = <>
     <span className="sr-card-h">
-      <img src={agent.logo} alt="" />
+      <span className="sr-mark"><ProductMark name={agent.id} fallbackSrc={agent.logo} size={26} decorative /></span>
       <strong>{agent.name}</strong>
       {corner && <time data-result={ended && result ? '' : undefined}>{corner}</time>}
-      <span className="sr-lamp" aria-hidden="true" />
     </span>
+    <span className="sr-card-state"><i className="sr-lamp" aria-hidden="true" />{stateLabel}</span>
     <Checks progress={progress} status={status} />
     <span className="sr-card-f">
       <span className="sr-card-id">{sandbox ? sandboxId : ''}</span>
@@ -67,7 +68,7 @@ export function AgentRunCard({ agent, sandboxId, status, elapsedMs, progress, co
     </span>
     {lastLine && <span className="sr-card-line">{lastLine}</span>}
   </>;
-  const common = { className: 'sr-card', 'data-status': status, 'data-selected': selected || undefined, 'data-still': still || undefined, 'aria-label': label, title: label };
+  const common = { className: 'sr-card', style: { '--sr-state': `var(${state.token})` } as React.CSSProperties, 'data-status': status, 'data-selected': selected || undefined, 'data-still': still || undefined, 'aria-label': label, title: label };
   if (href) return <a {...common} href={href}>{body}</a>;
   return <button type="button" {...common} aria-pressed={onSelect ? !!pinned : undefined} onClick={onSelect}>{body}</button>;
 }

@@ -1,3 +1,4 @@
+import type { RunStatus } from "../run/status-meta";
 import type { SessionMessage } from "./message";
 
 /** Broad category of a tool invocation, used for display grouping. */
@@ -32,6 +33,9 @@ export interface FinalTextPart {
  * show a summary header when collapsed.
  */
 export interface Run {
+  /** Optional assignment name and observed state from the run owner. */
+  title?: string;
+  status?: RunStatus | "passed";
   id: string;
   messages: SessionMessage[];
   isComplete: boolean;

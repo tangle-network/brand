@@ -19,7 +19,7 @@ export default defineConfig({
   root: "src",
   platform: "neutral",
   // Publish self-contained artwork URLs so SSR and browser clients share the same marks.
-  loader: { ".svg": "dataurl", ".png": "dataurl" },
+  loader: { ".svg": "dataurl", ".png": "dataurl", ".webp": "dataurl" },
   dts: true,
   clean: true,
   // Consumers continue to own their client boundaries.

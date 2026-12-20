@@ -1,66 +1,22 @@
-import { memo, useMemo, type ComponentType, type ReactNode } from "react";
+import { memo, useMemo, type ReactNode } from "react";
 import * as Collapsible from "@radix-ui/react-collapsible";
-import {
-  Bot,
-  ChevronDown,
-  ChevronRight,
-  Terminal,
-  FileEdit,
-  FileSearch,
-  Search,
-  PencilLine,
-  Globe,
-  ClipboardList,
-  Settings,
-  type LucideProps,
-} from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import workstation from "./workstation.webp";
+import { ProductMark, productMarkId } from "../primitives/product-mark";
 import { cn } from "../lib/utils";
 import { formatDuration } from "../utils/format";
-import type { Run, ToolCategory } from "../types/run";
+import type { Run } from "../types/run";
 import type { SessionPart, ToolPart, ReasoningPart } from "../types/parts";
 import type { AgentBranding } from "../types/branding";
 import type { CustomToolRenderer } from "../types/tool-display";
 import { InlineToolItem } from "./inline-tool-item";
 import { InlineThinkingItem } from "./inline-thinking-item";
-import { RunStatusIcon, statusMeta } from "./status-meta";
+import { RunStatusIcon, statusMeta, runStateLabel, type RunStatus } from "./status-meta";
 import { Markdown } from "../markdown/markdown";
 import { SyntheticText } from "../chat/synthetic-text";
 
-/**
- * One row on the run's timeline spine: a connector line + accent dot in a
- * narrow gutter, content to the right, so a run reads as separated, distinct
- * steps — not one filled box. The dot's top offset centers it on a 30px run
- * row header (RunRowShell: 22px glyph slot + 4px inset each side).
- */
-function SpineRow({
-  accentClassName,
-  isLast,
-  children,
-}: {
-  accentClassName: string;
-  isLast: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3">
-      <div className="relative flex justify-center">
-        {!isLast && (
-          <span className="absolute top-3.5 bottom-[-0.75rem] left-1/2 w-px -translate-x-1/2 bg-[var(--border-subtle)]" />
-        )}
-        <span
-          className={cn(
-            "relative mt-2.5 h-[var(--timeline-dot-size,0.5rem)] w-[var(--timeline-dot-size,0.5rem)] rounded-full ring-4 ring-[var(--bg-root)]",
-            accentClassName,
-          )}
-        />
-      </div>
-      <div className="min-w-0 pb-3">{children}</div>
-    </div>
-  );
-}
 import {
   OpenUIArtifactRenderer,
-  type OpenUIAction,
   type OpenUIComponentNode,
 } from "../openui/openui-artifact-renderer";
 import { TRANSCRIPT_TEXT } from "../chat/transcript-text";
@@ -80,7 +36,7 @@ const DEFAULT_BRANDING: AgentBranding = {
 };
 
 const ASSISTANT_SHELL =
-  "min-w-0 flex-1 space-y-3 rounded-[var(--radius-panel)] border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-card)_94%,transparent)] px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]";
+  "min-w-0 flex-1 space-y-3 rounded-[var(--radius-panel)] border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-card)_94%,transparent)] px-5 py-4 shadow-[var(--shadow-card)]";
 
 function AssistantShell({
   branding,
@@ -93,7 +49,7 @@ function AssistantShell({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-2 px-1 font-medium text-muted-foreground text-xs">
+      <div className="flex items-center gap-2 px-1 font-medium text-muted-foreground text-[13px]">
         <span>{branding.label}</span>
         {isStreaming ? (
           <span className="inline-flex items-center gap-1.5">
@@ -108,39 +64,13 @@ function AssistantShell({
 }
 
 // ---------------------------------------------------------------------------
-// Category icon mapping
-// ---------------------------------------------------------------------------
-
-const CATEGORY_ICON_MAP: Record<ToolCategory, ComponentType<LucideProps>> = {
-  command: Terminal,
-  write: FileEdit,
-  read: FileSearch,
-  search: Search,
-  edit: PencilLine,
-  task: Bot,
-  web: Globe,
-  todo: ClipboardList,
-  other: Settings,
-};
-
-const CATEGORY_ORDER: ToolCategory[] = [
-  "command",
-  "write",
-  "edit",
-  "read",
-  "search",
-  "web",
-  "task",
-  "todo",
-  "other",
-];
-
-// ---------------------------------------------------------------------------
 // Props
 // ---------------------------------------------------------------------------
 
 export interface RunGroupProps {
   run: Run;
+  /** Explicit state from the run owner, including approval and interruption. */
+  status?: RunStatus | "passed";
   partMap: Record<string, SessionPart[]>;
   collapsed: boolean;
   onToggle: () => void;
@@ -233,34 +163,6 @@ function isOpenUITool(part: ToolPart) {
 }
 
 // ---------------------------------------------------------------------------
-// Stat badges
-// ---------------------------------------------------------------------------
-
-function CategoryBadges({ categories }: { categories: Set<ToolCategory> }) {
-  const sorted = useMemo(
-    () => CATEGORY_ORDER.filter((category) => categories.has(category)),
-    [categories],
-  );
-  if (sorted.length === 0) return null;
-
-  return (
-    <div className="flex items-center gap-1">
-      {sorted.map((cat) => {
-        const Icon = CATEGORY_ICON_MAP[cat] ?? Settings;
-        return (
-          <span
-            key={cat}
-            title={cat}
-            className="flex h-5 w-5 items-center justify-center text-muted-foreground"
-          >
-            <Icon className="h-3 w-3" />
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
 function renderSummary(run: Run) {
   const parts: string[] = [];
 
@@ -290,6 +192,7 @@ function renderSummary(run: Run) {
 export const RunGroup = memo(
   ({
     run,
+    status: suppliedStatus,
     partMap,
     collapsed,
     onToggle,
@@ -314,7 +217,12 @@ export const RunGroup = memo(
       return parts;
     }, [run.messages, partMap]);
 
-    const { stats, isStreaming } = run;
+    const { isStreaming } = run;
+    const lastCall = allParts.filter(({ part }) => part.type === "tool").at(-1)?.part;
+    const toolError = lastCall?.type === "tool" && lastCall.state.status === "error";
+    const explicitStatus = suppliedStatus ?? run.status;
+    const status = explicitStatus ?? (isStreaming ? "running" : toolError ? "failed" : run.isComplete ? "done" : "waiting");
+    const state = statusMeta(status);
     const hasRenderableParts = allParts.some(({ part }) => {
       if (part.type === "tool" || part.type === "reasoning") {
         return true;
@@ -335,9 +243,7 @@ export const RunGroup = memo(
       </AssistantShell>
     );
 
-    if (!hasRenderableParts) {
-      return isStreaming ? pendingResponse : null;
-    }
+    if (!hasRenderableParts && !explicitStatus) return isStreaming ? pendingResponse : null;
 
     const showTraceChrome = allParts.some(({ part }) => {
       if (part.type === "reasoning") {
@@ -351,7 +257,7 @@ export const RunGroup = memo(
       return false;
     });
 
-    if (!showTraceChrome) {
+    if (!showTraceChrome && !explicitStatus) {
       // Notes split authored blocks rather than living inside an Agent bubble.
       // Original message/part indices remain available for keys and callbacks.
       const segments: Array<
@@ -449,135 +355,91 @@ export const RunGroup = memo(
       return part.type === "text" && part.text.trim().length > 0;
     });
 
-    const dotAccent = (part: SessionPart): string => {
-      if (part.type === "reasoning") return "bg-[var(--brand-glow)]";
-      if (part.type === "text" && !part.synthetic) return "bg-primary";
-      return "bg-[var(--border-hover)]";
-    };
-
+    const mark = productMarkId(branding.label);
     return (
-      <Collapsible.Root open={!collapsed} onOpenChange={() => onToggle()}>
-        <div className="flex flex-col gap-1">
-          {/* Header — a quiet row, not a filled box */}
-          <div className="flex items-start gap-2">
-            <Collapsible.Trigger asChild>
-              <button
-                type="button"
-                className="group flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-0.5 text-left transition-colors hover:bg-[var(--surface-container-high)]/40"
-              >
-                {collapsed ? (
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                ) : (
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                )}
-                <span className={cn("font-semibold text-sm", branding.textClass)}>
-                  {branding.label}
-                </span>
-                {renderSummary(run) ? (
-                  <span className="text-xs text-muted-foreground">{renderSummary(run)}</span>
-                ) : null}
-                {collapsed && run.summaryText ? (
-                  <span className="min-w-0 truncate text-xs text-foreground/70">
-                    {run.summaryText}
-                  </span>
-                ) : null}
-                <span className="ml-auto flex shrink-0 items-center gap-1.5">
-                  <CategoryBadges categories={stats.toolCategories} />
-                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <RunStatusIcon status={isStreaming ? "running" : "done"} aria-hidden className="size-3" />
-                    {statusMeta(isStreaming ? "running" : "done").label}
-                  </span>
-                </span>
-              </button>
-            </Collapsible.Trigger>
-            {headerActions ? (
-              <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 pt-1">
-                {headerActions}
-              </div>
-            ) : null}
-          </div>
+      <Collapsible.Root open={!collapsed} onOpenChange={onToggle} className="run-group" data-state-name={status}>
+        <div className="run-group-head">
+          <Collapsible.Trigger asChild>
+            <button type="button" className="run-group-trigger">
+              {mark ? <ProductMark name={mark} size={48} decorative /> : <img src={workstation} className="run-group-art" alt="" />}
+              <span className="run-group-title">
+                <strong className={cn(branding !== DEFAULT_BRANDING && branding.textClass)}>{run.title ?? branding.label}</strong>
+                <span>{[run.title && branding.label, renderSummary(run)].filter(Boolean).join(" · ")}</span>
+              </span>
+              <span className="run-group-state" style={{ color: `var(${state.token})` }}>
+                <RunStatusIcon status={status} aria-hidden />{runStateLabel(status)}
+              </span>
+              {collapsed ? <ChevronRight size={16} aria-hidden /> : <ChevronDown size={16} aria-hidden />}
+            </button>
+          </Collapsible.Trigger>
+          {headerActions && <div className="run-group-actions">{headerActions}</div>}
+        </div>
+        {collapsed && run.summaryText && <p className="run-group-preview">{run.summaryText}</p>}
+        <Collapsible.Content className="run-group-body">
+          {rows.map(({ part, msgId, index }) => {
+            const key = `${msgId}-${index}`;
+            let node: ReactNode = null;
 
-          {/* Collapsed preview */}
-          {collapsed && run.summaryText ? (
-            <div className="line-clamp-2 pl-6 text-sm leading-6 text-muted-foreground">
-              {run.summaryText}
-            </div>
-          ) : null}
+            if (part.type === "tool") {
+              if (isOpenUITool(part as ToolPart)) {
+                const toolPart = part as ToolPart;
+                const schema = extractOpenUISchema(toolPart.state.output);
+                const summary = getOpenUISummary(toolPart.state.output);
 
-          {/* Expanded — separated steps on a timeline spine, no wrapping box */}
-          <Collapsible.Content className="overflow-hidden data-[state=open]:animate-slideDown data-[state=closed]:animate-slideUp">
-            <div className="pt-1.5">
-              {rows.map(({ part, msgId, index }, rowIndex) => {
-                const key = `${msgId}-${index}`;
-                const isLast = rowIndex === rows.length - 1;
-                let node: ReactNode = null;
-
-                if (part.type === "tool") {
-                  if (isOpenUITool(part as ToolPart)) {
-                    const toolPart = part as ToolPart;
-                    const schema = extractOpenUISchema(toolPart.state.output);
-                    const summary = getOpenUISummary(toolPart.state.output);
-
-                    if (toolPart.state.status === "completed" && schema) {
-                      node = (
-                        <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--md3-surface-container)]">
-                          {summary ? (
-                            <div className="border-b border-[var(--border-subtle)] px-4 py-3 text-sm leading-6 text-foreground">
-                              {summary}
-                            </div>
-                          ) : null}
-                          <div className="p-4">
-                            <OpenUIArtifactRenderer schema={schema} />
-                          </div>
-                        </div>
-                      );
-                    } else if (toolPart.state.status === "running") {
-                      node = (
-                        <div className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--md3-surface-container)] px-4 py-3 text-sm text-muted-foreground">
-                          <RunStatusIcon status="running" aria-hidden />
-                          Building view…
-                        </div>
-                      );
-                    }
-                  }
-
-                  if (node === null) {
-                    node = (
-                      <InlineToolItem
-                        part={part as ToolPart}
-                        renderToolDetail={renderToolDetail}
-                        actions={renderToolActions?.(part as ToolPart, {
-                          run,
-                          messageId: msgId,
-                          partIndex: index,
-                        })}
-                      />
-                    );
-                  }
-                } else if (part.type === "reasoning") {
+                if (toolPart.state.status === "completed" && schema) {
                   node = (
-                    <InlineThinkingItem part={part as ReasoningPart} defaultOpen={isStreaming} />
+                    <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--md3-surface-container)]">
+                      {summary ? (
+                        <div className="border-b border-[var(--border-subtle)] px-4 py-3 text-sm leading-6 text-foreground">
+                          {summary}
+                        </div>
+                      ) : null}
+                      <div className="p-4">
+                        <OpenUIArtifactRenderer schema={schema} />
+                      </div>
+                    </div>
                   );
-                } else if (part.type === "text" && part.text.trim()) {
-                  node = part.synthetic ? (
-                    <SyntheticText text={part.text} />
-                  ) : (
-                    <div className="px-1 py-0.5">
-                      <Markdown className={`tangle-prose ${TRANSCRIPT_TEXT}`}>{part.text}</Markdown>
+                } else if (toolPart.state.status === "running") {
+                  node = (
+                    <div className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--md3-surface-container)] px-4 py-3 text-sm text-muted-foreground">
+                      <RunStatusIcon status="running" aria-hidden />
+                      Building view…
                     </div>
                   );
                 }
+              }
 
-                if (!node) return null;
-                return (
-                  <SpineRow key={key} accentClassName={dotAccent(part)} isLast={isLast}>
-                    {node}
-                  </SpineRow>
+              if (node === null) {
+                node = (
+                  <InlineToolItem
+                    part={part as ToolPart}
+                    renderToolDetail={renderToolDetail}
+                    actions={renderToolActions?.(part as ToolPart, {
+                      run,
+                      messageId: msgId,
+                      partIndex: index,
+                    })}
+                  />
                 );
-              })}
-            </div>
-          </Collapsible.Content>
-        </div>
+              }
+            } else if (part.type === "reasoning") {
+              node = (
+                <InlineThinkingItem part={part as ReasoningPart} defaultOpen={isStreaming} />
+              );
+            } else if (part.type === "text" && part.text.trim()) {
+              node = part.synthetic ? (
+                <SyntheticText text={part.text} />
+              ) : (
+                <div className="px-1 py-0.5">
+                  <Markdown className={`tangle-prose ${TRANSCRIPT_TEXT}`}>{part.text}</Markdown>
+                </div>
+              );
+            }
+
+            if (!node) return null;
+            return <div key={key} className="min-w-0">{node}</div>;
+          })}
+        </Collapsible.Content>
       </Collapsible.Root>
     );
   },

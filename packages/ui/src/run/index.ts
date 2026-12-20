@@ -19,7 +19,8 @@ export { LiveDuration } from "./run-item-primitives";
 // AgentTimeline + ToolCallFeed); only their status/type vocabulary is public
 // because ToolCallData references it.
 export { type ToolCallType, type ToolCallStatus } from "./tool-call-step";
-export { ToolCallFeed, parseToolEvent, type ToolCallFeedProps, type ToolCallData, type FeedSegment } from "./tool-call-feed";
+export { ToolCallFeed } from "../chat/agent-timeline";
+export { parseToolEvent, type ToolCallFeedProps, type ToolCallData, type FeedSegment } from "./tool-call-feed";
 export {
   TaskList,
   taskProgress,

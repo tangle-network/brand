@@ -15,7 +15,6 @@ import type { Run } from "../types/run";
 import { useRunGroups } from "../hooks/use-run-groups";
 import { useRunCollapseState } from "../hooks/use-run-collapse-state";
 import { useAutoScroll } from "../hooks/use-auto-scroll";
-import { MessageList } from "./message-list";
 import { SyntheticText, userTextSegments } from "./synthetic-text";
 import {
   AgentTimeline,
@@ -457,7 +456,7 @@ export const ChatContainer = memo(
             </div>
           ) : (
             <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-end">
-              <MessageList
+              <AgentTimeline
                 groups={groups}
                 partMap={partMap}
                 isCollapsed={isCollapsed}

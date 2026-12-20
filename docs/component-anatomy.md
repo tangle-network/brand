@@ -18,12 +18,12 @@ Measurements are CSS pixels at a 16px root unless specified. Use the [control sc
 
 > “I wanted to see what the task was.” “I like the task in the center.”
 
-**Reference.** [`RunFanout`](../packages/ui/src/story/run/run-fanout.tsx) owns its ticket. The [run styles](../packages/ui/src/story/run/run.css) cap the standalone paper at 720px, with a 1px `--sr-paper-edge`, 14px corners and 14px 18px 16px padding. The ticket is the visual origin of the fan. Centre it over the sockets when it stands alone. In a split opening it can share a row with the heading.
+**Reference.** [`RunFanout`](../packages/ui/src/story/run/run-fanout.tsx) owns its ticket. The [run styles](../packages/ui/src/story/run/run.css) cap the standalone paper at 720px, with a 1px `--sr-paper-edge`, 18px corners and 16px 112px 18px 22px padding. The right inset holds one 90px painted object. Pass the assignment’s own image in `task.artwork`. The ticket is the visual origin of the fan. Centre it over the sockets when it stands alone. In a split opening it can share a row with the heading.
 
 **Build.** Preserve this reading order.
 
 1. Paper face (`--sr-paper`) and dark ink (`--sr-paper-text`) in either surrounding theme. Use the real agent mark and mixed-case “Task for …” at the start, a quiet Copy at the end. Let the name wrap. Keep a 12px gap where space allows and a dashed paper-edge rule under the header. Use the strong ink for necessary text. The soft paper colour is too faint for a label.
-2. Print the complete prompt as selectable, wrapping text in `--sr-mono`, 500 weight, 15px type on 24px lines, 12px below the rule. At a fan width below 640px use at least 13.5px on 21px lines with 12px 14px 14px padding. Put the actual constraint and desired outcome here. A title, elapsed time or test count cannot stand in for them.
+2. Print the complete prompt as selectable, wrapping text in `--sr-mono`, 500 weight, 15px type on 24px lines, 12px below the rule. At a fan width below 640px use at least 13.5px on 21px lines with 14px 16px padding. Put the actual constraint and desired outcome here. A title, elapsed time or test count cannot stand in for them.
 3. Fit the [task sprite](design-bible.md#give-the-work-a-mark) alongside the work. When the caller supplies the image and position, leave all `background-*` properties on the stamp alone. Size and place the box only. The split example uses a square clamped from 70px to 100px at 7vw. At 490px and below, move a 52px stamp clear of the text and button, or give it a separate track. Below 370px drop the stamp first. Keep wires behind the paper.
 4. Stabilise the paper **before** selecting another agent. Size one grid track to the deepest wrapped prompt at this width and font. Stack the visible text and an inert, hidden measuring copy in the same cell. An empty `[data-reserve]` with the string in its attribute needs `content: attr(data-reserve)` on its pseudo-element, `visibility: hidden` and the same line metrics. Keep it out of copying and the accessibility tree. The longest string can wrap into fewer lines, so check every actual prompt. Reserve header space for the longest name and feedback too. Avoid a fixed height that clips at zoom.
 
@@ -63,7 +63,7 @@ An attribute alone contributes no line boxes. `display: none` removes them too. 
 
 > “I really like these little cards with the green progress or whatnot.” “You're just showing me that it ran.”
 
-**Reference.** [`AgentRunCard`](../packages/ui/src/story/run/agent-run-card.tsx) has a mark, name, result or clock, lamp, track, sandbox identity and optional last line. [Run styles](../packages/ui/src/story/run/run.css) use 12px corners, 11px 12px 10px padding, a 9px row gap, 32px logo tile, 14px semibold name and 8px track. The shared fan starts with 216px minimum columns and 12px gaps. Under 640px of **container** width it becomes a single list beside the wires.
+**Reference.** [`AgentRunCard`](../packages/ui/src/story/run/agent-run-card.tsx) has a mark, name, result or clock, lamp, track, sandbox identity and optional last line. [Run styles](../packages/ui/src/story/run/run.css) use 18px corners, 12px 12px 14px 16px padding, a 10px row gap, 36px logo tile and 15px semibold name. Each card pairs the state with its lamp. Measured checks use 7px cells. The shared fan starts with 216px minimum columns and 12px gaps. Under 640px of **container** width it becomes a single list beside the wires.
 
 **Build.** Put the actual job or changed file on the last line. Give the whole button `onSelect`. `selected` identifies the visible run and `pinned` sets `aria-pressed` for a deliberate pin. When the user chooses, keep both on that run until they choose again. An `href` navigates instead. Keep any separate action outside the button. Show an actual result on completion. `clock={false}` removes the printed clock, while the current accessible label still includes time. Inspect the spoken name as the clock advances.
 
@@ -82,14 +82,23 @@ An attribute alone contributes no line boxes. `display: none` removes them too. 
 
 ![Selected route with three sockets and a dimensioned key to the casing, core, moving light and hit stroke.](design-examples/wire-detail.svg)
 
-**Reference.** [`Wire`](../packages/ui/src/story/run/wire.tsx) draws an SVG group. Its parent supplies `d`. The [shared wire style](../packages/ui/src/styles/wire.css) draws a 7-unit casing, 3.5-unit core, rounded joins and a 14px pulse every 60px. One pitch travels in 1.1s at constant speed. A selected casing widens to 9 units. The bundle and orbit variants have their own scale. Keep geometry and dash offsets in the same coordinate system.
+**Reference.** [`Wire`](../packages/ui/src/story/run/wire.tsx) draws an SVG group. Its parent supplies `d`. The [shared wire style](../packages/ui/src/styles/wire.css) draws a 7-unit casing, 3.5-unit core, rounded joins and a 14px pulse every 60px. One pitch travels in 1.8s at constant speed. A selected casing widens to 9 units. The bundle and orbit variants have their own scale. Keep geometry and dash offsets in the same coordinate system.
 
 **Build the route.**
 
 1. Name the two objects and the relationship, for example assignment → worker or worker → terminal. Reserve a gutter between them. Read both socket rectangles relative to the same board, convert through the SVG transform when scaled, and let each end disappear just under a socket. Bend in the gutter. Separate parallel lanes and leave type and controls clear.
 2. Observe the board, ticket and slots with `ResizeObserver`. Redraw on font settlement, inner scroll and layout change. Fold wide lanes into a shared vertical run with short branches beside phone rows. Omit a connection if a real endpoint disappears. Keep the overlay transparent to input outside the stroke.
-3. Start with `--sr-cable` purple. The Control room example uses a scoped `--amber-10` core and `--iris-5` casing on `[data-on]`. That gold treatment belongs to the demonstration. The shared default changes the casing and uses the core for status. Where status owns the core, preserve it and distinguish selection on the casing and card. Never repurpose a warning token as a general selection colour. On paper darken the casing or light until the pulse is visible through its full journey.
+3. Start with `--run-cable` purple. The Control room example uses a scoped `--amber-10` core and `--iris-5` casing on `[data-on]`. That gold treatment belongs to the demonstration. The shared default changes the selected casing and carries a gold light along the purple core during work. Where status owns the core, preserve it and distinguish selection on the casing and card. Never repurpose a warning token as a general selection colour. On paper darken the casing or light until the pulse is visible through its full journey.
 4. Set `flow` to `forward` for a request, `reverse` for the return, `both` for an exchange or `off` when idle. Animate dash offset, leaving the path anchored. Pause offscreen. Pass `still` for a frozen frame and reduced motion, and turn off every independent animation clock. Selection and direction must remain readable through the named endpoints and order.
+
+Pass `color`, `glow` and `speed` to a wire, or set `--wire-core`, `--wire-glow` and `--wire-duration` on its SVG group. On a board, `run.wire` sets one connection and `wireFor(run, state)` can change it when a new state arrives.
+
+| Look | When to use it |
+| --- | --- |
+| Spring | Follow a worker on the default board with a purple route and travelling working light. |
+| Ink | Use a finer, slower cable and an orbit at the active worker. |
+| Desk | Make a connection easier to trace with a thicker cable and a raised worker card. |
+| Lamp | Show the active worker with a small pool of working light and a short pulse. |
 
 **Exercise.** Follow each path with a finger from start to finish on light and dark. Click the transparent 16-unit `onClick` stroke and select the same run from the keyboard. The full card supplies the touch and keyboard equivalent. A thin path alone is an inadequate target. Resize mid-selection and inspect both ends, including the last row.
 

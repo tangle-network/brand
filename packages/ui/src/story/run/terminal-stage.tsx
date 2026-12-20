@@ -1,3 +1,5 @@
+import { ProductMark } from '../../primitives/product-mark';
+import { statusMeta, runStateLabel } from '../../run/status-meta';
 import { useEffect, useRef, useState } from 'react';
 import { TerminalReplay } from '../../marketing/terminal-replay';
 import { terminalTheme } from '../../lib/terminal-theme';
@@ -27,7 +29,7 @@ export interface TerminalStageProps {
 }
 
 /** A phone never draws terminal text under this size: the recording keeps its columns and scrolls sideways instead. */
-export const STAGE_MIN_FONT_PX = 12;
+export const STAGE_MIN_FONT_PX = 15;
 
 /** @deprecated Use `terminalTheme`, the one terminal palette; this name goes at the next major. */
 export const INK_THEME = terminalTheme;
@@ -44,8 +46,8 @@ function statusLine(run: AgentRun, clockMs: number): [string, string] {
   if (done && run.result) return [run.result, time];
   if (state.status === 'passed') return [checks || 'passed', time];
   if (done) return [checks ? `${state.status} · ${checks}` : state.status, time];
-  if (state.status === 'working') return [checks ? `working · ${checks}` : 'working', time];
-  return [state.status === 'stalled' ? 'no output for 15 minutes' : 'starting', time];
+  if (state.status === 'working') return [checks ? `Running · ${checks}` : 'Running', time];
+  return [runStateLabel(state.status), time];
 }
 
 /** One agent's terminal, large. A recording plays on the shared clock; a live terminal is whatever the product passes in,
@@ -74,7 +76,7 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
   if (!run) return null;
   const state = runAt(run, clockMs);
   const [what, time] = statusLine(run, clockMs);
-  const fontSize = width >= 1040 ? 15 : width >= 720 ? 13 : STAGE_MIN_FONT_PX;
+  const fontSize = STAGE_MIN_FONT_PX;
   // A phone keeps the recording at a readable size and scrolls it sideways, instead of shrinking 120 columns to fit: the
   // wide box takes the recording's own width, so the replay never scales it down, and a fade on the right edge shows more.
   const narrow = width > 0 && width < 720;
@@ -82,14 +84,14 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
   const from = source?.kind === 'cast' ? source.fromMs ?? 0 : 0;
   const span = run.endMs != null ? run.endMs - run.startMs : Infinity;
   const position = from + Math.min(span, Math.max(0, clockMs - run.startMs));
-  return <section className="sr-stage" data-code-scheme="dark" aria-label={`${run.agent.name}'s terminal`}>
+  return <section className="sr-stage" data-theme="dark" data-code-scheme="dark" aria-label={`${run.agent.name}'s terminal`}>
     <header className="sr-stage-h">
-      <img src={run.agent.logo} alt="" />
+      <span className="sr-mark"><ProductMark name={run.agent.id} fallbackSrc={run.agent.logo} size={24} decorative /></span>
       <strong>{run.agent.name}</strong>
       {run.agent.model && <span className="sr-stage-model">{run.agent.model.name}</span>}
       {sandbox === 'tangle' ? <span className="sr-stage-location"><SandboxName id={run.sandboxId} /></span>
         : sandbox && <span className="sr-stage-id">{run.sandboxId}</span>}
-      <span className="sr-stage-st" data-status={state.status}><i aria-hidden="true" /><span className="sr-stage-what">{what}</span>{clock && time && <time>{time}</time>}</span>
+      <span className="sr-stage-st" style={{ color: `var(${statusMeta(state.status).token})` }} data-status={state.status}><i aria-hidden="true" /><span className="sr-stage-what">{what}</span>{clock && time && <time>{time}</time>}</span>
       {pinned && onFollow && <button type="button" className="sr-stage-follow" onClick={onFollow} aria-label="Follow the run" title="Follow the run">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 8h9M8 4.5 11.5 8 8 11.5M14 3v10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         <span>Follow the run</span>
@@ -99,7 +101,7 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
     <div className="sr-stage-screen" ref={box} data-cut={cut || undefined} data-narrow={narrow || undefined} style={{ height: Math.ceil(rows * fontSize * 1.25) + 36 }}>
       {source?.kind === 'cast' && width > 0 && <div className="sr-stage-wide">
         <TerminalReplay key={`${run.id}-${fontSize}`} src={source.src} inputs={source.inputs} title={`${run.agent.name} in ${run.sandboxId}`}
-          positionMs={position} fontSize={fontSize} theme={STAGE_THEME} />
+          positionMs={position} readable fontSize={fontSize} theme={STAGE_THEME} />
       </div>}
       {source?.kind === 'live' && source.node}
       {!source && <p className="sr-stage-empty">No terminal for this run.</p>}

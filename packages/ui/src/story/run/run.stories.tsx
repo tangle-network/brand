@@ -1,6 +1,8 @@
+import { useMemo, useState } from "react"
+import checksArt from "./checks.webp"
 import type { Meta, StoryObj } from "@storybook/react"
 import "./run.css"
-import { AgentRunCard, RunBoard, RunFanout, RunOutcomes, RunTimeline, TerminalStage, Wire, runAt, type AgentRun, type RunOutcome, type RunTask } from "./index"
+import { AgentRunCard, RunBoard, RunFanout, RunOutcomes, RunTimeline, TerminalStage, Wire, useRunClock, runAt, type AgentRun, type RunOutcome, type RunTask } from "./index"
 import type { AgentRef } from "../agent"
 // Real recordings. The evolve run: live Claude Code and OpenCode terminals attached from the TypeScript SDK at 80 columns,
 // each in its own sandbox on tangle-network/sandbox-demo with the evolve skill on its profile (18 Dec 2026); the tests,
@@ -202,3 +204,84 @@ const awkwardOutcomes: RunOutcome[] = [
     summary: "Layout check only: a long row with many files and commands." },
 ]
 export const OutcomesAwkward: Story = { name: "RunOutcomes: a stopped run, a long row", render: () => page(<RunOutcomes rows={awkwardOutcomes} />) }
+
+const packingTask: RunTask = {
+  text: "Check the twelve entries on the packing list. Write the corrected total to packing-list.csv.",
+  repo: { url: "https://github.com/juniper-example/shipping", ref: "packing-list" },
+  artwork: checksArt,
+}
+const packingRun: AgentRun = {
+  id: "packing", agent: codex, sandboxId: "juniper-04", startMs: 1800, endMs: 8400,
+  checks: { total: 12, steps: [{ atMs: 4600, done: 7 }, { atMs: 8400, done: 12 }] },
+  result: "12 checked", outcome: "passed",
+}
+const packingOutcome: RunOutcome = {
+  id: "packing", agent: codex, sandboxId: "juniper-04", durationMs: 6600, outcome: "passed",
+  tests: { before: 0, after: 12, total: 12 }, files: [{ path: "packing-list.csv", added: 1, removed: 1 }],
+  summary: "All twelve entries match the dispatch record. The total is now 48 crates.",
+  commands: ["node --test packing-list.test.js"], patch: "@@ packing-list.csv @@\n-total,47\n+total,48",
+}
+function PackingReplay({ atMs, look = "spring" }: { atMs?: number; look?: "spring" | "ink" | "desk" | "lamp" }) {
+  const { ref, clockMs, still } = useRunClock({ endMs: 8400, holdMs: 12000, atMs })
+  const [pinned, setPinned] = useState(false)
+  const frame = clockMs < 1800 ? 0 : clockMs < 4600 ? 1 : clockMs < 8400 ? 2 : 3
+  const lines = ["Waiting for packing-list.csv", "Reading dispatch.csv", "Matched 7 of 12 entries", "Matched 12 of 12 entries\nSaved packing-list.csv"]
+  const runs = useMemo<AgentRun[]>(() => [{ ...packingRun, lastLine: lines[frame].split("\n").at(-1),
+    terminal: { kind: "live", node: <pre className="sr-demo-output">{lines.slice(0, frame + 1).join("\n")}</pre> } }], [frame])
+  const run = runs[0]
+  return <main className="sr-demo" data-frame={frame} ref={ref}>
+    <h2>Packing list <small>Simulated replay</small></h2>
+    <RunFanout task={packingTask} runs={runs} clockMs={clockMs} activeId={run.id} pinnedId={pinned ? run.id : undefined}
+      look={look} onSelect={() => setPinned(value => !value)} still={still} />
+    {frame === 3 && <RunOutcomes rows={[packingOutcome]} />}
+    <TerminalStage runs={runs} activeId={run.id} clockMs={clockMs} rows={5} pinned={pinned} onFollow={() => setPinned(false)} />
+    <RunTimeline runs={runs} clockMs={clockMs} axisMs={10000} activeId={run.id} scoreLabel="Checks" onSelect={() => setPinned(value => !value)} />
+  </main>
+}
+export const PackingList: Story = { name: "Packing list · replay", render: () => <PackingReplay /> }
+export const Ink: Story = { name: "Ink · a thin, slow signal", render: () => <PackingReplay atMs={5100} look="ink" /> }
+export const Desk: Story = { name: "Desk · a heavier cable", render: () => <PackingReplay atMs={5100} look="desk" /> }
+export const Lamp: Story = { name: "Lamp · a short working light", render: () => <PackingReplay atMs={5100} look="lamp" /> }
+
+export const Interrupted: Story = { name: "Approval, failure and stop", render: () => {
+  const runs: AgentRun[] = [
+    { ...packingRun, id: "approval", status: "needs-you", lastLine: "Choose which packing list to check." },
+    { ...packingRun, id: "failed", agent: claude, sandboxId: "juniper-05", status: "failed", result: undefined, lastLine: "The packing list is missing its total." },
+    { ...packingRun, id: "stopped", agent: opencode, sandboxId: "juniper-06", status: "stopped", result: undefined, lastLine: "Stopped before writing the file." },
+  ]
+  return page(<><RunBoard task={packingTask} runs={runs} clockMs={5100}
+    wireFor={(_, state) => state.status === "needs-you" ? { color: "var(--chat-gold)", glow: "none", speed: "2s" } : {}} />
+    <RunOutcomes rows={[{ ...packingOutcome, agent: claude, sandboxId: "juniper-05", outcome: "failed",
+      tests: { before: 0, after: 7, total: 12 }, summary: "The total is missing.", files: [], patch: undefined }]} /></>)
+} }
+
+type Moment = "waiting" | "running" | "needs-you" | "passed" | "failed" | "stopped"
+const observation: Record<Moment, string> = {
+  waiting: "Waiting for packing-list.csv.",
+  running: "Checking the dispatch record.",
+  "needs-you": "Two packing lists have the same date. Choose which file to use.",
+  passed: "All twelve entries match the dispatch record.",
+  failed: "Entry eight is missing from dispatch.csv.",
+  stopped: "Stopped after checking seven entries. No file was written.",
+}
+
+export const Checkpoint: StoryObj<{ status: Moment }> = {
+  name: "One run at each checkpoint",
+  args: { status: "needs-you" },
+  argTypes: { status: { control: "select", options: Object.keys(observation) } },
+  render: ({ status }) => {
+    const done = status === "passed" ? 12 : status === "waiting" ? 0 : 7
+    const text = observation[status]
+    const run: AgentRun = { ...packingRun, startMs: 0, endMs: undefined, status, result: undefined,
+      checks: { total: 12, done }, lastLine: text, terminal: { kind: "live", node: <pre className="sr-demo-output">{text}</pre> } }
+    return <main className="sr-demo"><h2>Packing list <small>Simulated checkpoint</small></h2>
+      <RunFanout task={packingTask} runs={[run]} clockMs={status === "waiting" ? 0 : 4600} activeId={run.id}
+        wireFor={(_, state) => state.status === "working" ? { color: "var(--accent-text)", glow: "drop-shadow(0 0 6px var(--run-pulse))", speed: "0.8s" } : {}} />
+      <TerminalStage runs={[run]} clockMs={4600} rows={3} />
+      <RunTimeline runs={[run]} clockMs={4600} axisMs={10000} scoreLabel="Checks" />
+      <RunOutcomes rows={[{ ...packingOutcome, outcome: status, tests: { before: 0, after: done, total: 12 },
+        durationMs: status === "waiting" ? 0 : 4600, files: status === "passed" ? packingOutcome.files : [],
+        commands: status === "waiting" ? [] : packingOutcome.commands, patch: status === "passed" ? packingOutcome.patch : undefined, summary: text }]} />
+    </main>
+  },
+}

@@ -1,17 +1,4 @@
-/**
- * ToolCallFeed — interleaves text chunks with tool call activity steps.
- *
- * This is the core Conductor pattern: a unified thread showing
- * [text -> tool_call -> tool_result -> text -> tool_call -> ...].
- *
- * Renders assistant response as a sequence of segments, where each
- * segment is either text (markdown) or a tool call group.
- */
-
-import { type ReactNode } from "react";
-import { Markdown } from "../markdown/markdown";
-import { ToolCallStep, ToolCallGroup, type ToolCallType, type ToolCallStatus } from "./tool-call-step";
-import { cn } from "../lib/utils";
+import type { ToolCallType, ToolCallStatus } from "./tool-call-step";
 
 export interface ToolCallData {
   id: string;
@@ -31,59 +18,6 @@ export type FeedSegment =
 export interface ToolCallFeedProps {
   segments: FeedSegment[];
   className?: string;
-}
-
-/**
- * Renders a feed of interleaved text and tool calls.
- */
-export function ToolCallFeed({ segments, className }: ToolCallFeedProps) {
-  if (segments.length === 0) return null;
-
-  return (
-    <div className={cn("space-y-1", className)}>
-      {segments.map((segment, i) => {
-        if (segment.kind === "text") {
-          return segment.content.trim() ? (
-            <Markdown key={i}>{segment.content}</Markdown>
-          ) : null;
-        }
-
-        if (segment.kind === "tool_call") {
-          return (
-            <ToolCallStep
-              key={segment.call.id || i}
-              type={segment.call.type}
-              label={segment.call.label}
-              status={segment.call.status}
-              detail={segment.call.detail}
-              output={segment.call.output}
-              duration={segment.call.duration}
-            />
-          );
-        }
-
-        if (segment.kind === "tool_group") {
-          return (
-            <ToolCallGroup key={i} title={segment.title}>
-              {segment.calls.map((call) => (
-                <ToolCallStep
-                  key={call.id}
-                  type={call.type}
-                  label={call.label}
-                  status={call.status}
-                  detail={call.detail}
-                  output={call.output}
-                  duration={call.duration}
-                />
-              ))}
-            </ToolCallGroup>
-          );
-        }
-
-        return null;
-      })}
-    </div>
-  );
 }
 
 /**

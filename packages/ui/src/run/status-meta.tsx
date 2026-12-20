@@ -24,18 +24,14 @@ export interface StatusMeta {
   token: `--${string}`;
 }
 
-// Amber is attention, and only Needs you is attention: waiting on a peer, a
-// stop and an idle agent are neutral. Running takes the info ink that
-// StatusPill's running tone and the run-mix in-flight slice already use, not
-// the accent, so a per-user accent can never make Running read as Done or
-// Failed. Failed is always CircleX; the warning triangle is for warnings.
+// Working light, approval, and observed outcomes keep their own ink in both modes.
 const META: Record<RunStatus, StatusMeta> = {
-  running: { label: "Running", icon: CircleDot, token: "--surface-info-text" },
+  running: { label: "Running", icon: CircleDot, token: "--chat-gold" },
   waiting: { label: "Waiting", icon: Hourglass, token: "--surface-neutral-text" },
   "needs-you": { label: "Needs you", icon: Hand, token: "--surface-warning-text" },
-  done: { label: "Done", icon: CircleCheck, token: "--surface-success-text" },
-  failed: { label: "Failed", icon: CircleX, token: "--surface-danger-text" },
-  stopped: { label: "Stopped", icon: CircleStop, token: "--surface-neutral-text" },
+  done: { label: "Done", icon: CircleCheck, token: "--run-pass" },
+  failed: { label: "Failed", icon: CircleX, token: "--run-fail" },
+  stopped: { label: "Stopped", icon: CircleStop, token: "--text-dim" },
   idle: { label: "Idle", icon: CircleDashed, token: "--surface-neutral-text" },
   unknown: { label: "Unknown", icon: CircleQuestionMark, token: "--surface-neutral-text" },
 };
@@ -43,7 +39,7 @@ const META: Record<RunStatus, StatusMeta> = {
 // The vocabularies ui and its products already speak, so each maps here once.
 const ALIASES: Record<string, RunStatus> = {
   active: "running", live: "running", working: "running", in_progress: "running", "in-progress": "running", streaming: "running",
-  pending: "waiting", queued: "waiting", blocked: "waiting",
+  starting: "waiting", stalled: "waiting", pending: "waiting", queued: "waiting", blocked: "waiting",
   "attention-needed": "needs-you", needs_you: "needs-you", needs_input: "needs-you", awaiting_input: "needs-you",
   winner: "done", passed: "done", pass: "done", solved: "done", completed: "done", complete: "done", success: "done", succeeded: "done", shipped: "done",
   error: "failed", errored: "failed", fail: "failed", "driver-failed": "failed", down: "failed",
@@ -63,6 +59,13 @@ export const isOpen = (status: RunStatus | (string & {})): boolean => ["running"
 /** The label, glyph and colour token for a status, in every surface. */
 export function statusMeta(status: RunStatus | (string & {})): StatusMeta {
   return META[runStatus(status)];
+}
+
+/** Preserve a verified pass and distinguish quiet output from an approval request. */
+export function runStateLabel(status: string) {
+  if (status === "passed") return "Passed";
+  if (status === "stalled") return "No recent output";
+  return statusMeta(status).label;
 }
 
 export interface RunStatusIconProps extends Omit<LucideProps, "ref"> {

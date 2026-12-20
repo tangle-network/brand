@@ -1,20 +1,21 @@
 .sr-wire path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.sr-wire-case { stroke: var(--wire-case, color-mix(in srgb, var(--sr-primary, #5f53cc) 30%, var(--bg-root, white))); stroke-width: var(--wire-case-width, 7); }
-.sr-wire-core { stroke: var(--wire-core, var(--sr-cable, #8c83ea)); stroke-width: var(--wire-width, 3.5); transition: stroke .3s; }
-.sr-wire[data-status="starting"] .sr-wire-core { stroke: color-mix(in srgb, var(--sr-cable) 45%, var(--bg-root)); }
-.sr-wire[data-status="passed"] .sr-wire-core { stroke: var(--sr-green-lit); }
-.sr-wire[data-status="failed"] .sr-wire-core { stroke: var(--sr-red); }
-.sr-wire[data-on] .sr-wire-case { stroke: color-mix(in srgb, var(--sr-lilac) 55%, var(--bg-root)); stroke-width: 9; }
+.sr-wire-case { stroke: var(--wire-case, var(--run-casing)); stroke-width: var(--wire-case-width, 7); }
+.sr-wire-core { stroke: var(--wire-core, var(--sr-cable, var(--run-cable))); stroke-width: var(--wire-width, 3.5); transition: stroke var(--motion-control); }
+.sr-wire[data-on] .sr-wire-case { stroke: color-mix(in srgb, var(--wire-core, var(--sr-cable, var(--run-cable))) 60%, var(--run-casing)); stroke-width: 9; }
+.sr-wire[data-variant="board"] .sr-wire-core { filter: var(--wire-glow, drop-shadow(0 0 3px color-mix(in srgb, var(--wire-core, var(--sr-cable, var(--run-cable))) 46%, transparent))); }
+.sr-wire[data-look="ink"] { --wire-pulse: 24px; --wire-pitch: 96px; --wire-duration: 2.4s; --wire-width: 2; }
+.sr-wire[data-look="desk"] { --wire-case-width: 8; --wire-width: 4; --wire-pitch: 84px; }
+.sr-wire[data-look="lamp"] { --wire-pulse: 12px; --wire-pitch: 64px; --wire-duration: 2.2s; }
 .sr-wire-pulse {
-  stroke: var(--wire-light, white); stroke-width: var(--wire-width, 3.5);
+  stroke: var(--wire-light, var(--chat-gold)); stroke-width: var(--wire-width, 3.5);
   stroke-dasharray: var(--wire-pulse, 14px) calc(var(--wire-pitch, 60px) - var(--wire-pulse, 14px));
   stroke-dashoffset: var(--wire-offset, 0px);
-  filter: var(--wire-glow, drop-shadow(0 0 4px var(--sr-lilac, #b1a9ff)));
-  animation: sr-flow var(--wire-duration, 1.1s) linear infinite;
+  filter: var(--wire-glow, drop-shadow(0 0 4px var(--run-pulse)));
+  animation: sr-flow var(--wire-duration, 1.8s) linear infinite;
 }
-.sr-wire-pulse[data-return] { animation-direction: reverse; stroke: var(--wire-return, var(--wire-light, white)); }
+.sr-wire-pulse[data-return] { animation-direction: reverse; stroke: var(--wire-return, var(--wire-light, var(--chat-gold))); }
 .sr-wire[data-variant="bundle"] {
-  --wire-case: light-dark(color-mix(in srgb, var(--iris-10, var(--brand-primary)) 28%, white), var(--iris-2, var(--bg-card)));
+  --wire-case: light-dark(color-mix(in srgb, var(--iris-10, var(--brand-primary)) 28%, var(--run-paper)), var(--iris-2, var(--bg-card)));
   --wire-core: light-dark(var(--iris-10, var(--brand-primary)), var(--iris-11, var(--accent-text)));
   --wire-case-width: 5.5;
   --wire-width: 3;
@@ -46,6 +47,7 @@
   --wire-pulse: 10px; --wire-pitch: 100px; --wire-offset: -16px; --wire-duration: 1.8s;
 }
 .sr-wire[data-variant="orbit"] [data-return] { --wire-offset: -69px; }
+.sr-wire[data-offscreen] .sr-wire-pulse { animation-play-state: paused; }
 .sr-wire[data-still] .sr-wire-pulse { animation: none; }
 .sr-wire-hit { stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
 /* Keep both endpoints in SVG user units. Chrome steps between a number and a calc()

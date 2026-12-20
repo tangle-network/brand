@@ -5,6 +5,8 @@ export interface ProductMarkProps {
   /** A catalog id or display name, such as "claude-code" or "Google Drive". */
   name: string;
   size?: number | string;
+  /** Artwork supplied by a product when its name is outside the shared catalog. */
+  fallbackSrc?: string;
   /** Use alongside visible text that already names this product. */
   decorative?: boolean;
   className?: string;
@@ -61,7 +63,7 @@ export function modelMaker(model: string): string {
 }
 
 /** The product's artwork, or a theme-coloured monogram for an unknown product. */
-export function ProductMark({ name, size = 20, decorative, className }: ProductMarkProps) {
+export function ProductMark({ name, size = 20, decorative, className, fallbackSrc }: ProductMarkProps) {
   const art = artworkByName.get(keyOf(name));
   const label = art?.label ?? (name.trim() || "Unknown product");
   const style: CSSProperties = {
@@ -72,7 +74,7 @@ export function ProductMark({ name, size = 20, decorative, className }: ProductM
     // The package loader can retain literal SVG attribute quotes in a data URL.
     const mask = `url("${art.src.replaceAll('"', "%22")}") center / contain no-repeat`;
     Object.assign(style, { mask, WebkitMask: mask, backgroundColor: "currentColor" });
-  } else if (!art) {
+  } else if (!art && !fallbackSrc) {
     Object.assign(style, {
       borderRadius: "22%", backgroundColor: "color-mix(in srgb, currentColor 12%, transparent)",
       fontSize: typeof size === "number" ? size * 0.52 : `calc(${size} * .52)`, fontWeight: 650, lineHeight: 1,
@@ -84,7 +86,7 @@ export function ProductMark({ name, size = 20, decorative, className }: ProductM
       aria-label={decorative ? undefined : label} aria-hidden={decorative || undefined}
       data-product-mark={art?.id ?? "fallback"}>
       {art ? !art.mono && <img src={art.src} width={size} height={size} alt="" draggable={false}
-        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} /> : initials}
+        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} /> : fallbackSrc ? <img src={fallbackSrc} width={size} height={size} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : initials}
     </span>
   );
 }

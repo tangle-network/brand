@@ -1,3 +1,7 @@
+import { ProductMark } from '../../primitives/product-mark';
+import { statusMeta, runStateLabel } from '../../run/status-meta';
+import { useId } from 'react';
+import checksArt from './checks.webp';
 import type { AgentRef } from '../agent';
 import { runSeconds, runUsd } from './types';
 
@@ -7,7 +11,9 @@ export interface RunOutcome {
   sandboxId: string;
   durationMs: number;
   costUsd?: number;
-  outcome: 'passed' | 'failed' | 'stopped';
+  outcome: 'passed' | 'failed' | 'stopped' | 'running' | 'waiting' | 'needs-you';
+  /** The original result, log or changed file. */
+  evidence?: { href: string; label: string };
   /** Tests passing before the agent started and after it finished. */
   tests?: { before: number; after: number; total: number };
   /** A measured result, such as a benchmark before and after the run. It leads the row, and its `result` replaces the
@@ -49,37 +55,56 @@ export function rankCommands(commands: string[]) {
   return [...new Set([...checks, ...writes])];
 }
 
-function Tests({ tests, outcome }: { tests: NonNullable<RunOutcome['tests']>; outcome: RunOutcome['outcome'] }) {
-  const { before, after, total } = tests;
-  const pct = (n: number) => `${(n / Math.max(1, total)) * 100}%`;
-  return <div className="sr-out-tests" data-outcome={outcome}>
-    <dt>Tests</dt>
-    <dd><span className="sr-out-meter" aria-hidden="true">
-      <i className="sr-out-before" style={{ width: pct(Math.min(before, after)) }} />
-      <i className="sr-out-gain" style={{ left: pct(Math.min(before, after)), width: pct(Math.max(0, after - before)) }} />
-    </span>
-    <span className="sr-out-v"><b>{before}</b> → <b>{after}</b> of {total}</span></dd>
-  </div>;
-}
-
 /** What each agent actually did: the files it changed, its tests before and after, the commands it ran, its last message in
  * its own words, its time and its cost. A row with a patch opens to show the diff. */
 export function RunOutcomes({ rows, commandLimit = 3, openDiffs }: RunOutcomesProps) {
-  return <div className="sr-out" role="list" style={{ ['--sr-out-n' as string]: Math.min(rows.length, 4) }}>
-    {rows.map((row) => {
+  const id = useId();
+  return <div className="sr-out" role="list">
+    {rows.map((row, index) => {
       const added = row.diff?.added ?? row.files?.reduce((sum, file) => sum + (file.added ?? 0), 0);
       const removed = row.diff?.removed ?? row.files?.reduce((sum, file) => sum + (file.removed ?? 0), 0);
       const known = row.diff != null || row.files?.some((file) => file.added != null);
       const commands = rankCommands(row.commands ?? []).slice(0, commandLimit);
       const more = (row.commandCount ?? row.commands?.length ?? 0) - commands.length;
-      return <article key={row.id ?? row.sandboxId} className="sr-out-row" data-outcome={row.outcome} role="listitem" aria-label={`What ${row.agent.name} did`}>
-        <header className="sr-out-who">
-          <img src={row.agent.logo} alt="" />
-          <span><b>{row.agent.name}</b>{row.agent.model && <small>{row.agent.model.name}</small>}</span>
-          <span className="sr-out-badge" data-outcome={row.outcome} data-measured={row.measure ? '' : undefined}>{row.measure?.result ?? row.outcome}</span>
+      const label = runStateLabel(row.outcome);
+      const leadWithCount = row.outcome === 'passed';
+      const title = row.measure?.result ?? (leadWithCount && row.tests ? `${row.tests.after} of ${row.tests.total}` : label);
+      const hasHistory = !!(row.commands?.length || row.commandCount || row.files || row.summary || row.patch);
+      const historyId = `${id}-record-${index}`;
+      return <article key={row.id ?? row.sandboxId} className="sr-out-row" data-outcome={row.outcome} role="listitem" aria-label={`What ${row.agent.name} did`}
+        style={{ '--sr-state': `var(${statusMeta(row.outcome).token})` } as React.CSSProperties}>
+        <header className="sr-out-verdict">
+          <div className="sr-out-reading">
+            <h3 data-verdict={title === label || undefined}>{title}</h3>
+            {row.tests && !row.measure && <p>{!leadWithCount && <b>{row.tests.after} of {row.tests.total} </b>}checks passed · {row.tests.before} before</p>}
+            {row.measure && <p>{row.measure.label} · {row.measure.before} → <b>{row.measure.after}</b></p>}
+            {(row.measure || (row.tests && leadWithCount)) && <span className="sr-out-state"><i />{label}</span>}
+          </div>
+          {(row.measure || row.tests) && <img className="sr-out-art" src={checksArt} alt="" />}
         </header>
-        <div className="sr-out-work">
-          {row.summary && <blockquote className="sr-out-said">{row.summary}</blockquote>}
+        {row.evidence ? <a className="sr-out-link" href={row.evidence.href}>{row.evidence.label} <span aria-hidden="true">↗</span></a>
+          : hasHistory && <a className="sr-out-link" href={`#${historyId}`} onClick={() => {
+            const record = document.getElementById(historyId) as HTMLDetailsElement | null;
+            if (record) { record.open = true; record.querySelector('summary')?.focus(); }
+          }}>{row.patch ? 'View the diff' : 'View run record'} <span aria-hidden="true">↓</span></a>}
+        <div className="sr-out-who">
+          <span className="sr-mark"><ProductMark name={row.agent.id} fallbackSrc={row.agent.logo} size={26} decorative /></span>
+          <span><b>{row.agent.name}</b>{row.agent.model && <small>{row.agent.model.name}</small>}</span>
+          <span className="sr-out-time">{runSeconds(row.durationMs)}{row.costUsd != null && <> · {runUsd(row.costUsd)}</>}</span>
+        </div>
+        {row.measure && row.tests && <p>{row.tests.after} of {row.tests.total} checks passed · {row.tests.before} before</p>}
+        {row.summary && <blockquote className="sr-out-said">{row.summary}</blockquote>}
+        {hasHistory && <details id={historyId} open={openDiffs || undefined} className="sr-out-record" data-local={!row.evidence || undefined}
+          onToggle={event => {
+            const record = event.currentTarget;
+            if (!record.open && record.contains(document.activeElement))
+              record.closest('article')?.querySelector<HTMLAnchorElement>('.sr-out-link')?.focus();
+          }}>
+          <summary>Run details</summary>
+          <div className="sr-out-work">
+          {row.patch && <pre className="sr-out-diff">{row.patch.split('\n').map((line, index) =>
+            <span key={index} data-line={line.startsWith('+') && !line.startsWith('+++') ? 'add' : line.startsWith('-') && !line.startsWith('---') ? 'del' : undefined}>{line}{'\n'}</span>)}</pre>}
+          <code className="sr-out-id">{row.sandboxId}</code>
           {!!row.files?.length && <div className="sr-out-files">
             <span className="sr-out-k">Changed{known && added != null && removed != null ? <> <ins>+{added}</ins> <del>−{removed}</del></> : null}</span>
             <ul>{row.files.map((file) => <li key={file.path}><code>{file.path}</code>{file.added != null && <ins>+{file.added}</ins>}{file.removed != null && <del>−{file.removed}</del>}</li>)}</ul>
@@ -89,18 +114,11 @@ export function RunOutcomes({ rows, commandLimit = 3, openDiffs }: RunOutcomesPr
             <span className="sr-out-k">Ran</span>
             <ol>
               {commands.map((command, index) => <li key={index}><code data-wrote={command.startsWith('wrote ') || undefined}>{command}</code></li>)}
-              {more > 0 && <li className="sr-out-more">{commands.length ? `and ${more} more` : `${more} commands reading files`}</li>}
+              {more > 0 && <li className="sr-out-more">{commands.length ? `and ${more} more` : `${more} commands`}</li>}
             </ol>
           </div>}
-          {row.patch && <details className="sr-out-diff" open={openDiffs}><summary>Show the diff</summary><pre>{row.patch.split('\n').map((line, index) =>
-            <span key={index} data-line={line.startsWith('+') && !line.startsWith('+++') ? 'add' : line.startsWith('-') && !line.startsWith('---') ? 'del' : undefined}>{line}{'\n'}</span>)}</pre></details>}
-        </div>
-        <dl className="sr-out-facts">
-          {row.measure && <div className="sr-out-measure"><dt>{row.measure.label}</dt>
-            <dd><span>{row.measure.before}</span> → <b>{row.measure.after}</b></dd></div>}
-          {row.tests && <Tests tests={row.tests} outcome={row.outcome} />}
-          <div className="sr-out-time"><dt className="sr-out-sr">Time and sandbox cost</dt><dd>{runSeconds(row.durationMs)}{row.costUsd != null && <> · {runUsd(row.costUsd)}</>}</dd></div>
-        </dl>
+          </div>
+        </details>}
       </article>;
     })}
   </div>;
