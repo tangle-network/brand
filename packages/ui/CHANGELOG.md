@@ -1,3 +1,10 @@
+## 12.0.5
+
+### Patch Changes
+
+- 9b2e01c: Apps on React 18 get the same blocked areas as apps on React 19. React 18 ignored the way these components marked an area as inert, so a disabled `ChatComposer` left a custom editor, attach menu and action buttons usable, the page behind an open phone sidebar stayed reachable by keyboard, and the marketing example editor kept its collapsed rows on screen. Nothing changes on React 19.
+- 7998fc6: A transcript that opens at its newest message stays there when its text gets taller a moment later, for example when a web font arrives. Before, about one load in seven opened roughly 80px short of the bottom with the "Scroll to bottom" button showing.
+
 ## 12.0.4
 
 ### Patch Changes
