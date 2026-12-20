@@ -28,8 +28,8 @@
 .sr-wire[data-on] .sr-wire-case { stroke: color-mix(in srgb, var(--sr-lilac) 55%, var(--bg-root)); stroke-width: 9; }
 .sr-wire-pulse {
   stroke: var(--wire-light, white); stroke-width: var(--wire-width, 3.5);
-  stroke-dasharray: var(--wire-pulse, 14) calc(var(--wire-pitch, 60) - var(--wire-pulse, 14));
-  stroke-dashoffset: var(--wire-offset, 0);
+  stroke-dasharray: var(--wire-pulse, 14px) calc(var(--wire-pitch, 60px) - var(--wire-pulse, 14px));
+  stroke-dashoffset: var(--wire-offset, 0px);
   filter: var(--wire-glow, drop-shadow(0 0 4px var(--sr-lilac, #b1a9ff)));
   animation: sr-flow var(--wire-duration, 1.1s) linear infinite;
 }
@@ -39,37 +39,42 @@
   --wire-core: light-dark(var(--iris-10, var(--brand-primary)), var(--iris-11, var(--accent-text)));
   --wire-case-width: 5.5;
   --wire-width: 3;
-  --wire-pitch: 290;
-  --wire-pulse: 23;
+  --wire-pitch: 290px;
+  --wire-pulse: 23px;
   --wire-duration: 1.7s;
-  --wire-offset: -64;
+  --wire-offset: -64px;
   --wire-glow: drop-shadow(0 0 3px light-dark(transparent, var(--iris-11, var(--accent-text))));
 }
 .sr-wire[data-variant="bundle"]:nth-of-type(2) {
-  --wire-core: color-mix(in srgb, var(--amber-9, var(--warning)) 70%, light-dark(var(--iris-6, var(--border-accent)), var(--iris-11, var(--accent-text))));
-  --wire-offset: -173;
+  --wire-core: color-mix(in srgb, var(--amber-9, hsl(var(--warning))) 70%, light-dark(var(--iris-6, var(--border-accent)), var(--iris-11, var(--accent-text))));
+  --wire-offset: -173px;
   --wire-duration: 2.2s;
 }
 .sr-wire[data-variant="bundle"]:nth-of-type(3) {
   --wire-core: color-mix(in srgb, var(--iris-10, var(--brand-primary)) 60%, var(--iris-11, var(--accent-text)));
-  --wire-offset: -124;
+  --wire-offset: -124px;
   --wire-duration: 1.9s;
 }
-.sr-wire[data-variant="bundle"]:nth-of-type(4) { --wire-offset: -218; }
-.sr-wire[data-variant="bundle"]:nth-of-type(5) { --wire-offset: -16; --wire-duration: 2s; }
+.sr-wire[data-variant="bundle"]:nth-of-type(4) { --wire-offset: -218px; }
+.sr-wire[data-variant="bundle"]:nth-of-type(5) { --wire-offset: -16px; --wire-duration: 2s; }
 @media (max-width: 719px) {
-  .sr-wire[data-variant="bundle"] { --wire-pitch: 185; --wire-pulse: 16; }
+  .sr-wire[data-variant="bundle"] { --wire-pitch: 185px; --wire-pulse: 16px; }
 }
 .sr-wire[data-variant="orbit"] {
   --wire-case: var(--iris-11, var(--accent-text)); --wire-case-width: 1.32;
   --wire-core: var(--btn-primary-bg); --wire-width: .72;
-  --wire-return: var(--amber-9, var(--warning)); --wire-glow: none;
-  --wire-pulse: 10; --wire-pitch: 100; --wire-offset: -16; --wire-duration: 1.8s;
+  --wire-return: var(--amber-9, hsl(var(--warning))); --wire-glow: none;
+  --wire-pulse: 10px; --wire-pitch: 100px; --wire-offset: -16px; --wire-duration: 1.8s;
 }
-.sr-wire[data-variant="orbit"] [data-return] { --wire-offset: -69; }
+.sr-wire[data-variant="orbit"] [data-return] { --wire-offset: -69px; }
 .sr-wire[data-still] .sr-wire-pulse { animation: none; }
 .sr-wire-hit { stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
-@keyframes sr-flow { to { stroke-dashoffset: calc(var(--wire-offset, 0) - var(--wire-pitch, 60)); } }
+/* Keep both endpoints in SVG user units. Chrome steps between a number and a calc()
+   length, so a full-pitch change would show the same dash pattern in every frame. */
+@keyframes sr-flow {
+  from { stroke-dashoffset: var(--wire-offset, 0px); }
+  to { stroke-dashoffset: calc(var(--wire-offset, 0px) - var(--wire-pitch, 60px)); }
+}
 @keyframes sr-blink { 50% { opacity: .35; } }
 @keyframes sr-busy { to { background-position: 24px 0; } }
 
