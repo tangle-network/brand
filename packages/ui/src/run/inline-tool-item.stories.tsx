@@ -47,7 +47,7 @@ const readFile: ToolPart = {
   tool: 'read',
   state: {
     status: 'completed',
-    input: { file_path: '/home/user/project/src/components/Button.tsx' },
+    input: { file_path: 'src/components/Button.tsx' },
     output: `import { cn } from '../lib/utils'\n\nexport function Button({ children, variant = 'default', ...props }) {\n  return (\n    <button className={cn('px-4 py-2 rounded', variant)} {...props}>\n      {children}\n    </button>\n  )\n}`,
     time: { start: NOW - 1200, end: NOW - 1140 },
   },
@@ -60,7 +60,7 @@ const writeFile: ToolPart = {
   state: {
     status: 'completed',
     input: {
-      file_path: '/home/user/project/src/utils/format.ts',
+      file_path: 'src/utils/format.ts',
       content: 'export function formatDuration(ms: number): string {\n  if (ms < 1000) return `${ms}ms`\n  return `${(ms / 1000).toFixed(1)}s`\n}',
     },
     output: 'File written successfully.',
@@ -102,7 +102,7 @@ const editFile: ToolPart = {
   state: {
     status: 'completed',
     input: {
-      file_path: '/home/user/project/src/utils/format.ts',
+      file_path: 'src/utils/format.ts',
       old_string: 'return `${(ms / 1000).toFixed(1)}s`',
       new_string: 'if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`\n  return `${Math.floor(ms / 60_000)}m ${Math.floor((ms % 60_000) / 1000)}s`',
     },

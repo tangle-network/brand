@@ -45,6 +45,16 @@ entry directly; `SpeakerHeader` remains the UI renderer.
 
 Most controls use Tailwind utilities from the package source. Components with additional styles, such as the example editor and command menu, also export their own stylesheets.
 
+### Work cards and file viewers
+
+Import the reader stylesheet after Brand for `WorkHandoff`, `WorkReader` and file previews. The shared `@tangle-network/ui/styles/presentation.css` import already includes it.
+
+```css
+@import "@tangle-network/ui/styles/work-reader.css";
+```
+
+The card chooses its painted picture from the filename. Set `sprite` to choose another shared object, or pass a product mark in `icon` beside the status. Spring is the default look. Set `data-work-look="ink"` for violet surfaces, `"desk"` for raised controls or `"lamp"` for warm light around the picture. Apply the attribute to the document element to include drawers and menus opened in portals.
+
 ### Scan this package
 
 Your Tailwind or UnoCSS build has to read this package's files. Neither scans `node_modules` on its own, so a class that only this package names is never generated. Nothing fails loudly when one is missing: the element still renders, still occupies space and still takes clicks, it just looks inert. A `Switch` with no track colour in either state, a `Tabs` where the selected tab is indistinguishable from the rest, and a `Textarea` collapsed to one row all come out of this.
@@ -127,6 +137,12 @@ Both validators return `{ ok: true, value }` with a typed renderer node, or `{ o
 They reject unknown node types, hidden fields, malformed cells, and unsupported nested children.
 The renderer reports an unsupported saved node at its path instead of silently omitting it.
 
+A card can carry a painted work mark (`clock`, `keyboard`, or `cabinet`). Use a `chart` for timestamped measurements and a `sources` node for the records behind them. A `form` returns the action ID and an `answers` object through `onAction`; each field has its own stable name. The host owns any subsequent save or side effect. Without a handler the form explains why submission is unavailable.
+
+Spring is the default surface. Set the renderer’s `appearance` to `ink` for a high-contrast live instrument, `desk` to open source records on paper, or `lamp` to light the work mark during input. Pass `streaming` while new data is arriving. The Ink indicator stops when the stream closes and holds still under reduced motion.
+
+For a stream of complete JSON snapshots, pass decoded text chunks to `readOpenUIStream` from `@tangle-network/ui/openui-schema`. Separate records with a newline and reuse node IDs across updates. Render each yielded value immediately. A malformed record ends the iterator with its line number; retain the last good view when handling the error. The [press log fixtures](src/openui/artifact-fixtures.ts) and [interactive stories](src/openui/openui-artifact-renderer.stories.tsx) show the payloads and host callbacks.
+
 ### Marketing
 
 `@tangle-network/ui/marketing` holds the components the public sites share. `ExampleEditor` is the tangle.tools example editor: pass `subjects` (each with its ideas' source, install line and optional recorded-run `url`) and an optional `initial` key; it fetches each run record from its `url` and replays it. Import `@tangle-network/ui/styles/marketing.css` beside Brand styles, and set `class="dark" data-theme="website"` on an ancestor for the tangle.tools look.
@@ -169,7 +185,7 @@ Because the peers now resolve at first render rather than at build time, a missi
 
 ### PDF pages
 
-`pdfjs-dist` backs `PdfViewer` in `./files`, which `FilePreview` and `FileArtifactPane` use for PDFs. It follows the editor's rule: the entry reaches it only through a caught dynamic `import()`, so a consumer without it builds under Vite and esbuild. Without it, `PdfViewer` says so and shows the browser's own viewer through `<object>`, which Android Chrome does not have, so a reader there gets a download card instead of pages.
+`pdfjs-dist` backs `PdfViewer` in `./files`, which `FilePreview` and `FileArtifactPane` use for PDFs. It follows the editor's rule: the entry reaches it only through a caught dynamic `import()`, so a consumer without it builds under Vite and esbuild. Without it, `PdfViewer` says so and shows the browser's own viewer through `<object>`, which Android Chrome does not have, so a reader there sees a notice and can use the header’s Download action when the host supplies one.
 
 ```sh
 pnpm add pdfjs-dist

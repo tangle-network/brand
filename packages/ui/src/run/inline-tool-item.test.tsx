@@ -37,7 +37,7 @@ describe("InlineToolItem", () => {
     expect(container.querySelector(".tangle-text-shimmer")).toBeNull();
   });
 
-  it("shimmers the verb while running instead of spinning", () => {
+  it("shimmers the verb while the tool is running", () => {
     const { container } = render(
       <InlineToolItem
         part={part({ status: "running", output: undefined, time: { start: NOW - 400 } }, "bash")}

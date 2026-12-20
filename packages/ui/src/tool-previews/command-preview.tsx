@@ -1,5 +1,6 @@
-import { memo, useId, useLayoutEffect, useRef, useState } from "react";
+import { memo, useContext, useId, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
+import { InToolRow } from "./preview-primitives";
 import { focusRing } from "../lib/focus";
 import { cn } from "../lib/utils";
 import type { ToolPart } from "../types/parts";
@@ -126,7 +127,7 @@ function ExitBadge({
 }) {
   if (status === "running" || status === "pending") {
     return (
-      <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+      <span className="inline-flex shrink-0 items-center gap-1 text-[13px] text-muted-foreground">
         <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
         running
       </span>
@@ -158,7 +159,7 @@ function ExitBadge({
     <span
       className={cn(
         // Every badge has a border, so mixed rows keep one height.
-        "inline-flex shrink-0 items-center rounded-full border px-1.5 py-px font-sans text-xs font-medium tabular-nums",
+        "inline-flex shrink-0 items-center rounded-full border px-1.5 py-px font-sans text-[13px] font-medium tabular-nums",
         tone === "danger" &&
           "border-transparent bg-[var(--surface-danger-bg)] text-[var(--surface-danger-text)]",
         tone === "success" &&
@@ -218,7 +219,7 @@ function OutputRegion({
     const observer = new ResizeObserver(check);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [full]);
+  }, [full, text]);
   const lines = text.replace(/\n$/, "").split("\n").length;
   return (
     <div className={className}>
@@ -240,7 +241,7 @@ function OutputRegion({
           type="button"
           onClick={() => setFull(true)}
           className={cn(
-            "w-full border-t border-white/10 px-3 py-1.5 text-left font-sans text-xs font-medium text-muted-foreground transition-colors hover:text-foreground",
+            "w-full border-t border-[var(--border-subtle)] px-3 py-1.5 text-left font-sans text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground",
             focusRing,
           )}
         >
@@ -263,7 +264,9 @@ function OutputRegion({
  */
 export const CommandPreview = memo(
   ({ part, defaultExpanded = false, className }: CommandPreviewProps) => {
-    const [expanded, setExpanded] = useState(defaultExpanded);
+    const embedded = useContext(InToolRow);
+    const [disclosed, setExpanded] = useState(defaultExpanded);
+    const expanded = embedded || disclosed;
     const bodyId = useId();
     const command = commandOf(part.state.input);
     const { status } = part.state;
@@ -310,20 +313,21 @@ export const CommandPreview = memo(
 
     return (
       <div
-        data-theme={expanded ? "dark" : undefined}
+        data-theme={!embedded && expanded ? "dark" : undefined}
         data-testid="command-preview"
         data-expanded={expanded}
         className={cn(
           // One border in both states, so opening a row does not shift the
           // list; the terminal's is its own fill colour.
-          "overflow-hidden rounded-[var(--radius-md)] border font-mono text-xs text-foreground",
-          expanded
+          "overflow-hidden font-mono text-[length:var(--transcript-font-size)] text-foreground",
+          !embedded && "rounded-[var(--radius-md)] border",
+          !embedded && expanded
             ? "border-[var(--md3-surface-container-lowest)] bg-[var(--md3-surface-container-lowest)]"
             : "border-transparent bg-transparent",
           className,
         )}
       >
-        {hasBody ? (
+        {hasBody && !embedded ? (
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
@@ -331,7 +335,7 @@ export const CommandPreview = memo(
             aria-controls={bodyId}
             className={cn(
               "flex w-full flex-wrap items-start gap-x-2 gap-y-1 px-3 py-2 text-left transition-colors sm:flex-nowrap",
-              expanded ? "hover:bg-white/5" : "hover:bg-muted",
+              expanded ? "hover:bg-[var(--bg-elevated)]" : "hover:bg-muted",
               focusRing,
             )}
           >
@@ -343,13 +347,13 @@ export const CommandPreview = memo(
             )}
           </button>
         ) : (
-          <div className="flex w-full flex-wrap items-start gap-x-2 gap-y-1 px-3 py-2 sm:flex-nowrap">
+          <div className={cn("flex w-full flex-wrap items-start gap-x-2 gap-y-1 py-2 sm:flex-nowrap", !embedded && "px-3")}>
             {promptLine}
           </div>
         )}
 
         {expanded && hasBody ? (
-          <div id={bodyId} className="border-t border-white/10">
+          <div id={bodyId} className="border-t border-[var(--border-subtle)]">
             {output.stdout ? (
               <OutputRegion
                 label="stdout"
@@ -361,14 +365,14 @@ export const CommandPreview = memo(
               <OutputRegion
                 label="stderr"
                 text={output.stderr}
-                className="border-t border-white/10 text-[var(--surface-danger-text)]"
+                className="border-t border-[var(--border-subtle)] text-[var(--surface-danger-text)]"
               />
             ) : null}
             {errorText ? (
               <OutputRegion
                 label="error"
                 text={errorText}
-                className="border-t border-white/10 text-[var(--surface-danger-text)]"
+                className="border-t border-[var(--border-subtle)] text-[var(--surface-danger-text)]"
               />
             ) : null}
           </div>

@@ -100,16 +100,9 @@ export const Card: Story = {
   name: "FileCard",
   render: () => (
     <FileCard
-      filename="Commercial lease — 418 Harbor Street.pdf"
-      size={2_516_582}
-      date="2026-09-28T16:20:00Z"
-      uploader={{ name: "Dana Ruiz", role: "Client" }}
-      onDownload={() => {}}
-      actions={
-        <Button type="button" size="sm">
-          Open
-        </Button>
-      }
+      filename="Interview notes.pdf"
+      activity="Called 3 tools, edited 1 file"
+      actions={<Button asChild size="sm" variant="outline"><a href="/fixtures/interview-notes.pdf" target="_blank" rel="noreferrer">Open</a></Button>}
     />
   ),
 };

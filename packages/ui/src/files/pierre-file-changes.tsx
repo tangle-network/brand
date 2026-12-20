@@ -4,7 +4,7 @@ import { FileDiff } from "@pierre/diffs/react";
 import { Columns2, Rows2 } from "lucide-react";
 import { SYNTAX } from "../lib/code-presentation";
 import type { FileChangesProps } from "./file-changes";
-import changePress from "./change-press.png";
+import { Sprite, spriteFor } from "../primitives/sprite";
 
 const theme = "tangle-file-changes";
 registerCustomCSSVariableTheme(theme, {
@@ -42,7 +42,7 @@ function ChangedFile({ file, initialLayout }: { file: FileDiffMetadata; initialL
     <FileDiff fileDiff={file} style={diffStyle}
       options={{ theme, diffStyle: layout, lineDiffType: "word-alt", diffIndicators: "classic", overflow: "wrap", hunkSeparators: "line-info" }}
       renderCustomHeader={() => <div className="flex min-h-14 w-full items-center gap-3 bg-[var(--chat-field)] px-3 text-[var(--chat-ink)]">
-        <img src={changePress} alt="" width={42} height={42} />
+        <Sprite name={spriteFor({ filename: file.name })} size={40} />
         <strong className="min-w-0 flex-1 break-all font-mono text-sm">{file.name}</strong>
         <span className="flex shrink-0 gap-2 font-mono text-[13px] tabular-nums">
           <span className="text-[var(--surface-success-text)]" title="Lines added">+{file.hunks.reduce((count, h) => count + h.additionLines, 0)}</span>

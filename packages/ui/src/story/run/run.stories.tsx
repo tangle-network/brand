@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react"
-import checksArt from "./checks.webp"
 import type { Meta, StoryObj } from "@storybook/react"
 import "./run.css"
 import { AgentRunCard, RunBoard, RunFanout, RunOutcomes, RunTimeline, TerminalStage, Wire, useRunClock, runAt, type AgentRun, type RunOutcome, type RunTask } from "./index"
@@ -208,7 +207,6 @@ export const OutcomesAwkward: Story = { name: "RunOutcomes: a stopped run, a lon
 const packingTask: RunTask = {
   text: "Check the twelve entries on the packing list. Write the corrected total to packing-list.csv.",
   repo: { url: "https://github.com/juniper-example/shipping", ref: "packing-list" },
-  artwork: checksArt,
 }
 const packingRun: AgentRun = {
   id: "packing", agent: codex, sandboxId: "juniper-04", startMs: 1800, endMs: 8400,

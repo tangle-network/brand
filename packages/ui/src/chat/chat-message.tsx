@@ -80,12 +80,12 @@ export function ChatMessage({
           {shownAuthor ? (
             <MessageAuthor agent={isAssistant} author={shownAuthor} />
           ) : (
-            <span className="font-medium text-foreground text-xs">
+            <span className="font-medium text-foreground text-[13px]">
               {isUser ? userLabel : assistantLabel}
             </span>
           )}
           {timestamp && (
-            <span className="text-muted-foreground text-xs">
+            <span className="text-muted-foreground text-[13px]">
               {formatUtcTime(timestamp)}
             </span>
           )}
@@ -113,7 +113,7 @@ export function ChatMessage({
           </div>
         ) : (
           <>
-            {content && <Markdown className={cn("tangle-prose", TRANSCRIPT_TEXT)}>{content}</Markdown>}
+            {content && <Markdown streaming={isStreaming} className={cn("tangle-prose", TRANSCRIPT_TEXT)}>{content}</Markdown>}
             {isStreaming && (
               <span className="ml-0.5 inline-block h-4 w-2 animate-pulse rounded-sm bg-[var(--brand-cool)] align-text-bottom" />
             )}

@@ -294,8 +294,8 @@
   --avatar-size: 2rem;
   --timeline-dot-size: 0.625rem;
   --indicator-dot-size: 0.25rem;
-  --code-padding-x: 0.75rem; --code-padding-y: 0.625rem;
-  --code-font-size: 0.8125rem; --code-line-height: 1.5;
+  --code-padding-x: 1rem; --code-padding-y: 1rem;
+  --code-font-size: 0.9375rem; --code-line-height: 1.6;
   --chat-message-px: 0.875rem; --chat-message-py: 0.5rem;
   --chat-input-py: 0.625rem; --card-padding: 1.25rem;
   --tool-card-px: 0.75rem; --tool-card-py: 0.5rem;
@@ -588,6 +588,10 @@
   --code-copy-icon: light-dark(#3f4147, #c7c7ce);
   --code-inline-fill: light-dark(#f4f4f8, #242335);
   --code-inline-edge: light-dark(#d7d9e4, #3d3c51);
+  --code-inline-ink: light-dark(#212227, #e7e6ee);
+  --transcript-ink-step: light-dark(#f4f4fa, #1e1d2d);
+  --transcript-lamp-step: light-dark(#ffffff, #1b1a23);
+  --transcript-lamp-light: light-dark(#8f5f2c, #e3c393);
   /* The terminal is ink on every page: one value per role. xterm paints a canvas, so it reads these resolved through palette.generated.ts (terminalPalette) and ui's terminalTheme. The cursor takes the ground, so a replay shows no cursor block. */
   --terminal-background: #0b0a13; --terminal-foreground: #c8c8d0;
   --terminal-cursor: #0b0a13; --terminal-cursor-accent: #0b0a13; --terminal-selection: #211e46;
@@ -622,6 +626,7 @@
   --code-copy-icon: #c7c7ce;
   --code-inline-fill: #242335;
   --code-inline-edge: #3d3c51;
+  --code-inline-ink: #e7e6ee;
 }
 [data-code-scheme="light"] {
   color-scheme: light;
@@ -648,6 +653,7 @@
   --code-copy-icon: #3f4147;
   --code-inline-fill: #f4f4f8;
   --code-inline-edge: #d7d9e4;
+  --code-inline-ink: #212227;
 }
 :root,
 .dark,
@@ -889,6 +895,25 @@
   --run-paper-meta: #5b5866;
   --run-ring-shadow: 0 0 0 4px rgb(124 110 245 / .14), 0 10px 36px light-dark(rgb(96 100 239 / .18), rgb(96 100 239 / .22));
   --chat-shadow: var(--shadow-overlay);
+  /* The attachment is warm paper in both modes, like the Spring reference. */
+  --ticket-paper: #fffdf8;
+  --ticket-edge: #d9d4c6;
+  --ticket-ink: #201e3e;
+  --ticket-muted: #5b5866;
+  --work-focus-shadow: 0 0 0 4px rgb(124 110 245 / .14), 0 10px 32px light-dark(rgb(96 100 239 / .18), transparent), 0 10px 36px light-dark(transparent, rgb(96 100 239 / .22));
+  --work-settle: cubic-bezier(.34, 1.56, .64, 1);
+  /* Optional work surfaces use the same pairs in chat and in a standalone artifact. */
+  --ink-work-plate: light-dark(#ffffff, #34324a);
+  --ink-work-field: light-dark(#f4f4fa, #1e1d2d);
+  --ink-work-line: light-dark(#6457db, #8c83e5);
+  --desk-console: light-dark(#efeff4, #242335);
+  --desk-switch: light-dark(#ffffff, #302f45);
+  --work-slip: var(--ticket-paper);
+  --work-slip-edge: var(--ticket-edge);
+  --work-slip-ink: var(--ticket-ink);
+  --lamp-work-plate: light-dark(#ffffff, #1b1a23);
+  --lamp-work-field: light-dark(#ececf3, #242335);
+  --lamp-working-light: light-dark(rgb(213 172 122 / .45), rgb(241 214 173 / .42));
   --file-ink-panel: light-dark(#f4f4fa, #1e1d2d);
   --file-desk-panel: light-dark(#ffffff, #242335);
   --file-lamp-panel: light-dark(#ffffff, #1b1a23);
@@ -929,5 +954,26 @@
   --chat-menu-nested: light-dark(rgb(33 34 39 / .05), rgb(231 230 238 / .07));
   --chat-attention: light-dark(#8f4c00, #f5a54a);
   --chat-lamp-wash: light-dark(rgb(213 172 122 / .34), rgb(241 214 173 / .24));
+}
+
+/* Set on the reader's theme boundary or directly on a work card or file pane. */
+[data-work-look="ink"], .work-ink {
+  --work-surface: light-dark(#f4f4fa, #29283b);
+  --work-control: light-dark(#ffffff, #34324a);
+  --work-page: light-dark(#ffffff, #141320);
+  --work-halo: light-dark(rgb(96 83 204 / .12), rgb(146 102 250 / .14));
+  --work-focus-shadow: 0 0 0 4px var(--work-halo), var(--chat-shadow);
+}
+[data-work-look="desk"], .work-desk {
+  --work-surface: light-dark(#efeff4, #242335);
+  --work-control: light-dark(#ffffff, #3d3c51);
+  --work-button-shadow: inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / .14)), 0 2px 4px light-dark(rgb(28 24 64 / .3), rgb(0 0 0 / .45));
+  --work-radius: 12px;
+}
+[data-work-look="lamp"], .work-lamp {
+  --work-surface: light-dark(#ececf3, #242335);
+  --work-page: light-dark(#ffffff, #16132a);
+  --work-light: light-dark(rgb(213 172 122 / .34), rgb(241 214 173 / .24));
+  --work-focus-shadow: 0 -26px 64px -30px light-dark(rgb(213 172 122 / .45), rgb(241 214 173 / .42)), 0 20px 52px -26px light-dark(rgb(95 83 204 / .26), rgb(110 120 240 / .38));
 }
 /* palette:end */

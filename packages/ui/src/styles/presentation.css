@@ -259,7 +259,78 @@
 .run-group-body .text-xs { font-size: 13px; }
 @container (max-width: 440px) {
   .run-group-trigger { gap: 8px; padding: 10px 12px; }
-  .run-group-art { width: 48px; height: 48px; }
+  .run-group-art { max-width: 48px; max-height: 48px; }
   .run-group-state { font-size: 13px; }
   .run-group-body { padding: 10px 8px; }
 }
+
+/* The disclosure paints the surface, and the open document uses its full width.
+   Product overrides inherit from any transcript ancestor, including windowed rows. */
+.tangle-run-row {
+  --row-accent: var(--transcript-tool-accent, var(--accent-text));
+  --row-fill: var(--transcript-tool-surface, var(--chat-field));
+  background: var(--row-fill);
+  border-color: var(--transcript-tool-border, var(--border-subtle));
+  box-shadow: inset 0 1px color-mix(in srgb, var(--text-primary) 6%, transparent), var(--shadow-card);
+  color: var(--text-primary);
+}
+.tangle-thinking-row {
+  --row-fill: var(--transcript-thinking-surface, var(--bg-card));
+  color: var(--transcript-thinking-text, var(--text-primary));
+}
+.tangle-run-row[data-state=open], .tangle-run-row:has(> button:focus-visible) {
+  border-color: color-mix(in srgb, var(--row-accent) 46%, var(--transcript-tool-border, var(--border-subtle)));
+  box-shadow: inset 0 1px color-mix(in srgb, var(--row-accent) 12%, transparent), 0 4px 16px -8px var(--focus-halo), var(--shadow-card);
+}
+.tangle-run-row[data-running] {
+  background: radial-gradient(110% 100% at 0% 0%, color-mix(in srgb, var(--row-accent) 9%, transparent), transparent 60%), var(--row-fill);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--row-accent) 16%, transparent), 0 5px 20px -10px var(--focus-halo), var(--shadow-card);
+}
+.tangle-run-row:has(> button:focus-visible) {
+  box-shadow: 0 0 0 4px var(--focus-halo), 0 10px 32px color-mix(in srgb, var(--row-accent) 18%, transparent);
+}
+.tangle-run-icon {
+  background: color-mix(in srgb, var(--row-accent) 14%, transparent);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--row-accent) 22%, transparent);
+}
+.tangle-run-icon:has([data-work-sprite]) { width: 40px; height: 40px; background: none; box-shadow: none; }
+.tangle-run-row[data-running] > button .tangle-run-icon::after {
+  content: ""; position: absolute; inset: -2px; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--row-accent) 24%, transparent);
+  border-top-color: var(--row-accent); box-shadow: 0 0 8px var(--focus-halo);
+  animation: tangle-run-orbit 1.4s linear infinite;
+}
+.tangle-run-body {
+  padding: .25rem 1rem 1rem;
+  font-size: var(--transcript-font-size); line-height: var(--transcript-line-height);
+}
+.tangle-thinking-row .tangle-run-body .tangle-prose { color: inherit; }
+.tangle-run-body .tangle-code-block {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  --code-padding-x: 0px; --code-padding-y: .5rem;
+}
+.tangle-run-body:has(.tangle-code-block) { background: var(--transcript-code-surface, transparent); }
+.tangle-run-body .tangle-code-tools { background: var(--transcript-code-surface, var(--row-fill)); }
+.tangle-run-fold[data-state=open] { border-color: transparent; background: transparent; box-shadow: none; }
+.tangle-run-fold > div > .tangle-run-body { padding-inline: 0; }
+@keyframes tangle-run-orbit { to { transform: rotate(1turn); } }
+@keyframes tangle-run-open {
+  0% { transform: scale(.96); }
+  30% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-run-row-trigger] { transition: transform 420ms cubic-bezier(.34,1.56,.64,1); }
+  [data-run-row-trigger]:active { transform: scale(.96); transition-duration: 140ms; }
+  [data-run-row-trigger][aria-expanded=true] .tangle-run-icon { animation: tangle-run-open 600ms cubic-bezier(.34,1.56,.64,1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tangle-run-row *, .tangle-run-row *::after { animation: none !important; transition: none !important; }
+}
+
+.tangle-tool-detail { font-size: var(--transcript-font-size); line-height: var(--transcript-line-height); }
+.tangle-tool-detail h4 {
+  margin: 0; color: var(--text-secondary);
+  font-size: .875rem; font-weight: 600;
+}
+.tangle-run-body [data-testid=command-preview] pre { padding-inline: 0; }

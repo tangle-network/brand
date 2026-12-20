@@ -2,14 +2,14 @@ import { expect, test } from "playwright/test"
 
 test.use({ video: "on" })
 
-// Every reader header is the shell's 56px row, border included, at the top of the viewport, so its divider sits on
-// the rail's at y=56. A phone's full-width reader has no left border.
+// One compact row leaves the document flush with the controls.
 async function expectShellRow(reader) {
   const header = reader.locator("[data-reader-header]")
   await expect.poll(() => header.evaluate(el => {
     const rect = el.getBoundingClientRect()
     return [rect.top, rect.height, rect.bottom]
-  })).toEqual([0, 56, 56])
+  })).toEqual([0, 48, 48])
+  await expect(header).toHaveCSS("border-bottom-width", "0px")
   const width = reader.page().viewportSize().width
   if (width < 640) await expect(reader).toHaveCSS("border-left-width", "0px")
 }
@@ -101,4 +101,23 @@ test("a compact workspace gives the document its reading width back", async ({ p
   await expect.poll(() => body.evaluate(el => el.clientWidth)).toBeLessThan(workspaceWidth)
   await back.click()
   await expect(opener).toBeFocused()
+})
+
+test("a phone gives the handoff description a full line above the action", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/iframe.html?id=chat-opening-work--conversation-and-artifact&viewMode=story")
+  const card = page.locator("[data-work-handoff]").first()
+  await expect(card).toBeVisible()
+  const bounds = await card.evaluate(el => {
+    const rect = name => el.querySelector(`[data-work-${name}]`).getBoundingClientRect()
+    const description = rect("description")
+    return {
+      spans: description.width >= el.clientWidth - 32,
+      followsTitle: description.top >= rect("title").bottom,
+      aboveAction: description.bottom <= rect("actions").top,
+      statusBesideAction: rect("meta").right <= rect("actions").left,
+      complete: el.querySelector("[data-work-description]").scrollWidth <= description.width + 1,
+    }
+  })
+  expect(Object.values(bounds)).toEqual([true, true, true, true, true])
 })

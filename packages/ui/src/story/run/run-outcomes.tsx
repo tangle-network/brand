@@ -2,7 +2,7 @@ import { FileChanges } from '../../files/file-changes';
 import { ProductMark } from '../../primitives/product-mark';
 import { statusMeta, runStateLabel } from '../../run/status-meta';
 import { useId } from 'react';
-import checksArt from './checks.webp';
+import { Sprite, spriteFor } from '../../primitives/sprite';
 import type { AgentRef } from '../agent';
 import { runSeconds, runUsd } from './types';
 
@@ -81,7 +81,8 @@ export function RunOutcomes({ rows, commandLimit = 3, openDiffs }: RunOutcomesPr
             {row.measure && <p>{row.measure.label} · {row.measure.before} → <b>{row.measure.after}</b></p>}
             {(row.measure || (row.tests && leadWithCount)) && <span className="sr-out-state"><i />{label}</span>}
           </div>
-          {(row.measure || row.tests) && <img className="sr-out-art" src={checksArt} alt="" />}
+          {(row.measure || row.tests) && <Sprite className="sr-out-art" size={96}
+            name={spriteFor(row.files?.length === 1 ? { filename: row.files[0].path } : "run")} />}
         </header>
         {row.evidence ? <a className="sr-out-link" href={row.evidence.href}>{row.evidence.label} <span aria-hidden="true">↗</span></a>
           : hasHistory && <a className="sr-out-link" href={`#${historyId}`} onClick={() => {

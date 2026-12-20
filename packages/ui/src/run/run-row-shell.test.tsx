@@ -29,9 +29,10 @@ describe("RunRowShell", () => {
     }
   });
 
-  it("draws no spinner while running — the running signal is the title", () => {
+  it("marks the running row for its orbit without replacing the tool icon", () => {
     const { container } = renderShell("running");
-    expect(container.querySelector(".animate-spin")).toBeNull();
+    expect(container.querySelector("[data-run-row]")).toHaveAttribute("data-running", "true");
+    expect(screen.getByTestId("lead-icon")).toBeVisible();
     expect(container.querySelector("[data-run-row-status]")).toBeNull();
   });
 
@@ -50,28 +51,14 @@ describe("RunRowShell", () => {
     expect(screen.getByText("exit code 1")).toBeInTheDocument();
   });
 
-  it("rests with no card chrome: transparent border and fill, bare glyph", () => {
-    const { container } = renderShell("success");
+  it("keeps the same raised surface when its details open", () => {
+    const { container, rerender } = render(<RunRowShell icon="i" title="Read" open={false}>Output</RunRowShell>);
     const row = container.querySelector("[data-run-row]");
-    expect(row).not.toBeNull();
-    expect(row!.className).toContain("border-transparent");
-    expect(row!.className).toContain("bg-transparent");
-    // The border stays reserved so hover/open never shift layout.
-    expect(row!.className).toMatch(/(^|\s)border(\s|$)/);
-    // No bordered badge box around the glyph.
-    const glyph = container.querySelector("[data-run-row-glyph]");
-    expect(glyph!.className).not.toContain("border");
-  });
-
-  it("takes the card fill only while open", () => {
-    const { container } = render(
-      <RunRowShell icon={<span>i</span>} title="Ran command" open>
-        <div>body</div>
-      </RunRowShell>,
-    );
-    const row = container.querySelector("[data-run-row]");
-    expect(row!.className).toContain("bg-[var(--md3-surface-container)]");
-    expect(row!.className).toContain("border-border");
+    expect(row).toHaveClass("tangle-run-row");
+    expect(row).toHaveAttribute("data-state", "closed");
+    rerender(<RunRowShell icon="i" title="Read" open>Output</RunRowShell>);
+    expect(row).toHaveAttribute("data-state", "open");
+    expect(row).toContainElement(screen.getByText("Output"));
   });
 
   it("reveals the completed duration on hover only", () => {
@@ -88,12 +75,12 @@ describe("RunRowShell", () => {
     expect(container.querySelector("[data-run-row-duration]")).toBeNull();
   });
 
-  it("puts the chevron in the glyph slot for expandable rows, hover/open only", () => {
+  it("keeps the disclosure chevron separate from the tool icon", () => {
     const { container } = renderShell("success");
     const chevron = container.querySelector("[data-run-row-chevron]");
     expect(chevron).not.toBeNull();
-    expect(chevron!.getAttribute("class")).toContain("hidden");
-    expect(chevron!.getAttribute("class")).toContain("group-hover:block");
+    expect(chevron?.parentElement).toBe(screen.getByRole("button"));
+    expect(chevron).toHaveAttribute("aria-hidden", "true");
   });
 
   it("is not expandable and has no chevron when no children are provided", () => {

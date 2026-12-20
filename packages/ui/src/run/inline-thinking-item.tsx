@@ -1,11 +1,11 @@
-import { memo, useEffect, useRef, useState } from "react";
-import { Brain } from "lucide-react";
+import { memo, useState } from "react";
+import { Sprite } from "../primitives/sprite";
 import { plainTextFromMarkdown, truncateText } from "../utils/format";
 import type { ReasoningPart } from "../types/parts";
 import { Markdown } from "../markdown/markdown";
 import { TextShimmer } from "../primitives/text-shimmer";
 import { RunRowShell } from "./run-row-shell";
-import { ExpandableContent } from "./expandable-content";
+import { cn } from "../lib/utils";
 
 export interface InlineThinkingItemProps {
   part: ReasoningPart;
@@ -30,57 +30,36 @@ export const InlineThinkingItem = memo(
     className,
     contentClassName,
   }: InlineThinkingItemProps) => {
-    const [open, setOpen] = useState(defaultOpen);
-    const autoCollapsedRef = useRef(false);
-
     const startTime = part.time?.start;
     const endTime = part.time?.end;
     const durationMs =
       startTime != null && endTime != null ? endTime - startTime : undefined;
     const isActive = startTime != null && endTime == null;
-    const preview = part.text ? truncateText(plainTextFromMarkdown(part.text), 120) : undefined;
-
-    useEffect(() => {
-      if (isActive) {
-        autoCollapsedRef.current = false;
-        if (openWhileActive) setOpen(true);
-        return;
-      }
-
-      if (autoCollapse && !autoCollapsedRef.current && durationMs != null) {
-        const timer = window.setTimeout(() => {
-          setOpen(false);
-          autoCollapsedRef.current = true;
-        }, 900);
-
-        return () => window.clearTimeout(timer);
-      }
-    }, [autoCollapse, durationMs, isActive, openWhileActive]);
+    const [manualOpen, setOpen] = useState<boolean>();
+    const [wasActive, setWasActive] = useState(isActive);
+    if (wasActive !== isActive) {
+      setWasActive(isActive);
+      if (!isActive && manualOpen == null) setOpen(!autoCollapse && (openWhileActive || defaultOpen));
+    }
+    const open = manualOpen ?? ((isActive && openWhileActive) || defaultOpen);
+    const preview = !open && part.text ? truncateText(plainTextFromMarkdown(part.text), 120) : undefined;
 
     return (
       <RunRowShell
-        icon={<Brain className="h-3.5 w-3.5" />}
+        icon={<Sprite name="lamp" size={40} idle={isActive} />}
         title={isActive ? <TextShimmer>Thinking…</TextShimmer> : "Reasoning"}
         description={preview}
         status={isActive ? "running" : "idle"}
         durationMs={durationMs}
         open={open}
         onOpenChange={setOpen}
-        className={className}
+        className={cn("tangle-thinking-row", className)}
+        contentClassName={contentClassName}
       >
         {part.text ? (
-          <ExpandableContent
-            fadeClassName="from-[var(--md3-surface-container)]"
-            className={
-              contentClassName ? `px-3 py-3 ${contentClassName}` : "px-3 py-3"
-            }
-          >
-            <div className="text-sm leading-relaxed text-foreground">
-              <Markdown>{part.text}</Markdown>
-            </div>
-          </ExpandableContent>
+          <Markdown className="tangle-transcript-text" streaming={isActive}>{part.text}</Markdown>
         ) : (
-          <div className="px-3 py-2.5 text-sm text-muted-foreground">
+          <div className="text-muted-foreground">
             No reasoning text provided.
           </div>
         )}

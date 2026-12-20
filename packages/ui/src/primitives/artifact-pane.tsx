@@ -46,72 +46,31 @@ export function ArtifactPane({
   hideTitleBlock = false,
 }: ArtifactPaneProps) {
   const hasContent = children !== undefined && children !== null;
-  // With the title block hidden, still render the top row if there are header
-  // actions to place; the block itself just collapses to empty.
-  const showTitleRow = !hideTitleBlock || Boolean(headerActions);
-  const hasHeader = showTitleRow || Boolean(tabs) || Boolean(toolbar);
-  // The toolbar's top divider only reads as a separator when something sits
-  // above it; as the header's first row it would double the host's own border.
-  const toolbarNeedsDivider = showTitleRow || Boolean(tabs);
+  const hasHeader = !hideTitleBlock || headerActions || tabs || toolbar;
 
   return (
-    <section
-      className={cn(
-        "flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground",
-        className,
-      )}
-    >
+    <section data-artifact-pane className={cn("flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--work-page,var(--chat-panel))] text-foreground", className)}>
       {hasHeader && (
-        <header className={cn("border-b border-border bg-muted/10", headerClassName)}>
-          {showTitleRow && (
-            <div className="flex items-start justify-between gap-3 px-3 py-2">
-              <div className="min-w-0 flex-1">
-                {!hideTitleBlock && (
-                  <>
-                    {eyebrow && (
-                      <div className="mb-1 inline-flex max-w-full items-center px-1 py-0.5 text-xs font-medium text-muted-foreground">
-                        {eyebrow}
-                      </div>
-                    )}
-                    <div className="min-w-0 text-[13px] font-medium text-foreground">
-                      {title}
-                    </div>
-                    {(subtitle || meta) && (
-                      <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-relaxed text-muted-foreground">
-                        {subtitle && <span className="truncate">{subtitle}</span>}
-                        {meta && <span className="flex items-center gap-2">{meta}</span>}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-              {headerActions && (
-                <div className="flex shrink-0 items-center gap-1.5">{headerActions}</div>
-              )}
-            </div>
-          )}
+        <header data-artifact-header className={cn(
+          "flex min-h-12 shrink-0 items-center gap-2 overflow-x-auto bg-[var(--work-surface,var(--chat-field))] px-3 py-1 text-[13px] [scrollbar-width:thin]",
+          headerClassName,
+        )}>
+          {!hideTitleBlock && <>
+            {eyebrow && <span className="shrink-0 text-muted-foreground">{eyebrow}</span>}
+            <div className="flex min-w-0 shrink-0 items-center gap-2 font-semibold text-[15px]">{title}</div>
+            {subtitle && <span title={typeof subtitle === "string" ? subtitle : undefined} className="min-w-[4ch] truncate font-mono text-[13px] text-[var(--chat-muted)]">{subtitle}</span>}
+            {meta && <span className="shrink-0 rounded-full bg-[var(--chat-chip)] px-2 py-1 text-[13px]">{meta}</span>}
+          </>}
           {tabs}
-          {toolbar && (
-            <div className={cn("px-3 py-2", toolbarNeedsDivider && "border-t border-border")}>
-              {toolbar}
-            </div>
-          )}
+          {(toolbar || headerActions) && <div className="ml-auto flex shrink-0 items-center gap-1">
+            {toolbar}{headerActions}
+          </div>}
         </header>
       )}
-
-      <div className={cn("min-h-0 flex-1 overflow-auto", contentClassName)}>
-        {hasContent ? (
-          children
-        ) : emptyState ? (
-          <div className="flex h-full items-center justify-center p-6">{emptyState}</div>
-        ) : null}
+      <div className={cn("min-h-0 min-w-0 flex-1 overflow-auto", contentClassName)}>
+        {hasContent ? children : emptyState && <div className="flex h-full items-center justify-center p-4">{emptyState}</div>}
       </div>
-
-      {footer && (
-        <footer className="shrink-0 border-t border-border bg-card px-3 py-2">
-          {footer}
-        </footer>
-      )}
+      {footer && <footer className="shrink-0 bg-card px-3 py-2">{footer}</footer>}
     </section>
   );
 }

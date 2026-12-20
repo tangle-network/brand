@@ -88,7 +88,9 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
         await model.tap()
         await older.tap()
         await choice.tap()
+        await expect(page.getByRole("button", { name: "Model GPT-4.1 mini" })).toBeFocused()
         await page.keyboard.press("Escape")
+        await expect(page.getByRole("button", { name: /^Agent OpenCode/ })).toBeFocused()
       } else {
         await page.getByRole("button", { name: /^Agent OpenCode/ }).press("Enter")
         await model.press("Enter")

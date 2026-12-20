@@ -141,8 +141,8 @@ function MarkdownCode({ node, className: codeClass, children: codeChildren, ...r
     return (
       <code
         className={cn(
-          "px-0! py-0.5 rounded bg-muted text-foreground text-[0.85em] font-mono [overflow-wrap:anywhere] box-decoration-clone",
-          "shadow-[0.1em_0_hsl(var(--muted)),-0.1em_0_hsl(var(--muted))]",
+          "px-0! py-0.5 rounded font-mono [overflow-wrap:anywhere] box-decoration-clone",
+          "shadow-[0.1em_0_var(--code-inline-fill),-0.1em_0_var(--code-inline-fill)]",
           codeClass,
         )}
         {...attributes}

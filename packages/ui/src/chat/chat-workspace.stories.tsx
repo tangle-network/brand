@@ -1,16 +1,36 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { TangleKnot } from "@tangle-network/brand";
 import { BookOpen, Calendar, Layers, Menu, Pencil, Pin } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DropdownMenuItem } from "../primitives/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
 import { ChatAccountMenu } from "./chat-account-menu";
 import { ChatSidebarRow, ChatSidebarSection } from "./chat-sidebar";
+import { ChatContainer } from "./chat-container";
+import { dashboard, research } from "../openui/artifact-fixtures";
 import { ComposerExample } from "./composer.example";
 
-function WorkspaceExample({ saved = false, failFirstUpload = false }: { saved?: boolean; failFirstUpload?: boolean }) {
-  const [selection, setSelection] = useState("New chat");
-  const [visited, setVisited] = useState(["New chat"]);
+function PressLog({ live }: { live: boolean }) {
+  const [count, setCount] = useState(1);
+  useEffect(() => {
+    if (!live || count === 3) return;
+    const timer = window.setTimeout(() => setCount(value => value + 1), 2400);
+    return () => clearTimeout(timer);
+  }, [live, count]);
+  const running = live && count < 3;
+  return <ChatContainer presentation="runs" className="min-h-0 flex-1" isStreaming={running}
+    messages={[{ id: "request", role: "user" }, { id: "reading", role: "assistant" }]}
+    partMap={{
+      request: [{ type: "text", text: "Check the roller temperature on Press 04." }],
+      reading: [{ type: "tool", id: "press-log", tool: "render_ui", state: {
+        status: running ? "running" : "completed", output: { schema: live ? dashboard(count) : research },
+      } }],
+    }} />;
+}
+
+function WorkspaceExample({ saved = false, failFirstUpload = false, log }: { log?: "saved" | "live"; saved?: boolean; failFirstUpload?: boolean }) {
+  const [selection, setSelection] = useState(log ? "Press 04" : "New chat");
+  const [visited, setVisited] = useState([selection]);
   const [drawer, setDrawer] = useState(false);
   const select = (name: string) => {
     setVisited(chats => chats.includes(name) ? chats : [...chats, name]);
@@ -35,7 +55,8 @@ function WorkspaceExample({ saved = false, failFirstUpload = false }: { saved?: 
           </ChatSidebarSection>
         </div>
         <div className="mt-[18px]">
-          <ChatSidebarSection label="Recents" count={4}>
+          <ChatSidebarSection label="Recents" count={log ? 5 : 4}>
+            {log && <ChatSidebarRow {...row("Press 04")} />}
             <ChatSidebarRow {...row("Field sample comparison")} status={{ kind: "running" }} />
             <ChatSidebarRow {...row("Habitat survey")} status={{ kind: "progress", value: 65 }} />
             <ChatSidebarRow {...row("Review findings")} status={{ kind: "reply" }} />
@@ -64,7 +85,11 @@ function WorkspaceExample({ saved = false, failFirstUpload = false }: { saved?: 
           <span className="flex items-center justify-center gap-2 font-semibold"><TangleKnot size={22} label="" />Disco</span>
           <button type="button" className="grid size-11 place-items-center" aria-label="New chat" onClick={() => select("New chat")}><Pencil size={20} /></button>
         </header>
-        <div className="mx-auto flex w-full max-w-[824px] grow flex-col px-4 pt-12 pb-[max(16px,env(safe-area-inset-bottom))] md:block md:grow-0 md:px-8 md:py-8">
+        {log && selection === "Press 04" ? <div className="mx-auto flex h-[calc(100dvh-56px)] w-full max-w-[824px] flex-col gap-3 px-4 py-4 md:h-[calc(100dvh-16px)] md:px-8">
+          <h1 className="text-xl font-semibold">Press 04</h1>
+          <PressLog live={log === "live"} />
+          <ComposerExample showcase />
+        </div> : <div className="mx-auto flex w-full max-w-[824px] grow flex-col px-4 pt-12 pb-[max(16px,env(safe-area-inset-bottom))] md:block md:grow-0 md:px-8 md:py-8">
           <h1 className="mb-7 text-balance text-[32px] leading-tight font-semibold tracking-tight md:text-center md:text-[38px]">
             {selection === "New chat" ? "What should we figure out today?" : selection}
           </h1>
@@ -74,7 +99,7 @@ function WorkspaceExample({ saved = false, failFirstUpload = false }: { saved?: 
                 initialFile={saved && chat === "New chat" ? "survey.csv" : ""} />
             </div>)}
           </div>
-        </div>
+        </div>}
       </main>
     </div>
   );
@@ -99,3 +124,6 @@ export const DarkPhone: Story = { globals: { theme: "dark", viewport: { value: "
 export const LightPhone: Story = { globals: { theme: "light", viewport: { value: "phone" } } };
 
 export const SavedDraft: Story = { args: { saved: true, failFirstUpload: false } };
+
+export const PressLogSaved: Story = { args: { log: "saved" } };
+export const PressLogArriving: Story = { args: { log: "live" } };

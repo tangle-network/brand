@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { SessionMessage } from "../types/message";
 import type { ReasoningPart, SessionPart, TextPart, ToolPart, ToolStatus } from "../types/parts";
 
@@ -207,62 +208,64 @@ function normalizePart(rawPart: GatewayPart): SessionPart | null {
   return null;
 }
 
-function getPartKey(rawPart: GatewayPart): string {
-  const type = String(rawPart.type ?? "unknown");
-
-  if (type === "tool") {
-    return `tool:${resolveToolIdentity(rawPart)}`;
-  }
-
-  if (type === "reasoning") {
-    return `reasoning:${String(rawPart.id ?? rawPart.partId ?? rawPart.index ?? "current")}`;
-  }
-
-  return `text:${String(rawPart.id ?? rawPart.partId ?? rawPart.index ?? "current")}`;
+interface PartUpdate {
+  messageId: string;
+  id?: string;
+  part: SessionPart | null;
+  delta?: string;
+  field?: string;
 }
 
-function mergePart(existing: SessionPart | undefined, incoming: SessionPart, delta?: string): SessionPart {
-  if (!existing) {
-    if (incoming.type === "text" && delta) {
-      return { type: "text", text: delta };
+function applyParts(previous: ConversationState, updates: PartUpdate[]): ConversationState {
+  const partMap = { ...previous.partMap };
+  const copied = new Set<string>();
+  for (const { messageId, id, part, delta, field } of updates) {
+    if (!copied.has(messageId)) {
+      partMap[messageId] = [...(partMap[messageId] ?? [])];
+      copied.add(messageId);
     }
-
-    return incoming;
+    const parts = partMap[messageId];
+    const last = parts[parts.length - 1];
+    // Without an upstream ID only contiguous updates to an unfinished part
+    // can be associated. A new start time or completed thought is a boundary.
+    let continues = part && last && !last.id && last.type === part.type;
+    if (continues && last.type === "reasoning" && part?.type === "reasoning") {
+      const newStart = part.time?.start != null && last.time?.start != null && part.time.start !== last.time.start;
+      const newSnapshot = !delta && part.text && !part.text.startsWith(last.text);
+      continues = last.time?.end == null && !newStart && !newSnapshot;
+    }
+    const index = id != null
+      ? parts.findIndex(item => item.id === id && (!part || item.type === part.type))
+      : continues ? parts.length - 1 : -1;
+    const existing = parts[index];
+    const next = part ?? existing;
+    if (!next) continue;
+    let merged: SessionPart;
+    if (next.type === "tool") {
+      const prior = existing?.type === "tool" ? existing.state : undefined;
+      const state = { ...prior, ...Object.fromEntries(Object.entries(next.state).filter(([, value]) => value !== undefined)) };
+      if (delta !== undefined && (!field || field === "output")) {
+        state.output = (typeof prior?.output === "string" ? prior.output : "") + delta;
+      }
+      merged = { ...next, state: { ...next.state, ...state } };
+    } else {
+      const prevText = existing && existing.type !== "tool" ? existing.text : "";
+      // A part update can carry both the latest snapshot and its last delta.
+      // A delta-only event instead appends to the last published text.
+      let text = next.text;
+      if (delta !== undefined) {
+        const snapshot = part && part.type !== "tool" ? part.text : "";
+        text = snapshot.length > prevText.length && snapshot.startsWith(prevText) ? snapshot : prevText + delta;
+      }
+      merged = { ...next, id, text };
+      if (merged.type === "reasoning" && existing?.type === "reasoning") {
+        merged.time = { ...existing.time, ...Object.fromEntries(Object.entries(merged.time ?? {}).filter(([, value]) => value !== undefined)) };
+      }
+    }
+    if (index < 0) parts.push(merged);
+    else parts[index] = merged;
   }
-
-  if (existing.type === "text" && incoming.type === "text") {
-    return {
-      type: "text",
-      text: delta ? `${existing.text}${delta}` : incoming.text,
-      synthetic: incoming.synthetic ?? existing.synthetic,
-    };
-  }
-
-  if (existing.type === "reasoning" && incoming.type === "reasoning") {
-    return {
-      ...existing,
-      ...incoming,
-      text:
-        delta && incoming.text === existing.text
-          ? `${existing.text}${delta}`
-          : incoming.text || existing.text,
-      time: incoming.time ?? existing.time,
-    };
-  }
-
-  if (existing.type === "tool" && incoming.type === "tool") {
-    return {
-      ...existing,
-      ...incoming,
-      state: {
-        ...existing.state,
-        ...incoming.state,
-        time: incoming.state.time ?? existing.state.time,
-      },
-    };
-  }
-
-  return incoming;
+  return { ...previous, partMap };
 }
 
 function mapSeeds(messages: SdkSessionSeed[]): ConversationState {
@@ -284,6 +287,28 @@ function mapSeeds(messages: SdkSessionSeed[]): ConversationState {
   };
 }
 
+/** Publish the arrivals from one paint together. A terminal event may drain them synchronously. */
+export function useFrameBuffer<T>(publish: (updates: T[]) => void) {
+  const pending = useRef<T[]>([]);
+  const frame = useRef<number | null>(null);
+  const cancel = useCallback(() => {
+    if (frame.current != null) cancelAnimationFrame(frame.current);
+    frame.current = null;
+    pending.current = [];
+  }, []);
+  const flush = useCallback(() => {
+    const updates = pending.current;
+    cancel();
+    if (updates.length) publish(updates);
+  }, [cancel, publish]);
+  useEffect(() => cancel, [cancel]);
+  const queue = useCallback((update: T) => {
+    pending.current.push(update);
+    if (frame.current == null) frame.current = requestAnimationFrame(() => flushSync(flush));
+  }, [flush]);
+  return { queue, flush, cancel };
+}
+
 export function useSdkSession({
   initialMessages = [],
 }: UseSdkSessionOptions = {}): UseSdkSessionReturn {
@@ -295,7 +320,9 @@ export function useSdkSession({
   const [isStreaming, setIsStreaming] = useState(false);
   const activeAssistantIdRef = useRef<string | null>(null);
   const insertionIndexRef = useRef(initialConversation.messages.length);
-  const partIndexRef = useRef<Record<string, Record<string, number>>>({});
+  const publish = useCallback((updates: PartUpdate[]) =>
+    setConversation(prev => applyParts(prev, updates)), []);
+  const { queue, flush, cancel } = useFrameBuffer(publish);
 
   const replaceHistory = useCallback((messages: SdkSessionSeed[]) => {
     const next = mapSeeds(messages);
@@ -303,8 +330,8 @@ export function useSdkSession({
     setIsStreaming(false);
     activeAssistantIdRef.current = null;
     insertionIndexRef.current = next.messages.length;
-    partIndexRef.current = {};
-  }, []);
+    cancel();
+  }, [cancel]);
 
   const appendUserMessage = useCallback(
     ({
@@ -362,7 +389,6 @@ export function useSdkSession({
       }));
 
       activeAssistantIdRef.current = id;
-      partIndexRef.current[id] = partIndexRef.current[id] ?? {};
       setIsStreaming(true);
       return id;
     },
@@ -371,6 +397,7 @@ export function useSdkSession({
 
   const completeAssistantMessage = useCallback(
     ({ messageId, finalText }: CompleteAssistantMessageOptions = {}) => {
+      flush();
       const targetId = messageId ?? activeAssistantIdRef.current;
       if (!targetId) {
         setIsStreaming(false);
@@ -386,7 +413,7 @@ export function useSdkSession({
           if (textIndex === -1) {
             nextParts.push({ type: "text", text: finalText });
           } else {
-            nextParts[textIndex] = { type: "text", text: finalText };
+            nextParts[textIndex] = { ...nextParts[textIndex], type: "text", text: finalText };
           }
 
           return {
@@ -399,17 +426,17 @@ export function useSdkSession({
         });
       }
 
-      delete partIndexRef.current[targetId];
       if (activeAssistantIdRef.current === targetId) {
         activeAssistantIdRef.current = null;
       }
       setIsStreaming(false);
     },
-    [],
+    [flush],
   );
 
   const failAssistantMessage = useCallback(
     (error: string, options?: { messageId?: string }) => {
+      flush();
       const targetId = options?.messageId ?? activeAssistantIdRef.current;
       if (!targetId) {
         setIsStreaming(false);
@@ -424,13 +451,12 @@ export function useSdkSession({
         },
       }));
 
-      delete partIndexRef.current[targetId];
       if (activeAssistantIdRef.current === targetId) {
         activeAssistantIdRef.current = null;
       }
       setIsStreaming(false);
     },
-    [],
+    [flush],
   );
 
   const applySdkEvent = useCallback(
@@ -473,56 +499,20 @@ export function useSdkSession({
 
         if (role === "assistant" || role === "system") {
           activeAssistantIdRef.current = id;
-          partIndexRef.current[id] = partIndexRef.current[id] ?? {};
           setIsStreaming(true);
         }
         return;
       }
 
-      if (event.type === "message.part.updated") {
-        const rawPart = asRecord(eventData.part) ?? eventData;
-        const targetId = options?.messageId ?? activeAssistantIdRef.current;
+      if (event.type === "message.part.updated" || event.type === "message.part.delta") {
+        const raw = asRecord(eventData.part) ?? eventData;
+        const messageId = options?.messageId ?? asString(raw.messageID ?? raw.messageId) ?? activeAssistantIdRef.current;
+        const part = normalizePart(raw);
         const delta = asString(eventData.delta);
-
-        if (!targetId || !rawPart) {
-          return;
-        }
-
-        const normalizedPart = normalizePart(rawPart);
-        if (!normalizedPart) {
-          return;
-        }
-
-        const key = getPartKey(rawPart);
-        setConversation((prev) => {
-          const existingParts = prev.partMap[targetId] ?? [];
-          const nextParts = [...existingParts];
-          const indexMap =
-            partIndexRef.current[targetId] ??
-            (partIndexRef.current[targetId] = {});
-          const existingIndex = indexMap[key];
-
-          if (existingIndex == null) {
-            indexMap[key] = nextParts.length;
-            nextParts.push(mergePart(undefined, normalizedPart, delta));
-          } else {
-            nextParts[existingIndex] = mergePart(
-              nextParts[existingIndex],
-              normalizedPart,
-              delta,
-            );
-          }
-
-          return {
-            ...prev,
-            partMap: {
-              ...prev.partMap,
-              [targetId]: nextParts,
-            },
-          };
-        });
-
-        activeAssistantIdRef.current = targetId;
+        if (!messageId || (!part && !delta)) return;
+        const identity = part?.type === "tool" ? part.id : raw.id ?? raw.partID ?? raw.partId ?? raw.index;
+        queue({ messageId, id: identity == null ? undefined : String(identity), part, delta, field: asString(eventData.field) });
+        activeAssistantIdRef.current = messageId;
         setIsStreaming(true);
         return;
       }
@@ -547,7 +537,7 @@ export function useSdkSession({
         );
       }
     },
-    [completeAssistantMessage, failAssistantMessage],
+    [completeAssistantMessage, failAssistantMessage, queue],
   );
 
   const reset = useCallback(() => {
@@ -555,8 +545,8 @@ export function useSdkSession({
     setIsStreaming(false);
     activeAssistantIdRef.current = null;
     insertionIndexRef.current = 0;
-    partIndexRef.current = {};
-  }, []);
+    cancel();
+  }, [cancel]);
 
   return {
     messages: conversation.messages,

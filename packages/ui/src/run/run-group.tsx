@@ -1,7 +1,7 @@
-import { memo, useMemo, type ReactNode } from "react";
+import { Fragment, memo, useMemo, type ReactNode } from "react";
 import * as Collapsible from "@radix-ui/react-collapsible";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import workstation from "./workstation.webp";
+import { Sprite, spriteFor } from "../primitives/sprite";
 import { ProductMark, productMarkId } from "../primitives/product-mark";
 import { cn } from "../lib/utils";
 import { formatDuration } from "../utils/format";
@@ -15,9 +15,10 @@ import { RunStatusIcon, statusMeta, runStateLabel, type RunStatus } from "./stat
 import { Markdown } from "../markdown/markdown";
 import { SyntheticText } from "../chat/synthetic-text";
 
+import { extractOpenUISchema } from "../openui/schema";
 import {
   OpenUIArtifactRenderer,
-  type OpenUIComponentNode,
+  type OpenUIAction,
 } from "../openui/openui-artifact-renderer";
 import { TRANSCRIPT_TEXT } from "../chat/transcript-text";
 
@@ -34,9 +35,6 @@ const DEFAULT_BRANDING: AgentBranding = {
   iconClass: "",
   textClass: "text-primary",
 };
-
-const ASSISTANT_SHELL =
-  "min-w-0 flex-1 space-y-3 rounded-[var(--radius-panel)] border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-card)_94%,transparent)] px-5 py-4 shadow-[var(--shadow-card)]";
 
 function AssistantShell({
   branding,
@@ -58,7 +56,7 @@ function AssistantShell({
           </span>
         ) : null}
       </div>
-      <div className={ASSISTANT_SHELL}>{children}</div>
+      <div className="min-w-0 flex-1 space-y-3">{children}</div>
     </div>
   );
 }
@@ -77,6 +75,8 @@ export interface RunGroupProps {
   branding?: AgentBranding;
   renderToolDetail?: CustomToolRenderer;
   headerActions?: ReactNode;
+  onOpenUIAction?: (action: OpenUIAction) => void;
+  enableOpenUI?: boolean;
   renderToolActions?: (
     part: ToolPart,
     options: {
@@ -85,68 +85,6 @@ export interface RunGroupProps {
       partIndex: number;
     },
   ) => ReactNode;
-}
-
-const OPENUI_NODE_TYPES = new Set([
-  "heading",
-  "text",
-  "badge",
-  "stat",
-  "key_value",
-  "code",
-  "markdown",
-  "table",
-  "actions",
-  "separator",
-  "stack",
-  "grid",
-  "card",
-]);
-
-function isOpenUINode(value: unknown): value is OpenUIComponentNode {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "type" in value &&
-    typeof (value as Record<string, unknown>).type === "string" &&
-    OPENUI_NODE_TYPES.has((value as Record<string, unknown>).type as string)
-  );
-}
-
-function extractOpenUISchema(output: unknown): OpenUIComponentNode[] | null {
-  if (output == null) return null;
-  if (isOpenUINode(output)) return [output];
-  if (Array.isArray(output) && output.length > 0 && output.every(isOpenUINode)) {
-    return output as OpenUIComponentNode[];
-  }
-
-  if (typeof output === "object" && !Array.isArray(output)) {
-    const obj = output as Record<string, unknown>;
-    for (const key of ["openui", "schema", "ui"]) {
-      if (obj[key] == null) continue;
-      const inner = obj[key];
-      if (typeof inner === "string") {
-        try {
-          const parsed = JSON.parse(inner);
-          return extractOpenUISchema(parsed);
-        } catch {
-          continue;
-        }
-      }
-      const nested = extractOpenUISchema(inner);
-      if (nested) return nested;
-    }
-  }
-
-  if (typeof output === "string") {
-    try {
-      return extractOpenUISchema(JSON.parse(output));
-    } catch {
-      return null;
-    }
-  }
-
-  return null;
 }
 
 function getOpenUISummary(output: unknown) {
@@ -159,7 +97,28 @@ function getOpenUISummary(output: unknown) {
 
 function isOpenUITool(part: ToolPart) {
   const normalized = part.tool.toLowerCase().replace(/^tool:/, "");
-  return normalized.includes("openui");
+  return normalized.includes("openui") || normalized === "render_ui";
+}
+
+function renderOpenUITool(part: ToolPart, onAction?: (action: OpenUIAction) => void) {
+  const { status, output } = part.state;
+  if (status !== "running" && status !== "completed") return null;
+  const schema = extractOpenUISchema(output, status === "running");
+  if (schema) {
+    const summary = getOpenUISummary(output);
+    return (
+      <div className="min-w-0 space-y-2">
+        {summary && <p className="text-sm leading-6 text-muted-foreground">{summary}</p>}
+        <OpenUIArtifactRenderer schema={schema} streaming={status === "running"} onAction={onAction} />
+      </div>
+    );
+  }
+  return status === "running" ? (
+    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <RunStatusIcon status="running" aria-hidden />
+      Building view…
+    </div>
+  ) : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -199,6 +158,8 @@ export const RunGroup = memo(
     branding = DEFAULT_BRANDING,
     renderToolDetail,
     headerActions,
+    onOpenUIAction,
+    enableOpenUI = true,
     renderToolActions,
   }: RunGroupProps) => {
     // Flatten all parts from all messages in this run
@@ -251,11 +212,17 @@ export const RunGroup = memo(
       }
 
       if (part.type === "tool") {
-        return !isOpenUITool(part as ToolPart);
+        return !enableOpenUI || !isOpenUITool(part);
       }
 
       return false;
     });
+
+    function renderTool(part: ToolPart, messageId: string, partIndex: number) {
+      const artifact = enableOpenUI && isOpenUITool(part) ? renderOpenUITool(part, onOpenUIAction) : null;
+      return artifact ?? <InlineToolItem part={part} renderToolDetail={renderToolDetail}
+        actions={renderToolActions?.(part, { run, messageId, partIndex })} />;
+    }
 
     if (!showTraceChrome && !explicitStatus) {
       // Notes split authored blocks rather than living inside an Agent bubble.
@@ -294,46 +261,14 @@ export const RunGroup = memo(
               {segment.entries.map(({ part, msgId, index }) => {
                 const key = `${msgId}-${index}`;
 
-                if (part.type === "tool" && isOpenUITool(part as ToolPart)) {
-                  const toolPart = part as ToolPart;
-                  const schema = extractOpenUISchema(toolPart.state.output);
-                  const summary = getOpenUISummary(toolPart.state.output);
-
-                  if (toolPart.state.status === "completed" && schema) {
-                    return (
-                      <div
-                        key={key}
-                        className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--md3-surface-container)]"
-                      >
-                        {summary ? (
-                          <div className="border-b border-[var(--border-subtle)] px-4 py-3 text-sm leading-6 text-foreground">
-                            {summary}
-                          </div>
-                        ) : null}
-                        <div className="p-4">
-                          <OpenUIArtifactRenderer schema={schema} />
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  if (toolPart.state.status === "running") {
-                    return (
-                      <div
-                        key={key}
-                        className="flex items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--md3-surface-container)] px-4 py-3 text-sm text-muted-foreground"
-                      >
-                        <RunStatusIcon status="running" aria-hidden />
-                        Building view…
-                      </div>
-                    );
-                  }
+                if (part.type === "tool") {
+                  return <Fragment key={key}>{renderTool(part, msgId, index)}</Fragment>;
                 }
 
                 if (part.type === "text" && !part.synthetic && part.text.trim()) {
                   return (
                     <div key={key} className="px-0.5">
-                      <Markdown className={`tangle-prose ${TRANSCRIPT_TEXT} text-[var(--text-primary)]`}>
+                      <Markdown streaming={isStreaming} className={`tangle-prose ${TRANSCRIPT_TEXT} text-[var(--text-primary)]`}>
                         {part.text}
                       </Markdown>
                     </div>
@@ -361,7 +296,7 @@ export const RunGroup = memo(
         <div className="run-group-head">
           <Collapsible.Trigger asChild>
             <button type="button" className="run-group-trigger">
-              {mark ? <ProductMark name={mark} size={48} decorative /> : <img src={workstation} className="run-group-art" alt="" />}
+              {mark ? <ProductMark name={mark} size={48} decorative /> : <Sprite name={spriteFor("run")} size={64} className="run-group-art" />}
               <span className="run-group-title">
                 <strong className={cn(branding !== DEFAULT_BRANDING && branding.textClass)}>{run.title ?? branding.label}</strong>
                 <span>{[run.title && branding.label, renderSummary(run)].filter(Boolean).join(" · ")}</span>
@@ -381,47 +316,7 @@ export const RunGroup = memo(
             let node: ReactNode = null;
 
             if (part.type === "tool") {
-              if (isOpenUITool(part as ToolPart)) {
-                const toolPart = part as ToolPart;
-                const schema = extractOpenUISchema(toolPart.state.output);
-                const summary = getOpenUISummary(toolPart.state.output);
-
-                if (toolPart.state.status === "completed" && schema) {
-                  node = (
-                    <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--md3-surface-container)]">
-                      {summary ? (
-                        <div className="border-b border-[var(--border-subtle)] px-4 py-3 text-sm leading-6 text-foreground">
-                          {summary}
-                        </div>
-                      ) : null}
-                      <div className="p-4">
-                        <OpenUIArtifactRenderer schema={schema} />
-                      </div>
-                    </div>
-                  );
-                } else if (toolPart.state.status === "running") {
-                  node = (
-                    <div className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--md3-surface-container)] px-4 py-3 text-sm text-muted-foreground">
-                      <RunStatusIcon status="running" aria-hidden />
-                      Building view…
-                    </div>
-                  );
-                }
-              }
-
-              if (node === null) {
-                node = (
-                  <InlineToolItem
-                    part={part as ToolPart}
-                    renderToolDetail={renderToolDetail}
-                    actions={renderToolActions?.(part as ToolPart, {
-                      run,
-                      messageId: msgId,
-                      partIndex: index,
-                    })}
-                  />
-                );
-              }
+              node = renderTool(part, msgId, index);
             } else if (part.type === "reasoning") {
               node = (
                 <InlineThinkingItem part={part as ReasoningPart} defaultOpen={isStreaming} />
@@ -431,7 +326,7 @@ export const RunGroup = memo(
                 <SyntheticText text={part.text} />
               ) : (
                 <div className="px-1 py-0.5">
-                  <Markdown className={`tangle-prose ${TRANSCRIPT_TEXT}`}>{part.text}</Markdown>
+                  <Markdown streaming={isStreaming} className={`tangle-prose ${TRANSCRIPT_TEXT}`}>{part.text}</Markdown>
                 </div>
               );
             }

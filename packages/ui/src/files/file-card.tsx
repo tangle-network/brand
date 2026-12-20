@@ -1,12 +1,9 @@
-/**
- * FileCard — one file, described: its kind, name, size, date and uploader,
- * with Download and any actions the host adds. FilePreview shows it for a file
- * it cannot render inline; a host can show it anywhere a file stands on its own.
- */
+/** File identity, facts, download actions and the shared preview frame. */
 
 import * as React from "react";
-import { Download } from "lucide-react";
+import { Check, Download, LoaderCircle, X } from "lucide-react";
 import { cn } from "../lib/utils";
+import { ArtifactPane, type ArtifactPaneProps } from "../primitives/artifact-pane";
 import { Button } from "../primitives/button";
 import { Sprite, spriteFor } from "../primitives/sprite";
 import { formatBytes } from "../utils/format";
@@ -120,9 +117,11 @@ export interface FileCardProps
     Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   /** One sentence under the details, such as why there is no preview. */
   description?: React.ReactNode;
+  /** An observed activity summary supplied by the host. */
+  activity?: React.ReactNode;
   /** Adds a Download button. */
   onDownload?: () => void;
-  /** Further buttons after Download, such as Open or Delete. */
+  /** A host action such as Open takes the place of the default Download control. */
   actions?: React.ReactNode;
 }
 
@@ -135,6 +134,7 @@ export const FileCard = React.forwardRef<HTMLDivElement, FileCardProps>(
       date,
       uploader,
       description,
+      activity,
       onDownload,
       actions,
       className,
@@ -144,40 +144,68 @@ export const FileCard = React.forwardRef<HTMLDivElement, FileCardProps>(
   ) => (
     <div
       ref={ref}
-      className={cn(
-        "flex min-w-0 flex-col items-center justify-center rounded-[var(--radius-md)] border border-border bg-card px-6 py-12 text-center",
-        className,
-      )}
+      className={cn("min-w-0 space-y-2.5 text-foreground", className)}
       {...props}
     >
-      <FileKindTile filename={filename} mimeType={mimeType} size="2xl" />
-      <p
-        className="mt-3 line-clamp-2 max-w-full text-sm font-medium text-foreground [overflow-wrap:anywhere]"
-        title={filename}
-      >
-        {filename}
+      {activity && <p className="text-sm text-muted-foreground">{activity}</p>}
+      <p className="flex items-center gap-2 text-base font-semibold">
+        <Check aria-hidden className="size-4 text-[var(--surface-success-text)]" />Your file is ready
       </p>
-      <FileFacts filename={filename} size={size} date={date} className="mt-1" />
-      {uploader && (
-        <p className="mt-0.5 max-w-full truncate text-xs text-muted-foreground">
-          Uploaded by {uploaderLabel(uploader)}
-        </p>
-      )}
-      {description && (
-        <div className="mt-3 max-w-md text-sm text-muted-foreground">{description}</div>
-      )}
-      {(onDownload || actions) && (
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-          {onDownload && (
-            <Button type="button" variant="outline" size="sm" onClick={onDownload}>
-              <Download />
-              Download
-            </Button>
-          )}
-          {actions}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--chat-field)] p-4 shadow-[var(--edge-highlight),var(--shadow-card)]">
+        <div aria-hidden="true" className="grid h-[76px] w-[60px] shrink-0 -rotate-3 content-center justify-items-start gap-1 rounded-[7px] border border-[var(--ticket-edge)] bg-[var(--ticket-paper)] px-2 shadow-[var(--shadow-raised)]">
+          <FileKindTile filename={filename} mimeType={mimeType} size="md" />
+          <span className="h-1 w-full rounded-full bg-[var(--ticket-edge)]" />
+          <span className="h-1 w-2/3 rounded-full bg-[var(--ticket-edge)]" />
         </div>
-      )}
+        <div className="min-w-[10ch] flex-1 [overflow-wrap:anywhere]">
+          <p className="font-semibold leading-snug">{filename}</p>
+          <FileFacts filename={filename} mimeType={mimeType} size={size} date={date} showKind className="text-[13px]" />
+          {uploader && <p className="text-[13px] text-muted-foreground">Uploaded by {uploaderLabel(uploader)}</p>}
+        </div>
+        {actions ?? (onDownload && <Button type="button" variant="outline" size="sm" onClick={onDownload}><Download /> Download</Button>)}
+      </div>
+      {description && <div className="text-sm text-muted-foreground">{description}</div>}
     </div>
   ),
 );
 FileCard.displayName = "FileCard";
+
+/** File identity, viewer controls and file actions share a single row. */
+type FileFrameProps = Pick<FileDetails, "filename" | "mimeType"> & Omit<ArtifactPaneProps, "title"> & {
+  onDownload?: () => void;
+  onClose?: () => void;
+};
+
+export function fileFrameProps({ filename, mimeType, onDownload, onClose, ...pane }: FileFrameProps): ArtifactPaneProps {
+  const title = <>
+    <FileKindTile size="md" filename={filename} mimeType={mimeType} />
+    <span title={filename} className="max-w-[min(36ch,30cqi)] truncate">{filename}</span>
+  </>;
+  return {
+    ...pane,
+    title,
+    className: cn("@container", pane.className),
+    contentClassName: "flex flex-col text-[15px] leading-[1.55]",
+    headerActions: (onClose || onDownload) && <>
+      {onDownload && <Button variant="ghost" size="icon" aria-label={`Download ${filename}`} title="Download" onClick={onDownload}><Download /></Button>}
+      {onClose && <Button variant="ghost" size="icon" aria-label={`Close ${filename}`} title="Close" onClick={onClose}><X /></Button>}
+    </>,
+  };
+}
+
+export function FileFrame(props: FileFrameProps) {
+  return <ArtifactPane {...fileFrameProps(props)} />;
+}
+
+export type RenderFileFrame = (body: React.ReactNode, controls?: React.ReactNode) => React.ReactNode;
+
+export function FileNotice({ children, error = false }: { children: React.ReactNode; error?: boolean }) {
+  return <div role={error ? "alert" : "status"} className="m-auto flex max-w-prose flex-col items-center gap-3 p-4 text-center text-[15px] text-[var(--chat-muted)]">{children}</div>;
+}
+
+export function FileLoading({ filename, percent }: { filename: string; percent?: number }) {
+  return <FileNotice>
+    <LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />
+    <span>Loading {filename}{percent === undefined ? "…" : ` · ${percent}%`}</span>
+  </FileNotice>;
+}

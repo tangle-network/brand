@@ -101,3 +101,30 @@ test("a phone keeps the folded title and duration inside the row and opens its f
   expect(await fits()).toBe(true)
   expect(await title.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1)).toBe(true)
 })
+
+for (const theme of ["dark", "light"]) {
+  for (const [viewport, size] of Object.entries(VIEWPORTS)) {
+    test(`two thoughts and live file output at reading size, ${theme} ${viewport}`, async ({ page }) => {
+      await page.setViewportSize(size)
+      await page.emulateMedia({ reducedMotion: "reduce" })
+      await page.goto(`/iframe.html?id=chat-agenttimeline--two-thoughts&viewMode=story&globals=theme:${theme}`)
+      const first = page.locator(".tangle-thinking-row").first()
+      const second = page.locator(".tangle-thinking-row").last()
+      await expect(first).toHaveAttribute("data-state", "closed")
+      await expect(second).toHaveAttribute("data-state", "open")
+      await page.keyboard.press("Tab")
+      await page.keyboard.press("Enter")
+      await expect(first).toHaveAttribute("data-state", "open")
+      await expect(second).toHaveAttribute("data-state", "open")
+      const prose = page.locator('[data-timeline-step="prose"] p')
+      const bodySize = await prose.evaluate(el => getComputedStyle(el).fontSize)
+      await expect(second.locator("p")).toHaveCSS("font-size", bodySize)
+      const code = page.locator("#storybook-root pre code")
+      await expect(code).toContainText('return hour < 6')
+      expect(await code.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(15)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width)
+      const orbit = second.locator(".tangle-run-icon")
+      expect(await orbit.evaluate(el => getComputedStyle(el, "::after").animationName)).toBe("none")
+    })
+  }
+}

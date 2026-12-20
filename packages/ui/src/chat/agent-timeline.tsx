@@ -1,3 +1,4 @@
+import type { OpenUIAction } from "../openui/openui-artifact-renderer";
 import type { GroupedMessage } from "../types/run";
 import type { SessionPart } from "../types/parts";
 import type { SessionMessage } from "../types/message";
@@ -5,13 +6,13 @@ import type { AgentBranding } from "../types/branding";
 import type { CustomToolRenderer } from "../types/tool-display";
 import { RunGroup } from "../run/run-group";
 import { TRANSCRIPT_TEXT } from "./transcript-text";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import {
   AlertTriangle,
   CircleDot,
   Info,
-  Layers,
 } from "lucide-react";
+import { Sprite, spriteFor } from "../primitives/sprite";
 import { WorkHandoff } from "./work-handoff";
 import { cn } from "../lib/utils";
 import { type MessageRole } from "./chat-message";
@@ -33,6 +34,8 @@ export interface MessageListProps {
   isCollapsed: (runId: string) => boolean;
   onToggleCollapse: (runId: string) => void;
   branding?: AgentBranding;
+  onOpenUIAction?: (action: OpenUIAction) => void;
+  enableOpenUI?: boolean;
   renderToolDetail?: CustomToolRenderer;
   renderRunActions?: (group: Extract<GroupedMessage, { type: "run" }>["run"]) => ReactNode;
   renderUserMessageActions?: (message: SessionMessage, parts: SessionPart[]) => ReactNode;
@@ -153,6 +156,7 @@ export interface AgentTimelineProps {
   isThinking?: boolean;
   emptyState?: ReactNode;
   className?: string;
+  style?: CSSProperties;
   /** Optional actions rendered beside each tool item (e.g. "open in artifacts").
    *  Receives the source tool part carried on the item. */
   renderToolActions?: (part: ToolPart) => ReactNode;
@@ -222,15 +226,9 @@ function spacingBefore(prev: StepKind | undefined, next: StepKind): string {
   if (prev === undefined) return "";
   if (prev === "user" || next === "user") return "mt-4";
   if (prev === "card" || next === "card") return "mt-2";
-  if (prev === "tool" || next === "tool") return "mt-1";
+  if (prev === "tool" || next === "tool") return "mt-2";
   return "mt-3";
 }
-
-// Tool rows bleed past the prose edge so the resting glyph sits ON the edge:
-// RunRowShell's 8px header inset plus the 4px that centers a 14px glyph in its
-// 22px slot = 12px. The hover fill then wraps the row. The column's `px-4` is
-// wider than the bleed, so nothing clips.
-const ROW_BLEED = "-mx-3";
 
 // The streaming caret ends the last line of text. It is drawn as the `::after`
 // of the prose's last block (the last item of a trailing list), so it follows
@@ -245,6 +243,7 @@ function AssistantMessage({ item, author }: { item: AgentTimelineMessageItem; au
       {author && <MessageAuthor agent author={author} className="mb-1.5" />}
       {item.content && (
         <Markdown
+          streaming={item.isStreaming}
           compactChecksums={item.compactChecksums
             ? { values: item.isStreaming ? [] : item.compactChecksums, copyLabel: "Copy original reply" } : undefined}
           className={cn(
@@ -350,7 +349,7 @@ function FoldStep({ item, renderToolActions, viewerId }: { item: AgentTimelineFo
   const targets = [...new Set(calls.map(({ call }) => call.detail).filter((detail): detail is string => Boolean(detail)))];
   return (
     <RunRowShell
-      icon={<Layers className="h-3.5 w-3.5" />}
+      icon={<Sprite name={spriteFor("run")} size={40} />}
       title={running ? <TextShimmer>{title}</TextShimmer> : title}
       description={targets.join(", ") || undefined}
       descriptionMono
@@ -358,7 +357,8 @@ function FoldStep({ item, renderToolActions, viewerId }: { item: AgentTimelineFo
       durationMs={total > 0 && !running ? total : undefined}
       collapsedError={failed.length ? `${failed.length} failed${firstError ? `: ${firstError}` : ""}` : undefined}
       defaultOpen={item.defaultOpen}
-      contentClassName="px-3 py-1.5"
+      className="tangle-run-fold"
+      contentClassName="py-2"
     >
       <div data-timeline-fold="" className="flex flex-col">
         {item.items.map((inner, index) => (
@@ -376,8 +376,8 @@ function FoldStep({ item, renderToolActions, viewerId }: { item: AgentTimelineFo
 }
 
 /** The transcript column every timeline sits in: centred, at the reading width. */
-export function AgentTimelineColumn({ className, children }: { className?: string; children?: ReactNode }) {
-  return <div className={cn("mx-auto flex w-full max-w-5xl flex-col px-4 py-4", className)}>{children}</div>;
+export function AgentTimelineColumn({ className, style, children }: { className?: string; style?: CSSProperties; children?: ReactNode }) {
+  return <div style={style} className={cn("mx-auto flex w-full max-w-3xl flex-col px-4 py-4", className)}>{children}</div>;
 }
 
 export interface AgentTimelineStepProps {
@@ -398,7 +398,7 @@ export interface AgentTimelineStepProps {
 export function AgentTimelineStep({ item, previous, headed, renderToolActions, viewerId }: AgentTimelineStepProps) {
   const kind = agentTimelineStepKind(item);
   return (
-    <div data-timeline-step={kind} className={cn(spacingBefore(previous, kind), kind === "tool" && ROW_BLEED)}>
+    <div data-timeline-step={kind} className={spacingBefore(previous, kind)}>
       <TimelineItem item={item} headed={headed} renderToolActions={renderToolActions} viewerId={viewerId} />
     </div>
   );
@@ -484,6 +484,7 @@ function transcriptProps(input: AgentTimelineProps | MessageListProps | ToolCall
       return { id: run.id, kind: "custom", layout: "prose", content:
         <RunGroup run={run} partMap={input.partMap} collapsed={input.isCollapsed(run.id)}
           onToggle={() => input.onToggleCollapse(run.id)} branding={input.branding}
+          onOpenUIAction={input.onOpenUIAction} enableOpenUI={input.enableOpenUI}
           renderToolDetail={input.renderToolDetail} renderToolActions={input.renderToolActions}
           headerActions={input.renderRunActions?.(run)} /> };
     }),
@@ -492,7 +493,7 @@ function transcriptProps(input: AgentTimelineProps | MessageListProps | ToolCall
 
 /** One transcript for timeline items, grouped messages and streamed tool segments. */
 export function AgentTimeline(input: AgentTimelineProps | MessageListProps | ToolCallFeedProps) {
-  const { items, isThinking, emptyState, className, renderToolActions, collapseAfter, viewerId } = transcriptProps(input);
+  const { items, isThinking, emptyState, className, style, renderToolActions, collapseAfter, viewerId } = transcriptProps(input);
   const [expanded, setExpanded] = useState(false);
 
   if (items.length === 0 && !isThinking) {
@@ -549,7 +550,7 @@ export function AgentTimeline(input: AgentTimelineProps | MessageListProps | Too
   }
 
   return (
-    <AgentTimelineColumn className={className}>
+    <AgentTimelineColumn className={className} style={style}>
       {renderList.map((item, index) => (
         <AgentTimelineStep
           key={item.id}

@@ -1,6 +1,6 @@
 export const OPENUI_NODE_TYPES = [
   "heading", "text", "badge", "stat", "key_value", "code", "markdown",
-  "table", "actions", "separator", "stack", "grid", "card",
+  "table", "actions", "separator", "stack", "grid", "card", "chart", "sources", "form",
 ] as const;
 
 const string = { type: "string" } as const;
@@ -90,7 +90,31 @@ export const OPENUI_NODE_JSON_SCHEMA = {
       align: { enum: ["start", "center", "end", "stretch"] }, wrap: boolean, children,
     }, ["children"]),
     grid: node("grid", { columns: { enum: [1, 2, 3, 4] }, gap, children }, ["children"]),
+    chart: node("chart", {
+      title: string, unit: string, decimals: { enum: [0, 1, 2, 3, 4] }, timeScale: { enum: ["date", "time"] },
+      points: { type: "array", maxItems: 2000, items: {
+        type: "object", required: ["at", "value"], additionalProperties: false,
+        properties: { at: { type: "integer", minimum: -8640000000000000, maximum: 8640000000000000 }, value: { type: ["number", "null"] } },
+      } },
+    }, ["title", "unit", "points"]),
+    sources: node("sources", { items: { type: "array", minItems: 1, maxItems: 32, items: {
+      type: "object", required: ["title", "content"], additionalProperties: false,
+      properties: { title: string, detail: string, content: string },
+    } } }, ["items"]),
+    form: node("form", {
+      action: { type: "object", required: ["id", "label"], additionalProperties: false,
+        properties: { id: string, label: string } },
+      fields: { type: "array", minItems: 1, maxItems: 32, items: {
+        type: "object", required: ["name", "label"], additionalProperties: false,
+        properties: {
+          name: { type: "string", pattern: "^[A-Za-z][A-Za-z0-9_-]*$" },
+          label: string, kind: { enum: ["text", "email", "number"] }, optional: boolean,
+          initial: string, placeholder: string, min: { type: "number" }, max: { type: "number" },
+        },
+      } },
+    }, ["action", "fields"]),
     card: node("card", {
+      mark: { enum: ["clock", "keyboard", "cabinet"] },
       title: string, description: string, eyebrow: string,
       badge: { $ref: "#/$defs/badge" }, actions, children,
     }),

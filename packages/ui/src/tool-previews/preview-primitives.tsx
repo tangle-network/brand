@@ -1,6 +1,8 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "../lib/utils";
+
+export const InToolRow = createContext(false);
 
 export interface PreviewCardProps {
   icon: ReactNode;
@@ -19,31 +21,17 @@ export function PreviewCard({
   children,
   className,
 }: PreviewCardProps) {
+  const embedded = useContext(InToolRow);
   return (
-    <div
-      className={cn(
-        "overflow-hidden rounded-[var(--radius-lg)] border border-border bg-card shadow-[var(--shadow-card)]",
-        className,
-      )}
-    >
-      <div className="flex items-center gap-2.5 border-b border-border bg-card px-[var(--tool-card-px)] py-[var(--tool-card-py)]">
-        <div className="flex h-[var(--tool-icon-size)] w-[var(--tool-icon-size)] shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-accent)] bg-muted text-primary">
-          {icon}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-foreground">{title}</span>
-            {description ? (
-              <span className="truncate text-xs font-mono text-muted-foreground">{description}</span>
-            ) : null}
-          </div>
-        </div>
-        {meta ? (
-          <div className="shrink-0 text-xs text-muted-foreground">{meta}</div>
-        ) : null}
-      </div>
-      {children ? <div className="space-y-2 px-[var(--tool-card-px)] py-[var(--tool-card-py)]">{children}</div> : null}
-    </div>
+    <section className={cn("tangle-tool-detail space-y-2", className)}>
+      {!embedded && <header className="flex min-w-0 items-center gap-2">
+        <span className="text-[var(--accent-text)]">{icon}</span>
+        <strong>{title}</strong>
+        {description && <span className="min-w-0 truncate">{description}</span>}
+      </header>}
+      {meta}
+      {children}
+    </section>
   );
 }
 
@@ -57,7 +45,7 @@ export function PreviewEmpty({
   return (
     <div
       className={cn(
-        "rounded-[var(--radius-md)] border border-dashed border-border bg-muted px-3 py-2.5 text-xs text-muted-foreground",
+        "py-2 text-muted-foreground",
         className,
       )}
     >
@@ -68,7 +56,7 @@ export function PreviewEmpty({
 
 export function PreviewError({ error }: { error: string }) {
   return (
-    <div className="rounded-[var(--radius-md)] border border-[var(--surface-danger-border)] bg-[var(--surface-danger-bg)] px-3 py-3 text-sm text-[var(--surface-danger-text)]">
+    <div className="py-2 text-[var(--surface-danger-text)]">
       {error}
     </div>
   );
@@ -76,7 +64,7 @@ export function PreviewError({ error }: { error: string }) {
 
 export function PreviewLoading({ label = "Running…" }: { label?: string }) {
   return (
-    <div className="flex items-center gap-2 rounded-[var(--radius-md)] border border-border bg-muted px-3 py-2 text-xs text-muted-foreground">
+    <div className="flex items-center gap-2 py-2 text-muted-foreground">
       <Loader2 className="h-4 w-4 animate-spin text-primary" />
       <span>{label}</span>
     </div>

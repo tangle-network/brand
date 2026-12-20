@@ -1,5 +1,6 @@
 import { memo, useMemo } from "react";
 import { Globe } from "lucide-react";
+import { defaultUrlTransform } from "react-markdown";
 import { focusRing } from "../lib/focus";
 import type { ToolPart } from "../types/parts";
 import { PreviewCard, PreviewEmpty, PreviewError, PreviewLoading } from "./preview-primitives";
@@ -38,7 +39,7 @@ function parseResult(value: unknown): SearchResult | null {
   const title = coerceString(record.title) ?? coerceString(record.name) ?? "Untitled result";
   const url = coerceString(record.url) ?? coerceString(record.link);
 
-  if (!url) {
+  if (!url || !defaultUrlTransform(url)) {
     return null;
   }
 
@@ -53,6 +54,13 @@ function parseResult(value: unknown): SearchResult | null {
 }
 
 function extractResults(output: unknown): SearchResult[] {
+  if (typeof output === "string") {
+    try {
+      output = JSON.parse(output);
+    } catch {
+      return [];
+    }
+  }
   if (output && typeof output === "object") {
     const record = output as Record<string, unknown>;
     const candidate = record.results ?? record.items ?? record.output;
@@ -86,7 +94,9 @@ export const WebSearchPreview = memo(({ part }: WebSearchPreviewProps) => {
       {part.state.status === "running" ? <PreviewLoading label="Searching the web…" /> : null}
       {part.state.error ? <PreviewError error={part.state.error} /> : null}
       {part.state.status === "completed" && results.length === 0 ? (
-        <PreviewEmpty label="No web results were returned." />
+        typeof part.state.output === "string" && part.state.output.trim()
+          ? <pre className="whitespace-pre-wrap break-words">{part.state.output}</pre>
+          : <PreviewEmpty label="No web results were returned." />
       ) : null}
       <div className="space-y-2">
         {results.map((result) => (
@@ -95,16 +105,16 @@ export const WebSearchPreview = memo(({ part }: WebSearchPreviewProps) => {
             href={result.url}
             target="_blank"
             rel="noreferrer"
-            className={`block rounded-[var(--radius-md)] border border-border bg-muted/55 px-3 py-3 transition-colors hover:border-[var(--border-strong)] hover:bg-accent/50 ${focusRing}`}
+            className={`block border-b border-border py-3 transition-colors hover:border-[var(--border-strong)] hover:bg-accent/50 ${focusRing}`}
           >
-            <div className="text-sm font-medium text-foreground">
+            <div className="text-[length:var(--transcript-font-size)] font-medium text-foreground">
               {result.title}
             </div>
-            <div className="mt-1 truncate text-xs text-primary">
+            <div className="mt-1 truncate text-[length:var(--transcript-font-size)] text-primary">
               {result.url}
             </div>
             {result.snippet ? (
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-2 text-[length:var(--transcript-font-size)] leading-relaxed text-muted-foreground">
                 {result.snippet}
               </p>
             ) : null}

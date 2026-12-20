@@ -1,5 +1,6 @@
 import { useCallback, useRef, type ReactNode, type Ref } from "react";
 import { ArrowLeft, ChevronDown } from "lucide-react";
+import { Sprite, spriteFor } from "../primitives/sprite";
 import { Button } from "../primitives/button";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup,
@@ -28,10 +29,12 @@ export interface WorkReaderProps {
   scrollRef?: Ref<HTMLDivElement>;
 }
 
-function ReaderTitle({ title, navigation }: Pick<WorkReaderProps, "title" | "navigation">) {
+function ReaderTitle({ title, navigation, kind = "conversation" }: Pick<WorkReaderProps, "title" | "navigation" | "kind">) {
   const current = navigation?.items.find(item => item.value === navigation.value);
+  const work = { conversation: "run", document: "document", figure: "image", source: "code" } as const;
+  const mark = <span data-reader-icon aria-hidden>{current?.icon ?? <Sprite name={spriteFor(work[kind])} size={24} />}</span>;
   if (!navigation || !current || navigation.items.length < 2) {
-    return <SheetTitle data-reader-title title={title} className="truncate text-sm">{title}</SheetTitle>;
+    return <SheetTitle data-reader-title title={title} className="flex items-center gap-2">{mark}<span className="truncate">{title}</span></SheetTitle>;
   }
   // Keep the sheet title independent of the button's accessible action name.
   // Using the same modal stack makes Escape dismiss just the innermost layer.
@@ -41,13 +44,13 @@ function ReaderTitle({ title, navigation }: Pick<WorkReaderProps, "title" | "nav
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="ghost" aria-label={navigation.label} title={title}
           data-reader-switcher className="group -ml-2 max-w-full">
-          {current.icon && <span data-reader-icon className="inline-flex shrink-0">{current.icon}</span>}
-          <span className="truncate text-lg font-semibold tracking-tight">{title}</span>
+          {mark}
+          <span className="truncate text-[15px] font-semibold">{title}</span>
           <ChevronDown aria-hidden className="shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" collisionPadding={12} aria-label={navigation.label}
-        className="max-h-[min(26rem,var(--radix-dropdown-menu-content-available-height))] w-[min(23rem,var(--radix-dropdown-menu-content-available-width))] overflow-y-auto overscroll-contain">
+        className="origin-[var(--radix-dropdown-menu-content-transform-origin)] max-h-[min(26rem,var(--radix-dropdown-menu-content-available-height))] w-[min(23rem,var(--radix-dropdown-menu-content-available-width))] overflow-y-auto overscroll-contain">
         <DropdownMenuRadioGroup value={navigation.value} onValueChange={navigation.onValueChange}>
           {navigation.items.map(item => (
             <DropdownMenuRadioItem key={item.value} value={item.value} textValue={item.label} className="gap-2">
@@ -92,14 +95,14 @@ export function WorkReader({ title, kind = "conversation", layout = "reading", n
           opener.current.focus({ preventScroll: true });
         }
       }}>
-      <header data-reader-header className="flex min-w-0 shrink-0 items-center gap-3 border-b border-border bg-card px-3 sm:px-5">
+      <header data-reader-header className="flex min-w-0 shrink-0 items-center">
         <SheetClose asChild>
-          <Button data-reader-back type="button" variant="ghost" size="sm" aria-label="Back">
-            <ArrowLeft aria-hidden="true" className="size-4" /><span>Back</span>
+          <Button data-reader-back type="button" variant="ghost" size="icon" aria-label="Back" title="Back">
+            <ArrowLeft aria-hidden="true" className="size-4" />
           </Button>
         </SheetClose>
-        <div data-reader-identity className="min-w-0 flex-1 border-l border-border pl-3">
-          <ReaderTitle title={title} navigation={navigation} />
+        <div data-reader-identity className="min-w-0 flex-1">
+          <ReaderTitle title={title} navigation={navigation} kind={kind} />
           {meta && <div data-reader-meta className="truncate text-sm text-muted-foreground">{meta}</div>}
         </div>
         {actions}
