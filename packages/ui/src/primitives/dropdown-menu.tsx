@@ -1,7 +1,7 @@
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
-import { Check, ChevronRight, Circle, Ellipsis } from "lucide-react";
+import { Check, ChevronRight, Ellipsis } from "lucide-react";
 import * as React from "react";
-import { choiceSurface, ixRow } from "../lib/interaction";
+import { chatMenuSurface } from "../lib/interaction";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 
@@ -19,14 +19,15 @@ const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 
 // One surface for a menu and its submenus, one row for its items.
 const menuRow = cn(
-  "relative flex cursor-pointer select-none items-center rounded-md py-1.5 text-sm outline-none transition-[color,background-color,box-shadow]",
-  "focus:text-foreground",
-  ixRow,
+  "relative flex min-h-10 min-w-0 cursor-pointer select-none items-center gap-3 rounded-[10px] px-3 py-1.5 text-[15px] wrap-anywhere outline-none transition-colors",
+  "hover:bg-[var(--chat-menu-hover)] data-[highlighted]:bg-[var(--chat-menu-hover)] data-[state=open]:bg-[var(--chat-menu-hover)]",
+  "data-[state=checked]:font-semibold data-[state=checked]:text-[color:var(--chat-gold)]",
+  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[var(--chat-focus)] focus-visible:-outline-offset-2",
   "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
 );
 const menuSurface = cn(
-  "z-50 min-w-[8rem] overflow-hidden rounded-xl border border-border bg-popover p-1 text-popover-foreground",
-  choiceSurface,
+  "z-50 min-w-32 max-w-[calc(100vw-1rem)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-auto p-1.5",
+  chatMenuSurface,
   "data-[state=closed]:animate-out data-[state=open]:animate-in",
   "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
   "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
@@ -43,9 +44,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "flex cursor-default select-none items-center rounded-md px-2 py-1.5 text-sm outline-none transition-[color,background-color,box-shadow]",
-      "data-[state=open]:bg-[var(--ix-sel-bg)]",
-      ixRow,
+      menuRow,
       inset && "pl-8",
       className,
     )}
@@ -64,7 +63,14 @@ const DropdownMenuSubContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DropdownMenuPrimitive.SubContent
     ref={ref}
-    className={cn(menuSurface, className)}
+    // On a narrow screen the second level overlaps its trigger just enough to fit.
+    // translate is independent of the scale/slide transform used on entry.
+    className={cn(
+      menuSurface,
+      "data-[side=right]:translate-x-[min(0px,calc(var(--radix-dropdown-menu-content-available-width)-100%))]",
+      "data-[side=left]:translate-x-[max(0px,calc(100%-var(--radix-dropdown-menu-content-available-width)))]",
+      className,
+    )}
     {...props}
   />
 ));
@@ -155,7 +161,7 @@ const DropdownMenuItem = React.forwardRef<
 >(({ className, inset, ...props }, ref) => (
   <DropdownMenuPrimitive.Item
     ref={ref}
-    className={cn(menuRow, "px-2", inset && "pl-8", className)}
+    className={cn(menuRow, inset && "pl-8", className)}
     {...props}
   />
 ));
@@ -167,16 +173,14 @@ const DropdownMenuCheckboxItem = React.forwardRef<
 >(({ className, children, checked, ...props }, ref) => (
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
-    className={cn(menuRow, "pr-2 pl-8", className)}
+    className={cn(menuRow, className)}
     checked={checked}
     {...props}
   >
-    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-      <DropdownMenuPrimitive.ItemIndicator>
-        <Check className="h-4 w-4 text-[hsl(var(--hsl-ring))]" />
-      </DropdownMenuPrimitive.ItemIndicator>
-    </span>
     {children}
+    <DropdownMenuPrimitive.ItemIndicator className="ml-auto inline-flex shrink-0">
+      <Check aria-hidden="true" className="size-4" />
+    </DropdownMenuPrimitive.ItemIndicator>
   </DropdownMenuPrimitive.CheckboxItem>
 ));
 DropdownMenuCheckboxItem.displayName =
@@ -184,19 +188,17 @@ DropdownMenuCheckboxItem.displayName =
 
 const DropdownMenuRadioItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.RadioItem>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem> & { showIndicator?: boolean }
+>(({ className, children, showIndicator = true, ...props }, ref) => (
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
-    className={cn(menuRow, "pr-2 pl-8", className)}
+    className={cn(menuRow, className)}
     {...props}
   >
-    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-      <DropdownMenuPrimitive.ItemIndicator>
-        <Circle className="h-2 w-2 fill-current text-[hsl(var(--hsl-ring))]" />
-      </DropdownMenuPrimitive.ItemIndicator>
-    </span>
     {children}
+    {showIndicator && <DropdownMenuPrimitive.ItemIndicator className="ml-auto inline-flex shrink-0">
+      <Check aria-hidden="true" className="size-4" />
+    </DropdownMenuPrimitive.ItemIndicator>}
   </DropdownMenuPrimitive.RadioItem>
 ));
 DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName;
@@ -210,7 +212,7 @@ const DropdownMenuLabel = React.forwardRef<
   <DropdownMenuPrimitive.Label
     ref={ref}
     className={cn(
-      "px-2 py-1.5 font-semibold text-sm",
+      "px-3 py-1.5 font-semibold text-sm",
       inset && "pl-8",
       className,
     )}
@@ -231,13 +233,18 @@ const DropdownMenuSeparator = React.forwardRef<
 ));
 DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
 
+/** Context beside the action label. Long descriptions yield space to keyboard hints. */
+function DropdownMenuDetail({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
+  return <span className={cn("min-w-0 truncate font-normal text-[color:var(--chat-muted)]", className)} {...props} />;
+}
+
 const DropdownMenuShortcut = ({
   className,
   ...props
 }: React.HTMLAttributes<HTMLSpanElement>) => {
   return (
     <span
-      className={cn("ml-auto text-xs tracking-widest opacity-60", className)}
+      className={cn("ml-auto shrink-0 rounded-[7px] bg-[var(--chat-chip)] px-[7px] py-[3px] font-mono text-xs text-[color:var(--chat-ink)]", className)}
       {...props}
     />
   );
@@ -254,6 +261,7 @@ export {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuDetail,
   DropdownMenuGroup,
   DropdownMenuPortal,
   DropdownMenuSub,

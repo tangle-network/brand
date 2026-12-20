@@ -48,3 +48,5 @@ export {
   type WorkEntryProps, type WorkFilterOption, type WorkFilterProps,
 } from "./work-collection";
 export * from "./chat-sidebar";
+export { ChatAccountMenu, type ChatAccountMenuProps } from "./chat-account-menu";
+export * from "./composer";
