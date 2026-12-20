@@ -1,3 +1,16 @@
+## 12.0.9
+
+### Patch Changes
+
+- cbff7fc: Agents without artwork get a pixel creature in one of eight paint colours that follows them from the picker to their replies. Messages sent via a known agent show its real logo, and people keep their photos or initials.
+- 083e337: The file tree separates the open file from the one being worked on, and file comparisons highlight changed words. A run can follow the agent from a file to its command output, with controls to pause and resume.
+- c7e6530: Follow a purple cable from an assignment to its worker and watch a light travel while the run is active. Finished runs put the result and its evidence first, with larger text on phones and desktops.
+- 0ca5ba5: Files open with their name, path and controls in one row, leaving more room to read. Work cards have a picture, a clear open button and a paper ticket for downloads.
+- ae5b972: Files, saved work and empty states now show painted tools beside their names. The same work keeps its picture when you open it, and its optional light stays still with reduced motion.
+- 0ca5ba5: Generated views can show a temperature chart with its source readings and return answers from labelled fields. The Spring, Ink, Desk and Lamp surfaces keep fields and readings clear as new data arrives.
+- a83ffae: Workspaces now use Spring’s purple, near-black and cool grey colours from the sidebar through to open files. The account menu can remember Spring, Ink, Desk or Lamp and follow your choice of system, light or dark mode.
+- 0ca5ba5: Open a tool or thought to read its output at message size, with file names and copy controls tucked into the code. Each thought and its text now appear as they arrive, and inline code has warm red ink in chat and the editor.
+
 ## 12.0.8
 
 ### Patch Changes
