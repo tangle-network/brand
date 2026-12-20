@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.31.25
+
+### Patch Changes
+
+- afa9b57: Chat titles line up with section labels, and the current chat has a raised, rounded highlight with activity on the right. The account menu shows your balance, theme choices, and the actions your app offers.
+- 2510116: Choose the agent, model, harness and thinking level beside Send, and get your preferred level back when you return to a model that supports it.
+  The composer glows when focused, and a moving light shows where to stop a reply.
+
 ## 1.31.24
 
 ### Patch Changes
