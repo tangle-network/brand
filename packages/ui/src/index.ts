@@ -11,3 +11,4 @@ export * from "./types";
 export * from "./utils";
 export * from "./tool-previews";
 export * from "./redaction";
+export * from "./workshop-glyphs";

@@ -30,6 +30,11 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./workshop-glyphs": {
+      "types": "./dist/workshop-glyphs.d.ts",
+      "import": "./dist/workshop-glyphs.js",
+      "default": "./dist/workshop-glyphs.js"
+    },
     "./primitives": {
       "types": "./dist/primitives.d.ts",
       "import": "./dist/primitives.js",
