@@ -1,0 +1,88 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import { TangleKnot } from "@tangle-network/brand";
+import { BookOpen, Bot, Calendar, Layers, Menu, Pencil, Pin } from "lucide-react";
+import { useState } from "react";
+import { DropdownMenuItem } from "../primitives/dropdown-menu";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
+import { ChatAccountMenu } from "./chat-account-menu";
+import { ChatSidebarRow, ChatSidebarSection } from "./chat-sidebar";
+import { ComposerExample } from "./composer.example";
+
+function WorkspaceExample() {
+  const [selection, setSelection] = useState("New chat");
+  const [drawer, setDrawer] = useState(false);
+  const select = (name: string) => { setSelection(name); setDrawer(false); };
+  const row = (label: string) => ({ label, selected: selection === label, onClick: () => select(label) });
+  const sidebar = (
+    <div className="flex h-full flex-col bg-[var(--chat-rail)] px-2 pb-2">
+      <header className="flex h-14 shrink-0 items-center gap-2 pl-3 text-lg font-semibold"><TangleKnot size={24} label="" />Disco</header>
+      <nav className="flex min-h-0 grow flex-col gap-0.5 overflow-y-auto" aria-label="Chats and plays">
+        <ChatSidebarRow {...row("New chat")} icon={<Pencil />} />
+        <ChatSidebarRow {...row("Plays")} icon={<Layers />} />
+        <ChatSidebarRow {...row("Agents")} icon={<Bot />} />
+        <div className="mt-[18px]">
+          <ChatSidebarSection label="Pinned" count={2}>
+            <ChatSidebarRow {...row("Field report")} icon={<Pin />} />
+            <ChatSidebarRow {...row("Weekly reading")} />
+          </ChatSidebarSection>
+        </div>
+        <div className="mt-[18px]">
+          <ChatSidebarSection label="Recents" count={4}>
+            <ChatSidebarRow {...row("Field sample comparison")} status={{ kind: "running" }} />
+            <ChatSidebarRow {...row("Habitat survey")} status={{ kind: "progress", value: 65 }} />
+            <ChatSidebarRow {...row("Review findings")} status={{ kind: "reply" }} />
+            <ChatSidebarRow {...row("Morning report")} icon={<Calendar />} status={{ kind: "time", text: "9:00" }} />
+          </ChatSidebarSection>
+        </div>
+      </nav>
+      <ChatAccountMenu name="Rowan Vale" initials="RV" plan="Pro plan"
+        balance={{ amount: "$41.20", detail: "left of $50", summary: "$41.20 left", percent: 82.4 }}>
+        <DropdownMenuItem onSelect={() => select("Account profile")}><BookOpen />Profile</DropdownMenuItem>
+      </ChatAccountMenu>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-dvh bg-[var(--chat-page)] text-[color:var(--chat-ink)]">
+      <aside aria-label="Sidebar" className="sticky top-0 hidden h-dvh w-72 shrink-0 md:block">{sidebar}</aside>
+      <main className="flex min-h-dvh min-w-0 flex-1 flex-col bg-[var(--chat-panel)] md:m-2 md:ml-0 md:min-h-[calc(100dvh-16px)] md:justify-center md:rounded-2xl">
+        <header className="grid h-14 shrink-0 grid-cols-[48px_1fr_48px] items-center px-2 md:hidden">
+          <Sheet open={drawer} onOpenChange={setDrawer}>
+            <SheetTrigger asChild><button type="button" className="grid size-11 place-items-center" aria-label="Open sidebar"><Menu size={20} /></button></SheetTrigger>
+            <SheetContent side="left" className="w-[min(320px,90vw)] border-0 bg-[var(--chat-rail)] p-0">
+              <SheetTitle className="sr-only">Workspace sidebar</SheetTitle>{sidebar}
+            </SheetContent>
+          </Sheet>
+          <span className="flex items-center justify-center gap-2 font-semibold"><TangleKnot size={22} label="" />Disco</span>
+          <button type="button" className="grid size-11 place-items-center" aria-label="New chat" onClick={() => select("New chat")}><Pencil size={20} /></button>
+        </header>
+        <div className="mx-auto flex w-full max-w-[824px] grow flex-col px-4 pt-12 pb-4 md:block md:grow-0 md:px-8 md:py-8">
+          <h1 className="mb-7 text-balance text-[32px] leading-tight font-semibold tracking-tight md:text-center md:text-[38px]">
+            {selection === "New chat" ? "What should we figure out today?" : selection}
+          </h1>
+          <div className="flex flex-1 flex-col max-md:[&_.tc-example]:flex max-md:[&_.tc-example]:grow max-md:[&_.tc-example]:flex-col max-md:[&_.tc-composer]:order-last max-md:[&_.tc-composer]:mt-auto">
+            <ComposerExample />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+const meta = {
+  title: "Chat/Workspace",
+  component: WorkspaceExample,
+  parameters: {
+    layout: "fullscreen",
+    viewport: { options: {
+      desktop: { name: "Desktop 1440", styles: { width: "1440px", height: "900px" } },
+      phone: { name: "Phone 390", styles: { width: "390px", height: "844px" } },
+    } },
+  },
+} satisfies Meta<typeof WorkspaceExample>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const DarkDesktop: Story = { globals: { theme: "dark", viewport: { value: "desktop" } } };
+export const LightDesktop: Story = { globals: { theme: "light", viewport: { value: "desktop" } } };
+export const DarkPhone: Story = { globals: { theme: "dark", viewport: { value: "phone" } } };
+export const LightPhone: Story = { globals: { theme: "light", viewport: { value: "phone" } } };

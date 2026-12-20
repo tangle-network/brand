@@ -17,7 +17,7 @@ The last column is the first thing to inspect. Resolve [tokens](../packages/bran
 | Affordance | An object's behaviour makes an action possible, such as dragging a slider thumb to change storage. | `Slider` |
 | Signifier | A visible cue tells people which action is available. | `SelectTrigger` chevron |
 | Progressive disclosure | Keep the decision and its consequences visible while revealing secondary detail on demand. | `WorkReader`, `Popover` |
-| Recognition over recall | A visible task or current choice frees the reader from remembering an earlier screen. | `PickerTrigger`, chart task |
+| Recognition over recall | A visible task or current choice frees the reader from remembering an earlier screen. | `ComposerControls`, chart task |
 | Choice complexity | The time to decide depends on how many plausible alternatives compete and how easily their names distinguish them. | `ModelPicker` groups and current value |
 | Gestalt grouping | People perceive related parts as a unit through proximity, similarity, continuity or a shared region. | `RunFanout` with `AgentRunCard` |
 | Proximity | Elements read as a group when the space between them is smaller than the space around them. | `Field` and `HelpText` |
@@ -102,7 +102,7 @@ The last column is the first thing to inspect. Resolve [tokens](../packages/bran
 | Hover | Pointer presence previews a possible interaction before activation. | `ixControlSoft`, `ixFillLayer` |
 | Press | A held pointer or key gives immediate feedback while the action is being activated. | `--state-pressed` |
 | Current location | The destination already open stays marked while focus moves elsewhere. | `aria-current="page"`, `ixSelected` or `ChatSidebarRow` with `--chat-row-selected` |
-| Chosen value | The committed option keeps its check or pressed state while focus moves elsewhere. | `--ix-sel-bg`, `aria-checked` |
+| Chosen value | The committed option keeps its check or pressed state while focus moves elsewhere. | `aria-checked`, `menuIndicator`, `--ix-sel-bg` |
 | Focus ring | A visible outline identifies the target of the next keyboard interaction. | `focusRing`, `--focus-border`, `--focus-halo` |
 | Focus within | An enclosing field can show that a descendant owns keyboard focus. | `focusFieldWithin` |
 | Focus return | Closing a transient surface restores the trigger or the nearest surviving logical control. | `Dialog`, `DropdownMenu` |
@@ -110,7 +110,7 @@ The last column is the first thing to inspect. Resolve [tokens](../packages/bran
 | Live region | A dedicated changing text node announces a result without taking focus. | Task ticket Copy feedback |
 | Disclosure | A trigger controls whether related content is visible and exposes its expanded state. | `ChatSidebarSection`, `RailExpandable`, `aria-expanded` |
 | Portal | A floating element rendered outside its trigger's DOM subtree still needs the correct theme and focus order. | `Popover`, `DropdownMenuContent` |
-| Collision handling | An overlay flips, shifts or scrolls to stay reachable near a viewport boundary. | `DropdownMenuSubContent` |
+| Collision handling | An overlay flips, shifts or scrolls to stay reachable near a viewport boundary. | `DropdownMenuSubContent`, `subMenuPosition` |
 | Skeleton | A placeholder reserves the shape of a specific pending read until the data settles. | `WorkReader` |
 | Empty state | A successful read with no items explains what the person can do next. | `DataTable`, history list |
 | Invalid state | The entered value breaks a constraint and remains editable beside its correction. | `Field` and `HelpText` |

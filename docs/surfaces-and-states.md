@@ -17,7 +17,7 @@ Each level has a token. A card is one level; what it contains is the next.
 | card | `--hsl-card` | `Card`, `bg-card` |
 | raised | `--hsl-raised` | a card or `bg-card` box inside a card |
 | raised-2 | `--hsl-raised-2` | a card inside that |
-| popover | `--hsl-popover` | `SelectContent`, `DropdownMenuContent` (a portal never takes the card level) |
+| popover | `--hsl-popover` | `SelectContent` and the default overlay plane. See the [shared menu roles](#chat-shell) for menus and popovers. |
 | well | `--well-page`, `--well-card`, `--well-raised`, `--well-raised-2`, `--well-overlay` | opaque recessed surfaces on each level and in a dialog or popover |
 | field | `--field-fill`, `--field-edge`, `--field-placeholder` | translucent fill, hairline and placeholder ink |
 | well border | `--field-border` | opaque fallback for wells |
@@ -36,11 +36,11 @@ An app shell names four roles, so a page can say what a plane is for rather than
 | sunken | `--surface-sunken` | well in a card | fields at rest, the composer, code, chips (the name is historical: in dark this sits one plane above the card) |
 | overlay | `--surface-overlay` | popover, with `--shadow-overlay` and a hairline | menus, popovers, dialogs and sheets |
 
-An overlay never takes the page colour: `Popover`, `ContextMenu`, `SelectContent`, `DropdownMenuContent`, `Dialog` and `Sheet` paint `bg-popover` with `--shadow-overlay`.
+An overlay needs a boundary against the page. Check the [recipe on the actual primitive](#which-helper-each-primitive-takes), including the shadow on a light overlay.
 
 ### Chat shell
 
-For chat the [palette template](../packages/brand/scripts/palette-template.css) defines a scoped set of roles. They resolve through `light-dark()`. Check the enclosing `color-scheme` in the working pane **and** in a portalled menu. Read the computed paint from [tokens.css](../packages/brand/src/styles/tokens.css). Keep chat colours inside chat.
+The [palette template](../packages/brand/scripts/palette-template.css) defines roles for the chat shell and the shared menus and popovers. They resolve through `light-dark()`. Check the enclosing `color-scheme` in the working pane **and** in a portalled menu. Read the computed paint from [tokens.css](../packages/brand/src/styles/tokens.css). The [menu recipes](../packages/ui/src/lib/interaction.ts) also apply outside chat.
 
 | Place | Rest | Change to inspect |
 | --- | --- | --- |
@@ -155,8 +155,10 @@ An underline tab strip is one rule. Every label keeps one weight (semibold); the
 | `Input`, `Textarea` | `ixField` + focusField's `:focus` border and halo |
 | `focusFieldWithin` (search wrapper, composer) | `ixField` + its has-focus ring; the inner bare field stays transparent |
 | `SelectTrigger` | `ixField`; open keeps the well and the hover border |
-| `SelectItem`, `DropdownMenuItem` / `CheckboxItem` / `RadioItem` / `SubTrigger` | `ixRow` (the state layer; a checked item keeps the accent tint) |
-| `SelectContent`, `DropdownMenuContent`, `PopoverContent`, `ContextMenuContent` | `bg-popover`, `--shadow-overlay` |
+| `SelectItem` and `SelectContent` | `ixRow` for an item and `choiceSurface` on the popover plane |
+| Dropdown and context menu items, checkboxes, radio items and submenu triggers | `menuRow`, `menuIndicator` for the trailing mark and `menuShortcut` for the key hint |
+| `DropdownMenuContent` and `ContextMenuContent` | `menuSurface` uses `chatMenuSurface`. A submenu also takes `subMenuPosition` to stay on screen. |
+| `PopoverContent` | `chatMenuSurface` for `--chat-popover`, `--chat-ink`, `--chat-shadow` and the shared 16px radius |
 | `Card` | `data-slot="card"` + `--edge-highlight`, `--shadow-card`; `hover` or `interactive` adds `ixControl` |
 | `CardDescription` | `line-clamp-2` as a guard; short copy is the fix |
 | `SegmentedControl` row | well track; items `ixControlSoft` with a raised thumb and accent text for the chosen value |

@@ -1,9 +1,10 @@
-import { ArrowUp, ChevronDown, Copy, Pencil, Plus, Share2, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, Copy, Pencil, Share2, Trash2 } from "lucide-react";
 import type { Meta, StoryObj } from "@storybook/react";
 import type { SessionMessage } from "../types/message";
 import type { SessionPart } from "../types/parts";
 import { ChatContainer } from "../chat/chat-container";
-import { focusFieldWithin } from "../lib/focus";
+import { ChatComposer } from "../chat/composer";
 import { Button } from "../primitives/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../primitives/card";
 import {
@@ -52,47 +53,26 @@ const partMap: Record<string, SessionPart[]> = {
   ],
 };
 
-/** The shape of the shared chat composer: a well with a bare textarea and a round send button. */
-function Composer() {
-  return (
-    <div className={`flex flex-col gap-1.5 rounded-2xl border bg-[var(--well)] px-3 py-2.5 ${focusFieldWithin}`}>
-      <textarea
-        aria-label="Message"
-        rows={2}
-        placeholder="Ask a follow-up question"
-        className="w-full resize-none bg-transparent px-1.5 py-1 text-base leading-6 text-foreground outline-none placeholder:text-[var(--text-dim)]"
-      />
-      <div className="flex items-center justify-between">
-        <button type="button" aria-label="Attach a file" className="rounded-lg p-2 text-muted-foreground hover:bg-[var(--state-hover)] hover:text-foreground">
-          <Plus className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          disabled
-          aria-label="Send"
-          className="inline-flex size-8 items-center justify-center rounded-full bg-foreground text-background disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <ArrowUp className="h-4 w-4" />
-        </button>
-      </div>
+function ConversationExample() {
+  const [draft, setDraft] = useState("");
+  const [replies, setReplies] = useState<string[]>([]);
+  const followups: SessionMessage[] = replies.map((_, i) => ({ id: `followup-${i}`, role: "user" }));
+  const parts: Record<string, SessionPart[]> = { ...partMap };
+  followups.forEach((message, i) => { parts[message.id] = [{ type: "text", text: replies[i] }]; });
+  const send = () => { setReplies(current => [...current, draft]); setDraft(""); };
+  return <div className="flex min-h-screen flex-col">
+    <header className="border-b border-border px-4 py-3">
+      <p className="text-sm font-semibold text-foreground">Trial accounts</p>
+      <p className="text-xs text-muted-foreground">Updated 4 minutes ago</p>
+    </header>
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-between gap-6 px-4 py-6">
+      <ChatContainer messages={[...messages, ...followups]} partMap={parts} isStreaming={false} />
+      <ChatComposer value={draft} onValueChange={setDraft} onSend={send} placeholder="Ask a follow-up question" />
     </div>
-  );
+  </div>;
 }
 
-export const Conversation: Story = {
-  render: () => (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-border px-4 py-3">
-        <p className="text-sm font-semibold text-foreground">Trial accounts</p>
-        <p className="text-xs text-muted-foreground">Updated 4 minutes ago</p>
-      </header>
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-between gap-6 px-4 py-6">
-        <ChatContainer messages={messages} partMap={partMap} isStreaming={false} />
-        <Composer />
-      </div>
-    </div>
-  ),
-};
+export const Conversation: Story = { render: () => <ConversationExample /> };
 
 function FieldsCard() {
   return (
