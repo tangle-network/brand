@@ -1,3 +1,4 @@
+import { readRun } from "./run-events"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { AgentProductsGrid, CodeRunPanel, type CodeRunAgent, type ProductRun } from "./index"
@@ -112,3 +113,22 @@ describe("highlight", () => {
     expect(tokenize("print('hi')  # note", "python").map((token) => token.kind)).toContain("comment")
   })
 })
+
+describe("file event history", () => {
+  it("keeps an unknown edited file unknown until its new contents arrive", () => {
+    const run = { id: "meter", title: "Meter", files: { "meter.ts": "old" } };
+    const edit = { type: "edited", path: "meter.ts", lines: [1, 1] } as const;
+    expect(readRun({ ...run, events: [edit] }).sources.get("meter.ts")).toBeUndefined();
+    expect(readRun({ ...run, events: [edit, { type: "opened", path: "meter.ts", source: "" }] }).sources.get("meter.ts")).toBe("");
+  });
+
+  it("preserves output boundaries and a nonzero exit code", () => {
+    const result = readRun({ id: "reading", title: "Reading", files: {}, events: [
+      { type: "ran", command: "node check.js", path: "check.js", lines: [2, 4] },
+      { type: "output", text: "meter " }, { type: "output", text: "offline\n" }, { type: "finished", exitCode: 1 },
+    ] });
+    expect(result.output).toBe("$ node check.js\nmeter offline\n");
+    expect(result.exitCode).toBe(1);
+    expect(result.location?.lines).toEqual([2, 4]);
+  });
+});

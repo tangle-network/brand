@@ -1,0 +1,77 @@
+import { useMemo, useState, type CSSProperties } from "react";
+import { parseDiffFromFile, parsePatchFiles, registerCustomCSSVariableTheme, type FileDiffMetadata } from "@pierre/diffs";
+import { FileDiff } from "@pierre/diffs/react";
+import { Columns2, Rows2 } from "lucide-react";
+import { SYNTAX } from "../lib/code-presentation";
+import type { FileChangesProps } from "./file-changes";
+import changePress from "./change-press.png";
+
+const theme = "tangle-file-changes";
+registerCustomCSSVariableTheme(theme, {
+  background: "var(--chat-panel)", foreground: SYNTAX.foreground,
+  "token-comment": SYNTAX.comment, "token-keyword": SYNTAX.keyword,
+  "token-string": SYNTAX.string, "token-string-expression": SYNTAX.string,
+  "token-function": SYNTAX.function, "token-constant": SYNTAX.number,
+  "token-link": SYNTAX.function, "token-parameter": SYNTAX.variable,
+  "token-punctuation": SYNTAX.foreground,
+  "token-inserted": "var(--surface-success-text)", "token-deleted": "var(--surface-danger-text)",
+});
+
+const diffStyle = {
+  "--diffs-font-family": "var(--font-mono)", "--diffs-font-size": "14px", "--diffs-line-height": "23px",
+  "--diffs-header-font-family": "var(--font-sans)",
+  "--diffs-bg-context-override": "var(--chat-panel)",
+  "--diffs-bg-buffer-override": "var(--chat-panel)",
+  "--diffs-bg-context-gutter-override": "var(--chat-panel)",
+  "--diffs-fg-number-override": "var(--chat-muted)",
+  "--diffs-addition-color-override": "var(--surface-success-text)",
+  "--diffs-deletion-color-override": "var(--surface-danger-text)",
+  "--diffs-modified-color-override": "var(--accent-text)",
+  "--diffs-bg-addition-override": "color-mix(in srgb, var(--surface-success-border) 52%, var(--chat-panel))",
+  "--diffs-bg-deletion-override": "color-mix(in srgb, var(--surface-danger-border) 52%, var(--chat-panel))",
+  "--diffs-bg-addition-number-override": "var(--surface-success-bg)",
+  "--diffs-bg-deletion-number-override": "var(--surface-danger-bg)",
+  "--diffs-bg-addition-emphasis-override": "color-mix(in srgb, var(--surface-success-text) 40%, var(--surface-success-bg))",
+  "--diffs-bg-deletion-emphasis-override": "color-mix(in srgb, var(--surface-danger-text) 40%, var(--surface-danger-bg))",
+} as CSSProperties;
+
+function ChangedFile({ file, initialLayout }: { file: FileDiffMetadata; initialLayout: "split" | "unified" }) {
+  const [layout, setLayout] = useState(initialLayout);
+  const split = layout === "split";
+  return <section aria-label={`Changes for ${file.name}`} className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--chat-panel)] shadow-[var(--chat-shadow)]">
+    <FileDiff fileDiff={file} style={diffStyle}
+      options={{ theme, diffStyle: layout, lineDiffType: "word-alt", diffIndicators: "classic", overflow: "wrap", hunkSeparators: "line-info" }}
+      renderCustomHeader={() => <div className="flex min-h-14 w-full items-center gap-3 bg-[var(--chat-field)] px-3 text-[var(--chat-ink)]">
+        <img src={changePress} alt="" width={42} height={42} />
+        <strong className="min-w-0 flex-1 break-all font-mono text-sm">{file.name}</strong>
+        <span className="flex shrink-0 gap-2 font-mono text-[13px] tabular-nums">
+          <span className="text-[var(--surface-success-text)]" title="Lines added">+{file.hunks.reduce((count, h) => count + h.additionLines, 0)}</span>
+          <span className="text-[var(--surface-danger-text)]" title="Lines removed">−{file.hunks.reduce((count, h) => count + h.deletionLines, 0)}</span>
+        </span>
+        <button type="button" aria-label="Split view" aria-pressed={split} title={split ? "Show one column" : "Show two columns"}
+          className="flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-sm hover:bg-[var(--chat-menu-hover)] focus-visible:outline-2 focus-visible:outline-[var(--chat-focus)]"
+          onClick={() => setLayout(split ? "unified" : "split")}>
+          {split ? <Rows2 size={16}/> : <Columns2 size={16}/>} Split
+        </button>
+      </div>} />
+  </section>;
+}
+
+export default function PierreFileChanges({ path = "File changes", patch, before, after, initialLayout = "unified" }: FileChangesProps) {
+  const files = useMemo(() => {
+    if (patch) {
+      try { return parsePatchFiles(patch, { throwOnError: true }).flatMap(commit => commit.files); }
+      catch { return []; } // Older tools can return a fragment. Preserve its exact text below.
+    }
+    if (before === undefined || after === undefined) return [];
+    return [parseDiffFromFile({ name: path, contents: before }, { name: path, contents: after })];
+  }, [path, patch, before, after]);
+  const raw = patch || (before ?? after);
+  return <div className="grid min-w-0 gap-3 text-sm text-[var(--chat-ink)]">
+    {files.map((file, index) => <ChangedFile key={`${index}:${file.name}`} file={file} initialLayout={initialLayout} />)}
+    {!files.length && (raw !== undefined ? <section className="overflow-hidden rounded-2xl bg-[var(--chat-panel)] shadow-[var(--chat-shadow)]">
+      <h3 className="px-4 py-3 font-mono text-sm">{path}{!patch && (before === undefined ? " · After" : " · Before")}</h3>
+      <pre className="overflow-auto px-4 pb-4 font-mono text-sm">{raw}</pre>
+    </section> : <p>No changes were supplied.</p>)}
+  </div>;
+}

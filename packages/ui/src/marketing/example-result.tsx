@@ -1,3 +1,4 @@
+import { FileChanges } from "../files/file-changes";
 import { File, CircleCheck, Download, Lock } from 'lucide-react';
 import { AgentTimeline, type AgentTimelineItem } from '../chat/agent-timeline';
 import type { Idea } from './example-editor';
@@ -39,16 +40,9 @@ function GenericResult({ events, t }: { events: Ev[]; t: number }) {
         {result.errors.map((error, index) => <pre key={index} className="qs-error">{error}</pre>)}
         {result.consoleText &&
           (/^#{1,6} /m.test(result.consoleText) ? <Markdown>{result.consoleText}</Markdown> : <pre>{result.consoleText}</pre>)}
-        {result.tests ? <>
-
-          {result.patch && <>
-            <pre className="qs-diff">{result.patch.split('\n').filter((line) => !/^(?:index |--- |\+\+\+ )/.test(line)).map((line, index) => {
-              const file = line.match(/^diff --git a\/(\S+)/)?.[1];
-              return <span key={index} data-line={file ? 'file' : line.startsWith('@@') ? 'hunk' : line[0] === '+' ? 'add' : line[0] === '-' ? 'del' : undefined}>{file ?? line}{'\n'}</span>;
-            })}</pre>
-
-          </>}
-        </> : <>
+        {result.tests ? (
+          result.patch && <div className="qs-patch-view"><FileChanges patch={result.patch} /></div>
+        ) : <>
           {result.answers.map((answer) => <div key={answer.key}>
             <p className="qs-agent">{answer.agent}{answer.status && answer.status !== 'completed' ? ` · ${answer.status}` : ''}</p>
             {answer.error && <p className="qs-error">{String(answer.error)}</p>}
@@ -189,7 +183,7 @@ function Timeline({ idea, events, t }: { idea: Idea; events: Ev[]; t: number }) 
     if (read) items.push({ id: 'json', kind: 'custom', content: <div className="qs-artifact"><span><File aria-hidden="true" /></span><b>{idea.code.match(/\.read\("([^"]+)"/)?.[1]?.split('/').at(-1)}</b><i>JSON array · {new TextEncoder().encode(read.result).length} bytes</i></div> });
   }
   const { patch } = runFacts(calls);
-  return <><AgentTimeline items={items} className="qs-record-timeline" />{patch && <><div className="qs-files">{diffStats(patch).map(f => <div key={f.name}><span>{f.name}</span><span><b>+{f.add}</b> <s>−{f.del}</s></span></div>)}</div><pre className="qs-diff">{patch.split('\n').slice(4, 18).map((line, i) => <span key={i} data-line={line.startsWith('@@') ? 'hunk' : line.startsWith('+') ? 'add' : line.startsWith('-') ? 'del' : undefined}>{line}{'\n'}</span>)}</pre></>}</>;
+  return <><AgentTimeline items={items} className="qs-record-timeline" />{patch && <div className="qs-patch-view"><FileChanges patch={patch} /></div>}</>;
 }
 
 /** Keep malformed or unexpected recorded data readable as the original stdout. */

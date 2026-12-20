@@ -1,0 +1,57 @@
+import { expect, test } from "playwright/test"
+
+for (const [theme, width] of [["dark", 1440], ["light", 390]]) {
+  test(`follow edits, inspect another file and resume in ${theme} at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(`/iframe.html?id=story-code-run-panel--opened&viewMode=story&globals=theme:${theme}`)
+    const filename = page.locator(".sc-source-label strong")
+    const frame = page.getByRole("slider", { name: "Replay frame" })
+    const advance = async () => { await frame.focus(); await page.keyboard.press("ArrowRight") }
+    await expect(filename).toHaveText("src/sample.ts")
+    await advance()
+    await expect(page.locator(".sc-line[data-lit]")).toHaveCount(5)
+    expect(await page.locator(".sc-editor-body").evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+    await page.getByRole("button", { name: "Pause following" }).click()
+    await page.getByRole("treeitem", { name: "meter.ts", exact: true }).click()
+    await advance()
+    await expect(filename).toHaveText("src/meter.ts")
+    await expect(page.getByRole("treeitem", { name: "reading.ts" })).toContainText("Working")
+    await expect(page.getByRole("treeitem", { name: "meter.ts" })).toHaveAttribute("aria-selected", "true")
+    await page.getByRole("button", { name: "Resume following" }).click()
+    await expect(filename).toHaveText("tests/reading.ts")
+    await expect(page.getByRole("treeitem", { name: "reading.ts" })).toBeInViewport({ ratio: 0.95 })
+    await expect(page.locator(".sc-line[data-lit]")).toContainText("assert.equal")
+    await advance()
+    await expect(page.locator(".sc-output pre")).toContainText("North room 240 W")
+    await expect(page.getByText("Command finished successfully")).toBeVisible()
+    await expect(page.locator('[title="Agent working here"]')).toHaveCount(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await page.goto(`/iframe.html?id=story-code-run-panel--ran-command&viewMode=story&globals=theme:${theme}`)
+    await expect(page.getByRole("treeitem", { name: "reading.ts" })).toBeInViewport({ ratio: 0.95 })
+  })
+}
+
+test("word changes remain marked when a reader switches to split view", async ({ page }) => {
+  await page.goto("/iframe.html?id=files-diff-preview--changed-words&viewMode=story")
+  const toggle = page.getByRole("button", { name: "Split view" })
+  const before = page.locator('[data-line][data-line-type="change-deletion"]')
+  const after = page.locator('[data-line][data-line-type="change-addition"]')
+  await expect(before).toContainText('unit: "kW"')
+  await expect(after).toContainText('unit: "W"')
+  await expect(before.locator("[data-diff-span]")).toHaveCount(1)
+  await toggle.focus()
+  await page.keyboard.press("Space")
+  await expect(toggle).toHaveAttribute("aria-pressed", "true")
+  await expect(after.locator("[data-diff-span]")).toHaveCount(1)
+})
+
+test("tree keyboard navigation survives a change in motion preference", async ({ page }) => {
+  await page.goto("/iframe.html?id=files-richfiletree--ink&viewMode=story")
+  const folder = page.getByRole("treeitem", { name: "personas", exact: true })
+  await folder.focus()
+  await page.keyboard.press("ArrowDown")
+  await expect(page.getByRole("treeitem", { name: "domain-saas-founder.md" })).toBeFocused()
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  const mark = page.locator('[title="Agent working here"]')
+  await expect.poll(() => mark.evaluate(el => getComputedStyle(el, "::before").animationName)).toBe("none")
+})

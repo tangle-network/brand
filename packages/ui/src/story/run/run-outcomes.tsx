@@ -1,3 +1,4 @@
+import { FileChanges } from '../../files/file-changes';
 import { ProductMark } from '../../primitives/product-mark';
 import { statusMeta, runStateLabel } from '../../run/status-meta';
 import { useId } from 'react';
@@ -102,8 +103,7 @@ export function RunOutcomes({ rows, commandLimit = 3, openDiffs }: RunOutcomesPr
           }}>
           <summary>Run details</summary>
           <div className="sr-out-work">
-          {row.patch && <pre className="sr-out-diff">{row.patch.split('\n').map((line, index) =>
-            <span key={index} data-line={line.startsWith('+') && !line.startsWith('+++') ? 'add' : line.startsWith('-') && !line.startsWith('---') ? 'del' : undefined}>{line}{'\n'}</span>)}</pre>}
+          {row.patch && <div className="sr-out-patch"><FileChanges patch={row.patch} /></div>}
           <code className="sr-out-id">{row.sandboxId}</code>
           {!!row.files?.length && <div className="sr-out-files">
             <span className="sr-out-k">Changed{known && added != null && removed != null ? <> <ins>+{added}</ins> <del>−{removed}</del></> : null}</span>
