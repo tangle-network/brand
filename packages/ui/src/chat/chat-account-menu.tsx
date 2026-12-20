@@ -17,6 +17,9 @@ const appearances = [
 ] as const;
 type Appearance = (typeof appearances)[number]["value"];
 
+/** Responsive hosts supply a default for nested account adapters. */
+export const ChatAccountCompactContext = React.createContext(false);
+
 export interface ChatAccountMenuProps {
   name: string;
   initials: string;
@@ -36,8 +39,10 @@ export interface ChatAccountMenuProps {
 }
 
 export function ChatAccountMenu({
-  name, initials, imageSrc, plan, balance, appearance, children, footer, className, defaultOpen, compact = false,
+  name, initials, imageSrc, plan, balance, appearance, children, footer, className, defaultOpen, compact: compactProp,
 }: ChatAccountMenuProps) {
+  const compactLayout = React.useContext(ChatAccountCompactContext);
+  const compact = compactProp ?? compactLayout;
   const summaryId = React.useId();
   const modes = appearances.filter(({ value }) => appearance?.modes?.includes(value) ?? true);
   const avatar = (
