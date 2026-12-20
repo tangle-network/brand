@@ -1,4 +1,8 @@
+import { mkdir } from "node:fs/promises"
+import path from "node:path"
 import { expect, test } from "playwright/test"
+
+const media = process.env.CHAT_SHELL_EVIDENCE ? path.resolve("test-results/chat-shell-media") : null
 
 for (const width of [1440, 390]) {
   for (const theme of ["dark", "light"]) {
@@ -9,6 +13,12 @@ for (const width of [1440, 390]) {
         await page.goto(`/iframe.html?id=chat-composer--${theme}-${phone ? "phone" : "desktop"}&viewMode=story`)
         const send = page.getByRole("button", { name: "Send message" })
         await expect(send).toBeDisabled()
+        if (phone) {
+          const field = await page.getByRole("textbox", { name: "Message" }).boundingBox()
+          expect(field.height).toBeLessThan(44)
+          const strip = await page.locator(".tc-running").boundingBox()
+          expect(strip.height).toBeLessThan(96)
+        }
         await page.getByRole("button", { name: "Add to chat" }).click()
         await page.getByRole("menuitem", { name: /notes.md/ }).click()
         await expect(send).toBeEnabled()
@@ -30,6 +40,11 @@ for (const width of [1440, 390]) {
         await slider.focus()
         await page.keyboard.press("End")
         await expect(slider).toHaveAttribute("aria-valuetext", "Extra")
+        if (media) {
+          await mkdir(media, { recursive: true })
+          await page.evaluate(() => document.fonts.ready)
+          await page.screenshot({ path: path.join(media, `composer-settings-${theme}-${width}.png`) })
+        }
         await page.keyboard.press("Escape")
         await expect(control).toBeFocused()
         await page.getByRole("button", { name: /Summarize yesterday/ }).click()
