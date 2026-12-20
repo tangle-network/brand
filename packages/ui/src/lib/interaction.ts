@@ -85,3 +85,7 @@ export const ixRow =
   "data-[state=checked]:bg-[hsl(var(--hsl-ring)/0.14)] " +
   "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[var(--focus-border)] focus-visible:-outline-offset-2 " +
   "active:bg-[var(--state-pressed)]";
+
+/** The same elevation and radius from the first menu to its last submenu. */
+export const chatMenuSurface =
+  "rounded-[16px] bg-[var(--chat-popover)] font-sans text-[color:var(--chat-ink)] shadow-[var(--chat-shadow)] forced-colors:border";

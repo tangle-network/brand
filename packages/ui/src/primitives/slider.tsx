@@ -148,13 +148,14 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
         {...rootProps}
       >
         <SliderPrimitive.Track
+          data-slot="slider-track"
           className={cn(
             "relative grow overflow-hidden rounded-full bg-[var(--state-pressed)] shadow-[inset_0_1px_2px_var(--state-hover)]",
             "data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:w-full",
             "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5",
           )}
         >
-          <SliderPrimitive.Range className="absolute bg-[var(--brand-primary)] data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full" />
+          <SliderPrimitive.Range data-slot="slider-range" className="absolute bg-[var(--brand-primary)] data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full" />
         </SliderPrimitive.Track>
         {current.map((v, index) => (
           <SliderPrimitive.Thumb
@@ -181,7 +182,7 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
     return (
       <div className={cn("grid w-full min-w-0", className)}>
         {root}
-        <div aria-hidden className={cn(helpPresentation.root, "relative h-7 text-muted-foreground tabular-nums")}>
+        <div aria-hidden data-slot="slider-marks" className={cn(helpPresentation.root, "relative h-7 text-muted-foreground tabular-nums")}>
           {marks.map((mark) => {
             const v = markValue(mark);
             const p = percent(v);
