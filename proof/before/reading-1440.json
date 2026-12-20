@@ -1,0 +1,14 @@
+{
+ "layout": "reading",
+ "width": 1440,
+ "headerTop": 0,
+ "headerHeight": 89.21875,
+ "headerBottom": 89.21875,
+ "dividerOffsetFrom56": 33.22,
+ "borderLeft": "1px",
+ "backFontPx": "12px",
+ "focused": "Back",
+ "focusOutline": "none",
+ "focusShadow": "none",
+ "focusVisible": false
+}

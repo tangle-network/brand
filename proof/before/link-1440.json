@@ -1,0 +1,14 @@
+{
+ "layout": "link",
+ "width": 1440,
+ "headerTop": 0,
+ "headerHeight": 89.21875,
+ "headerBottom": 89.21875,
+ "dividerOffsetFrom56": 33.22,
+ "borderLeft": "1px",
+ "backFontPx": "12px",
+ "focused": "Back",
+ "focusOutline": "solid",
+ "focusShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(204, 199, 253, 0.18) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+ "focusVisible": true
+}

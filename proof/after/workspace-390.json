@@ -1,0 +1,14 @@
+{
+ "layout": "workspace",
+ "width": 390,
+ "headerTop": 0,
+ "headerHeight": 56,
+ "headerBottom": 56,
+ "dividerOffsetFrom56": 0,
+ "borderLeft": "0px",
+ "backFontPx": "12px",
+ "focused": "scroll region",
+ "focusOutline": "none",
+ "focusShadow": "none",
+ "focusVisible": false
+}
