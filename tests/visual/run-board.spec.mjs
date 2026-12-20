@@ -60,7 +60,8 @@ for (const theme of ["dark", "light"]) {
     await expect(pulse).toHaveCount(0)
     await expect(page.getByRole("heading", { name: "12 of 12" })).toBeVisible()
     await page.getByRole("link", { name: "View the diff" }).click()
-    await expect(page.locator(".sr-out-diff")).toContainText("+total,48")
+    // The run record shows its patch through the shared file changes view, which draws the + in its own gutter.
+    await expect(page.locator(".sr-out-patch")).toContainText("total,48")
   })
 }
 
