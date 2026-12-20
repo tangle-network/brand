@@ -11,12 +11,16 @@ import { FileArtifactPane } from "../files/file-artifact-pane";
 import { InlineThinkingItem } from "../run/inline-thinking-item";
 import { InlineToolItem } from "../run/inline-tool-item";
 
-import { createAccountAppearance } from "../primitives/theme-toggle";
+import { CodeBlock } from "../markdown/code-block";
+import { createAccountAppearance, type AccountAppearance } from "../primitives/theme-toggle";
 
 function Workspace({ look: preset, mode = "system" }: { look: ChatSidebarLook; mode?: "light" | "dark" | "system" }) {
   const controller = useMemo(() => createAccountAppearance("rowan-vale", mode, preset), [mode, preset]);
   const appearance = controller.useAppearance();
-  const { look } = appearance;
+  return <WorkspaceView look={appearance.look} appearance={appearance}/>;
+}
+
+export function WorkspaceView({ look, appearance, bench = false }: { look: ChatSidebarLook; appearance?: AccountAppearance; bench?: boolean }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [expanded, setExpanded] = useState(true);
@@ -50,6 +54,7 @@ The cable and its destination should both stay visible in the cover crop.
             <InlineToolItem title="Checking the cover crop" description={filename} part={{ type: "tool", id: "cover", tool: "read",
               state: { status: "running", input: { file_path: filename } } }}/>
             <p>I saved the crop notes with the painting. Keep the cable entrance and the lit doorway together in the phone crop.</p>
+            {bench && <CodeBlock filename="cover.css" language="css" code={".phone-cover {\n  object-position: 64% 40%;\n}"} showCopy={false}/>}
             <WorkHandoff title={filename} description="Cover artwork and crop notes" icon={<img src={painting} alt="" className="size-9 rounded-lg object-cover"/>}
               onOpen={() => setFile(true)}/>
           </div>
@@ -66,6 +71,7 @@ The cable and its destination should both stay visible in the cover crop.
 const meta = {
   title: "Foundations/Theme Showcase",
   component: Workspace,
+  excludeStories: ["WorkspaceView"],
   parameters: { layout: "fullscreen" },
   args: { look: "spring" },
   render: (args, context) => <Workspace {...args} mode={context.globals.theme === "light" ? "light" : "dark"}/>,

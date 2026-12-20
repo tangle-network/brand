@@ -51,7 +51,7 @@
 .tg-pd-ticks span:first-child { transform: none; }
 .tg-pd-ticks span:last-child { transform: translateX(-100%); color: var(--mn-text); font-weight: 600; }
 /* One grid for every row, so names take their full width and every bar starts at the same x; the bar shrinks first. */
-.tg-pd-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--mn-edge); display: grid; grid-template-columns: 32px minmax(130px, max-content) minmax(160px, 1fr) 8ch; column-gap: 14px; }
+.tg-pd-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--mn-edge); display: grid; grid-template-columns: 32px minmax(130px, max-content) minmax(0, 1fr) 8ch; column-gap: 14px; }
 .tg-pd-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--mn-edge); }
 .tg-pd-name { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .tg-pd-name b { font: 500 15px/1.2 var(--mn-sans); color: var(--mn-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

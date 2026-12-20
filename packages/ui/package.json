@@ -30,6 +30,11 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./design-panel": {
+      "types": "./dist/design-panel.d.ts",
+      "import": "./dist/design-panel.js",
+      "default": "./dist/design-panel.js"
+    },
     "./primitives": {
       "types": "./dist/primitives.d.ts",
       "import": "./dist/primitives.js",
@@ -306,6 +311,7 @@
     "@hocuspocus/provider": "^4.7.1",
     "@nanostores/react": "^2.0.1",
     "@storybook/react": "^10.6.3",
+    "@tangle-network/charts": "4.0.65",
     "@tiptap/core": "^3.32.0",
     "@tiptap/extension-collaboration": "^3.32.0",
     "@tiptap/extension-collaboration-caret": "^3.32.0",

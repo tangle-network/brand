@@ -111,11 +111,11 @@
   [data-ticket] [data-work-face] span { position: absolute; clip-path: inset(50%); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-work-handoff] { transition: transform 420ms var(--work-settle), box-shadow 180ms; }
+  [data-work-handoff] { transition: transform var(--duration-settle, 420ms) var(--work-settle), box-shadow var(--duration-pop, 180ms); }
   @media (hover: hover) {
     [data-work-handoff]:has(.work-open):hover { transform: translateY(-2px); }
   }
-  [data-work-face] { transition: scale 140ms var(--work-settle); }
+  [data-work-face] { transition: scale var(--duration-press, 140ms) var(--work-settle); }
   .work-open:active [data-work-face] { scale: .96; }
 }
 [data-work-handoff] [data-work-secondary] > button,

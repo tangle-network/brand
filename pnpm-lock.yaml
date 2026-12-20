@@ -414,6 +414,9 @@ importers:
       '@storybook/react':
         specifier: ^10.6.3
         version: 10.6.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.3(@types/react@19.3.0)(react@19.3.1))(typescript@7.0.2)
+      '@tangle-network/charts':
+        specifier: 4.0.65
+        version: 4.0.65(@tangle-network/brand@packages+brand)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tiptap/core':
         specifier: ^3.32.0
         version: 3.32.0(@tiptap/pm@3.32.0)
@@ -2268,6 +2271,29 @@ packages:
 
   '@tangle-network/agent-interface@5.10.3':
     resolution: {integrity: sha512-nPRJnT7mdOxyqjB3Zcs5GmLe/Q+PeQ2UI3FWYpwxhxOw5v43nJIc+y5Ne2w5Anbl/iBjPtV1QIqK1kb/1GDzug==}
+
+  '@tangle-network/charts@4.0.65':
+    resolution: {integrity: sha512-TMeqG+JJ6ntj0ZafrWU0X7UFFT5CHarZmlaHqyNB/1rSw5YKTjI7BG9D37lUF4DljYnyVB49nnACGeC15dy5CA==}
+    peerDependencies:
+      '@tangle-network/brand': ^1.31.3
+      '@tangle-network/ui': ^11.51.22 || ^12.0.0
+      '@xyflow/react': ^12.0.0
+      elkjs: ^0.12.0
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18 || ^19
+    peerDependenciesMeta:
+      '@tangle-network/brand':
+        optional: true
+      '@tangle-network/ui':
+        optional: true
+      '@xyflow/react':
+        optional: true
+      elkjs:
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -6003,6 +6029,12 @@ snapshots:
       '@noble/hashes': 2.4.0
       spdx-expression-parse: 5.0.0
       zod: 4.6.7
+
+  '@tangle-network/charts@4.0.65(@tangle-network/brand@packages+brand)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    optionalDependencies:
+      '@tangle-network/brand': link:packages/brand
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@testing-library/dom@10.4.2':
     dependencies:

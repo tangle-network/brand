@@ -34,13 +34,13 @@
   height: 40px;
   align-items: center;
   gap: 11px;
-  padding: 0 12px 0 15px;
+  padding: 0 calc(12px * var(--sheet-density, 1)) 0 calc(15px * var(--sheet-density, 1));
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-lg, 10px);
   background: transparent;
   color: var(--chat-secondary);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--type-secondary, 15px);
   line-height: 20px;
   text-align: start;
   text-decoration: none;
@@ -155,21 +155,21 @@
 @media (prefers-reduced-motion: no-preference) {
   :is(.tangle-chat-row,.tangle-rail-button,.tangle-account-trigger),
   .tangle-sidebar-menu [role^=menuitem] {
-    transition: background-color 150ms ease, transform 420ms var(--chat-spring);
+    transition: background-color 150ms ease, transform var(--duration-settle, 420ms) var(--chat-spring);
   }
   :is(.tangle-chat-row,.tangle-rail-button,.tangle-account-trigger):not(:disabled):active,
-  .tangle-sidebar-menu [role^=menuitem]:active { transform: scale(.96); transition-duration: 140ms; }
-  .tangle-chat-section-title svg { transition: transform 420ms var(--chat-spring); }
-  .tangle-sidebar-menu[data-state=open] { animation: tangle-menu-pop 420ms var(--chat-spring); }
+  .tangle-sidebar-menu [role^=menuitem]:active { transform: scale(.96); transition-duration: var(--duration-press, 140ms); }
+  .tangle-chat-section-title svg { transition: transform var(--duration-settle, 420ms) var(--chat-spring); }
+  .tangle-sidebar-menu[data-state=open] { animation: tangle-menu-pop var(--duration-settle, 420ms) var(--chat-spring); }
   .tangle-working-dot::after {
     content: "";
     position: absolute;
     inset: -4px;
     border-radius: 50%;
     border: 2px solid var(--chat-activity);
-    animation: tangle-activity-halo 1.6s cubic-bezier(.2,.8,.2,1) -.5s infinite;
+    animation: tangle-activity-halo calc(1.6s / var(--sheet-speed, 1)) cubic-bezier(.2,.8,.2,1) -.5s infinite;
   }
-  .tangle-row-flow::after { animation: tangle-activity-flow 1.8s linear -1s infinite; }
+  .tangle-row-flow::after { animation: tangle-activity-flow calc(1.8s / var(--sheet-speed, 1)) linear -1s infinite; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tangle-sidebar-menu[data-state] { animation: none; }
@@ -199,8 +199,8 @@
 }
 [data-chat-look=lamp] .tangle-working-dot { box-shadow: 0 0 6px 1px var(--chat-progress-pulse); }
 @media (prefers-reduced-motion: no-preference) {
-  .tangle-working-orbit circle:last-child { animation: tangle-ink-orbit 3.2s linear -1.25s infinite; }
-  .tangle-working-bars i { height: 14px; animation: tangle-desk-meter 1.1s ease-in-out -.35s infinite; }
+  .tangle-working-orbit circle:last-child { animation: tangle-ink-orbit calc(3.2s / var(--sheet-speed, 1)) linear -1.25s infinite; }
+  .tangle-working-bars i { height: 14px; animation: tangle-desk-meter calc(1.1s / var(--sheet-speed, 1)) ease-in-out -.35s infinite; }
   .tangle-working-bars i:nth-child(2) { height: 14px; animation-delay: -.8s; }
   .tangle-working-bars i:nth-child(3) { animation-delay: -.1s; }
 }
