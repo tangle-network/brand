@@ -168,6 +168,8 @@ export function ComposerControls({
 }
 
 export interface ChatComposerProps {
+  /** Keep tools under the editor from the first frame, even with an empty draft. */
+  layout?: "auto" | "stacked";
   value: string;
   onValueChange: (value: string) => void;
   onSend: () => void;
@@ -187,8 +189,8 @@ export interface ChatComposerProps {
   inputProps?: Omit<ComponentProps<"textarea">, "value" | "defaultValue" | "onChange" | "placeholder" | "children">;
 }
 
-export function ChatComposer({ value, onValueChange, onSend, editor, actions, rootProps, attachMenu, controls, canSend = Boolean(value.trim()), attachments, running, placeholder, inputProps }: ChatComposerProps) {
-  return <div {...rootProps} className={["tc-composer", rootProps?.className].filter(Boolean).join(" ")} data-expanded={Boolean(value || attachments)} data-working={Boolean(running)}>
+export function ChatComposer({ layout, value, onValueChange, onSend, editor, actions, rootProps, attachMenu, controls, canSend = Boolean(value.trim()), attachments, running, placeholder, inputProps }: ChatComposerProps) {
+  return <div {...rootProps} className={["tc-composer", rootProps?.className].filter(Boolean).join(" ")} data-layout={layout} data-expanded={layout === "stacked" || Boolean(value || attachments)} data-working={Boolean(running)}>
     {running && <div className="tc-status" role="status">{running.status}</div>}
     {attachments && <div className="tc-attachments">{attachments}</div>}
     {attachMenu && <div className="tc-attach">{attachMenu}</div>}

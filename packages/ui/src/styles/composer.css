@@ -49,6 +49,9 @@
 .tc-toolbar { grid-column: 3; min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
 .tc-composer[data-expanded="true"] > :is(textarea, .tc-editor) { grid-column: 1 / -1; order: 1; padding: 4px 10px; }
 .tc-composer[data-expanded="true"] :is(.tc-toolbar, .tc-attach) { order: 2; }
+/* A persistent second row can use the whole line. Leave room only for a supplied attachment menu. */
+.tc-composer[data-layout="stacked"] > .tc-toolbar { grid-column: 1 / -1; }
+.tc-composer[data-layout="stacked"] > .tc-attach ~ .tc-toolbar { grid-column: 2 / -1; }
 .tc-plus, .tc-send, .tc-control {
   display: inline-flex; align-items: center; justify-content: center;
   height: 44px; min-width: 44px; border: 0; border-radius: 16px;

@@ -3,7 +3,7 @@ import { Bot, CircuitBoard, Compass, FileText, Layers, Paperclip, Search, Users,
 import { Button } from "../primitives/button";
 import {
   ChatComposer, ChatSuggestionRow, ComposerAgentTiles, ComposerAttachMenu, ComposerControls,
-  ComposerModelPicker, RunningWorkStrip, type ComposerEffort,
+  ComposerModelPicker, RunningWorkStrip, type ChatComposerProps, type ComposerEffort,
 } from "./composer";
 
 const agents = [
@@ -19,7 +19,7 @@ const older = [{ value: "atlas-1", label: "Atlas 1", description: "Leaving 23 De
 const estimates = ["10s · $0.01", "20s · $0.02", "40s · $0.04", "1m · $0.06", "2m · $0.12"];
 
 /** Fictional session data for the standalone and integrated shell stories. */
-export function ComposerExample() {
+export function ComposerExample({ layout }: Pick<ChatComposerProps, "layout">) {
   const [draft, setDraft] = useState("");
   const [file, setFile] = useState("");
   const [working, setWorking] = useState(false);
@@ -38,7 +38,7 @@ export function ComposerExample() {
       if (event.currentTarget.files?.[0]) setFile(event.currentTarget.files[0].name);
       event.currentTarget.value = "";
     }} />
-    <ChatComposer value={draft} onValueChange={setDraft} inputProps={{ ref: input }} onSend={send} canSend={Boolean(draft.trim() || file)}
+    <ChatComposer layout={layout} value={draft} onValueChange={setDraft} inputProps={{ ref: input }} onSend={send} canSend={Boolean(draft.trim() || file)}
       running={working ? { status: `${agent.label} is working`, onStop: () => setWorking(false) } : undefined}
       attachments={file ? <span className="tc-file">{file}<button type="button" aria-label={`Remove ${file}`} onClick={() => setFile("")}><X size={14} /></button></span> : undefined}
       attachMenu={<ComposerAttachMenu actions={[
