@@ -23,12 +23,9 @@ export function RunRowStatusDot({ status }: { status: RunRowStatus }) {
 }
 
 export interface RunRowShellProps {
-  /** Semantic lead glyph (14px). At rest it is the row's only ornament; on
-   *  hover and while open the expand chevron takes its slot. */
+  /** Tool or thinking glyph. It remains visible when the disclosure opens. */
   icon: ReactNode;
-  /** Row title. A string in the common case; a node when the title carries its
-   *  own treatment — a running row passes `<TextShimmer>` here, which is the
-   *  whole in-flight signal (the shell draws no spinner). */
+  /** A running row can pass TextShimmer for its title. */
   title: ReactNode;
   /** Secondary inline text (tool path/command, or a reasoning preview). */
   description?: string;
@@ -58,24 +55,16 @@ const SHAPE_CLASS: Record<
   NonNullable<RunRowShellProps["groupPosition"]>,
   string
 > = {
-  single: "rounded-[var(--radius-lg)]",
+  single: "rounded-[18px]",
   first: "rounded-t-[var(--radius-lg)] rounded-b-[var(--radius-sm)]",
   middle: "rounded-[var(--radius-sm)]",
   last: "rounded-t-[var(--radius-sm)] rounded-b-[var(--radius-lg)]",
 };
 
-// Header geometry: 8px inset, 22px glyph slot, 8px gap. The collapsed error
-// indents by their sum so it starts under the title, not under the glyph.
-const HEADER_INSET = "px-2 py-1";
-const ERROR_INDENT = "pl-[2.375rem]";
+const HEADER_INSET = "px-3.5 py-1.5";
+const ERROR_INDENT = "pl-[3.5rem]";
 
-/**
- * Shared shell for the agent activity rows (reasoning + tool). A quiet
- * header at rest — bare glyph, muted title and description, no fill, no
- * border — that becomes a bordered card only while open. The border is always
- * present (transparent at rest) so hover and expand never shift layout.
- * Both row kinds render through it so they read as one family.
- */
+/** One disclosure and one raised surface for each tool or thought. */
 export function RunRowShell({
   icon,
   title,
@@ -111,13 +100,10 @@ export function RunRowShell({
       <div className="flex items-start gap-2">
         <div
           data-run-row=""
+          data-running={isRunning || undefined}
           data-state={open ? "open" : "closed"}
           className={cn(
-            "min-w-0 flex-1 overflow-hidden border transition-colors",
-            open
-              ? "border-border bg-[var(--md3-surface-container)]"
-              : "border-transparent bg-transparent",
-            expandable && !open && "hover:bg-[var(--md3-surface-container)]",
+            "tangle-run-row min-w-0 flex-1 overflow-hidden border",
             SHAPE_CLASS[groupPosition],
             className,
           )}
@@ -126,14 +112,10 @@ export function RunRowShell({
             <button
               type="button"
               data-run-row-trigger=""
-              // The header is the hover group, not the whole card: rows nested in an
-              // open row (a fold's steps) keep their own glyphs while the
-              // pointer is over them.
-              // The glyph and its open chevron share one focus indicator.
               className={cn(
-                "group group/run-row flex w-full items-center gap-2 text-left focus-visible:outline-none",
+                "group group/run-row flex min-h-11 w-full items-center gap-3 text-left focus-visible:outline-none",
                 HEADER_INSET,
-                command && "@container/run-row",
+                command && "@container/run-row gap-2 px-2.5",
                 expandable ? "cursor-pointer" : "cursor-default",
               )}
             >
@@ -141,35 +123,19 @@ export function RunRowShell({
                 aria-hidden
                 data-run-row-status={status === "error" ? "error" : undefined}
                 className={cn(
-                  "flex h-[1.375rem] w-[1.375rem] shrink-0 items-center justify-center rounded-sm",
+                  "tangle-run-icon relative flex size-7 shrink-0 items-center justify-center rounded-[9px]",
                   "group-focus-visible/run-row:outline-2 group-focus-visible/run-row:outline-[var(--focus-border)] group-focus-visible/run-row:ring-3 group-focus-visible/run-row:ring-[var(--focus-halo)]",
-                  status === "error" ? "text-[var(--surface-danger-text)]" : "text-muted-foreground",
+                  status === "error" ? "text-[var(--surface-danger-text)]" : "text-[var(--transcript-tool-accent,var(--accent-text))]",
                 )}
               >
-                <span
-                  data-run-row-glyph=""
-                  className={cn(
-                    "flex items-center justify-center",
-                    expandable && "group-hover:hidden",
-                    open && "hidden",
-                  )}
-                >
+                <span data-run-row-glyph="" className="flex items-center justify-center">
                   {icon}
                 </span>
-                {expandable ? (
-                  <ChevronRight
-                    data-run-row-chevron=""
-                    className={cn(
-                      "hidden h-3.5 w-3.5 transition-transform group-hover:block",
-                      open && "block rotate-90",
-                    )}
-                  />
-                ) : null}
               </span>
 
               <span
                 className={cn(
-                  "min-w-0 whitespace-normal [overflow-wrap:anywhere] text-sm font-normal text-muted-foreground transition-colors group-hover:text-foreground",
+                  "min-w-0 whitespace-normal [overflow-wrap:anywhere] text-[length:var(--transcript-font-size)] font-semibold text-foreground transition-colors group-hover:text-foreground",
                   expandable && !open && "line-clamp-2",
                   command && "@max-[30rem]/run-row:sr-only",
                   open && "text-foreground",
@@ -180,8 +146,8 @@ export function RunRowShell({
               {description ? (
                 <span
                   className={cn(
-                    "min-w-0 flex-1 truncate text-sm text-muted-foreground transition-colors group-hover:text-foreground",
-                    descriptionMono && "font-mono",
+                    "min-w-0 flex-1 truncate text-[length:var(--transcript-font-size)] text-[var(--text-secondary)] transition-colors group-hover:text-foreground",
+                    descriptionMono && "font-mono text-[length:max(.9375rem,calc(var(--transcript-font-size)*.9375))]",
                     command && "@max-[30rem]/run-row:line-clamp-2 @max-[30rem]/run-row:whitespace-normal @max-[30rem]/run-row:break-all @max-[30rem]/run-row:text-clip",
                   )}
                 >
@@ -192,11 +158,15 @@ export function RunRowShell({
               {!isRunning && durationMs != null ? (
                 <span
                   data-run-row-duration=""
-                  className="ml-auto shrink-0 font-mono text-sm tabular-nums text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                  className={cn("ml-auto shrink-0 font-mono text-sm tabular-nums text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100", command && !open && "@max-[30rem]/run-row:sr-only")}
                 >
                   {formatDuration(durationMs)}
                 </span>
               ) : null}
+              {expandable && <ChevronRight
+                aria-hidden data-run-row-chevron=""
+                className={cn("ml-auto size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")}
+              />}
             </button>
           </Collapsible.Trigger>
 
@@ -213,7 +183,7 @@ export function RunRowShell({
 
           {expandable ? (
             <Collapsible.Content className="overflow-hidden data-[state=open]:animate-slideDown data-[state=closed]:animate-slideUp">
-              <div className={cn("border-t border-border", contentClassName)}>
+              <div className={cn("tangle-run-body", contentClassName)}>
                 {children}
               </div>
             </Collapsible.Content>

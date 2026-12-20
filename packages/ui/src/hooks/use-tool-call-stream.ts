@@ -5,8 +5,9 @@
  * structured FeedSegments that ToolCallFeed can render.
  */
 
-import { useState, useCallback, useRef } from "react";
-import type { FeedSegment, ToolCallData } from "../run/tool-call-feed";
+import { useState, useCallback } from "react";
+import { useFrameBuffer } from "./use-sdk-session";
+import type { FeedSegment } from "../run/tool-call-feed";
 import { parseToolEvent } from "../run/tool-call-feed";
 
 export interface UseToolCallStreamReturn {
@@ -24,73 +25,39 @@ export interface UseToolCallStreamReturn {
 
 export function useToolCallStream(): UseToolCallStreamReturn {
   const [segments, setSegments] = useState<FeedSegment[]>([]);
-  const pendingToolsRef = useRef<Map<string, ToolCallData>>(new Map());
-  const lastSegmentKindRef = useRef<"text" | "tool" | null>(null);
+  const publish = useCallback((changes: Array<(previous: FeedSegment[]) => FeedSegment[]>) => {
+    setSegments(previous => changes.reduce((value, change) => change(value), previous));
+  }, []);
+  const { queue, cancel } = useFrameBuffer(publish);
 
   const pushText = useCallback((delta: string) => {
-    setSegments((prev) => {
-      const last = prev[prev.length - 1];
-      if (last && last.kind === "text") {
-        // Append to existing text segment
-        return [...prev.slice(0, -1), { kind: "text", content: last.content + delta }];
+    queue(previous => {
+      const last = previous[previous.length - 1];
+      if (last?.kind === "text") {
+        return [...previous.slice(0, -1), { kind: "text", content: last.content + delta }];
       }
-      // New text segment
-      return [...prev, { kind: "text", content: delta }];
+      return [...previous, { kind: "text", content: delta }];
     });
-    lastSegmentKindRef.current = "text";
-  }, []);
+  }, [queue]);
 
-  const pushEvent = useCallback((event: { type: string; data: Record<string, unknown> }) => {
-    const toolCall = parseToolEvent(event);
-    if (!toolCall) return;
+  const completeToolCall = useCallback<UseToolCallStreamReturn["completeToolCall"]>((id, result) => {
+    queue(previous => previous.map(segment => segment.kind === "tool_call" && segment.call.id === id
+      ? { kind: "tool_call", call: { ...segment.call, status: result.error ? "error" : "success",
+          output: result.output || result.error, duration: result.duration } }
+      : segment));
+  }, [queue]);
 
-    if (event.type === "tool.invocation" || event.type === "tool_use") {
-      // Store pending tool call
-      pendingToolsRef.current.set(toolCall.id, toolCall);
-
-      setSegments((prev) => [
-        ...prev,
-        { kind: "tool_call", call: { ...toolCall, status: "running" } },
-      ]);
-      lastSegmentKindRef.current = "tool";
-    }
-  }, []);
-
-  const completeToolCall = useCallback(
-    (id: string, result: { output?: string; error?: string; duration?: number }) => {
-      const pending = pendingToolsRef.current.get(id);
-      if (pending) {
-        pending.status = result.error ? "error" : "success";
-        pending.output = result.output || result.error;
-        pending.duration = result.duration;
-        pendingToolsRef.current.delete(id);
-      }
-
-      setSegments((prev) =>
-        prev.map((seg) => {
-          if (seg.kind === "tool_call" && seg.call.id === id) {
-            return {
-              kind: "tool_call",
-              call: {
-                ...seg.call,
-                status: result.error ? "error" : "success",
-                output: result.output || result.error,
-                duration: result.duration,
-              },
-            };
-          }
-          return seg;
-        }),
-      );
-    },
-    [],
-  );
+  const pushEvent = useCallback<UseToolCallStreamReturn["pushEvent"]>(event => {
+    const call = parseToolEvent(event);
+    if (!call) return;
+    if (call.status === "running") queue(previous => [...previous, { kind: "tool_call", call }]);
+    else completeToolCall(call.id, { output: call.output, error: call.status === "error" ? String(event.data.error) : undefined, duration: call.duration });
+  }, [queue, completeToolCall]);
 
   const reset = useCallback(() => {
+    cancel();
     setSegments([]);
-    pendingToolsRef.current.clear();
-    lastSegmentKindRef.current = null;
-  }, []);
+  }, [cancel]);
 
   return { segments, pushEvent, pushText, completeToolCall, reset };
 }

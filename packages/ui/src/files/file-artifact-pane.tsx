@@ -1,14 +1,14 @@
 import { lazy, Suspense } from "react";
-import { Download, X } from "lucide-react";
 import {
   type DocumentEditorBackend,
   type DocumentEditorMode,
   type DocumentEditorPaneCollaborationConfig,
 } from "../editor/document-editor-pane";
-import { focusRing } from "../lib/focus";
+import { cn } from "../lib/utils";
 import { ArtifactPane, type ArtifactPaneProps } from "../primitives/artifact-pane";
+import { fileFrameProps, FileNotice } from "./file-card";
 import { detectFileFormat } from "./file-format";
-import { FilePreview, type FilePreviewProps } from "./file-preview";
+import { FileViewer, type FilePreviewProps } from "./file-preview";
 import { FileTabs, type FileTabData } from "./file-tabs";
 
 const LazyDocumentEditorPane = lazy(async () => {
@@ -75,7 +75,7 @@ export function FileArtifactPane({
   activeTabId,
   onTabSelect,
   onTabClose,
-  eyebrow = "Artifact",
+  eyebrow,
   meta,
   toolbar,
   footer,
@@ -98,68 +98,14 @@ export function FileArtifactPane({
     detectFileFormat(filename, mimeType) === "markdown" ||
     (path ? detectFileFormat(path, mimeType) === "markdown" : false);
   const isEditableMarkdown = isMarkdown && editor?.enabled;
-  // Undefined (not an empty fragment) when there are no actions, so ArtifactPane
-  // can collapse the header row entirely under hideTitleBlock.
-  const headerActions = onDownload || onClose ? (
-    <>
-      {onDownload && (
-        <button
-          type="button"
-          aria-label={`Download ${filename}`}
-          onClick={onDownload}
-          className={`rounded-[var(--radius-sm)] p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${focusRing}`}
-        >
-          <Download className="h-4 w-4" />
-        </button>
-      )}
-      {onClose && (
-        <button
-          type="button"
-          aria-label={`Close ${filename}`}
-          onClick={onClose}
-          className={`rounded-[var(--radius-sm)] p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${focusRing}`}
-        >
-          <X className="h-4 w-4" />
-        </button>
-      )}
-    </>
-  ) : undefined;
+  const pane = { eyebrow, subtitle: path, tabs: paneTabs, meta, toolbar, footer, headerClassName, hideTitleBlock };
 
   if (isEditableMarkdown) {
+    const frame = fileFrameProps({ ...pane, filename, mimeType, className, onDownload, onClose });
     return (
-      <Suspense
-        fallback={(
-          <ArtifactPane
-            eyebrow={eyebrow}
-            title={filename}
-            subtitle={path}
-            meta={meta}
-            toolbar={toolbar}
-            footer={footer}
-            className={className}
-            tabs={paneTabs}
-            headerActions={headerActions}
-            headerClassName={headerClassName}
-            hideTitleBlock={hideTitleBlock}
-          >
-            <div className="flex min-h-[12rem] items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-border bg-muted text-sm text-muted-foreground">
-              Loading editor…
-            </div>
-          </ArtifactPane>
-        )}
-      >
+      <Suspense fallback={<ArtifactPane {...frame}><FileNotice>Loading editor…</FileNotice></ArtifactPane>}>
         <LazyDocumentEditorPane
-          eyebrow={eyebrow}
-          title={filename}
-          subtitle={path}
-          meta={meta}
-          toolbar={toolbar}
-          footer={footer}
-          className={className}
-          tabs={paneTabs}
-          headerActions={headerActions}
-          headerClassName={headerClassName}
-          hideTitleBlock={hideTitleBlock}
+          {...frame}
           markdown={content ?? ""}
           savedMarkdown={editor.savedContent}
           dirty={editor.dirty}
@@ -176,38 +122,14 @@ export function FileArtifactPane({
           saveLabel={editor.saveLabel}
           onChange={editor.onChange}
           onSave={editor.onSave}
-          previewClassName={editor.previewClassName}
+          previewClassName={cn("m-0 rounded-none border-0 bg-transparent p-4", editor.previewClassName)}
           editorClassName={editor.editorClassName}
         />
       </Suspense>
     );
   }
 
-  return (
-    <ArtifactPane
-      eyebrow={eyebrow}
-      title={filename}
-      subtitle={path}
-      meta={meta}
-      toolbar={toolbar}
-      footer={footer}
-      className={className}
-      tabs={paneTabs}
-      headerActions={headerActions}
-      headerClassName={headerClassName}
-      hideTitleBlock={hideTitleBlock}
-    >
-      <FilePreview
-        filename={filename}
-        content={content}
-        worksheets={worksheets}
-        blobUrl={blobUrl}
-        mimeType={mimeType}
-        size={size}
-        urlTransform={urlTransform}
-        onDownload={onDownload}
-        hideHeader={true}
-      />
-    </ArtifactPane>
-  );
+  return <FileViewer filename={filename} content={content} worksheets={worksheets} blobUrl={blobUrl} mimeType={mimeType}
+    size={size} urlTransform={urlTransform} onClose={onClose} onDownload={onDownload} className={className}
+    pane={pane} />;
 }

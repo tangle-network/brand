@@ -1,5 +1,8 @@
+import { FileFrame, FileLoading } from "./file-card";
+import { useState } from "react";
+import { Button } from "../primitives/button";
 import type { Meta, StoryObj } from "@storybook/react";
-import { FileArtifactPane } from "./file-artifact-pane";
+import { FileArtifactPane, type FileArtifactPaneProps } from "./file-artifact-pane";
 
 const TS_SOURCE = `interface SandboxConfig {
   model: string
@@ -45,9 +48,7 @@ const IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="
 </svg>`;
 const IMAGE_URL = `data:image/svg+xml;utf8,${encodeURIComponent(IMAGE_SVG)}`;
 
-// One-page PDF (Helvetica text and a rule) so the viewer has real content.
-const PDF_URL =
-  "data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNSAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAyODkgPj4Kc3RyZWFtCkJUIC9GMSAyMiBUZiA1NiA3MDAgVGQgKEZpbGVBcnRpZmFjdFBhbmUpIFRqIEVUCkJUIC9GMSAxMiBUZiA1NiA2NzIgVGQgKFBERiBwcmV2aWV3IHJlbmRlcnMgdGhlIGJsb2JVcmwgYXQgZnVsbCBwYW5lIGhlaWdodC4pIFRqIEVUCkJUIC9GMSAxMiBUZiA1NiA2NTIgVGQgKEV2ZXJ5IGNvbnN1bWVyIG9mIEB0YW5nbGUtbmV0d29yay91aS9maWxlcyBnZXRzIHRoaXMgZm9yIGZyZWUuKSBUaiBFVAo1NiA2MjAgbSA1NTYgNjIwIGwgUwpCVCAvRjEgMTAgVGYgNTYgNTk2IFRkIChQYWdlIDEgb2YgMSkgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA1ODEgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo2NTEKJSVFT0YK";
+const PDF_URL = "/fixtures/interview-notes.pdf";
 
 const CSV_SOURCE = [
   "id,name,role,note,active",
@@ -62,21 +63,37 @@ const CSV_SOURCE = [
   ),
 ].join("\n");
 
-// CC0 sample media hosted by MDN; the story only needs a playable src.
-const VIDEO_URL = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
-const AUDIO_URL = "https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3";
+// Local recordings keep the native-player stories usable offline.
+const VIDEO_URL = new URL("../../../../docs/design-examples/design-motion-study.webm", import.meta.url).href;
+const AUDIO_URL = "/fixtures/delivery-bell.wav";
+
+function FileExample(props: FileArtifactPaneProps) {
+  const [closed, close] = useState(false);
+  if (closed) return <Button onClick={() => close(false)}>Open {props.filename}</Button>;
+  const canDownload = props.content !== undefined || Boolean(props.blobUrl);
+  const download = () => {
+    const url = props.blobUrl ?? URL.createObjectURL(new Blob([props.content ?? ""], { type: props.mimeType ?? "text/plain" }));
+    const anchor = document.createElement("a");
+    anchor.download = props.filename;
+    anchor.href = url;
+    anchor.click();
+    if (!props.blobUrl) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  return <FileArtifactPane {...props} onDownload={canDownload ? download : undefined} onClose={() => close(true)} />;
+}
 
 const meta: Meta<typeof FileArtifactPane> = {
   title: "Files/FileArtifactPane",
   component: FileArtifactPane,
   parameters: { layout: "fullscreen" },
+  render: args => <FileExample {...args} />,
   argTypes: {
     onDownload: { action: "download" },
     onClose: { action: "close" },
   },
   decorators: [
     (Story) => (
-      <div className="h-[min(35rem,100dvh)] w-full max-w-[47.5rem] overflow-hidden rounded-xl border border-border bg-card text-foreground">
+      <div className="h-[min(35rem,100dvh)] w-full max-w-[47.5rem] overflow-hidden rounded-2xl shadow-[var(--chat-shadow)]">
         <Story />
       </div>
     ),
@@ -107,7 +124,7 @@ export const Pdf: Story = {
     path: "out/report.pdf",
     blobUrl: PDF_URL,
     mimeType: "application/pdf",
-    size: 834,
+    size: 20_649,
   },
 };
 
@@ -115,7 +132,7 @@ export const Pdf: Story = {
 export const FieldList: Story = {
   name: "Delivery list",
   args: {
-    filename: "Schedule.csv",
+    filename: "Schedule.csv", path: "site/Schedule.csv",
     content: [
       "Opening,Description,Quantity,Delivery",
       'E-02,"East entrance, upper landing",0,"Hold for stair measurement"',
@@ -132,25 +149,25 @@ export const Csv: Story = {
 
 export const Video: Story = {
   args: {
-    filename: "flower.mp4",
-    path: "media/flower.mp4",
+    filename: "review.webm",
+    path: "media/review.webm",
     blobUrl: VIDEO_URL,
-    mimeType: "video/mp4",
+    mimeType: "video/webm",
   },
 };
 
 export const Audio: Story = {
   args: {
-    filename: "t-rex-roar.mp3",
-    path: "media/t-rex-roar.mp3",
+    filename: "delivery-bell.wav",
+    path: "media/delivery-bell.wav",
     blobUrl: AUDIO_URL,
-    mimeType: "audio/mpeg",
+    mimeType: "audio/wav",
   },
 };
 
 export const SavedWorksheets: Story = {
   args: {
-    filename: "Inventory.xlsx",
+    filename: "Inventory.xlsx", path: "stock/Inventory.xlsx", blobUrl: "/fixtures/ledger.xlsx",
     worksheets: [
       {
         name: "Available stock",
@@ -172,7 +189,7 @@ export const SavedWorksheets: Story = {
 };
 
 export const Spreadsheet: Story = {
-  args: { filename: "ledger.xlsx", path: "finance/ledger.xlsx", size: 48_213 },
+  args: { filename: "ledger.xlsx", path: "finance/ledger.xlsx", blobUrl: "/fixtures/ledger.xlsx" },
 };
 
 export const MarkdownProse: Story = {
@@ -183,4 +200,23 @@ export const MarkdownProse: Story = {
 export const BinaryWithoutLink: Story = {
   name: "Binary without a download link",
   args: { filename: "weights.bin", path: "model/weights.bin", size: 402_653_184 },
+};
+
+export const EmptyTable: Story = {
+  args: { filename: "Orders.csv", path: "data/Orders.csv", content: "" },
+};
+
+export const UnreadableImage: Story = {
+  args: { filename: "Scan.png", path: "inbox/Scan.png", blobUrl: "data:image/png;base64,AA==" },
+};
+
+export const PlainText: Story = {
+  args: { filename: "Notes.txt", path: "launch/Notes.txt", content: "Check the interview passage before approving the brief." },
+};
+
+export const LoadingImage: Story = {
+  // The pending frame shared by the media and PDF viewers.
+  render: () => <FileFrame filename="Scan.png" subtitle="inbox/Scan.png">
+    <FileLoading filename="Scan.png" />
+  </FileFrame>,
 };

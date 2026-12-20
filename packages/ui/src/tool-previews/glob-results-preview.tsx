@@ -80,11 +80,11 @@ export const GlobResultsPreview = memo(({ part }: GlobResultsPreviewProps) => {
             return (
               <div
                 key={file}
-                className="flex items-center gap-2 rounded-[var(--radius-md)] border border-border bg-muted/55 px-3 py-2"
+                className="flex items-center gap-2 border-b border-border py-2"
               >
                 {isDirectory ? <FolderOpen aria-hidden className="h-4 w-4 shrink-0 text-primary" />
                   : <Sprite name={spriteFor({ filename: file })} size={24} />}
-                <span className="min-w-0 truncate text-xs font-mono text-foreground">
+                <span className="min-w-0 truncate text-[length:var(--transcript-font-size)] font-mono text-foreground">
                   {file}
                 </span>
               </div>

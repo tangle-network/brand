@@ -14,7 +14,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { Download, Music, X } from "lucide-react";
+import { Headphones } from "lucide-react";
 import type { UrlTransform } from "react-markdown";
 import { focusRingInset } from "../lib/focus";
 import { cn } from "../lib/utils";
@@ -22,15 +22,15 @@ import { Markdown } from "../markdown/markdown";
 import { CodeBlock, CopyButton } from "../markdown/code-block";
 import { FileTable } from "./file-table";
 import { FileWorksheets, type FileWorksheet } from "./file-worksheets";
-import { FileCard } from "./file-card";
+import { FileFrame, FileKindTile, FileLoading, FileNotice, type RenderFileFrame } from "./file-card";
+import type { ArtifactPaneProps } from "../primitives/artifact-pane";
+import { formatBytes } from "../utils/format";
 import {
-  fileExtension,
   getCodeLanguage,
   getFormatLabel,
   resolveFilePreviewKind,
-  type FilePreviewKind,
 } from "./file-format";
-import { PdfViewer } from "./pdf-viewer";
+import { PdfPages } from "./pdf-viewer";
 
 export interface FilePreviewProps {
   filename: string;
@@ -56,36 +56,6 @@ export const CSV_PREVIEW_ROW_LIMIT = 500;
 const NEEDS_DOWNLOAD_LINK = "This file needs a download link to preview.";
 const NO_INLINE_PREVIEW = "This file type has no inline preview.";
 const NO_INLINE_CONTENT = "This file has no inline content to preview yet.";
-
-function CodePreview({
-  content,
-  filename,
-  kind,
-}: {
-  content: string;
-  filename: string;
-  kind: FilePreviewKind;
-}) {
-  const lineCount = content.split("\n").length;
-  const language = getCodeLanguage(filename, kind);
-  // Prefer the extension; for an extensionless file (e.g. one detected from its
-  // MIME type) fall back to the highlight language so the label stays meaningful.
-  const labelToken = fileExtension(filename) || language || "txt";
-
-  // Same theme-aware highlighter the chat markdown renderer uses, so code looks
-  // identical in an artifact pane and inline in a message.
-  return (
-    <CodeBlock
-      code={content}
-      language={language}
-      label={`${labelToken} · ${lineCount} lines`}
-      showLineNumbers
-      className="max-h-[70vh] overflow-auto"
-    >
-      <CopyButton text={content} />
-    </CodeBlock>
-  );
-}
 
 /**
  * Split CSV text into rows of cells (RFC 4180): a quoted cell may hold commas,
@@ -175,7 +145,7 @@ function CsvPreview({ content, filename }: { content: string; filename: string }
   const { rows, total, columnCount, clipped } = useMemo(() => scanCsv(content, true), [content]);
   const [headers = [], ...visible] = rows;
   if (!headers.length || (clipped && !visible.length)) {
-    return <p className="m-auto p-4 text-sm">{clipped ? "Open the original to read this table." : "No rows in this file."}</p>;
+    return <FileNotice>{clipped ? "Open the original to read this table." : "No rows in this file."}</FileNotice>;
   }
   const columns = Array.from({ length: Math.min(columnCount, CSV_COLUMN_LIMIT) }, (_, i) => headers[i] ?? "");
   const count = total - 1;
@@ -184,7 +154,7 @@ function CsvPreview({ content, filename }: { content: string; filename: string }
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
       <FileTable label={filename} columns={columns} rows={visible} />
-      <p className="shrink-0 text-sm text-muted-foreground">
+      <p className="shrink-0 px-4 pb-3 text-[13px] text-muted-foreground">
         {rowCount} {(clipped ? visible.length : count) === 1 ? "row" : "rows"} · {" "}
         {columnCount > columns.length && `First ${columns.length} of `}
         {columnCount} {columnCount === 1 ? "column" : "columns"}
@@ -201,228 +171,73 @@ const CHECKER_STYLE = {
   backgroundSize: "16px 16px",
 } as const;
 
-function ImagePreview({ src, filename }: { src: string; filename: string }) {
-  const [naturalSize, setNaturalSize] = useState(false);
-  return (
-    <div
-      className="flex min-h-[12rem] flex-1 overflow-auto rounded-[var(--radius-md)] border border-border"
-      style={CHECKER_STYLE}
-    >
-      <button
-        type="button"
-        onClick={() => setNaturalSize((value) => !value)}
-        aria-pressed={naturalSize}
-        aria-label={naturalSize ? "Fit image to pane" : "Show image at natural size"}
-        className={cn(
-          "flex items-center justify-center",
-          focusRingInset,
-          naturalSize ? "m-auto cursor-zoom-out" : "h-full w-full cursor-zoom-in p-4",
-        )}
-      >
-        <img
-          src={src}
-          alt={filename}
-          draggable={false}
-          className={naturalSize ? "max-w-none" : "max-h-full max-w-full object-contain"}
-        />
-      </button>
-    </div>
-  );
+function MediaPreview({ src, filename, kind }: { src: string; filename: string; kind: "image" | "audio" | "video" }) {
+  const [natural, setNatural] = useState(false);
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  if (state === "error") return <FileNotice error>Couldn’t open {filename}.</FileNotice>;
+  const events = { onError: () => setState("error"), onLoadedMetadata: () => setState("ready") };
+  return <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-auto"
+    style={kind === "image" ? CHECKER_STYLE : undefined}>
+    {state === "loading" && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-[var(--chat-panel)]">
+      <FileLoading filename={filename} />
+    </div>}
+    {kind === "image" ? <button type="button" aria-pressed={natural}
+      aria-label={natural ? "Fit image to pane" : "Show image at natural size"}
+      onClick={() => setNatural(!natural)} className={cn("flex items-center justify-center", focusRingInset,
+        natural ? "m-auto cursor-zoom-out" : "h-full w-full cursor-zoom-in")}>
+      <img onError={events.onError} onLoad={() => setState("ready")} draggable={false} src={src} alt={filename}
+        className={natural ? "max-w-none" : "max-h-full max-w-full object-contain"} />
+    </button> : kind === "video" ? <video {...events} controls preload="metadata" src={src} aria-label={filename} className="max-h-full max-w-full" />
+      : <div className="flex w-full max-w-lg flex-col items-center gap-6 p-4">
+        <Headphones aria-hidden className="size-12 text-[var(--tone-cyan-icon)]" strokeWidth={1.5} />
+        <audio {...events} controls preload="metadata" src={src} aria-label={filename} className="w-full" />
+      </div>}
+  </div>;
 }
 
-function VideoPreview({ src, filename }: { src: string; filename: string }) {
-  return (
-    <div className="flex min-h-[12rem] flex-1 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-border bg-background">
-      {/* Caption tracks are unknown for an arbitrary artifact, so there is no <track>. */}
-      <video
-        controls
-        preload="metadata"
-        src={src}
-        aria-label={filename}
-        className="max-h-full max-w-full"
-      />
-    </div>
-  );
-}
+type PaneOptions = Pick<ArtifactPaneProps, "subtitle" | "eyebrow" | "meta" | "tabs" | "toolbar" | "footer" | "headerClassName" | "hideTitleBlock">;
 
-function AudioPreview({ src, filename }: { src: string; filename: string }) {
-  return (
-    <div className="flex flex-col items-center gap-4 rounded-[var(--radius-md)] border border-border bg-background px-6 py-10">
-      <Music className="h-10 w-10 text-muted-foreground opacity-60" />
-      <p className="max-w-full truncate text-sm font-medium text-foreground">{filename}</p>
-      <audio controls preload="metadata" src={src} aria-label={filename} className="w-full max-w-md" />
-    </div>
-  );
-}
-
-function TextPreview({ content }: { content: string }) {
-  return (
-    <pre className="bg-card rounded-[var(--radius-md)] border border-border p-4 overflow-auto max-h-[70vh] text-sm text-foreground font-mono leading-[1.55]">
-      {content}
-    </pre>
-  );
-}
-
-function MarkdownPreview({
-  content,
-  urlTransform,
-}: {
-  content: string;
-  urlTransform?: UrlTransform;
-}) {
-  return (
-    <div className="rounded-[var(--radius-md)] border border-border bg-background p-5">
-      <Markdown urlTransform={urlTransform}>{content}</Markdown>
-    </div>
-  );
-}
-
-function PreviewBody({
-  kind,
-  filename,
-  mimeType,
-  content,
-  worksheets,
-  blobUrl,
-  size,
-  urlTransform,
-  onDownload,
-}: {
-  kind: FilePreviewKind;
-  filename: string;
-  mimeType?: string;
-  content?: string;
-  worksheets?: readonly FileWorksheet[];
-  blobUrl?: string;
-  size?: number;
-  urlTransform?: UrlTransform;
-  onDownload?: () => void;
-}) {
-  const hasText = typeof content === "string";
-  // The card takes its icon from the kind, so a spreadsheet or a recording
-  // reads as one even when it cannot be shown.
-  const card = (sentence: string) => (
-    <FileCard
-      filename={filename}
-      mimeType={mimeType}
-      size={size}
-      description={sentence}
-      onDownload={onDownload}
-    />
-  );
-
-  switch (kind) {
-    case "pdf":
-      if (blobUrl) {
-        return (
-          <PdfViewer
-            src={blobUrl}
-            filename={filename}
-            size={size}
-            onDownload={onDownload}
-            className="min-h-[24rem] flex-1"
-          />
-        );
-      }
-      return card(NEEDS_DOWNLOAD_LINK);
-    case "image":
-      if (blobUrl) return <ImagePreview src={blobUrl} filename={filename} />;
-      // An SVG arrives as text when the host read it as source.
-      if (hasText) return <CodePreview content={content} filename={filename} kind="code" />;
-      return card(NEEDS_DOWNLOAD_LINK);
-    case "video":
-      if (blobUrl) return <VideoPreview src={blobUrl} filename={filename} />;
-      return card(NEEDS_DOWNLOAD_LINK);
-    case "audio":
-      if (blobUrl) return <AudioPreview src={blobUrl} filename={filename} />;
-      return card(NEEDS_DOWNLOAD_LINK);
-    case "csv":
-      if (hasText) return <CsvPreview filename={filename} content={content} />;
-      return card(NO_INLINE_CONTENT);
-    case "code":
-    case "json":
-    case "yaml":
-      if (hasText) return <CodePreview content={content} filename={filename} kind={kind} />;
-      return card(NO_INLINE_CONTENT);
-    case "markdown":
-      if (hasText) return <MarkdownPreview content={content} urlTransform={urlTransform} />;
-      return card(NO_INLINE_CONTENT);
-    case "text":
-      if (hasText) return <TextPreview content={content} />;
-      return card(NO_INLINE_CONTENT);
-    case "spreadsheet":
-      if (worksheets?.length) return <FileWorksheets key={filename} sheets={worksheets} />;
-      return card("Download to open this workbook in a spreadsheet app.");
-    case "binary":
-      if (hasText) return <TextPreview content={content} />;
-      return card(blobUrl ? NO_INLINE_PREVIEW : NEEDS_DOWNLOAD_LINK);
-  }
-}
-
-export function FilePreview({
-  filename,
-  content,
-  worksheets,
-  blobUrl,
-  mimeType,
-  size,
-  urlTransform,
-  onClose,
-  onDownload,
-  hideHeader = false,
-  className,
-}: FilePreviewProps) {
+/** The standalone preview and the tabbed inspector use the same frame and bodies. */
+export function FileViewer({ filename, content, worksheets, blobUrl, mimeType, size, urlTransform,
+  onClose, onDownload, hideHeader, className, pane }: FilePreviewProps & { pane?: PaneOptions }) {
   const kind = resolveFilePreviewKind(filename, mimeType);
-  const previewLabel = getFormatLabel(kind);
+  const renderFrame: RenderFileFrame = (body, controls) => <FileFrame {...pane} filename={filename} mimeType={mimeType}
+    className={className} hideTitleBlock={hideHeader || pane?.hideTitleBlock}
+    toolbar={controls && pane?.toolbar ? <>{pane.toolbar}{controls}</> : controls || pane?.toolbar}
+    onClose={hideHeader ? undefined : onClose} onDownload={hideHeader && kind !== "pdf" ? undefined : onDownload}>
+    {body}
+  </FileFrame>;
+  const hasText = typeof content === "string";
+  if (kind === "pdf" && blobUrl) return <PdfPages src={blobUrl} filename={filename} size={size} renderFrame={renderFrame} />;
+  if ((kind === "audio" || kind === "video" || kind === "image") && blobUrl) {
+    return renderFrame(<MediaPreview key={blobUrl} kind={kind} src={blobUrl} filename={filename} />);
+  }
+  if (kind === "spreadsheet" && worksheets?.length) {
+    return <FileWorksheets key={filename} sheets={worksheets} renderFrame={renderFrame} />;
+  }
+  if (hasText) {
+    if (content === "" && kind !== "csv") return renderFrame(<FileNotice>This file is empty.</FileNotice>);
+    if (kind === "code" || kind === "json" || kind === "yaml" || kind === "image") {
+      const count = content.split("\n").length;
+      return renderFrame(<CodeBlock code={content} language={getCodeLanguage(filename, kind)} label="" showCopy={false} showLineNumbers
+        className="rounded-none border-0 bg-transparent [--code-font-size:15px] [--code-padding-y:1rem] [--code-padding-x:1rem]" />,
+        <><span className="mr-1 whitespace-nowrap text-[13px] tabular-nums text-[var(--chat-muted)]">{count} {count === 1 ? "line" : "lines"}</span><CopyButton text={content} /></>);
+    }
+    if (kind === "csv") return renderFrame(<CsvPreview content={content} filename={filename} />);
+    if (kind === "markdown") return renderFrame(<div className="p-4"><Markdown urlTransform={urlTransform}>{content}</Markdown></div>);
+    if (kind === "text" || kind === "binary") return renderFrame(<pre className="overflow-auto p-4 font-mono">{content}</pre>);
+  }
+  const description = kind === "spreadsheet" ? "Download to open this workbook in a spreadsheet app."
+    : ["code", "json", "yaml", "csv", "text", "markdown"].includes(kind) ? NO_INLINE_CONTENT
+    : blobUrl ? NO_INLINE_PREVIEW : NEEDS_DOWNLOAD_LINK;
+  return renderFrame(<FileNotice>
+    <FileKindTile size="xl" filename={filename} mimeType={mimeType} />
+    <span className="text-[13px] font-medium">{getFormatLabel(kind)}{size !== undefined && ` · ${formatBytes(size)}`}</span>
+    {description}
+    {hideHeader && kind !== "pdf" && onDownload && <button type="button" onClick={onDownload} className="underline">Download {filename}</button>}
+  </FileNotice>);
+}
 
-  return (
-    <div className={cn("flex flex-col h-full", className)}>
-      {!hideHeader && (
-        <div className="flex items-center gap-2 px-3 py-2 border-b border-border shrink-0">
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-medium text-foreground">{filename}</div>
-            <div className="mt-0.5 text-xs text-muted-foreground">
-              {previewLabel}
-            </div>
-          </div>
-          {onDownload && (
-            <button
-              type="button"
-              onClick={onDownload}
-              aria-label={`Download ${filename}`}
-              className="p-1.5 rounded-[var(--radius-sm)] hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <Download className="h-4 w-4" />
-            </button>
-          )}
-          {onClose && (
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={`Close ${filename}`}
-              className="p-1.5 rounded-[var(--radius-sm)] hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* A flex column so full-height previews (PDF, image, video, CSV) fill
-          the pane with `flex-1`, while prose and code keep their own height. */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-auto p-3">
-        <PreviewBody
-          kind={kind}
-          filename={filename}
-          mimeType={mimeType}
-          content={content}
-          worksheets={worksheets}
-          blobUrl={blobUrl}
-          size={size}
-          urlTransform={urlTransform}
-          onDownload={onDownload}
-        />
-      </div>
-    </div>
-  );
+export function FilePreview(props: FilePreviewProps) {
+  return <FileViewer {...props} />;
 }

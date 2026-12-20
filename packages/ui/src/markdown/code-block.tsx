@@ -24,13 +24,15 @@ export interface CodeBlockProps extends HTMLAttributes<HTMLDivElement> {
   metadata?: ApiMetadata;
   language?: string;
   /**
-   * Header text. Defaults to the language's name. Set this when the display
+   * Corner label. Defaults to the language's name. Set this when the display
    * name differs from the language id, e.g. a file extension ("BASHRC").
    */
   label?: string;
-  /** The file the code belongs to, shown in the header with the language. */
+  /** The file the code belongs to, shown beside the language and copy action. */
   filename?: string;
   showLineNumbers?: boolean;
+  /** Show the built-in copy action when no custom actions are supplied. */
+  showCopy?: boolean;
   /** One-based line to mark and reveal inside the code pane. Use --code-max-height to bound a long file. */
   highlightLine?: number;
   /** Force light (true) or dark (false); omitted inherits the nearest theme. */
@@ -45,20 +47,18 @@ const CodeLine = memo(function CodeLine({ line, number, last, current }: {
   current: boolean;
 }) {
   return (
-    <span aria-current={current ? "location" : undefined} style={current ? {
-      backgroundColor: "color-mix(in srgb, var(--accent-text, currentColor) 16%, transparent)",
-      boxShadow: "inset 3px 0 var(--accent-text, currentColor)",
-      paddingBlock: "0.12em",
-    } : undefined}>
-      {number !== undefined && (
-        <span aria-hidden="true" data-line-number className="inline-block select-none pr-4 text-right"
-          style={{ color: SYNTAX.comment, minWidth: "2.5em" }}>{number}</span>
-      )}
-      {typeof line === "string" ? line : line.map((token, index) => (
-        <span key={index} style={tokenStyle(token)}>{token.content}</span>
-      ))}
+    <>
+      <span className="tangle-code-line" aria-current={current ? "location" : undefined}>
+        {number !== undefined && (
+          <span aria-hidden="true" data-line-number className="inline-block select-none pr-4 text-right"
+            style={{ color: SYNTAX.comment, minWidth: "2.5em" }}>{number}</span>
+        )}
+        {typeof line === "string" ? line : line.map((token, index) => (
+          <span key={index} style={tokenStyle(token)}>{token.content}</span>
+        ))}
+      </span>
       {!last && "\n"}
-    </span>
+    </>
   );
 });
 
@@ -67,7 +67,7 @@ const CodeLine = memo(function CodeLine({ line, number, last, current }: {
  * plain code first (and on the server), then highlights once its grammar loads.
  */
 export const CodeBlock = memo(
-  ({ code: defaultCode, language: defaultLanguage, label, filename: defaultFilename, examples, metadata, showLineNumbers = false, highlightLine, light, className, children, ...props }: CodeBlockProps) => {
+  ({ code: defaultCode, language: defaultLanguage, label, filename: defaultFilename, examples, metadata, showCopy = true, showLineNumbers = false, highlightLine, light, className, children, ...props }: CodeBlockProps) => {
     const pane = useRef<HTMLPreElement>(null);
     const [selected,setSelected]=useState(0);
     const tabId=useId(),tabList=useRef<HTMLDivElement>(null);
@@ -95,10 +95,10 @@ export const CodeBlock = memo(
     // The selected tab names the example. Repeating its language between
     // metadata and Copy moves the action each time the language changes.
     const tabNamesExample = metadata && (examples?.length ?? 0) > 1 && label == null;
-    const hasHeader = Boolean(filename || headerLabel || metadata || examples?.length);
+    const hasTools = Boolean(filename || headerLabel || showCopy || children);
     const mode = light === undefined ? {} : { "data-theme": light ? "light" : "dark" };
     const isHighlighted = highlighted?.grammar === grammar && highlighted?.code === code;
-    let lines: Array<ThemedToken[] | string> | undefined;
+    let lines: Array<ThemedToken[] | string>;
     if (highlighted && isHighlighted) {
       lines = highlighted.lines;
     } else if (highlighted && highlighted.grammar === grammar && code.startsWith(highlighted.code) && highlighted.lines.length > 1) {
@@ -106,7 +106,7 @@ export const CodeBlock = memo(
       // its grammar. A replacement or language switch shows its own text.
       const offset = highlighted.code.lastIndexOf("\n") + 1;
       lines = [...highlighted.lines.slice(0, -1), ...code.slice(offset).split(/\r?\n/)];
-    } else if (showLineNumbers || highlightLine !== undefined) {
+    } else {
       lines = code.split(/\r?\n/);
     }
     const regionName = filename ?? headerLabel;
@@ -123,6 +123,19 @@ export const CodeBlock = memo(
       pre.scrollLeft = 0;
     }, [revealed, selectedIndex]);
 
+    const tools = hasTools && (
+      <span className={codePresentation.header}>
+        {filename && <span className="flex min-w-0 items-center gap-1.5">
+          <FileCode2 aria-hidden className="size-4 shrink-0" />
+          <span className="min-w-0 truncate font-mono" title={filename}>{filename}</span>
+        </span>}
+        {!tabNamesExample && (headerLabel || languageName) && (
+          <span className="shrink-0">{headerLabel ?? languageName}</span>
+        )}
+        {children ?? (showCopy && <CopyButton text={code} />)}
+      </span>
+    );
+
     return (
       <div
         className={cn(codePresentation.root, className)}
@@ -130,27 +143,7 @@ export const CodeBlock = memo(
         {...props}
         {...mode}
       >
-        {hasHeader && (
-          <div className={codePresentation.header}>
-            {metadata && <span className="tangle-api-meta">{apiMetadataText(metadata)}</span>}
-            {filename ? (
-              <span className="flex min-w-0 items-center gap-2">
-                <FileCode2 aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 truncate font-mono font-medium text-foreground" title={filename}>{filename}</span>
-                {languageName && <span className="shrink-0 text-muted-foreground">{languageName}</span>}
-              </span>
-            ) : !tabNamesExample && (
-              <span className="font-medium text-muted-foreground">{headerLabel}</span>
-            )}
-            {children}
-            {examples?.length ? <CopyButton text={code}/> : null}
-          </div>
-        )}
-        {!hasHeader && children && (
-          <div className="absolute right-2 top-2 z-10 flex items-center gap-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-            {children}
-          </div>
-        )}
+        {metadata && <span className="tangle-api-meta">{apiMetadataText(metadata)}</span>}
         {examples && examples.length > 1 && <div role="tablist" aria-label="Code examples" ref={tabList} className={codePresentation.tabs}>
           {examples.map((item,index)=><button key={index} id={`${tabId}-tab-${index}`} type="button" role="tab" className={codePresentation.tab} data-state={index===selectedIndex?"active":"inactive"} aria-selected={index===selectedIndex} tabIndex={index===selectedIndex?0:-1} aria-controls={`${tabId}-panel`}>{item.label}</button>)}
         </div>}
@@ -166,10 +159,11 @@ export const CodeBlock = memo(
           className={focusRingInset}
           style={revealed ? { ...codePreStyle, position: "relative" } : codePreStyle}
         >
-          <code style={codeTextStyle}>
-            {lines ? lines.map((line, index) => (
+          {tools}
+          <code style={{ ...codeTextStyle, whiteSpace: "pre-wrap" }}>
+            {lines.map((line, index) => (
               <CodeLine key={index} line={line} current={index + 1 === revealed} number={showLineNumbers ? index + 1 : undefined} last={index === lines.length - 1} />
-            )) : code}
+            ))}
           </code>
         </pre>
         </div>

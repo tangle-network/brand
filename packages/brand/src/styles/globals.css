@@ -229,10 +229,11 @@
 }
 .tangle-prose hr { border: 0; border-top: 1px solid var(--border-subtle); margin: 1.2em 0; }
 .tangle-prose :not(pre) > code {
-  background: hsl(var(--muted));
+  color: var(--code-inline-ink);
+  background: var(--code-inline-fill);
   padding: 0.12em 0.36em;
   border-radius: 4px;
-  font-size: 0.9em;
+  font-size: max(0.8125rem, 0.9375em);
   font-family: var(--font-mono);
 }
 .tangle-prose pre { margin: 0.85em 0; }

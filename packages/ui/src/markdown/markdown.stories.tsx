@@ -12,7 +12,7 @@ const markdownMeta: Meta<typeof Markdown> = {
   parameters: { layout: 'centered', backgrounds: { default: 'dark' } },
   decorators: [
     (Story) => (
-      <div className="w-[680px] max-w-full rounded-xl bg-card p-6 text-foreground">
+      <div className="w-[min(680px,calc(100vw-2rem))] text-foreground">
         <Story />
       </div>
     ),
@@ -212,7 +212,7 @@ Regular paragraph after a horizontal rule.
 export const CodeBlockOnly: Story = {
   name: 'CodeBlock standalone',
   render: () => (
-    <div className="w-[680px] p-6 rounded-xl bg-card space-y-4">
+    <div className="w-full max-w-[680px] p-4 space-y-4">
       <CodeBlock code={`import { DropZone } from '@tangle/sandbox-ui'\n\nfunction App() {\n  return (\n    <DropZone onDrop={files => upload(files)}>\n      <Dashboard />\n    </DropZone>\n  )\n}`} language="tsx">
         <CopyButton text="import { DropZone } from '@tangle/sandbox-ui'" />
       </CodeBlock>
@@ -226,7 +226,7 @@ export const CodeBlockOnly: Story = {
 export const CodeBlockLabelledCopy: Story = {
   name: 'CodeBlock — labelled copy action',
   render: () => (
-    <div className="w-full max-w-[680px] p-6 rounded-xl bg-card">
+    <div className="w-full max-w-[680px] p-4">
       <CodeBlock code={`<script src="https://embed.tangle.tools/agent.js" data-agent="support"></script>`} language="html" label="HTML">
         <CopyButton text={`<script src="https://embed.tangle.tools/agent.js" data-agent="support"></script>`} label="Copy embed code" />
       </CodeBlock>
@@ -245,7 +245,7 @@ export const CodeBlockLabelledCopy: Story = {
 export const CodeBlockNoLanguage: Story = {
   name: 'CodeBlock — no language',
   render: () => (
-    <div className="w-[680px] p-6 rounded-xl bg-card">
+    <div className="w-full max-w-[680px] p-4">
       <CodeBlock code="DROP TABLE users;  -- don't run this" />
     </div>
   ),
@@ -255,7 +255,7 @@ export const CodeBlockLight: Story = {
   name: 'CodeBlock — light theme',
   parameters: { backgrounds: { default: 'light' } },
   render: () => (
-    <div className="w-[680px] p-6 rounded-xl bg-white space-y-4">
+    <div className="w-full max-w-[680px] p-4 space-y-4">
       <CodeBlock light code={`interface SandboxConfig {\n  model: string\n  timeout: number\n  env: Record<string, string>\n}\n\n// Create a new sandbox\nconst sandbox = await Sandbox.create(config)`} language="typescript">
         <CopyButton text="interface SandboxConfig" />
       </CodeBlock>

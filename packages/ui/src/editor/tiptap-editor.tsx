@@ -244,16 +244,13 @@ export function createTiptapEditor(
           background: var(--muted, #27272a);
         }
 
-        .ProseMirror code {
-          background: var(--muted, #f4f4f5);
-          border-radius: 0.25rem;
-          padding: 0.125rem 0.25rem;
-          font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-          font-size: 0.875em;
-        }
-
-        .dark .ProseMirror code {
-          background: var(--muted, #27272a);
+        .ProseMirror :not(pre) > code {
+          color: var(--code-inline-ink);
+          background: var(--code-inline-fill);
+          border-radius: 4px;
+          padding: 0.12em 0.36em;
+          font-size: max(0.8125rem, 0.9375em);
+          font-family: var(--font-mono);
         }
 
         .ProseMirror pre code {

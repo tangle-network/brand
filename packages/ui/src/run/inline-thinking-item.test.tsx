@@ -1,5 +1,7 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { ChatContainer } from "../chat/chat-container";
+import { useSdkSession } from "../hooks/use-sdk-session";
 import type { ReasoningPart } from "../types/parts";
 import { InlineThinkingItem } from "./inline-thinking-item";
 
@@ -26,4 +28,79 @@ describe("InlineThinkingItem", () => {
     expect(screen.getByRole("button", { expanded: false })).toBeInTheDocument();
     expect(screen.getByText("Thinking…")).toBeInTheDocument();
   });
+});
+
+it("paints a message, tool output and two independent thoughts through 60 frames", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  let session: ReturnType<typeof useSdkSession>;
+  function Transcript() {
+    session = useSdkSession();
+    return <ChatContainer {...session} presentation="timeline" />;
+  }
+  const view = render(<Transcript />);
+  try {
+    act(() => { session.beginAssistantMessage({ id: "night" }); });
+    let text = "";
+    for (let frame = 0; frame < 60; frame++) {
+      const piece = String.fromCharCode(97 + frame % 26);
+      text += piece;
+      act(() => {
+        for (const id of ["first", "second", "reply", "output"]) {
+          const part = id === "reply" ? { type: "text", id }
+            : id === "output" ? { type: "tool", id, tool: "lookup", status: "running" }
+            : { type: "reasoning", id, time: { start: 1 } };
+          session.applySdkEvent({ type: "message.part.updated", data: { part, delta: id === "second" ? piece.toUpperCase() : piece } });
+        }
+        vi.advanceTimersByTime(16);
+      });
+      const thoughts = Array.from(view.container.querySelectorAll(".tangle-thinking-row .tangle-prose"));
+      expect(thoughts.map(node => node.textContent)).toEqual([text, text.toUpperCase()]);
+      expect(view.container.querySelector('[data-timeline-step="prose"] p')?.textContent).toBe(text);
+      expect(view.container.querySelector("pre code")?.textContent).toBe(text);
+    }
+    const rows = view.container.querySelectorAll(".tangle-thinking-row button");
+    fireEvent.click(rows[0]!);
+    expect(rows[0]).toHaveAttribute("aria-expanded", "false");
+    expect(rows[1]).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(rows[1]!);
+    fireEvent.click(rows[0]!);
+    expect(rows[0]).toHaveAttribute("aria-expanded", "true");
+    expect(rows[1]).toHaveAttribute("aria-expanded", "false");
+  } finally {
+    view.unmount();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("keeps successive anonymous thoughts and drains the last frame before completion", () => {
+  vi.useFakeTimers();
+  const view = renderHook(() => useSdkSession());
+  try {
+    act(() => {
+      const session = view.result.current;
+      session.beginAssistantMessage({ id: "roster" });
+      for (const [start, text] of [[0, "Read the roster."], [20, "Check the handoff."]] as const) {
+        session.applySdkEvent({ type: "message.part.updated", data: {
+          part: { type: "reasoning", text, time: { start, end: start + 10 } },
+        } });
+      }
+      session.completeAssistantMessage({ finalText: "The handoff is at six." });
+    });
+    expect(view.result.current.partMap.roster.map(part => "text" in part && part.text)).toEqual([
+      "Read the roster.", "Check the handoff.", "The handoff is at six.",
+    ]);
+    act(() => {
+      const session = view.result.current;
+      session.beginAssistantMessage({ id: "later" });
+      session.applySdkEvent({ type: "message.part.updated", data: { part: { type: "text" }, delta: "late" } });
+      session.replaceHistory([]);
+      vi.advanceTimersByTime(32);
+    });
+    expect(view.result.current.partMap).toEqual({});
+  } finally {
+    view.unmount();
+    vi.useRealTimers();
+  }
 });

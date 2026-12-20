@@ -129,7 +129,7 @@ export const STORY_CODE_CSS = `
 /* The event view uses one index beside the file and its command output. */
 .sc-workbench { max-inline-size: 1120px; --sc-tree-height: 100%; }
 .sc-job { display: flex; align-items: center; gap: 16px; padding: 8px 4px 20px; }
-.sc-job > img { object-fit: contain; flex: none; }
+
 .sc-job-name { min-width: 0; }
 .sc-job h2 { margin: 0; font: 650 clamp(20px, 2.4vw, 30px)/1.17 var(--sc-sans); letter-spacing: -.03em; overflow-wrap: anywhere; }
 .sc-job p { margin: 5px 0 0; color: var(--chat-muted); font: 14px/1.5 var(--sc-sans); overflow-wrap: anywhere; }
@@ -168,7 +168,7 @@ export const STORY_CODE_CSS = `
 @container story-panel (max-width: 670px) {
   .sc-workbench .sc-inspect { grid-template-columns: minmax(0, 1fr); --sc-tree-height: 190px; }
   .sc-job { flex-wrap: wrap; gap: 8px 10px; padding-bottom: 12px; }
-  .sc-job > img { width: 48px; height: 48px; }
+  .sc-job-art { max-width: 48px; max-height: 48px; }
   .sc-job-name { flex: 1; }
   .sc-follow-word { display: none; }
   .sc-panel .sc-follow { margin-inline-start: 0; }
@@ -261,7 +261,7 @@ button.sc-card, a.sc-card { cursor: pointer; }
   .sc-products[data-compact] .sc-ask-count { grid-column: 1; }
   .sc-card[data-compact] { padding: 6px; gap: 6px; border-radius: 12px; }
   .sc-card[data-compact] .sc-card-stage, .sc-fill, .sc-fill .sc-preview { border-radius: 8px; }
-  .sc-card-note { font-size: 12px; } .sc-card-note span { font-size: 11px; }
+  .sc-card-note, .sc-card-note span { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sc-card, .sc-preview, .sc-burst i, .sc-card-bar i, .sc-ln, .sc-line { animation: none !important; }

@@ -17,6 +17,9 @@ export {
   type OpenUIStackNode,
   type OpenUIGridNode,
   type OpenUICardNode,
+  type OpenUIChartNode,
+  type OpenUIFormNode,
+  type OpenUISourcesNode,
 } from "./openui-artifact-renderer";
 
 export {
@@ -25,6 +28,7 @@ export {
   findUnsupportedOpenUINode,
   validateOpenUIJsonNode,
   validateOpenUIJsonArtifact,
+  readOpenUIStream,
   type OpenUISchemaIssue,
   type OpenUISchemaValidation,
 } from "./schema";

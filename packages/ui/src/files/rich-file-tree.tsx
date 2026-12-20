@@ -9,7 +9,7 @@ import type {
   GitStatusEntry,
 } from "@pierre/trees";
 import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
-import cabinet from "./file-cabinet.png";
+import { Sprite } from "../primitives/sprite";
 import type { FileNode } from "./file-tree";
 
 /**
@@ -302,7 +302,7 @@ export function RichFileTree({
       aria-description={workingPath ? `Agent working in ${workingPath}` : undefined}
       header={header === undefined ? (
         <div className="flex items-center gap-3 border-b border-[var(--border-default)] px-4 py-2 text-[var(--chat-ink)]">
-          <img src={cabinet} alt="" width={50} height={50} />
+          <Sprite name="cabinet" size={40} />
           <strong className="text-base font-semibold">Project files</strong>
         </div>
       ) : header}

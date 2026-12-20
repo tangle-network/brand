@@ -13,13 +13,13 @@ export interface FileTableProps {
 export function FileTable({ label, columns, rows }: FileTableProps) {
   const headings = columns.map((text, i) => text.trim() ? text : `Column ${i + 1}`);
   return (
-    <div className="@container/file-table min-h-0 min-w-0 overflow-auto rounded-[var(--radius-md)] border border-border bg-card">
-      <table aria-label={label} role="table" className="w-full text-sm text-foreground tabular-nums @max-[34rem]/file-table:block">
+    <div className="@container/file-table min-h-0 min-w-0 overflow-auto">
+      <table aria-label={label} role="table" className="w-full text-[15px] text-foreground tabular-nums @max-[34rem]/file-table:block">
         <thead role="rowgroup" className={rows.length ? "@max-[34rem]/file-table:sr-only" : undefined}>
           <tr role="row">
             {headings.map((name, i) => (
               <th key={i} role="columnheader" scope="col"
-                className="sticky top-0 border-b border-border bg-card px-3 py-2 text-left align-top font-semibold whitespace-pre-wrap [overflow-wrap:anywhere]">
+                className="sticky top-0 bg-[var(--chat-panel)] px-3 py-2 text-left align-top font-semibold whitespace-pre-wrap [overflow-wrap:anywhere]">
                 {name}
               </th>
             ))}

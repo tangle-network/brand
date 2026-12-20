@@ -95,9 +95,13 @@ export function lch(L, C, hue) {
 // Search quantized sRGB, the actual output gamut. Every contrast target has
 // rounding headroom; no browser-dependent gamut clipping is needed at runtime.
 function solve(make, accepts, descending = false) {
+  let previous
   for (let n = 0; n <= 10000; n++) {
     const value = make((descending ? 10000 - n : n) / 100)
+    // Adjacent steps often round to the same sRGB triplet.
+    if (value === previous) continue
     if (accepts(value)) return value
+    previous = value
   }
   throw new Error('Palette has no colour satisfying its contrast target')
 }
@@ -338,7 +342,8 @@ function codeColours(mode) {
     'token-function': shell.mark, 'token-number': p['surface-warning-text'], 'token-comment': shell.muted,
     'copy-fill': shell.field, 'copy-fill-active': shell.current, 'copy-edge': shell.edge,
     'copy-edge-active': shell.focus, 'copy-text': shell.primary, 'copy-icon': shell.secondary,
-    'inline-fill': shell.field, 'inline-edge': shell.edge,
+    // Inline code reads in the ordinary text colour on its quiet chip; a red ink was tried and dropped.
+    'inline-fill': shell.field, 'inline-edge': shell.edge, 'inline-ink': shell.primary,
   }
 }
 function codeDeclarations(mode) {

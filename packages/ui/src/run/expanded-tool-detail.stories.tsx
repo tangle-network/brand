@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { ExpandedToolDetail } from './expanded-tool-detail'
+import { QuestionPreview } from '../tool-previews/question-preview'
 import type { ToolPart } from '../types/parts'
 
 const NOW = Date.now()
@@ -36,7 +37,7 @@ const readFilePart: ToolPart = {
   tool: 'read',
   state: {
     status: 'completed',
-    input: { file_path: '/home/user/project/src/run/run-group.tsx' },
+    input: { file_path: 'src/run/run-group.tsx' },
     output: `import { memo, useMemo, type ReactNode } from 'react'\nimport type { Run } from '../types/run'\nimport type { SessionPart } from '../types/parts'\n\nexport interface RunGroupProps {\n  run: Run\n  partMap: Record<string, SessionPart[]>\n  collapsed: boolean\n  onToggle: () => void\n}\n\nexport const RunGroup = memo(({ run, partMap, collapsed, onToggle }: RunGroupProps) => {\n  const allParts = useMemo(() => {\n    const parts: Array<{ part: SessionPart; msgId: string; index: number }> = []\n    for (const msg of run.messages) {\n      const msgParts = partMap[msg.id] ?? []\n      msgParts.forEach((part, index) => parts.push({ part, msgId: msg.id, index }))\n    }\n    return parts\n  }, [run.messages, partMap])\n  // ...\n})`,
     time: { start: NOW - 1200, end: NOW - 1140 },
   },
@@ -49,7 +50,7 @@ const writeFilePart: ToolPart = {
   state: {
     status: 'completed',
     input: {
-      file_path: '/home/user/project/src/utils/format.ts',
+      file_path: 'src/utils/format.ts',
       content: `export function formatDuration(ms: number): string {\n  if (ms < 1000) return \`\${ms}ms\`\n  if (ms < 60_000) return \`\${(ms / 1000).toFixed(1)}s\`\n  const m = Math.floor(ms / 60_000)\n  const s = Math.floor((ms % 60_000) / 1000)\n  return \`\${m}m \${s}s\`\n}\n\nexport function truncateText(text: string, maxLength: number): string {\n  if (text.length <= maxLength) return text\n  const truncated = text.slice(0, maxLength)\n  const lastSpace = truncated.lastIndexOf(' ')\n  return (lastSpace > maxLength * 0.8 ? truncated.slice(0, lastSpace) : truncated) + '…'\n}`,
     },
     output: 'File written successfully.',
@@ -190,4 +191,18 @@ export const MatchingFiles: Story = {
     },
   } },
   render: (args) => wrap(<ExpandedToolDetail {...args} />),
+}
+
+export const ChangedFile: Story = {
+  args: { part: { type: 'tool', id: 'edit', tool: 'edit', state: {
+    status: 'completed', input: { path: 'roster/shifts.ts', oldString: 'const handoff = 5', newString: 'const handoff = 6' },
+  } } },
+  render: args => wrap(<ExpandedToolDetail {...args} />),
+}
+
+export const AnsweredQuestion: Story = {
+  args: { part: { type: 'tool', id: 'handoff', tool: 'question', state: {
+    status: 'completed', input: { question: 'Does the morning shift start at six?' }, output: { answer: 'Yes, at six local time.' },
+  } } },
+  render: args => wrap(<QuestionPreview {...args} />),
 }

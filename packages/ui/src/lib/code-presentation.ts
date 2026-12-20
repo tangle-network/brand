@@ -181,18 +181,18 @@ export function tokenStyle(token: ThemedToken): TokenStyle | undefined {
 
 export interface TokenStyle {color?: string; fontStyle?: "italic"; fontWeight?: "bold"; textDecoration?: "underline";}
 export const codePreStyle = {
-  margin: 0, padding: "var(--code-padding-y, 0.625rem) var(--code-padding-x, 0.75rem)",
-  background: "transparent", color: SYNTAX.foreground, fontSize: "var(--code-font-size, 0.8125rem)",
-  lineHeight: "var(--code-line-height, 1.5)", overflowX: "auto", maxHeight: "var(--code-max-height, none)",
+  margin: 0, padding: "var(--code-padding-y, 1rem) var(--code-padding-x, 1rem)",
+  background: "transparent", color: SYNTAX.foreground, fontSize: "max(var(--code-font-size, .9375rem), calc(var(--transcript-font-size, 1rem) * .9375))",
+  lineHeight: "var(--code-line-height, 1.6)", overflowX: "auto", maxHeight: "var(--code-max-height, none)",
 } as const;
 export const codeTextStyle = {fontFamily: "var(--font-mono, 'JetBrains Mono', ui-monospace, monospace)",whiteSpace:"pre"} as const;
 export const codePresentation = {
   tabs: `tangle-code-tabs ${tabsPresentation.list.underline}`,
   tab: tabsPresentation.trigger.underline,
-  root: "group relative min-w-0 overflow-hidden rounded-lg border font-mono bg-card border-border",
-  header: "flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-1.5 font-sans text-sm bg-[var(--code-header-bg,hsl(var(--background)))]",
+  root: "tangle-code-block group relative min-w-0 overflow-hidden rounded-[18px] border font-mono bg-card border-border",
+  header: "tangle-code-tools flex min-w-0 items-center gap-2 font-sans text-sm",
   copy: "flex items-center justify-center min-w-8 min-h-8 pointer-coarse:min-w-11 pointer-coarse:min-h-11 rounded-md bg-muted border border-border hover:border-[var(--border-strong)] transition-colors data-[copy-loading=true]:after:content-['…'] data-[copy-loading=true]:gap-1",
-  copyStatus: "sr-only data-[copy-long-work=true]:not-sr-only data-[copy-long-work=true]:text-xs data-[copy-long-work=true]:text-muted-foreground",
+  copyStatus: "sr-only data-[copy-long-work=true]:not-sr-only data-[copy-long-work=true]:text-[13px] data-[copy-long-work=true]:text-muted-foreground",
 };
 /** Class names for code surfaces, drawn by @tangle-network/ui/styles/presentation.css from Brand --code-* roles. */
 export const codeSurfacePresentation = {

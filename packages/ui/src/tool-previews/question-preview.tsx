@@ -81,15 +81,15 @@ export const QuestionPreview = memo(({ part }: QuestionPreviewProps) => {
       {questions.map((question, index) => (
         <div
           key={`${question}-${index}`}
-          className="rounded-[var(--radius-md)] border border-border bg-muted px-3 py-3"
+          className="py-2"
         >
-          <div className="text-xs font-medium text-muted-foreground">
+          <div className="text-[length:var(--transcript-font-size)] font-medium text-muted-foreground">
             Question {index + 1}
           </div>
-          <div className="mt-2 text-sm leading-relaxed text-foreground">
+          <div className="mt-2 text-[length:var(--transcript-font-size)] leading-relaxed text-foreground">
             {question}
           </div>
-          <div className="mt-3 rounded-[var(--radius-sm)] border border-border bg-card px-3 py-2 text-sm text-foreground">
+          <div className="mt-3 py-1 text-[length:var(--transcript-font-size)] text-foreground">
             {answers[index] ?? (part.state.status === "completed" ? "No answer recorded." : "Awaiting answer")}
           </div>
         </div>

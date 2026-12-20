@@ -1,6 +1,7 @@
 import { expect, test } from "playwright/test"
 
-test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2.5 })
+// Exercise native scrolling across a reload in a fresh browser context.
+test.use({ reuseContext: false, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2.5 })
 
 test("large plot sheets fit the phone and return to responsive fit after manual zoom", async ({ page }) => {
   await page.goto("/iframe.html?id=files-pdfviewer--wide-plot&viewMode=story")
@@ -60,7 +61,6 @@ test("a linked sheet stays selected until the reader scrolls or chooses another 
   await page.reload()
   await expect(reader.getByRole("img", { name: "Page 5 of 6" }).locator("canvas")).toBeInViewport()
   await expect(field).toHaveValue("5")
-  await reader.focus()
-  await page.keyboard.press("Home")
+  await reader.press("Home")
   await expect(field).toHaveValue("1")
 })

@@ -16,7 +16,7 @@ function Elapsed() {
   }, []);
 
   return elapsed > 3 ? (
-    <span className="text-[length:var(--font-size-xs)] tabular-nums text-muted-foreground">
+    <span className="text-[13px] tabular-nums text-muted-foreground">
       {elapsed}s
     </span>
   ) : null;

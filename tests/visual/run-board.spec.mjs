@@ -60,7 +60,8 @@ for (const theme of ["dark", "light"]) {
     await expect(pulse).toHaveCount(0)
     await expect(page.getByRole("heading", { name: "12 of 12" })).toBeVisible()
     await page.getByRole("link", { name: "View the diff" }).click()
-    await expect(page.locator(".sr-out-diff")).toContainText("+total,48")
+    const record = page.locator(".sr-out-record[open]")
+    await expect(record.getByText("+total,48", { exact: false })).toBeVisible()
   })
 }
 
