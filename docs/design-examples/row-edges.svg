@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 872 284" width="872" height="284" role="img" aria-labelledby="title desc">
   <title id="title">One text edge for the section, chat and child task</title>
-  <desc id="desc">The first diagram measures text 19, 45 and 73 pixels from the rail edge. In the shared row, an inset, icon slot and gap put every label 44 pixels from the row edge. Status stays on the right.</desc>
+  <desc id="desc">The first diagram measures text 19, 45 and 73 pixels from the rail edge. In the shared row, section and chat titles start 15 pixels from the row edge. Status stays on the right.</desc>
   <rect width="872" height="284" rx="16" fill="#0b0a13"/>
   <g font-family="Inter, system-ui, sans-serif" font-size="16" fill="#e7e6ee">
     <text x="32" y="39" font-weight="600">Audited rail</text>
@@ -11,30 +11,29 @@
     <rect x="468" y="118" width="364" height="40" rx="10" fill="#242335"/>
     <g fill="#aaaab1" font-size="14">
       <text x="51" y="104">Recents</text>
-      <text x="512" y="104" font-weight="600">Recents</text>
-      <path d="m581 97 5 5 5-5" fill="none" stroke="#aaaab1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="483" y="104" font-weight="600">Recents</text>
+      <path d="m546 97 5 5 5-5" fill="none" stroke="#aaaab1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
     <text x="77" y="144" font-weight="600">Review the patch</text>
     <text x="105" y="184">Open the run</text>
     <text x="77" y="224">Compare the files</text>
     <circle cx="59" cy="219" r="4" fill="#b1a9ff"/>
     <g font-size="15" fill="#c7c7ce">
-      <text x="512" y="144" font-weight="500" fill="#d5ac7a">Review the patch</text>
-      <text x="512" y="184">Open the run</text>
-      <text x="512" y="224">Compare the files</text>
-      <text x="820" y="184" text-anchor="end" font-size="13" fill="#d5ac7a">Reply</text>
-      <path d="M485 131h5l2 3h7a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-14a1 1 0 0 1-1-1v-12z" fill="none" stroke="#d5ac7a" stroke-width="1.6" stroke-linejoin="round"/>
+      <text x="483" y="144" font-weight="600" fill="#e7e6ee">Review the patch</text>
+      <text x="483" y="184">Open the run</text>
+      <text x="483" y="224">Compare the files</text>
+      <text x="820" y="184" text-anchor="end" font-size="13" fill="#f29a2e">Reply</text>
     </g>
     <g stroke="#ffba18" stroke-dasharray="2 3">
       <path d="M49 81v161M75 119v123M103 158v39"/>
-      <path d="M510 78v159"/>
+      <path d="M481 78v159"/>
     </g>
     <g fill="#ffba18" font-family="ui-monospace, monospace" font-size="14" text-anchor="end">
       <text x="390" y="104">19px</text>
       <text x="390" y="144">45px</text>
       <text x="390" y="184">+28px</text>
       <text x="390" y="224">45px</text>
-      <text x="820" y="104">15 + 18 + 11 = 44px</text>
+      <text x="820" y="104">8 + 15 = 23px</text>
     </g>
   </g>
 </svg>

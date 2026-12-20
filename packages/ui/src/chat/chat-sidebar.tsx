@@ -1,33 +1,45 @@
 "use client";
 
-import { ChevronRight, Folder, LoaderCircle, PanelLeft, X } from "lucide-react";
-import { cloneElement, useRef, useCallback, useSyncExternalStore, useId, useState, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from "react";
+import { ChevronRight, CircleCheck, CircleX, Clock3, Folder, MessageCircle, PanelLeft, X } from "lucide-react";
+import { cloneElement, useRef, useCallback, useSyncExternalStore, useId, useState, useContext, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from "react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../primitives/dropdown-menu";
 import { Popover, PopoverTrigger, PopoverContent } from "../primitives/popover";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
-import { ChatAccountCompactContext } from "./chat-account-menu";
+import { ChatAccountCompactContext, ChatSidebarLookContext, type ChatSidebarLook } from "./chat-account-menu";
 import { ProductMark } from "../primitives/product-mark";
 import { cn } from "../lib/utils";
 import { inertAttribute } from "./inert-attribute";
 
 export type ChatSidebarStatus =
-  | { kind: "running" | "reply" }
+  | { kind: "running"; elapsed?: string }
+  | { kind: "reply" }
   | { kind: "scheduled" | "finished" | "failed"; text: string }
   | { kind: "time"; text: string }
   | { kind: "progress"; value: number };
 
-function RowStatus({ status }: { status: ChatSidebarStatus }) {
+function WorkingSignal() {
+  const look = useContext(ChatSidebarLookContext);
+  if (look === "desk") return <span aria-hidden="true" className="tangle-working-bars"><i/><i/><i/></span>;
+  if (look === "ink") return <svg aria-hidden="true" className="tangle-working-orbit" width="16" height="16" viewBox="0 0 18 18">
+    <circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="6.5" pathLength="100"/>
+  </svg>;
+  return <span className="tangle-working-dot" aria-hidden="true"/>;
+}
+
+function RowStatus({ status }: { status: Exclude<ChatSidebarStatus, { kind: "progress" }> }) {
   switch (status.kind) {
     case "running":
-      return <><LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" /><span className="tangle-running-label sr-only">Running</span></>;
+      return <><WorkingSignal/><span className="tangle-running-label sr-only">Running</span>{status.elapsed}</>;
     case "reply":
       return "Reply";
     case "scheduled":
+      return <><Clock3 size={15} aria-hidden="true"/>{status.text}</>;
     case "finished":
+      return <><CircleCheck size={16} aria-hidden="true"/><span className="tangle-outcome-label">{status.text}</span></>;
     case "failed":
+      return <><CircleX size={16} aria-hidden="true"/>{status.text}</>;
     case "time":
       return status.text;
-    case "progress":
-      return <progress aria-label="Progress" max={100} value={status.value} />;
   }
 }
 
@@ -39,40 +51,66 @@ export type ChatSidebarRowProps = {
   trailing?: ReactNode;
   /** Agent ID for a destination belonging to a coding agent. */
   agent?: string;
-  /** Warm selection is the shell default; neutral suits dense navigation. */
+  /** Chat titles start at the text edge. Navigation and agent destinations may lead with a mark. */
+  kind?: "chat" | "navigation";
+  unread?: boolean;
+  /** Both legacy tone choices use normal text for the current destination. */
   selectionTone?: "warm" | "neutral";
   selected?: boolean;
   status?: ChatSidebarStatus;
   className?: string;
 } & (
-  | ({ link?: never } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">)
-  | { link: ReactElement<{ className?: string; children?: ReactNode; "aria-current"?: "page" }> }
+  | ({ link?: never; menu?: ReactNode; menuDefaultOpen?: boolean } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">)
+  | { menu?: never; menuDefaultOpen?: never; link: ReactElement<{ className?: string; children?: ReactNode; "aria-current"?: "page" }> }
 );
 
-export function ChatSidebarRow({ label, icon, agent, detail, trailing, compact, selectionTone = "warm", selected, status, className, link, ...props }: ChatSidebarRowProps) {
+export function ChatSidebarRow({ label, icon, agent, kind, unread, detail, trailing, compact, menu, menuDefaultOpen, selectionTone = "warm", selected, status, className, link, ...props }: ChatSidebarRowProps) {
+  const mark = icon ?? (agent && <ProductMark name={agent} size={18}/>);
+  const showMark = compact || (mark && (kind === "navigation" || (kind !== "chat" && !status)));
   const content = (
     <>
-      <span className="tangle-chat-row-icon" aria-hidden="true">{icon ?? (agent && <ProductMark name={agent} size={18} />)}</span>
+      {showMark && <span className="tangle-chat-row-icon" aria-hidden="true">{mark || <MessageCircle size={18}/>}</span>}
       <span className="tangle-chat-row-label">{label}{detail && <small className="tangle-chat-row-detail">{detail}</small>}</span>
       {trailing && <span className="tangle-chat-row-status">{trailing}</span>}
-      {status && <span className="tangle-chat-row-status" data-kind={status.kind}><RowStatus status={status} /></span>}
+      {status && status.kind !== "progress" && <span className="tangle-chat-row-status" data-kind={status.kind}><RowStatus status={status} /></span>}
+      {status?.kind === "running" && <span aria-hidden="true" className="tangle-row-flow"/>}
+      {status?.kind === "progress" && <progress className="tangle-row-meter" aria-label="Progress" max={100} value={status.value}/>}
     </>
   );
   const rowProps = {
     className: cn("tangle-chat-row", link?.props.className, className),
     "data-selection-tone": selectionTone,
     "data-compact-row": compact,
+    "data-emphasized": unread || status?.kind === "running" || undefined,
     "data-detail": detail ? true : undefined,
     "aria-current": selected ? "page" as const : link?.props["aria-current"],
   };
-  return link
-    ? cloneElement(link, rowProps, content)
-    : <button type="button" {...rowProps} {...props}>{content}</button>;
+  if (link) return cloneElement(link, rowProps, content);
+  const button = <button type="button" {...rowProps} {...props}>{content}</button>;
+  if (!menu) return button;
+  return <RowMenu label={label} trigger={button} defaultOpen={menuDefaultOpen}>{menu}</RowMenu>;
+}
+
+function RowMenu({ label, trigger, defaultOpen = false, children }: {
+  label: string; trigger: ReactElement; defaultOpen?: boolean; children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const look = useContext(ChatSidebarLookContext);
+  return <DropdownMenu open={open} onOpenChange={setOpen}>
+    {/* On a narrow screen the menu overlaps its trigger. Finish the click before
+        opening so its pointer-up cannot select the first item underneath. */}
+    <DropdownMenuTrigger asChild
+      onPointerDown={event => { if (event.button === 0 && !event.ctrlKey) event.preventDefault(); }}
+      onClick={() => setOpen(!open)}>{trigger}</DropdownMenuTrigger>
+    <DropdownMenuContent data-chat-look={look} side="right" align="start" alignOffset={-6} sideOffset={4} collisionPadding={8}
+      className="tangle-sidebar-menu tangle-more-menu" aria-label={label}>{children}</DropdownMenuContent>
+  </DropdownMenu>;
 }
 
 export interface ChatSidebarSectionProps {
   label: string;
   count: number;
+  workingCount?: number;
   children: ReactNode;
   /** Independent full-history link or action beside the disclosure. */
   action?: ReactNode;
@@ -81,7 +119,7 @@ export interface ChatSidebarSectionProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-export function ChatSidebarSection({ label, count, children, action, open, defaultOpen = true, onOpenChange }: ChatSidebarSectionProps) {
+export function ChatSidebarSection({ label, count, workingCount = 0, children, action, open, defaultOpen = true, onOpenChange }: ChatSidebarSectionProps) {
   const id = useId();
   const [expanded, setExpanded] = useState(defaultOpen);
   const visible = open ?? expanded;
@@ -94,7 +132,9 @@ export function ChatSidebarSection({ label, count, children, action, open, defau
       <div className="tangle-chat-section-header">
         <button type="button" className="tangle-chat-row tangle-chat-section-trigger" aria-expanded={visible} aria-controls={id} onClick={toggle}>
           <span className="tangle-chat-section-title"><span className="tangle-chat-row-label">{label}</span><ChevronRight aria-hidden="true" size={14} /></span>
-          <span className="tangle-chat-row-status">{count}</span>
+          {!visible && workingCount > 0
+            ? <span className="tangle-chat-row-status" data-kind="working"><WorkingSignal/>{workingCount} working</span>
+            : <span className="tangle-chat-row-status">{count}</span>}
         </button>
         {action}
       </div>
@@ -106,6 +146,7 @@ export function ChatSidebarSection({ label, count, children, action, open, defau
 export type ChatSidebarEntry = ChatSidebarRowProps & { id: string; parentId?: string; action?: ReactNode };
 export interface ChatSidebarProps {
   label: string;
+  look?: ChatSidebarLook;
   header: ReactNode;
   account: ReactNode;
   sections: readonly {
@@ -137,7 +178,7 @@ export interface ChatSidebarProps {
 }
 
 export function ChatSidebar({ label, header, account, sections, children, collapsed, onCollapsedChange,
-  phoneOpen, onPhoneOpenChange, focusTone = "brand", statusStyle = "spring", phoneActions,
+  phoneOpen, onPhoneOpenChange, look = "spring", focusTone = "brand", statusStyle = "spring", phoneActions,
   navigation, drawerPanel, collapsible = true, railClassName, phoneQuery = "(max-width: 639px)" }: ChatSidebarProps) {
   const subscribe = useCallback((notify: () => void) => {
     const media = window.matchMedia?.(phoneQuery);
@@ -155,17 +196,17 @@ export function ChatSidebar({ label, header, account, sections, children, collap
   const restoreScroll = useCallback((element: HTMLElement | null) => {
     if (element) element.scrollTop = scroll.current[scrollMode];
   }, [scrollMode]);
-  const accountSlot = <ChatAccountCompactContext.Provider value={compact || phone}>{account}</ChatAccountCompactContext.Provider>;
+  const accountSlot = (avatarOnly: boolean) => <ChatAccountCompactContext.Provider value={avatarOnly}>{account}</ChatAccountCompactContext.Provider>;
   function navigate(event: React.MouseEvent<HTMLElement>) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    if (!(event.target as Element).closest("a[href],button.tangle-chat-row:not(.tangle-chat-section-trigger):not(:disabled)")) return;
+    if (!(event.target as Element).closest("a[href],.tangle-more-menu [role=menuitem]:not([aria-disabled=true]),button.tangle-chat-row:not(.tangle-chat-section-trigger):not([aria-haspopup]):not(:disabled)")) return;
     setFlyout(null);
     if (phone) {
       navigating.current = true;
       onPhoneOpenChange(false);
     }
   }
-  const rail = <aside aria-label={label} className={cn("tangle-chat-rail", railClassName)} data-compact={compact}
+  const rail = <aside data-chat-look={look} aria-label={label} className={cn("tangle-chat-rail", railClassName)} data-compact={compact}
     data-focus-tone={focusTone} data-status-style={statusStyle} onClick={navigate}>
     <header>{!compact && header}{phone && <SheetClose asChild>
       <button ref={drawerClose} type="button" className="tangle-rail-button" aria-label="Close"><X size={18}/></button>
@@ -174,22 +215,27 @@ export function ChatSidebar({ label, header, account, sections, children, collap
     <nav ref={restoreScroll} onScroll={event => { scroll.current[scrollMode] = event.currentTarget.scrollTop; }} aria-label={label}>
       {navigation?.(compact)}
       {sections.map(({ id, rows, standalone, empty, icon, ...section }) => {
-        const items = rows.map(({ id: rowId, parentId, action, ...row }) => <div key={rowId} className="tangle-sidebar-entry" data-child={parentId ? true : undefined}><ChatSidebarRow {...row}/>{action}</div>);
-        if (standalone) return <div key={id} data-icon-rows={compact}>{items}</div>;
+        const items = rows.map(({ id: rowId, parentId, action, ...row }) => (
+          <div key={rowId} className="tangle-sidebar-entry" data-parent={parentId}>
+            <ChatSidebarRow kind={standalone || row.agent ? "navigation" : "chat"} compact={standalone && compact} {...row}/>
+            {action}
+          </div>
+        ));
+        if (standalone) return <div key={id}>{items}</div>;
         return compact ? <Popover key={id} open={flyout === id} onOpenChange={open => setFlyout(open ? id : null)}>
           <PopoverTrigger asChild><button type="button" className="tangle-rail-button" aria-label={section.label} title={section.label}>{icon ?? rows[0]?.icon ?? <Folder size={18}/>}</button></PopoverTrigger>
-          <PopoverContent side="right" align="start" data-status-style={statusStyle} data-focus-tone={focusTone}>
+          <PopoverContent data-chat-look={look} side="right" align="start" data-status-style={statusStyle} data-focus-tone={focusTone}>
             <div className="tangle-chat-section-header"><strong>{section.label}</strong>{section.action}</div>{items.length ? items : empty}
           </PopoverContent>
-        </Popover> : <ChatSidebarSection key={id} {...section}>{items.length ? items : empty}</ChatSidebarSection>;
+        </Popover> : <ChatSidebarSection key={id} workingCount={rows.filter(row => row.status?.kind === "running").length} {...section}>{items.length ? items : empty}</ChatSidebarSection>;
       })}
       {phone && drawerPanel}
     </nav>
-    <footer>{accountSlot}</footer>
+    <footer>{accountSlot(compact)}</footer>
   </aside>;
-  return <div className="tangle-chat-layout" data-phone={phone}>
+  return <ChatSidebarLookContext.Provider value={look}><div className="tangle-chat-layout" data-phone={phone}>
     {phone ? <Sheet open={phoneOpen} onOpenChange={onPhoneOpenChange}>
-      <div className="tangle-phone-rail-header" {...inertAttribute(phoneOpen)}><SheetTrigger asChild><button type="button" className="tangle-rail-button" aria-label="Open sidebar"><PanelLeft size={20}/></button></SheetTrigger>{!phoneOpen && <>{header}{phoneActions}{accountSlot}</>}</div>
+      <div className="tangle-phone-rail-header" {...inertAttribute(phoneOpen)}><SheetTrigger asChild><button type="button" className="tangle-rail-button" aria-label="Open sidebar"><PanelLeft size={20}/></button></SheetTrigger>{!phoneOpen && <>{header}{phoneActions}{accountSlot(true)}</>}</div>
       <SheetContent side="left" className="tangle-sidebar-drawer" aria-describedby={undefined} hideCloseButton
         onOpenAutoFocus={event => {
           if (!drawerClose.current) return;
@@ -207,5 +253,5 @@ export function ChatSidebar({ label, header, account, sections, children, collap
       </SheetContent>
     </Sheet> : rail}
     <div className="tangle-sidebar-destination" ref={destination} {...inertAttribute(phone && phoneOpen)}>{children}</div>
-  </div>;
+  </div></ChatSidebarLookContext.Provider>;
 }

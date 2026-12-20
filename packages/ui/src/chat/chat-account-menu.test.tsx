@@ -14,4 +14,15 @@ describe("ChatAccountMenu in a compact app header", () => {
     expect(screen.getByRole("menuitemradio", { name: "Light" })).toBeChecked();
     expect(screen.getAllByRole("menuitemradio")).toHaveLength(1);
   });
+  it("uses only the actions the host supplies and keeps custom children", () => {
+    render(<ChatAccountMenu defaultOpen name="Rowan Vale" initials="RV"
+      items={[{ label: "Profile", href: "#profile" }]} footerItems={[]}>
+      <span>Workspace details</span>
+    </ChatAccountMenu>);
+    expect(screen.getByRole("menuitem", { name: "Profile" })).toHaveAttribute("href", "#profile");
+    expect(screen.getByText("Workspace details")).toBeVisible();
+    expect(screen.queryByRole("menuitem", { name: "Models and keys" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Help" })).not.toBeInTheDocument();
+  });
+
 });

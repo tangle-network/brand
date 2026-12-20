@@ -44,14 +44,12 @@ The [palette template](../packages/brand/scripts/palette-template.css) defines r
 
 | Place | Rest | Change to inspect |
 | --- | --- | --- |
-| Surround | `--chat-page` and `--chat-rail` share one plane. | `--chat-panel` separates the transcript. A hover in the rail uses `--chat-row-hover`. |
+| Surround | `--chat-rail` meets the content at a 1px `--chat-rail-edge`. | `--chat-panel` separates the transcript. A hover in the rail uses `--chat-row-hover`. |
 | Draft | `--chat-field` steps off the panel. | `--chat-control-hover` distinguishes a control under the pointer. |
 | Menu | `--chat-popover` and `--chat-shadow` lift the menu over the field. | Check `--chat-menu-hover` beside `--chat-menu-nested`. Both resolve to the same shade in dark mode, so keep a visible group boundary or a label. |
-| Current chat | `--chat-row-selected` keeps the row visible after the pointer leaves. | `--chat-gold` picks out the current label and mark. `--chat-focus` follows the keyboard independently. |
+| Current chat | `--chat-row-selected` keeps the row visible after the pointer leaves. | `--chat-ink` at weight 600 identifies the current title. The navigation icon inherits its colour. `--chat-focus` follows the keyboard independently. |
 
-Use [`ChatSidebarRow`](component-anatomy.md#sidebar-row) for this last case. A trailing activity mark or Reply may also use chat gold. Its shape and accessible name carry the meaning. Keep the ordinary status tones for a product outcome such as an error.
-
-**Check the light selection before reuse.** In the [initial chat palette](https://github.com/tangle-network/brand/blob/766795855142441419bc8f94d922e9addc027c23/packages/brand/src/styles/tokens.css#L740-L766), gold on the dark selected row measures 7.32:1. On the light rail the same role measures 4.71:1 at rest, 4.31:1 over hover and 3.89:1 over selection. The last two are below the 4.5:1 floor for the 15px title or 13px Reply. Check the computed foreground against the nearest opaque fill in all three states. Resolve the light ink in the shared palette or row recipe before extending this treatment. For comparison, `--chat-secondary` on the light selected fill measures 7.26:1. A product override would leave every other consumer with the same problem.
+Use the [shared chat row](component-anatomy.md#sidebar-row) for history. A running dot uses `--chat-activity`. Reply uses `--chat-attention`. Keep status at the trailing edge and check the title and status against their selected, hovered and resting fills in each theme.
 
 ### Surface context
 
