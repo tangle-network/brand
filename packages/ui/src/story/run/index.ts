@@ -3,6 +3,7 @@
 // Styles: import "@tangle-network/ui/styles/story-run.css".
 export { AgentRunCard, type AgentRunCardProps } from './agent-run-card';
 export { RunFanout, type RunFanoutProps } from './run-fanout';
+export { Wire, type WireProps } from './wire';
 export { TerminalStage, INK_THEME, type TerminalStageProps } from './terminal-stage';
 export { terminalTheme } from '../../lib/terminal-theme';
 export { RunTimeline, type RunTimelineProps } from './run-timeline';

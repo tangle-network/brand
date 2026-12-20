@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { TerminalReplay } from '../../marketing/terminal-replay';
 import { writeClipboard } from '../../utils/copy-text';
@@ -7,6 +7,7 @@ import { changedLines, tokenize, type CodeLanguage } from './highlight';
 import { STORY_CODE_CSS } from './styles';
 import { runClock, useStoryClock, useStyleSheet } from './story-clock';
 import { DIFF_TINTS } from '../terminal-colors';
+import { SandboxName } from '../sandbox-name';
 
 /** The panel's terminal keeps the box's own colours, with diffs drawn as a quiet tint (see DIFF_TINTS). */
 const PANEL_THEME = { extendedAnsi: DIFF_TINTS };
@@ -18,6 +19,8 @@ export type TerminalSource = { kind: 'cast'; src: string; inputs?: string[] } | 
 export interface CodeRunProgram {
   source: string;
   terminal: TerminalSource;
+  /** The id issued by Tangle for this recording or live terminal, including its region. */
+  sandboxId?: string;
   /** How long the recording runs; the loop restarts after it. A live terminal leaves it out. */
   durationMs?: number;
   /** A live run's start as a wall-clock time (Date.now()), for the elapsed time on its card. */
@@ -38,6 +41,8 @@ export interface CodeRunProgram {
 export interface CodeRunAgent {
   agent: AgentRef;
   programs: Partial<Record<CodeLanguage, CodeRunProgram>>;
+  /** A result shared by the language examples, such as a score plot from this recording. */
+  result?: ReactNode;
 }
 
 export interface CodeRunPanelProps {
@@ -76,7 +81,7 @@ function CopyChip({ text, label }: { text: string; label: string }) {
   </button>;
 }
 
-function CodeLines({ source, language, changed, lit, focusLine }: { source: string; language: CodeLanguage; changed: Set<number>; lit?: [number, number]; focusLine?: number }) {
+function CodeLines({ source, language, changed, lit, focusLine }: { source: string; language: CodeLanguage; changed?: Set<number>; lit?: [number, number]; focusLine?: number }) {
   const pre = useRef<HTMLPreElement>(null);
   // Open at the focus line: the editor body scrolls so the line sits one line under its top edge. It waits a frame, for
   // the panel's stylesheet (written by the panel's own effect, which runs after this one) to give the body its height.
@@ -92,13 +97,84 @@ function CodeLines({ source, language, changed, lit, focusLine }: { source: stri
   return <pre ref={pre} className="sc-code" tabIndex={0} aria-label={`${LANGUAGE_NAME[language]} program`}><code>
     {lines.map((tokens, index) => {
       const n = index + 1, on = !!lit && n >= lit[0] && n <= lit[1];
-      return <span key={index} className="sc-line" data-changed={changed.has(n) || undefined} data-lit={on || undefined}>
+      return <span key={index} className="sc-line" data-changed={changed?.has(n) || undefined} data-lit={on || undefined}>
         <span className="sc-ln" aria-hidden="true">{n}</span>
         <span className="sc-src">{tokens.length ? tokens.map((token, i) => token.kind === 'plain' ? token.text
           : <span key={i} className={`sc-t-${token.kind}`}>{token.text}</span>) : ' '}</span>
       </span>;
     })}
   </code></pre>;
+}
+
+type Source = Pick<CodeRunProgram, 'source' | 'filename' | 'focusLine'>;
+type Programs<T extends Source> = Partial<Record<CodeLanguage, T>>;
+
+function useProgram<T extends Source>(programs: Programs<T> | undefined, initialLanguage: CodeLanguage) {
+  const languages = (['typescript', 'python'] as const).filter((language) => programs?.[language]);
+  const [chosen, setChosen] = useState<CodeLanguage>(initialLanguage);
+  const language = languages.includes(chosen) ? chosen : languages[0] ?? 'typescript';
+  const program = programs?.[language];
+  return { languages, language, setChosen, program };
+}
+
+type EditorProps = ReturnType<typeof useProgram> & {
+  program: Source;
+  result?: ReactNode;
+  install?: CodeRunPanelProps['install'];
+  changed?: Set<number>;
+  lit?: [number, number];
+  resetKey?: number;
+};
+
+function Editor({ languages, language, setChosen, program, install, changed, lit, resetKey, result }: EditorProps) {
+  const panelId = useId();
+  const tabId = (lang: CodeLanguage) => `${panelId}-${lang}`;
+  function switchTab(event: React.KeyboardEvent<HTMLDivElement>) {
+    const i = languages.indexOf(language);
+    const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: languages.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const lang = languages[(next + languages.length) % languages.length];
+    setChosen(lang);
+    document.getElementById(tabId(lang))?.focus();
+  }
+  return <div className="sc-editor" data-code-scheme="light">
+    <div className="sc-editor-bar">
+      <div role="tablist" aria-label="Language" className="sc-tabs" onKeyDown={switchTab}>
+        {languages.map((lang) => <button key={lang} id={tabId(lang)} type="button" role="tab" aria-selected={lang === language}
+          aria-controls={panelId} tabIndex={lang === language ? 0 : -1} className="sc-tab" onClick={() => setChosen(lang)}>{LANGUAGE_NAME[lang]}</button>)}
+      </div>
+      {program.filename && <span className="sc-file">{program.filename}</span>}
+      <CopyChip text={program.source} label={`Copy the ${LANGUAGE_NAME[language]} program`} />
+    </div>
+    <div role="tabpanel" id={panelId} aria-labelledby={tabId(language)} className="sc-editor-body">
+      <CodeLines key={resetKey} source={program.source} language={language} changed={changed} lit={lit} focusLine={program.focusLine} />
+    </div>
+    {result != null && <div className="sc-result">{result}</div>}
+    {install?.[language] && <div className="sc-install" data-code-scheme="dark">
+      <span className="sc-install-line"><span className="sc-prompt" aria-hidden="true">$</span><code>{install[language]}</code></span>
+      <CopyChip text={install[language]!} label="Copy the install command" />
+    </div>}
+  </div>;
+}
+
+export interface ProgramEditorProps {
+  programs: Programs<Source>;
+  initialLanguage?: CodeLanguage;
+  install?: CodeRunPanelProps['install'];
+  className?: string;
+}
+
+/** The same editor beside a different result, such as the pages in AgentProductsGrid.
+ * Open each language at its own focus line and copy the whole program. */
+export function ProgramEditor({ programs, initialLanguage = 'typescript', install, className }: ProgramEditorProps) {
+  useStyleSheet('tangle-story-code', STORY_CODE_CSS);
+  const editor = useProgram(programs, initialLanguage);
+  if (!editor.program) return null;
+  const line = editor.program.focusLine;
+  return <div className={['sc-panel', 'sc-standalone', className].filter(Boolean).join(' ')}>
+    <Editor {...editor} program={editor.program} install={install} lit={line ? [line, line] : undefined} />
+  </div>;
 }
 
 /**
@@ -111,10 +187,8 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
   const agents = given.filter((entry) => entry.programs.typescript || entry.programs.python); // an agent with no program has no run to show
   const [activeId, setActiveId] = useState(initialId ?? agents[0]?.agent.id);
   const active = agents.find((entry) => entry.agent.id === activeId) ?? agents[0];
-  const languages = (['typescript', 'python'] as const).filter((language) => active?.programs[language]);
-  const [chosen, setChosen] = useState<CodeLanguage>(initialLanguage);
-  const language = languages.includes(chosen) ? chosen : languages[0] ?? 'typescript';
-  const program = active?.programs[language];
+  const editor = useProgram(active?.programs, initialLanguage);
+  const { program, language } = editor;
   const live = program?.terminal.kind === 'live';
   const duration = live ? 0 : program?.durationMs ?? 0;
   const root = useRef<HTMLElement>(null);
@@ -164,14 +238,13 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
     }
   }); // eslint-disable-line react-hooks/exhaustive-deps
   if (!active || !program) return null;
-  const tabId = (lang: CodeLanguage) => `sc-tab-${active.agent.id}-${lang}`;
   const timeOf = (own: CodeRunProgram | undefined, on: boolean) => {
     if (!own || !clock) return undefined;
     if (own.terminal.kind === 'live') return own.startedAt ? runClock(Math.max(0, Date.now() - own.startedAt)) : undefined;
     return runClock(on ? position : own.durationMs ?? 0);
   };
   return <section ref={root} className={['sc-panel', className].filter(Boolean).join(' ')} aria-label="Program and its run">
-    {agents.length > 1 && <div className="sc-agents" role="radiogroup" aria-label="Agent">
+    {agents.length > 1 && <div className="sc-agents" data-count={agents.length} role="radiogroup" aria-label="Agent">
       {agents.map((entry) => {
         const on = entry === active;
         const own = entry.programs[language] ?? Object.values(entry.programs)[0];
@@ -187,25 +260,10 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
       })}
     </div>}
     <div className="sc-split">
-      <div className="sc-editor" data-code-scheme="light">
-        <div className="sc-editor-bar">
-          <div role="tablist" aria-label="Language" className="sc-tabs">
-            {languages.map((lang) => <button key={lang} id={tabId(lang)} type="button" role="tab" aria-selected={lang === language}
-              aria-controls={`${tabId(lang)}-panel`} className="sc-tab" onClick={() => setChosen(lang)}>{LANGUAGE_NAME[lang]}</button>)}
-          </div>
-          {program.filename && <span className="sc-file">{program.filename}</span>}
-          <CopyChip text={program.source} label={`Copy the ${LANGUAGE_NAME[language]} program`} />
-        </div>
-        <div role="tabpanel" id={`${tabId(language)}-panel`} aria-labelledby={tabId(language)} className="sc-editor-body">
-          <CodeLines key={previous?.at ?? 0} source={program.source} language={language} changed={changed} lit={lit} focusLine={program.focusLine} />
-        </div>
-        {install?.[language] && <div className="sc-install" data-code-scheme="dark">
-          <span className="sc-install-line"><span className="sc-prompt" aria-hidden="true">$</span><code>{install[language]}</code></span>
-          <CopyChip text={install[language]!} label="Copy the install command" />
-        </div>}
-      </div>
+      <Editor {...editor} program={program} install={install} changed={changed} lit={lit} resetKey={previous?.at} result={active.result} />
       <div className="sc-run">
         <div className="sc-term" data-code-scheme="dark">
+          {program.sandboxId && <header className="sc-location"><SandboxName id={program.sandboxId} /></header>}
           {program.prompt && <p className="sc-term-prompt"><b aria-hidden="true">❯ </b>{program.prompt}</p>}
           <div className="sc-term-screen" ref={term} data-narrow={narrow || undefined}>
             {program.terminal.kind === 'live' ? program.terminal.node

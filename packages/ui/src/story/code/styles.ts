@@ -15,6 +15,7 @@ export const STORY_CODE_CSS = `
 .sc-panel :focus-visible, .sc-products :focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
 
 /* Agent picker */
+.sc-panel { container: story-panel / inline-size; }
 .sc-agents { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px; }
 .sc-agent { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px 16px; border: 1px solid var(--sc-edge); border-radius: 14px; background: var(--sc-card); cursor: pointer; text-align: left; transition: border-color .2s, box-shadow .2s; }
 .sc-agent:hover { border-color: color-mix(in srgb, var(--sc-accent) 45%, var(--sc-edge)); }
@@ -40,10 +41,29 @@ export const STORY_CODE_CSS = `
   .sc-agent-bar { left: 10px; right: 10px; bottom: 4px; }
 }
 
+/* Keep all six choices on screen as the panel advances, including on a phone. */
+@container story-panel (max-width: 1159px) {
+  .sc-agents[data-count="6"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container story-panel (min-width: 1160px) {
+  .sc-agents[data-count="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .sc-agents[data-count="6"] .sc-agent:not(:has(.sc-agent-time)) { grid-template-columns: 44px minmax(0, 1fr); gap: 9px; }
+}
+@container story-panel (max-width: 660px) {
+  .sc-agents[data-count="6"] .sc-agent { width: auto; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; text-align: center; }
+  .sc-agents[data-count="6"] .sc-mark { width: 40px; height: 40px; }
+  .sc-agents[data-count="6"] .sc-mark img { width: 28px; height: 28px; }
+}
+@container story-editor (max-width: 400px) {
+  .sc-file { display: none; }
+  .sc-editor-bar { gap: 2px; padding-inline: 4px 8px; }
+  .sc-editor .sc-tab, .sc-editor .sc-copy { font-size: 13px; }
+}
+
 /* Editor beside terminal */
 .sc-split { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 16fr); gap: 14px; align-items: start; }
 @media (max-width: 900px) { .sc-split { grid-template-columns: minmax(0, 1fr); } }
-.sc-editor { display: flex; flex-direction: column; min-width: 0; background: var(--sc-paper); color: var(--sc-paper-text); border: 1px solid var(--sc-paper-edge); border-radius: 16px; overflow: hidden; }
+.sc-editor { container: story-editor / inline-size; display: flex; flex-direction: column; min-width: 0; background: var(--sc-paper); color: var(--sc-paper-text); border: 1px solid var(--sc-paper-edge); border-radius: 16px; overflow: hidden; }
 .sc-editor-bar { display: flex; align-items: center; gap: 10px; padding: 0 10px 0 14px; min-height: 48px; border-bottom: 1px solid var(--sc-paper-edge); }
 .sc-tabs { display: flex; gap: 4px; align-self: stretch; }
 .sc-tab { border: 0; background: none; padding: 0 10px; font-size: 14px; font-weight: 500; color: var(--sc-paper-dim); border-bottom: 2px solid transparent; cursor: pointer; }
@@ -53,6 +73,8 @@ export const STORY_CODE_CSS = `
 .sc-copy svg { width: 14px; height: 14px; }
 .sc-copy[data-copy-state="done"] { color: #12805c; }
 .sc-editor-body { flex: 1; min-height: 0; height: 540px; overflow: auto; }
+.sc-result { flex: none; border-top: 1px solid var(--sc-paper-edge); }
+.sc-standalone .sc-editor-body { flex: none; height: var(--sc-editor-height, 24rem); }
 @media (max-width: 900px) { .sc-editor-body { height: 380px; } }
 .sc-code { margin: 0; padding: 12px 0; font: 12.5px/1.65 var(--sc-mono); counter-reset: none; min-width: max-content; }
 .sc-line { display: grid; grid-template-columns: 44px auto; padding-right: 16px; transition: background .25s; }
@@ -63,7 +85,7 @@ export const STORY_CODE_CSS = `
 @keyframes sc-changed { 0%, 55% { background: #b1a9ff; color: #1b1c2a; } 100% { background: transparent; color: #a5a7b8; } }
 @keyframes sc-changed-line { 0%, 55% { background: #ecebff; } 100% { background: transparent; } }
 .sc-src { white-space: pre; }
-@media (max-width: 900px) {
+@container story-editor (max-width: 560px) {
   .sc-code { min-width: 0; }
   .sc-line { grid-template-columns: 36px minmax(0, 1fr); padding-right: 10px; }
   .sc-src { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; }
@@ -81,6 +103,9 @@ export const STORY_CODE_CSS = `
 .sc-prompt { color: var(--sc-lilac); user-select: none; }
 .sc-run { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .sc-term { background: var(--sc-ink); color: var(--sc-ink-text); border: 1px solid var(--sc-ink-edge); border-radius: 16px; padding: 12px; overflow: hidden; }
+.sc-location { display: flex; align-items: center; gap: 8px; margin: 0 4px 10px; font: 500 12.5px/1.35 var(--sc-mono); color: var(--sc-ink-dim); overflow-wrap: anywhere; }
+.sc-location svg { flex: none; }
+.sc-location [data-region] { color: var(--sc-lilac); font-weight: 650; }
 /* The prompt is the terminal's first line. Its box is three lines tall, so switching agents never moves the panel. */
 .sc-term-prompt { margin: 0 0 10px; padding: 2px 4px 10px; min-height: calc(3 * 1.45em + 12px); border-bottom: 1px solid var(--sc-ink-edge); font: 500 14px/1.45 var(--sc-mono); color: var(--sc-ink-text); overflow-wrap: anywhere; }
 .sc-term-prompt b { color: var(--sc-lilac); font-weight: 600; }

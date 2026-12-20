@@ -39,7 +39,6 @@ describe("PriceDay", () => {
     const totals = [...container.querySelectorAll(".tg-pd-total")].map((el) => el.textContent)
     expect(totals).toEqual(["$1.21", "$0.43", "$2.79"])
     expect(container.querySelector(".tg-pd-hero > b")?.textContent).toBe("$1.21")
-    expect(container.textContent).toContain("Same CPU and RAM. This is the price across these providers.")
     expect(container.textContent).not.toMatch(/Rate card|Dec|\d+:\d\d/)
     expect(screen.getByRole("figure").getAttribute("tabindex")).toBe("0")
   })

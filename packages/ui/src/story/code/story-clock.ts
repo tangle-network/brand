@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /**
  * Milliseconds since this view started, counted only while it is on screen and the tab is visible, and wrapped at
  * `loopMs`. A caller's `clockMs` wins, so one clock can drive several components. Reduced motion holds `finishedMs`.
@@ -15,8 +13,15 @@ export function useStoryClock(root: RefObject<HTMLElement | null>, { loopMs, fin
   const total = useRef(0);
   useEffect(() => { total.current = 0; setMs(0); }, [resetKey]);
   useEffect(() => {
-    if (clockMs !== undefined) return;
-    if (reducedMotion()) { setReduced(true); return; }
+    if (typeof matchMedia !== 'function') return;
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  useEffect(() => {
+    if (clockMs !== undefined || reduced) return;
     const el = root.current;
     let seen = typeof IntersectionObserver === 'undefined', frame = 0, last = 0, shown = 0;
     const observer = typeof IntersectionObserver === 'undefined' ? null
@@ -31,7 +36,7 @@ export function useStoryClock(root: RefObject<HTMLElement | null>, { loopMs, fin
     };
     frame = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(frame); observer?.disconnect(); };
-  }, [root, clockMs]);
+  }, [root, clockMs, reduced]);
   if (clockMs !== undefined) return { ms: loopMs > 0 ? clockMs % loopMs : clockMs, reduced: false };
   if (reduced) return { ms: finishedMs, reduced: true };
   return { ms: loopMs > 0 ? ms % loopMs : ms, reduced: false };
