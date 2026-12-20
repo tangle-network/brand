@@ -1,9 +1,12 @@
+import { Check, Minus } from "lucide-react";
 import { tablePresentation } from "../presentation";
 import * as React from "react";
 import { cn } from "../lib/utils";
 
 export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {
-  /** Keep the existing scroll wrapper by default; false returns only the native table. */
+  /** A sticky plan header with equal columns. Use scope="row" for the feature name in each row. */
+  variant?: "default" | "comparison";
+  /** Return just the native table when the caller supplies its own container. */
   wrapper?: boolean;
   /**
    * Attributes for the wrapper, not the table (ignored when wrapper is false).
@@ -14,11 +17,13 @@ export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> 
 }
 
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
-  ({ className, wrapper = true, wrapperProps, ...props }, ref) => {
+  ({ className, wrapper = true, wrapperProps, variant = "default", ...props }, ref) => {
+    const comparison = variant === "comparison";
     const table = (
       <table
         ref={ref}
-        className={cn(tablePresentation.root, className)}
+        role={comparison ? "table" : undefined}
+        className={cn(tablePresentation.root, comparison && tablePresentation.comparison, className)}
         {...props}
       />
     );
@@ -28,7 +33,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
     return (
       <div
         {...attributes}
-        className={cn(tablePresentation.wrapper, wrapperClassName)}
+        className={cn(comparison ? tablePresentation.comparisonWrapper : tablePresentation.wrapper, wrapperClassName)}
       >
         {table}
       </div>
@@ -132,6 +137,17 @@ const TableCell = React.forwardRef<
   />
 ));
 TableCell.displayName = "TableCell";
+
+/** A yes/no cell with a spoken equivalent. Supply a label to localize it. */
+export function TableCheck({ included, label }: { included: boolean; label?: string }) {
+  const Icon = included ? Check : Minus;
+  return (
+    <span className={cn("inline-flex align-middle", included ? "text-[var(--accent-text)]" : "text-muted-foreground")}>
+      <Icon aria-hidden="true" className="size-5" strokeWidth={included ? 2.5 : 1.5} />
+      <span className="sr-only">{label ?? (included ? "Included" : "Not included")}</span>
+    </span>
+  );
+}
 
 const TableCaption = React.forwardRef<
   HTMLTableCaptionElement,

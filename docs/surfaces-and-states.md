@@ -18,8 +18,9 @@ Each level has a token. A card is one level; what it contains is the next.
 | raised | `--hsl-raised` | a card or `bg-card` box inside a card |
 | raised-2 | `--hsl-raised-2` | a card inside that |
 | popover | `--hsl-popover` | `SelectContent`, `DropdownMenuContent` (a portal never takes the card level) |
-| well | `--well-page`, `--well-card`, `--well-raised`, `--well-raised-2`, `--well-overlay` | a field's fill on each level, and in a dialog or popover |
-| field border | `--field-border` | a field's hairline, at least 3:1 against the card |
+| well | `--well-page`, `--well-card`, `--well-raised`, `--well-raised-2`, `--well-overlay` | opaque recessed surfaces on each level and in a dialog or popover |
+| field | `--field-fill`, `--field-edge`, `--field-placeholder` | translucent fill, hairline and placeholder ink |
+| well border | `--field-border` | opaque fallback for wells |
 | hairline | `--hsl-border` | every divider, card edge and table rule; `--border-subtle` and `--border-default` are its older names |
 
 Elevation tokens: `--shadow-card` (level 1), `--shadow-raised` (nested), `--shadow-well` (inset, fields) and `--edge-highlight` (a 1px top highlight on dark planes; transparent in light).
@@ -42,14 +43,15 @@ An overlay never takes the page colour: `Popover`, `ContextMenu`, `SelectContent
 `Card` renders `data-slot="card"`. One brand rule in `tokens.css`, keyed only on that attribute, re-declares two context variables for everything inside a card:
 
 - `--card` becomes `--hsl-raised` one level in and `--hsl-raised-2` two levels in, so a nested `Card` or `bg-card` box steps without a prop.
-- `--well` becomes `--well-card`, then `--well-raised`, then `--well-raised-2`, so a field is never the colour of its parent: in light it is the opposite step from its parent; in dark it sits one plane above its parent.
+- `--well` becomes `--well-card`, then `--well-raised`, then `--well-raised-2`, so an opaque well changes with the card behind it.
 
-Dark reads in one order: the page is darkest, a card is lighter, a field on the card is lighter again, and a popover is the lightest plane. So a dark field takes the next plane up (on the page the card plane, in a card the raised plane, in a raised card the popover plane), and on the top plane, three cards deep or inside a dialog, it takes one plane down so the popover stays the lightest. Every dark well is a plane the ink solver already proves text on, so placeholder (`--text-dim`) and muted ink keep 4.5:1 on every field.
+Dark reads in one order: the page is darkest, a card is lighter, a well on the card is lighter again, and a popover is the lightest plane. A dark well takes the next plane up (on the page the card plane, in a card the raised plane, in a raised card the popover plane), and on the top plane, three cards deep or inside a dialog, it takes one plane down so the popover stays the lightest. Every dark well is a plane the ink solver already proves text on, so placeholder (`--text-dim`) and muted ink keep 4.5:1 on every field.
 
 A dialog, alert dialog or popover (`role="dialog"` or `"alertdialog"`) re-declares `--well` as `--well-overlay` for everything inside it. That rule sits before the card rules, so a card inside a dialog still sets its own well.
 
-Fields read `--well` through `ixField`. `Toolbar` still sets `--field-surface` to lift its filters onto the card surface. A `SegmentedControl` track is a well, so its selected thumb takes the popover plane.
-A panel painted with `bg-card` or `bg-surface-content` by hand is not a card to this rule, so a field inside it takes the page well, which in dark is the card plane: the same colour as that panel. Render `Card`, or set `data-slot="card"` on the panel, so its fields step up.
+Fields and segmented tracks layer foreground ink over the actual panel. `--field-fill` uses 6% ink in light mode and 7% in dark mode. `ixField` adds `--field-edge` over that wash. `--field-placeholder` uses muted ink to keep placeholder text legible. A chosen segment takes the popover plane.
+
+`Toolbar` sets `--field-surface` to lift filters onto the card surface. Hospitality and older Brand styles use their contextual `--well`, `--field-border` and dim placeholder ink.
 
 ### Values
 
@@ -100,7 +102,7 @@ Ink is not a separate grey: every tier takes the theme's own hue at OKLCH chroma
 | muted `--hsl-muted-foreground` | `#5c5d64` | 5.6 / 6.6 | `#aaaab1` | 5.6 / 8.5 |
 | dim `--text-dim` | `#696b71` | 4.6 / 5.3 | `#99999f` | 4.6 / 6.9 |
 
-Primary against muted is 2.42:1 in light and 1.86:1 in dark (both were 1.60:1 when primary was `#3f3f3f` and `#d7d7d7`). Dim is for placeholders and disabled text; on a hovered or selected row, metadata takes the muted ink.
+Primary against muted is 2.42:1 in light and 1.86:1 in dark (both were 1.60:1 when primary was `#3f3f3f` and `#d7d7d7`). Dim is for disabled text and placeholders on opaque wells. On a hovered or selected row, metadata takes the muted ink.
 
 ## State layers
 

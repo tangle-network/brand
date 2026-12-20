@@ -8,7 +8,7 @@ export interface HelpTextProps extends React.HTMLAttributes<HTMLParagraphElement
 }
 
 /**
- * Text under a field. One size (`--font-size-help`, 12px) for every field, so
+ * Text under a field. One size (`--font-size-help`, 14px) for every field, so
  * forms across products read the same. Point the field's `aria-describedby` at
  * its `id`; Input and Textarea do this for their `hint` and `error` props.
  */

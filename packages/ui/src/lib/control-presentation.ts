@@ -6,7 +6,7 @@ import { controlMotion } from "./motion";
 export { controlMotion } from "./motion";
 
 /**
- * The control scale. Button, Input, Textarea and SelectTrigger take the same
+ * The control scale. Button, Input, SelectTrigger, Slider and SegmentedControl share
  * `sm | md | lg` sizes and read the same Brand tokens, so any row of controls
  * at one size shares a height, a text size and a corner. md follows the
  * `--control-height` density knob. The fallbacks keep an app on an older
@@ -18,6 +18,13 @@ export const controlHeight = {
   sm: "h-[var(--control-height-sm,2rem)]",
   md: "h-[var(--control-height,2.25rem)]",
   lg: "h-[var(--control-height-lg,2.75rem)]",
+} as const satisfies Record<ControlSize, string>;
+
+/** A choice may wrap onto a second line. Its first line takes the same height as a field. */
+export const controlMinHeight = {
+  sm: "min-h-[var(--control-height-sm,2rem)]",
+  md: "min-h-[var(--control-height,2.25rem)]",
+  lg: "min-h-[var(--control-height-lg,2.75rem)]",
 } as const satisfies Record<ControlSize, string>;
 
 export const controlText = {

@@ -1,3 +1,4 @@
+@import "./comparison-table.css";
 @import "./work-reader.css";
 @import "./code-surfaces.css";
 /* Requires Brand styles; the same contracts serve React and Hono. */

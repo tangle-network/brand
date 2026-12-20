@@ -23,6 +23,7 @@ import {
   ContextMenuTrigger,
 } from './context-menu'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import { Field } from './field'
 import { Slider } from './slider'
 
 const meta: Meta = {
@@ -104,12 +105,9 @@ export const FileContextMenu: Story = {
 function RangeDemo() {
   const [value, setValue] = useState([20, 80])
   return (
-    <div className="w-72 space-y-2">
+    <Field label="Range" htmlFor="range" value={`${value[0]} to ${value[1]}`} className="w-72">
       <Slider value={value} onValueChange={setValue} thumbLabels={['Minimum', 'Maximum']} />
-      <p className="text-muted-foreground text-sm">
-        {value[0]} to {value[1]}
-      </p>
-    </div>
+    </Field>
   )
 }
 
@@ -119,13 +117,14 @@ function LimitsDemo() {
   const hoursLabel = (h: number) => (h < 1 ? `${Math.round(h * 60)}m` : `${h}h`)
   return (
     <div className="w-[min(24rem,calc(100vw-2rem))] space-y-6">
-      <Slider aria-label="Budget" scale="log" min={1} max={100} step={1} value={budget} onValueChange={setBudget}
-        marks={[1, 2, 5, 10, 20, 50, 100]} formatValue={(v) => `$${v}`} />
-      <Slider aria-label="Time limit" scale="log" min={0.5} max={72} step={0.5} value={hours} onValueChange={setHours}
-        marks={[0.5, 1, 2, 4, 8, 12, 24, 48, 72]} formatValue={hoursLabel} />
-      <p className="text-muted-foreground text-sm">
-        ${budget[0]} for {hoursLabel(hours[0])}
-      </p>
+      <Field label="Budget" htmlFor="budget" value={`$${budget[0]}`}>
+        <Slider scale="log" min={1} max={100} step={1} value={budget} onValueChange={setBudget}
+          marks={[1, 2, 5, 10, 20, 50, 100]} formatValue={(v) => `$${v}`} />
+      </Field>
+      <Field label="Time limit" htmlFor="time-limit" value={hoursLabel(hours[0])}>
+        <Slider scale="log" min={0.5} max={72} step={0.5} value={hours} onValueChange={setHours}
+          marks={[0.5, 1, 2, 4, 8, 12, 24, 48, 72]} formatValue={hoursLabel} />
+      </Field>
     </div>
   )
 }

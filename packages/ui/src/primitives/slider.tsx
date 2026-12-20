@@ -2,8 +2,11 @@
 
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import * as React from "react";
+import { type ControlSize, controlHeight, controlText, fieldTouchText, touchTarget } from "../lib/control-presentation";
 import { focusRing } from "../lib/focus";
 import { cn } from "../lib/utils";
+import { helpPresentation } from "../presentation";
+import { descriptionIds, useFieldContext } from "./field-context";
 
 /** A tick under the track, in value units. A bare number prints `formatValue(value)`. */
 export type SliderMark = number | { value: number; label?: React.ReactNode };
@@ -11,6 +14,8 @@ export type SliderMark = number | { value: number; label?: React.ReactNode };
 type RootProps = React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root>;
 
 export interface SliderProps extends RootProps {
+  /** Horizontal target height on the shared control scale. Marks sit below it. */
+  size?: ControlSize;
   thumbLabels?: string[];
   /**
    * `log` spaces values by ratio, so $1 to $10 gets the same travel as $10 to
@@ -36,12 +41,16 @@ const markValue = (mark: SliderMark) => (typeof mark === "number" ? mark : mark.
  * Range input with one thumb per value. A single value renders one thumb; an
  * array of two renders a range. The thumbs are what assistive technology
  * focuses, so the names go on them: `aria-label` / `aria-labelledby` name a
- * single thumb, and `thumbLabels` names each thumb of a range.
+ * single thumb, and `thumbLabels` names each thumb of a range. Inside a Field,
+ * the label names a single thumb and the hint or error describes each thumb.
+ * Use the Field's value for the visible readout.
  */
 const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, SliderProps>(
   (
     {
       className,
+      id,
+      size: ownSize,
       defaultValue,
       value,
       min = 0,
@@ -57,10 +66,16 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
       orientation,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
+      "aria-describedby": describedBy,
+      "aria-invalid": invalid,
       ...props
     },
     ref,
   ) => {
+    const field = useFieldContext(id);
+    const size = ownSize ?? field?.size ?? "md";
+    const labelId = ariaLabelledBy ?? (ariaLabel ? undefined : field?.labelId);
+    const description = descriptionIds(describedBy, field?.messageId);
     const log = scale === "log";
     const low = log ? Math.max(min, Number.MIN_VALUE) : min;
     const ratio = Math.log(max / low);
@@ -121,16 +136,24 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
     const root = (
       <SliderPrimitive.Root
         ref={ref}
+        id={id ?? field?.id}
         orientation={orientation}
         className={cn(
           "relative flex w-full touch-none select-none items-center data-[disabled]:opacity-50",
+          orientation !== "vertical" && [controlHeight[size], controlText[size], fieldTouchText, touchTarget],
           "data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col",
           (!marks || orientation === "vertical") && className,
         )}
         {...props}
         {...rootProps}
       >
-        <SliderPrimitive.Track className="relative grow overflow-hidden rounded-full bg-[var(--state-selected)] data-[orientation=horizontal]:h-1.5 data-[orientation=vertical]:h-full data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-1.5">
+        <SliderPrimitive.Track
+          className={cn(
+            "relative grow overflow-hidden rounded-full bg-[var(--state-pressed)] shadow-[inset_0_1px_2px_var(--state-hover)]",
+            "data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:w-full",
+            "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5",
+          )}
+        >
           <SliderPrimitive.Range className="absolute bg-primary data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full" />
         </SliderPrimitive.Track>
         {current.map((v, index) => (
@@ -138,11 +161,14 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
             key={index}
             data-thumb-index={index}
             aria-label={thumbLabels?.[index] ?? (single ? ariaLabel : undefined)}
-            aria-labelledby={single && !thumbLabels?.[index] ? ariaLabelledBy : undefined}
+            aria-labelledby={single && !thumbLabels?.[index] ? labelId : undefined}
+            aria-describedby={description}
+            aria-invalid={invalid ?? field?.invalid}
             {...(log ? { "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": v } : {})}
             aria-valuetext={formatValue?.(v)}
             className={cn(
-              "block size-4 shrink-0 rounded-full border border-primary bg-background shadow-sm transition-[box-shadow] disabled:pointer-events-none",
+              "relative block size-4 shrink-0 rounded-full border-2 border-primary bg-popover shadow-sm",
+              "transition-shadow hover:shadow-md motion-reduce:transition-none data-[disabled]:pointer-events-none",
               focusRing,
             )}
           />
@@ -153,10 +179,10 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
     if (!marks || orientation === "vertical") return root;
 
     return (
-      <div className={cn("grid w-full gap-1.5", className)}>
+      <div className={cn("grid w-full min-w-0", className)}>
         {root}
-        <div aria-hidden className="relative h-6 text-xs text-muted-foreground tabular-nums">
-          {(marks ?? []).map((mark) => {
+        <div aria-hidden className={cn(helpPresentation.root, "relative h-7 text-muted-foreground tabular-nums")}>
+          {marks.map((mark) => {
             const v = markValue(mark);
             const p = percent(v);
             const label = typeof mark === "number" || mark.label === undefined ? (formatValue?.(v) ?? String(v)) : mark.label;
@@ -168,7 +194,10 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
                 // thumb (0.5rem) in from each end; the mark follows the same line.
                 style={{ left: `calc(${p}% + ${0.5 - p / 100}rem)` }}
                 className={cn(
-                  "absolute top-0 flex -translate-x-1/2 cursor-pointer flex-col items-center gap-0.5 whitespace-nowrap hover:text-foreground",
+                  "absolute top-0 flex min-h-6 -translate-x-1/2 flex-col items-center gap-1 whitespace-nowrap",
+                  !props.disabled && "cursor-pointer hover:text-foreground",
+                  p === 0 && "-ms-2 translate-x-0 items-start",
+                  p === 100 && "ms-2 -translate-x-full items-end",
                   chosen && "text-foreground",
                 )}
                 onClick={() => {
@@ -179,7 +208,7 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
                   commit(next.sort((a, b) => a - b), true);
                 }}
               >
-                <span className="h-1 w-px bg-[hsl(var(--border))]" />
+                <span className={cn("h-1 w-px bg-border", p === 0 && "ms-2", p === 100 && "me-2")} />
                 {label}
               </span>
             );
