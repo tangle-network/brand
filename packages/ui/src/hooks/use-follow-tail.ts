@@ -18,7 +18,10 @@ export function useFollowTail(scroller: RefObject<HTMLElement | null>, { identit
   useLayoutEffect(() => {
     const node = scroller.current
     if (!node) return
-    const pin = () => { if (following.current) node.scrollTop = node.scrollHeight }
+    // Where the reader was last held at the bottom. Leaving the bottom means moving up from there; a gap that
+    // opens while they have not moved is the content or the pane changing size under them.
+    let heldTop = -1
+    const pin = () => { if (following.current) { node.scrollTop = node.scrollHeight; heldTop = node.scrollTop } }
     let touchY = 0
     const wheel = (event: WheelEvent) => { if (event.deltaY < 0) following.current = false }
     const key = (event: KeyboardEvent) => {
@@ -41,9 +44,14 @@ export function useFollowTail(scroller: RefObject<HTMLElement | null>, { identit
       if (event.target === node && event.offsetX >= node.clientWidth - 12) following.current = false
     }
     const track = () => {
-      const near = node.scrollHeight - node.scrollTop - node.clientHeight < latest.current.thresholdPx
-      if (near || !requireScrollInput) following.current = latest.current.follow && near
+      const gap = node.scrollHeight - node.scrollTop - node.clientHeight, near = gap < latest.current.thresholdPx
+      // Our own pin's scroll event can arrive after late fonts or an image made the content taller.
+      if (!near && following.current && heldTop >= 0 && node.scrollTop >= heldTop - 1) pin()
+      else if (near || !requireScrollInput) following.current = latest.current.follow && near
       else pin() // WebKit may shift a growing row after our previous layout pin.
+      // Record only the true bottom: a reader easing up through the last few pixels must still be able to leave.
+      if (!following.current) heldTop = -1
+      else if (gap < 2) heldTop = node.scrollTop
       setAtBottom(near || following.current)
       if (near) setUnseen(false)
     }
