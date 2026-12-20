@@ -143,9 +143,16 @@ export const BoardTwelve: Story = { name: "Board: eleven agents, a long name", r
 export const Fanout: Story = { name: "Fanout: the task wired to each agent", render: () => page(<RunFanout task={evolveTask} runs={evolveRuns} clockMs={63_300} activeId="claude-evolve" onSelect={() => {}} />) }
 
 export const RoundTrip: Story = { name: "Wire: traffic in both directions", render: () => page(
-  <svg viewBox="0 0 560 130" role="img" aria-label="Outgoing and returning pulses on a cable">
-    <Wire d="M20 0V42Q20 65 43 65H517Q540 65 540 88V130" flow="both"
-      style={{ "--wire-pitch": 200, "--wire-return": "#f5bd75", "--wire-duration": "2s" } as React.CSSProperties} />
+  <svg viewBox="0 0 100 28" role="img" aria-label="Outgoing and returning pulses on a cable">
+    <Wire variant="orbit" d="M6 1V10Q6 14 10 14H90Q94 14 94 18V27" />
+  </svg>
+) }
+
+export const Bundle: Story = { name: "Wire: three cables", render: () => page(
+  <svg viewBox="0 0 560 130" role="img" aria-label="Pulses running along three cables">
+    <Wire variant="bundle" d="M24 2V40Q24 71 55 71H505Q524 71 524 90V128" />
+    <Wire variant="bundle" d="M30 2V40Q30 65 55 65H505Q530 65 530 90V128" flow="reverse" />
+    <Wire variant="bundle" d="M36 2V40Q36 59 55 59H505Q536 59 536 90V128" />
   </svg>
 ) }
 
