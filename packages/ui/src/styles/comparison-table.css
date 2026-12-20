@@ -89,7 +89,11 @@
 .tangle-comparison-table thead tr:hover { background: transparent; }
 .tangle-comparison-table tbody tr:focus-within { background: var(--state-hover); }
 @media (hover: hover) {
-  .tangle-comparison-table tbody tr:has(td):hover { background: var(--state-hover); }
+  /* Section headings have no data cells. Only the table that owns the
+     hovered data row should paint it. */
+  .tangle-comparison-table:has(> tbody > tr:hover > td) > tbody > tr:hover {
+    background: var(--state-hover);
+  }
 }
 
 /* An unwrapped table can measure itself on a phone. In a frame the query
