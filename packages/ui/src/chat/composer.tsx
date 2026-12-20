@@ -16,6 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
 import { SegmentedControl } from "../primitives/segmented-control";
 import { Slider } from "../primitives/slider";
 import { Wire } from "../story/run/wire";
+import { inertAttribute } from "./inert-attribute";
 
 export interface ComposerAttachAction {
   id: string;
@@ -275,7 +276,7 @@ export function ChatComposer({
     {running && <div className="tc-status" role="status">{running.status}</div>}
     {error && <div className="tc-error" id={errorId} role="alert">{error}</div>}
     {(attachments != null ? Boolean(attachments) : Boolean(files?.length)) && <div className="tc-attachments">{tickets}</div>}
-    {editor ? <div className="tc-editor" inert={disabled}>{editor}</div> : <Textarea rows={1} aria-label={labels.editor} {...inputProps}
+    {editor ? <div className="tc-editor" {...inertAttribute(disabled)}>{editor}</div> : <Textarea rows={1} aria-label={labels.editor} {...inputProps}
       disabled={locked} aria-invalid={error ? true : inputProps?.["aria-invalid"]} aria-describedby={description}
       placeholder={placeholder ?? (running && variant === "chat" ? "Draft your next message…" : labels.placeholder)}
       value={value} onChange={event => onValueChange(event.currentTarget.value)}
@@ -286,8 +287,8 @@ export function ChatComposer({
         event.preventDefault();
         if (ready && !running && !event.repeat) onSend();
       }} />}
-    {attachMenu && <div className="tc-attach" inert={disabled}>{attachMenu}</div>}
-    <div className="tc-toolbar" inert={disabled}>{controls}
+    {attachMenu && <div className="tc-attach" {...inertAttribute(disabled)}>{attachMenu}</div>}
+    <div className="tc-toolbar" {...inertAttribute(disabled)}>{controls}
       {typeof actions === "function" ? actions(primary) : actions ?? primary}
     </div>
   </div>;
