@@ -3,6 +3,7 @@ import path from "node:path"
 import { expect, test } from "playwright/test"
 
 const media = process.env.CHAT_SHELL_EVIDENCE ? path.resolve("test-results/chat-shell-media") : null
+test.use({ video: media ? "on" : "off" })
 
 for (const width of [1440, 390]) {
   for (const theme of ["dark", "light"]) {
@@ -10,7 +11,7 @@ for (const width of [1440, 390]) {
       const phone = width === 390
       const viewport = { width, height: phone ? 844 : 900 }
       const record = media && !phone && theme === "dark"
-      test.use({ viewport, isMobile: phone, hasTouch: phone, colorScheme: theme, video: record ? { mode: "on", size: viewport } : "off" })
+      test.use({ viewport, isMobile: phone, hasTouch: phone, colorScheme: theme })
 
       test("keeps section and row labels aligned through selection and collapse", async ({ page, context }) => {
         const suffix = phone ? "phone" : "desktop"
