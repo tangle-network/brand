@@ -16,7 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
 import { SegmentedControl } from "../primitives/segmented-control";
 import { Slider } from "../primitives/slider";
 import { Wire } from "../story/run/wire";
-import { inertAttribute } from "./inert-attribute";
+import { inertAttribute } from "../lib/inert-attribute";
 
 export interface ComposerAttachAction {
   id: string;
