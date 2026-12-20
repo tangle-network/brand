@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
-import { Code, FileText } from 'lucide-react'
 import { AgentTimeline } from './agent-timeline'
 import type { AgentTimelineItem } from './agent-timeline'
 import { ChatContainer } from './chat-container'
@@ -183,7 +182,6 @@ All helpers are zero-dependency and fully typed. \`tsc --strict\` passes clean.`
     title: 'src/types.ts',
     description: 'Result<T, E> type + ok / err / map / flatMap / unwrapOr helpers',
     tone: 'success',
-    icon: <FileText className="h-4 w-4" />,
     meta: <>47 lines added &middot; TypeScript &middot; Zero deps</>,
   },
 ]
@@ -443,9 +441,7 @@ export const WithArtifact: Story = {
         id: 'artifact-spec',
         kind: 'artifact',
         title: 'openapi.yaml',
-        description: 'OpenAPI 3.1 specification — Users API with auth, CRUD, and error schemas',
         tone: 'success',
-        icon: <Code className="h-4 w-4" />,
         meta: <>187 lines &middot; OpenAPI 3.1 &middot; YAML</>,
         onClick: () => alert('Open openapi.yaml'),
       },

@@ -1,11 +1,14 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { FileText, GitBranch } from "lucide-react";
+import { Sprite, spriteFor } from "../primitives/sprite";
 import { Button } from "../primitives/button";
 import { Markdown } from "../markdown/markdown";
 import { AgentTimeline } from "./agent-timeline";
 import { WorkHandoff, WorkHandoffSkeleton } from "./work-handoff";
 import { WorkReader } from "./work-reader";
+
+const research = spriteFor({ taskId: "research" });
+const brief = spriteFor({ filename: "Launch brief.md" });
 
 export default { title: "Chat/Opening work", parameters: { layout: "fullscreen" } } satisfies Meta;
 
@@ -19,19 +22,19 @@ function LaunchBrief({ workspace = false, initial }: { workspace?: boolean; init
       <AgentTimeline items={[{ id: "goal", kind: "message", role: "user", content: "Find the strongest evidence for the launch." },
         { id: "director", kind: "message", role: "assistant", content: "The researcher checked the customer interviews and kept the source with the claim." }]} />
       <WorkHandoff title={label} description="Check what teams said about review time."
-        meta="Researcher · Completed" icon={<GitBranch size={18} />} onOpen={() => select("research")} />
+        sprite={research} onOpen={() => select("research")} />
       <WorkHandoff title="Launch brief.md" description="One claim with its supporting interview."
-        icon={<FileText size={18} />} onOpen={() => select("brief")} />
+        sprite={brief} onOpen={() => select("brief")} />
     </section>
     <WorkReader kind={selected === "brief" ? "document" : "conversation"} open={selected !== undefined} onOpenChange={open => { if (!open) select(undefined); }}
       layout={inspect ? "workspace" : "reading"}
       meta={inspect ? "Done" : "Researcher · Completed"}
       actions={inspect && <Button variant="ghost" size="icon" aria-label="Read launch brief" onClick={() => select("brief")}>
-        <FileText aria-hidden />
+        <Sprite name={brief} size={24} />
       </Button>}
       navigation={{ label: "Open related work", value: selected ?? "", onValueChange: next => select(next === "brief" ? "brief" : "research"),
-        items: [{ value: "research", label, icon: <GitBranch size={18} />, detail: "Conversation" },
-          { value: "brief", label: "Launch brief.md", icon: <FileText size={18} />, detail: "Document" }] }}
+        items: [{ value: "research", label, icon: <Sprite name={research} size={24} />, detail: "Conversation" },
+          { value: "brief", label: "Launch brief.md", icon: <Sprite name={brief} size={24} />, detail: "Document" }] }}
       title={selected === "brief" ? "Launch brief.md" : label}>
       {selected === "brief" ? <Markdown>{"# Review time\n\nIn the example interview, the release lead waited for an evidence link before approving the launch.\n\n## What the evidence supports\n\nKeep the claim and the interview passage together. A reviewer can open the source while reading the draft.\n\n> We waited for the evidence link before approving the launch.\n\n## What to measure next\n\nTime the next review from draft submission to approval. That provides a baseline for any claim about faster reviews."}</Markdown>
         : <AgentTimeline className={inspect ? "px-5 py-5" : undefined} items={[
@@ -52,10 +55,10 @@ export const Loading: StoryObj = { render: () => <div className="max-w-xl p-5"><
 const notes = "The launch brief should link directly to the interview notes.\n";
 export const DownloadEvidence: StoryObj = {
   render: () => <main className="mx-auto grid max-w-3xl gap-3 p-5 sm:grid-cols-2">
-    <WorkHandoff title="Interview notes" icon={<FileText size={18}/>} meta="interview-notes.txt"
+    <WorkHandoff title="Interview notes" meta="interview-notes.txt"
       download={{ label: "Download interview notes", filename: "interview-notes.txt", href: "data:text/plain;charset=utf-8," + encodeURIComponent(notes) }}
       action={<Button asChild size="sm" variant="outline"><a href="#brief">Read brief</a></Button>}/>
-    <WorkHandoff title="Launch brief" icon={<FileText size={18}/>} meta="launch-brief.md"
+    <WorkHandoff title="Launch brief" meta="launch-brief.md"
       download={{ label: "Download launch brief", filename: "launch-brief.md", href: "data:text/markdown," + encodeURIComponent("# Launch\n\n" + notes) }}/>
     <section id="brief" className="sm:col-span-2">
       <h2 className="text-xl font-semibold">Launch brief</h2><p>{notes}</p>

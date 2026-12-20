@@ -6,18 +6,9 @@ import { formatBytes } from "../utils/format";
  * triggers onSelect with the full path.
  */
 
-import { useState, type ReactNode } from "react";
-import {
-  File,
-  FileText,
-  FileCode,
-  FileSpreadsheet,
-  FileImage,
-  Folder,
-  FolderOpen,
-  ChevronRight,
-  FileJson,
-} from "lucide-react";
+import { useState } from "react";
+import { Folder, FolderOpen, ChevronRight } from "lucide-react";
+import { Sprite, spriteFor } from "../primitives/sprite";
 import { cn } from "../lib/utils";
 
 export interface FileNode {
@@ -85,48 +76,6 @@ export function filterFileTree(root: FileNode, visibility?: FileTreeVisibilityOp
   };
 }
 
-const FILE_ICONS: Record<string, typeof File> = {
-  pdf: FileText,
-  csv: FileSpreadsheet,
-  xlsx: FileSpreadsheet,
-  xls: FileSpreadsheet,
-  py: FileCode,
-  ts: FileCode,
-  js: FileCode,
-  json: FileJson,
-  yaml: FileCode,
-  yml: FileCode,
-  md: FileText,
-  txt: FileText,
-  png: FileImage,
-  jpg: FileImage,
-  jpeg: FileImage,
-  gif: FileImage,
-  svg: FileImage,
-};
-
-function getFileIcon(name: string): typeof File {
-  const ext = name.split(".").pop()?.toLowerCase() || "";
-  return FILE_ICONS[ext] || File;
-}
-
-function getFileColor(name: string): string {
-  const ext = name.split(".").pop()?.toLowerCase() || "";
-  switch (ext) {
-    case "pdf": return "text-red-400";
-    case "py": return "text-yellow-400";
-    case "ts":
-    case "js": return "text-blue-400";
-    case "json": return "text-green-400";
-    case "yaml":
-    case "yml": return "text-[var(--accent-text)]";
-    case "csv":
-    case "xlsx": return "text-emerald-400";
-    case "md": return "text-foreground";
-    default: return "text-muted-foreground";
-  }
-}
-
 interface TreeNodeProps {
   node: FileNode;
   depth: number;
@@ -147,11 +96,7 @@ function TreeNode({ node, depth, selectedPath, onSelect, defaultExpanded }: Tree
     onSelect?.(node.path, node);
   };
 
-  const Icon = isDir
-    ? (expanded ? FolderOpen : Folder)
-    : getFileIcon(node.name);
-
-  const iconColor = isDir ? "text-primary" : getFileColor(node.name);
+  const DirectoryIcon = expanded ? FolderOpen : Folder;
 
   return (
     <div>
@@ -176,7 +121,8 @@ function TreeNode({ node, depth, selectedPath, onSelect, defaultExpanded }: Tree
           />
         )}
         {!isDir && <span className="w-3" />}
-        <Icon className={cn("h-4 w-4 shrink-0", iconColor)} />
+        {isDir ? <DirectoryIcon aria-hidden className="h-4 w-4 shrink-0 text-primary" />
+          : <Sprite name={spriteFor({ filename: node.name, mimeType: node.mimeType })} size={24} />}
         <span className="truncate">{node.name}</span>
         {node.size !== undefined && !isDir && (
           <span className="text-muted-foreground text-xs ml-auto tabular-nums">

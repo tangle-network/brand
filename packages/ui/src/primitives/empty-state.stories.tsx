@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react'
-import { Box, Clock, Search, Terminal, Zap } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { EmptyState } from './empty-state'
 
 const meta: Meta<typeof EmptyState> = {
@@ -14,10 +14,10 @@ type Story = StoryObj<typeof EmptyState>
 export const NoSessions: Story = {
   name: 'No Sessions',
   args: {
-    icon: <Terminal className="h-6 w-6" />,
+    workKind: "terminal",
     title: 'No active sessions',
     description:
-      'Provision a sandbox to run code in an isolated container. Sessions spin up in under a second.',
+      'Start a session to run code in a sandbox.',
     action: (
       <button className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90">
         New session
@@ -43,7 +43,7 @@ export const NoResults: Story = {
 export const NoLogs: Story = {
   name: 'No Logs',
   args: {
-    icon: <Clock className="h-6 w-6" />,
+    workKind: "log",
     title: 'No logs yet',
     description: 'Logs will appear here once the session starts executing commands.',
   },
@@ -52,7 +52,7 @@ export const NoLogs: Story = {
 export const NoSnapshots: Story = {
   name: 'No Snapshots',
   args: {
-    icon: <Box className="h-6 w-6" />,
+    workKind: "snapshot",
     title: 'No snapshots',
     description:
       'Snapshots capture the full filesystem state of a session. Create one to resume from a known point.',
@@ -67,7 +67,7 @@ export const NoSnapshots: Story = {
 export const BillingIdle: Story = {
   name: 'Idle — No Usage',
   args: {
-    icon: <Zap className="h-6 w-6" />,
+    workKind: "spreadsheet",
     title: 'No usage this period',
     description: 'You have not run any sandbox sessions in the current billing cycle.',
   },

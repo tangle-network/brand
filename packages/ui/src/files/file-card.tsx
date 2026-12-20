@@ -5,24 +5,12 @@
  */
 
 import * as React from "react";
-import {
-  Download,
-  File,
-  FileAudio,
-  FileCode,
-  FileImage,
-  FileJson,
-  FileSpreadsheet,
-  FileText,
-  FileVideo,
-  type LucideIcon,
-} from "lucide-react";
+import { Download } from "lucide-react";
 import { cn } from "../lib/utils";
 import { Button } from "../primitives/button";
-import { IconTile, type IconTileProps } from "../primitives/icon-tile";
-import type { CategoryTone } from "../primitives/tone";
+import { Sprite, spriteFor } from "../primitives/sprite";
 import { formatBytes } from "../utils/format";
-import { getFormatLabel, resolveFilePreviewKind, type FilePreviewKind } from "./file-format";
+import { getFormatLabel, resolveFilePreviewKind } from "./file-format";
 
 /** Who added a file, as a reader of the list should see them. */
 export interface FileUploader {
@@ -43,24 +31,9 @@ export interface FileDetails {
   uploader?: FileUploader;
 }
 
-// File kinds are categories, so each takes a categorical tone and never a
-// status colour: a PDF is not an error. See "Color Roles" in the brand guide.
-const KIND_ICON: Record<FilePreviewKind, { icon: LucideIcon; tone: CategoryTone }> = {
-  pdf: { icon: FileText, tone: "orange" },
-  image: { icon: FileImage, tone: "pink" },
-  video: { icon: FileVideo, tone: "violet" },
-  audio: { icon: FileAudio, tone: "cyan" },
-  csv: { icon: FileSpreadsheet, tone: "lime" },
-  spreadsheet: { icon: FileSpreadsheet, tone: "lime" },
-  code: { icon: FileCode, tone: "blue" },
-  json: { icon: FileJson, tone: "blue" },
-  yaml: { icon: FileCode, tone: "blue" },
-  markdown: { icon: FileText, tone: "teal" },
-  text: { icon: FileText, tone: "teal" },
-  binary: { icon: File, tone: "brown" },
-};
+const tileSize = { xs: 24, sm: 24, md: 40, lg: 64, xl: 64, "2xl": 96 } as const;
 
-/** The kind's icon on its category tone. Decorative: the filename names the file. */
+/** A row uses the free-standing object. A featured file gets the soft plate. */
 export function FileKindTile({
   filename,
   mimeType,
@@ -69,11 +42,11 @@ export function FileKindTile({
 }: {
   filename: string;
   mimeType?: string;
-  size?: IconTileProps["size"];
+  size?: keyof typeof tileSize;
   className?: string;
 }) {
-  const { icon: Icon, tone } = KIND_ICON[resolveFilePreviewKind(filename, mimeType)];
-  return <IconTile tone={tone} size={size} icon={<Icon />} className={className} />;
+  return <Sprite name={spriteFor({ filename, mimeType })} size={tileSize[size]}
+    plate={tileSize[size] >= 64} className={className} />;
 }
 
 function toDate(value: FileDetails["date"]): Date | undefined {
@@ -177,7 +150,7 @@ export const FileCard = React.forwardRef<HTMLDivElement, FileCardProps>(
       )}
       {...props}
     >
-      <FileKindTile filename={filename} mimeType={mimeType} size="lg" />
+      <FileKindTile filename={filename} mimeType={mimeType} size="2xl" />
       <p
         className="mt-3 line-clamp-2 max-w-full text-sm font-medium text-foreground [overflow-wrap:anywhere]"
         title={filename}

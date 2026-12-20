@@ -1,5 +1,6 @@
 import { memo, useMemo } from "react";
-import { FileText, FolderOpen } from "lucide-react";
+import { FolderOpen } from "lucide-react";
+import { Sprite, spriteFor } from "../primitives/sprite";
 import type { ToolPart } from "../types/parts";
 import { PreviewCard, PreviewEmpty, PreviewError, PreviewLoading } from "./preview-primitives";
 
@@ -75,14 +76,14 @@ export const GlobResultsPreview = memo(({ part }: GlobResultsPreviewProps) => {
         <div className="grid gap-2 sm:grid-cols-2">
           {files.map((file) => {
             const isDirectory = file.endsWith("/");
-            const Icon = isDirectory ? FolderOpen : FileText;
 
             return (
               <div
                 key={file}
                 className="flex items-center gap-2 rounded-[var(--radius-md)] border border-border bg-muted/55 px-3 py-2"
               >
-                <Icon className="h-4 w-4 shrink-0 text-primary" />
+                {isDirectory ? <FolderOpen aria-hidden className="h-4 w-4 shrink-0 text-primary" />
+                  : <Sprite name={spriteFor({ filename: file })} size={24} />}
                 <span className="min-w-0 truncate text-xs font-mono text-foreground">
                   {file}
                 </span>

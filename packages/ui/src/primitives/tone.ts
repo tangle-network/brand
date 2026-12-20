@@ -128,11 +128,16 @@ export const TONE_CLASSES: Record<Tone, ToneClasses> = {
  */
 export function toneFor(key: string, palette: readonly CategoryTone[] = CATEGORY_TONES): CategoryTone {
   const tones = palette.length > 0 ? palette : CATEGORY_TONES;
+  return tones[stableIndex(key, tones.length)];
+}
+
+/** Stable slot for a key in a non-empty palette or sprite collection. */
+export function stableIndex(key: string, count: number): number {
   // FNV-1a: a few lines, no dependency, and well spread over short strings.
   let hash = 0x811c9dc5;
   for (let i = 0; i < key.length; i++) {
     hash ^= key.charCodeAt(i);
     hash = Math.imul(hash, 0x01000193);
   }
-  return tones[(hash >>> 0) % tones.length];
+  return (hash >>> 0) % count;
 }

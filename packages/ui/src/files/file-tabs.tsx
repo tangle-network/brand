@@ -7,7 +7,8 @@
  */
 
 import { useEffect, useRef, type KeyboardEvent } from "react";
-import { X, FileText, FileCode, FileSpreadsheet } from "lucide-react";
+import { X } from "lucide-react";
+import { Sprite, spriteFor } from "../primitives/sprite";
 import { focusRingInset } from "../lib/focus";
 import { controlMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
@@ -27,13 +28,6 @@ export interface FileTabsProps {
   /** Accessible name of the tab list. Defaults to "Open files". */
   label?: string;
   className?: string;
-}
-
-function getTabIcon(name: string) {
-  const ext = name.split(".").pop()?.toLowerCase() || "";
-  if (["pdf"].includes(ext)) return FileText;
-  if (["csv", "xlsx"].includes(ext)) return FileSpreadsheet;
-  return FileCode;
 }
 
 /**
@@ -113,7 +107,6 @@ export function FileTabs({ tabs, activeId, onSelect, onClose, label = "Open file
         // reads as tabs rather than loose words.
         const divided = !isActive && tabs[index + 1] !== undefined && tabs[index + 1]!.id !== activeId;
         const hint = hints.get(tab.id);
-        const Icon = getTabIcon(tab.name);
         const [head, tail] = splitName(tab.name);
 
         return (
@@ -138,7 +131,7 @@ export function FileTabs({ tabs, activeId, onSelect, onClose, label = "Open file
               onClick={() => onSelect(tab.id)}
               className={cn("flex h-full min-w-0 items-center gap-1.5 rounded-t-lg pl-3", onClose ? "pr-1" : "pr-3", focusRingInset)}
             >
-              <Icon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+              <Sprite name={spriteFor({ filename: tab.name })} size={24} />
               <span className="flex min-w-0">
                 <span className="overflow-hidden text-ellipsis whitespace-pre">{head}</span>
                 {tail && <span className="shrink-0 whitespace-pre">{tail}</span>}

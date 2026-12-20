@@ -10,6 +10,12 @@ for (const width of [320, 1440]) {
     const download = page.getByRole("link", { name: "Download interview notes" })
     await expect(download).toHaveAccessibleDescription("interview-notes.txt")
     await page.evaluate(() => document.fonts.ready)
+    // A secondary action wraps before it squeezes the title or filename onto two lines.
+    for (const label of ["Interview notes", "interview-notes.txt"]) {
+      const field = page.getByText(label, { exact: true })
+      const fits = await field.evaluate(el => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))
+      expect(fits).toBe(true)
+    }
     const rect = await download.boundingBox()
     expect(rect.height).toBeGreaterThanOrEqual(44)
     expect(rect.width).toBeGreaterThan(200)
