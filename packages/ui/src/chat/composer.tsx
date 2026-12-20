@@ -28,15 +28,16 @@ export interface ComposerAttachAction {
 }
 
 /** Use the same application command for a shortcut and its menu item. */
-export function ComposerAttachMenu({ actions, recent }: {
+export function ComposerAttachMenu({ actions, recent, label = "Add to chat" }: {
+  label?: string;
   actions: readonly ComposerAttachAction[];
   recent?: readonly ComposerAttachAction[];
 }) {
   return <DropdownMenu>
     <DropdownMenuTrigger asChild>
-      <button type="button" className="tc-plus" aria-label="Add to chat"><Plus size={20} /></button>
+      <button type="button" className="tc-plus" aria-label={label}><Plus size={20} /></button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="start" collisionPadding={8} aria-label="Add to chat" className="tc-attach-menu">
+    <DropdownMenuContent align="start" collisionPadding={8} aria-label={label} className="tc-attach-menu">
       {actions.map(action => <DropdownMenuItem key={action.id} disabled={action.disabled} onSelect={action.onSelect}>
         {action.icon}{action.label}
         {action.description && <DropdownMenuDetail>{action.description}</DropdownMenuDetail>}
@@ -209,14 +210,29 @@ export interface ComposerFile {
   onRemove: () => void;
 }
 
+const composerLabels = {
+  chat: { editor: "Message", action: "Send message", placeholder: "Ask a question or describe a project…" },
+  post: { editor: "Post content", action: "Post", placeholder: "Write a post…" },
+  command: { editor: "Command", action: "Run", placeholder: "Enter a command…" },
+  reply: { editor: "Reply text", action: "Reply", placeholder: "Write a reply…" },
+} as const;
+
 export interface ChatComposerProps {
+  variant?: keyof typeof composerLabels;
+  context?: ReactNode;
+  disabled?: boolean;
+  error?: string;
+  actionLabel?: string;
+  stopLabel?: string;
+  showActionLabel?: boolean;
+  actionTone?: "contrast" | "primary";
   value: string;
   onValueChange: (value: string) => void;
   onSend: () => void;
   /** Keep application-owned rich editing, mention handling and paste behavior inside this field. */
   editor?: ReactNode;
   /** Override Send and Stop for an application with steering, dictation or queued sends. */
-  actions?: ReactNode;
+  actions?: ReactNode | ((primary: ReactNode) => ReactNode);
   rootProps?: Omit<ComponentProps<"div">, "children">;
   attachMenu?: ReactNode;
   controls?: ReactNode;
@@ -232,30 +248,47 @@ export interface ChatComposerProps {
   inputProps?: Omit<ComponentProps<"textarea">, "value" | "defaultValue" | "onChange" | "placeholder" | "children">;
 }
 
-export function ChatComposer({ value, onValueChange, onSend, editor, actions, rootProps, attachMenu, controls, files, motion = "spring", canSend = Boolean(value.trim() || files?.length), attachments, running, placeholder, inputProps }: ChatComposerProps) {
-  return <div {...rootProps} className={["tc-composer", rootProps?.className].filter(Boolean).join(" ")} data-expanded={Boolean(value || attachments || files?.length)} data-motion={motion} data-working={Boolean(running)}>
+export function ChatComposer({
+  variant = "chat", context, disabled = false, error, actionLabel, stopLabel = "Stop", showActionLabel = variant !== "chat", actionTone, value, onValueChange,
+  onSend, editor, actions, rootProps, attachMenu, controls, files, motion = "spring",
+  canSend, attachments, running, placeholder, inputProps,
+}: ChatComposerProps) {
+  const errorId = useId();
+  const labels = composerLabels[variant];
+  const locked = disabled || inputProps?.disabled;
+  const ready = !locked && (canSend ?? Boolean(value.trim())) && Boolean(value.trim() || files?.length || attachments || editor);
+  const description = [inputProps?.["aria-describedby"], error && errorId].filter(Boolean).join(" ") || undefined;
+  const tickets = attachments ?? files?.map(file => <span className="tc-file" key={file.id}>
+    <FileText size={16} aria-hidden /><span title={file.name}>{file.name}</span>
+    <button disabled={disabled} type="button" aria-label={`Remove ${file.name}`} onClick={file.onRemove}><X aria-hidden size={14} /></button>
+  </span>);
+  const buttonLabel = running ? stopLabel : actionLabel ?? labels.action;
+  const primary = <button type="button" className="tc-send" data-send-tone={actionTone}
+    disabled={running ? disabled : !ready} aria-label={buttonLabel} title={buttonLabel} onClick={running?.onStop ?? onSend}>
+    {running ? <Square size={14} fill="currentColor" /> : <ArrowUp size={20} />}
+    {showActionLabel && <span>{running ? "Stop" : buttonLabel}</span>}
+  </button>;
+  return <div {...rootProps} className={["tc-composer", rootProps?.className].filter(Boolean).join(" ")}
+    data-variant={variant} data-expanded={Boolean(value || attachments || files?.length)} data-motion={motion} data-working={Boolean(running)}>
     {running && motion === "orbit" && <WorkOrbit />}
+    {context && <div className="tc-context">{context}</div>}
     {running && <div className="tc-status" role="status">{running.status}</div>}
-    {(attachments || Boolean(files?.length)) && <div className="tc-attachments">{attachments}
-      {files?.map(file => <span className="tc-file" key={file.id}>
-        <FileText size={16} aria-hidden /><span title={file.name}>{file.name}</span>
-        <button type="button" aria-label={`Remove ${file.name}`} onClick={file.onRemove}><X aria-hidden size={14} /></button>
-      </span>)}
-    </div>}
-    {editor ? <div className="tc-editor">{editor}</div> : <Textarea rows={1} aria-label="Message" {...inputProps} placeholder={placeholder ?? (running ? "Draft your next message…" : "Ask a question or describe a project…")}
+    {error && <div className="tc-error" id={errorId} role="alert">{error}</div>}
+    {(attachments != null ? Boolean(attachments) : Boolean(files?.length)) && <div className="tc-attachments">{tickets}</div>}
+    {editor ? <div className="tc-editor" inert={disabled}>{editor}</div> : <Textarea rows={1} aria-label={labels.editor} {...inputProps}
+      disabled={locked} aria-invalid={error ? true : inputProps?.["aria-invalid"]} aria-describedby={description}
+      placeholder={placeholder ?? (running && variant === "chat" ? "Draft your next message…" : labels.placeholder)}
       value={value} onChange={event => onValueChange(event.currentTarget.value)}
       onKeyDown={event => {
         inputProps?.onKeyDown?.(event);
         if (event.defaultPrevented || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229 || event.key !== "Enter" || event.shiftKey) return;
+        if (variant === "post" && !event.ctrlKey && !event.metaKey) return;
         event.preventDefault();
-        if (canSend && !running) onSend();
+        if (ready && !running && !event.repeat) onSend();
       }} />}
-    {attachMenu && <div className="tc-attach">{attachMenu}</div>}
-    <div className="tc-toolbar">{controls}
-      {actions ?? <button type="button" className="tc-send" disabled={!running && !canSend}
-        aria-label={running ? "Stop" : "Send message"} onClick={running?.onStop ?? onSend}>
-        {running ? <Square size={14} fill="currentColor" /> : <ArrowUp size={20} />}
-      </button>}
+    {attachMenu && <div className="tc-attach" inert={disabled}>{attachMenu}</div>}
+    <div className="tc-toolbar" inert={disabled}>{controls}
+      {typeof actions === "function" ? actions(primary) : actions ?? primary}
     </div>
   </div>;
 }

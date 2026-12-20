@@ -1,3 +1,4 @@
+import { availableParallelism } from "node:os"
 import { defineConfig, devices } from "playwright/test"
 
 // Serve the static Storybook build on its own port and never reuse a running
@@ -7,6 +8,8 @@ const storybookPort = Number(process.env.STORYBOOK_PORT ?? 6107)
 export default defineConfig({
   testDir: "./tests/visual",
   forbidOnly: true,
+  // Let a second browser use the other core during navigation and actionability waits.
+  workers: availableParallelism() === 2 ? 2 : undefined,
   reporter: process.env.CI ? "dot" : "list",
   timeout: 60_000,
   expect: { timeout: 15_000 },
@@ -15,7 +18,8 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${storybookPort}`,
     deviceScaleFactor: 1,
     locale: "en-US",
-    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+    trace: "on-first-retry",
   },
   webServer: {
     command: `node node_modules/vite/bin/vite.js preview --outDir storybook-static --host 127.0.0.1 --port ${storybookPort} --strictPort`,

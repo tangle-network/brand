@@ -39,12 +39,15 @@
   color: var(--chat-ink);
   outline: none;
   font: inherit;
-  font-size: var(--type-composer, 20px);
-  line-height: 28px;
+  font-size: 18px;
+  line-height: 26px;
 }
 .tc-composer[data-expanded="false"] > textarea { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tc-composer textarea::placeholder { color: var(--chat-muted); }
-.tc-status, .tc-attachments { grid-column: 1 / -1; }
+.tc-context, .tc-error, .tc-status, .tc-attachments { grid-column: 1 / -1; }
+.tc-context, .tc-error { padding: 4px 10px; overflow-wrap: anywhere; font-size: 14px; line-height: 20px; }
+.tc-context { color: var(--chat-secondary); }
+.tc-error { color: var(--surface-danger-text); }
 .tc-status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 4px 10px; color: var(--chat-secondary); }
 .tc-attach { grid-column: 1; }
 .tc-toolbar { grid-column: 2; min-width: 0; display: flex; align-items: center; gap: 6px; }
@@ -190,3 +193,21 @@
 @keyframes tc-orbit { to { stroke-dashoffset: -100; } }
 @keyframes tc-status-pulse { to { opacity: .55; } }
 .tc-example { display: flex; flex-direction: column; min-width: 0; gap: 18px; }
+.tc-composer[data-variant="command"] .tc-editor > input {
+  width: 100%; color: inherit; background: transparent; border: 0; outline: 0;
+  font: 16px/24px var(--font-mono);
+}
+.tc-composer:has(.tc-editor > input:focus-visible) { outline: 2px solid var(--chat-focus); outline-offset: 2px; }
+.tc-send:has(> span) { gap: 6px; padding-inline: 14px; }
+.tc-send[data-send-tone="primary"]:enabled { background: var(--color-primary); color: var(--color-primary-foreground); }
+.tc-send[data-send-tone="contrast"]:enabled { background: var(--chat-ink); color: var(--chat-page); }
+.tc-editor > [contenteditable="true"] { min-height: 26px; max-height: 30dvh; overflow-y: auto; outline: none; font-size: 18px; line-height: 26px; }
+.tc-editor [contenteditable="false"] { padding-inline: 4px; background: var(--chat-control-hover); border-radius: 6px; }
+@media (min-width: 760px) {
+  .tc-composer[data-variant="chat"][data-expanded="false"][data-working="false"]:has(> textarea[rows="1"]):not(:has(.tc-context, .tc-error)) {
+    display: flex; flex-wrap: wrap;
+    > textarea { flex: 1 1 14rem; }
+    > .tc-attach { order: -1; }
+    > .tc-toolbar { margin-inline-start: auto; }
+  }
+}

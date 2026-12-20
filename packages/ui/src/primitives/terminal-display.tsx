@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useEffect, useRef } from "react";
-import { focusFieldWithin } from "../lib/focus";
+import { ChatComposer } from "../chat/composer";
 import { cn } from "../lib/utils";
 
 export interface TerminalDisplayProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -148,38 +148,27 @@ export interface TerminalInputProps
 }
 
 const TerminalInput = React.forwardRef<HTMLInputElement, TerminalInputProps>(
-  // `variant` is taken out so it never reaches the DOM element.
-  ({ className, onSubmit, variant: _variant, ...props }, ref) => {
-    const [value, setValue] = React.useState("");
-
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === "Enter" && value.trim() && onSubmit) {
-        onSubmit(value.trim());
-        setValue("");
+  ({ className, onSubmit, variant: _variant, value, defaultValue, onChange, onKeyDown, disabled, ...props }, ref) => {
+    const [draft, setDraft] = React.useState(String(defaultValue ?? ""));
+    const command = String(value ?? draft);
+    const run = () => {
+      if (!disabled && onSubmit && command.trim()) {
+        onSubmit(command.trim());
+        setDraft("");
       }
     };
-
-    return (
-      <div
-        className={cn(
-          "flex items-center rounded-lg border bg-background px-4 py-2.5 font-mono text-sm",
-          focusFieldWithin,
-          className,
-        )}
-      >
-        <span className="mr-2 select-none text-[var(--surface-success-text)]">$</span>
-        <input
-          ref={ref}
-          type="text"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-          className="flex-1 bg-transparent text-foreground outline-none placeholder:text-[var(--text-dim)]"
-          {...props}
-        />
-        <TerminalCursor />
-      </div>
-    );
+    return <ChatComposer variant="command" value={command} onValueChange={setDraft} onSend={run}
+      disabled={disabled} canSend={Boolean(command.trim() && onSubmit)} rootProps={{ className }}
+      editor={<input type="text" {...props} ref={ref} aria-label={props["aria-label"] ?? "Command"}
+        disabled={disabled} value={command} onChange={event => {
+          setDraft(event.currentTarget.value);
+          onChange?.(event);
+        }} onKeyDown={event => {
+          onKeyDown?.(event);
+          if (event.defaultPrevented || event.key !== "Enter" || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+          event.preventDefault();
+          if (!event.repeat) run();
+        }} />} />;
   },
 );
 TerminalInput.displayName = "TerminalInput";
