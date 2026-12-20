@@ -1,12 +1,19 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Pause, Play, Terminal } from 'lucide-react';
 import { TerminalReplay } from '../../marketing/terminal-replay';
-import { writeClipboard } from '../../utils/copy-text';
+import { ProductMark, productMarkId } from '../../primitives/product-mark';
+import { CopyButton } from '../../markdown/code-block';
 import type { AgentRef } from '../agent';
 import { changedLines, tokenize, type CodeLanguage } from './highlight';
 import { STORY_CODE_CSS } from './styles';
 import { runClock, useStoryClock, useStyleSheet } from './story-clock';
 import { DIFF_TINTS } from '../terminal-colors';
+import { RichFileTree } from '../../files/rich-file-tree';
+import { useFollowTail } from '../../hooks/use-follow-tail';
+import { readRun, type FileRun } from './run-events';
+import terminalArt from './run-terminal.png';
+import typescriptMark from './typescript.svg';
+import pythonMark from './python.svg';
 import { SandboxName } from '../sandbox-name';
 
 /** The panel's terminal keeps the box's own colours, with diffs drawn as a quiet tint (see DIFF_TINTS). */
@@ -67,21 +74,9 @@ const HOLD_MS = 4000;
 const NEXT_MS = 2500;
 const PULSE_MS = 2200;
 /** A phone never draws terminal text under this size: the clip keeps its columns and scrolls sideways instead. */
-const MIN_TERM_PX = 12;
+const MIN_TERM_PX = 13;
 
-function CopyChip({ text, label }: { text: string; label: string }) {
-  const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
-  const copy = () => {
-    const done = (next: 'done' | 'failed') => { setState(next); setTimeout(() => setState('idle'), 2000); };
-    writeClipboard(text).then(() => done('done'), () => done('failed'));
-  };
-  return <button type="button" className="sc-copy" data-copy-state={state} onClick={copy} aria-label={state === 'done' ? 'Copied' : label}>
-    {state === 'done' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-    <span>{state === 'done' ? 'Copied' : state === 'failed' ? 'Copy failed' : 'Copy'}</span>
-  </button>;
-}
-
-function CodeLines({ source, language, changed, lit, focusLine }: { source: string; language: CodeLanguage; changed?: Set<number>; lit?: [number, number]; focusLine?: number }) {
+function CodeLines({ source, language, changed, lit, focusLine, focusRevision }: { source: string; language: CodeLanguage | 'text'; changed?: Set<number>; lit?: readonly [number, number]; focusLine?: number; focusRevision?: unknown }) {
   const pre = useRef<HTMLPreElement>(null);
   // Open at the focus line: the editor body scrolls so the line sits one line under its top edge. It waits a frame, for
   // the panel's stylesheet (written by the panel's own effect, which runs after this one) to give the body its height.
@@ -92,9 +87,9 @@ function CodeLines({ source, language, changed, lit, focusLine }: { source: stri
       if (body && line instanceof HTMLElement) body.scrollTop = Math.max(0, line.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - line.offsetHeight - 4);
     });
     return () => cancelAnimationFrame(frame);
-  }, [source, focusLine]);
-  const lines = useMemo(() => source.replace(/\n$/, '').split('\n').map((line) => tokenize(line, language)), [source, language]);
-  return <pre ref={pre} className="sc-code" tabIndex={0} aria-label={`${LANGUAGE_NAME[language]} program`}><code>
+  }, [source, focusLine, focusRevision]);
+  const lines = useMemo(() => source.replace(/\n$/, '').split('\n').map((line) => language === 'text' ? [{ kind: 'plain', text: line }] : tokenize(line, language)), [source, language]);
+  return <pre ref={pre} className="sc-code" tabIndex={0} aria-label={language === 'text' ? 'File contents' : `${LANGUAGE_NAME[language]} program`}><code>
     {lines.map((tokens, index) => {
       const n = index + 1, on = !!lit && n >= lit[0] && n <= lit[1];
       return <span key={index} className="sc-line" data-changed={changed?.has(n) || undefined} data-lit={on || undefined}>
@@ -122,7 +117,7 @@ type EditorProps = ReturnType<typeof useProgram> & {
   result?: ReactNode;
   install?: CodeRunPanelProps['install'];
   changed?: Set<number>;
-  lit?: [number, number];
+  lit?: readonly [number, number];
   resetKey?: number;
 };
 
@@ -142,10 +137,10 @@ function Editor({ languages, language, setChosen, program, install, changed, lit
     <div className="sc-editor-bar">
       <div role="tablist" aria-label="Language" className="sc-tabs" onKeyDown={switchTab}>
         {languages.map((lang) => <button key={lang} id={tabId(lang)} type="button" role="tab" aria-selected={lang === language}
-          aria-controls={panelId} tabIndex={lang === language ? 0 : -1} className="sc-tab" onClick={() => setChosen(lang)}>{LANGUAGE_NAME[lang]}</button>)}
+          aria-controls={panelId} tabIndex={lang === language ? 0 : -1} className="sc-tab" onClick={() => setChosen(lang)}><span aria-hidden="true" className="sc-language-mark" style={{ maskImage: `url("${(lang === 'python' ? pythonMark : typescriptMark).replaceAll('"', '%22')}")` }} />{LANGUAGE_NAME[lang]}</button>)}
       </div>
       {program.filename && <span className="sc-file">{program.filename}</span>}
-      <CopyChip text={program.source} label={`Copy the ${LANGUAGE_NAME[language]} program`} />
+      <CopyButton className="sc-copy" label="Copy" text={program.source} aria-label={`Copy the ${LANGUAGE_NAME[language]} program`} />
     </div>
     <div role="tabpanel" id={panelId} aria-labelledby={tabId(language)} className="sc-editor-body">
       <CodeLines key={resetKey} source={program.source} language={language} changed={changed} lit={lit} focusLine={program.focusLine} />
@@ -153,7 +148,7 @@ function Editor({ languages, language, setChosen, program, install, changed, lit
     {result != null && <div className="sc-result">{result}</div>}
     {install?.[language] && <div className="sc-install" data-code-scheme="dark">
       <span className="sc-install-line"><span className="sc-prompt" aria-hidden="true">$</span><code>{install[language]}</code></span>
-      <CopyChip text={install[language]!} label="Copy the install command" />
+      <CopyButton className="sc-copy" label="Copy" text={install[language]!} aria-label="Copy the install command" />
     </div>}
   </div>;
 }
@@ -182,8 +177,12 @@ export function ProgramEditor({ programs, initialLanguage = 'typescript', instal
  * with the lines that differ for this agent marked and the lines lit as the recording reaches the output they cause.
  * Under the terminal is the watch link the program printed, when it printed one.
  */
-export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'typescript', install, onSelect, clockMs, autoAdvance = false, clock = true, className }: CodeRunPanelProps) {
-  useStyleSheet('tangle-story-code', STORY_CODE_CSS);
+function AgentMark({ agent, size }: { agent: AgentRef; size: number }) {
+  return productMarkId(agent.id) ? <ProductMark name={agent.id} decorative size={size} /> :
+    <img src={agent.logo} alt="" width={size} height={size} />;
+}
+
+function RecordedRun({ agents: given, initialId, initialLanguage = 'typescript', install, onSelect, clockMs, autoAdvance = false, clock = true, className }: CodeRunPanelProps) {
   const agents = given.filter((entry) => entry.programs.typescript || entry.programs.python); // an agent with no program has no run to show
   const [activeId, setActiveId] = useState(initialId ?? agents[0]?.agent.id);
   const active = agents.find((entry) => entry.agent.id === activeId) ?? agents[0];
@@ -252,7 +251,7 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
         const part = on && recorded ? Math.min(1, position / recorded) : 0;
         const time = timeOf(own, on);
         return <button key={entry.agent.id} type="button" role="radio" aria-checked={on} className="sc-agent" onClick={() => pick(entry.agent.id)}>
-          <span className="sc-mark"><img src={entry.agent.logo} alt="" /></span>
+          <span className="sc-mark"><AgentMark agent={entry.agent} size={28}/></span>
           <span className="sc-agent-name"><b>{entry.agent.name}</b>{entry.agent.model && <small>{entry.agent.model.name}</small>}</span>
           {time && <span className="sc-agent-time">{time}</span>}
           {recorded ? <span className="sc-agent-bar" aria-hidden="true"><i style={{ transform: `scaleX(${part})` }} /></span> : null}
@@ -263,7 +262,10 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
       <Editor {...editor} program={program} install={install} changed={changed} lit={lit} resetKey={previous?.at} result={active.result} />
       <div className="sc-run">
         <div className="sc-term" data-code-scheme="dark">
-          {program.sandboxId && <header className="sc-location"><SandboxName id={program.sandboxId} /></header>}
+          {(agents.length === 1 || program.sandboxId) && <header className="sc-location">
+            {agents.length === 1 && <span className="sc-terminal-agent"><AgentMark agent={active.agent} size={18}/>{active.agent.name}</span>}
+            {program.sandboxId && <SandboxName id={program.sandboxId} />}
+          </header>}
           {program.prompt && <p className="sc-term-prompt"><b aria-hidden="true">❯ </b>{program.prompt}</p>}
           <div className="sc-term-screen" ref={term} data-narrow={narrow || undefined}>
             {program.terminal.kind === 'live' ? program.terminal.node
@@ -276,9 +278,68 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
           <span className="sc-watch-label">{program.watch.label ?? (program.watch.open ? 'Watch link' : 'The program printed')}</span>
           {program.watch.open ? <a className="sc-watch-url" href={program.watch.url} target="_blank" rel="noreferrer">{program.watch.url}</a>
             : <code className="sc-watch-url">{program.watch.url}</code>}
-          {program.watch.open && <CopyChip text={program.watch.url} label="Copy the watch link" />}
+          {program.watch.open && <CopyButton className="sc-copy" label="Copy" text={program.watch.url} aria-label="Copy the watch link" />}
         </div>}
       </div>
     </div>
   </section>;
+}
+
+type ReadingPosition = { path: string; source?: string; lines?: readonly [number, number] };
+
+function FileRunView({ run, className }: { run: FileRun; className?: string }) {
+  const state = useMemo(() => readRun(run), [run.files, run.events, run.gitStatus]);
+  const [paused, setPaused] = useState<ReadingPosition | null>(null);
+  const target = state.location?.path;
+  const path = target ?? state.sources.keys().next().value ?? '';
+  const shown = paused ?? { path, source: state.sources.get(path), lines: state.location?.lines };
+  const outputRef = useRef<HTMLPreElement>(null);
+  const tail = useFollowTail(outputRef, { identity: run.id, content: state.output, requireScrollInput: true });
+  const paths = useMemo(() => [...state.sources.keys()], [state.sources]);
+  const action = state.location?.type;
+  const verb = action === 'ran' ? 'Ran' : action === 'edited' ? 'Edited' : 'Opened';
+  const language = shown.path.endsWith('.py') ? 'python' : /\.[cm]?tsx?$/.test(shown.path) ? 'typescript' : 'text';
+  return <section className={['sc-panel sc-workbench', className].filter(Boolean).join(' ')} aria-label={run.title}>
+    <header className="sc-job">
+      <img src={terminalArt} alt="" width={64} height={64} />
+      <div className="sc-job-name"><h2>{run.title}</h2>
+        <p>{state.exitCode === undefined ? (state.workingPath ? <>{verb}<span className="sc-route" aria-hidden="true" /><code>{target}</code></> : state.output ? 'Running command' : 'Waiting for a file') :
+          state.exitCode === 0 ? 'Command finished successfully' : `Command exited with code ${state.exitCode}`}</p>
+      </div>
+      <button type="button" className="sc-follow" aria-label={paused ? 'Resume following' : 'Pause following'} data-following={!paused} onClick={() => setPaused(paused ? null : shown)}>
+        {paused ? <Play size={16}/> : <Pause size={16}/>} <span>{paused ? 'Resume' : 'Pause'}<span className="sc-follow-word"> following</span></span>
+      </button>
+    </header>
+    <div className="sc-inspect">
+      <RichFileTree paths={paths} search={false} selectedPath={shown.path} workingPath={state.workingPath}
+        gitStatus={state.gitStatus} header={<strong className="sc-files-heading">Files</strong>}
+        className="sc-file-index" height="var(--sc-tree-height)"
+        onSelect={path => { if (state.sources.has(path)) setPaused({ path, source: state.sources.get(path) }); }} />
+      <div className="sc-reading">
+        <div className="sc-editor">
+          <div className="sc-editor-bar sc-source-label">
+            <strong>{shown.path || 'File contents'}</strong>
+            {shown.lines && <span>{shown.lines[0] === shown.lines[1] ? `Line ${shown.lines[0]}` : `Lines ${shown.lines.join('–')}`}</span>}
+            {shown.source !== undefined && <CopyButton className="sc-copy" label="Copy" key={shown.path} text={shown.source} aria-label="Copy file contents"/>}
+          </div>
+          <div className="sc-editor-body">
+            {shown.source === undefined ? <p className="sc-no-source">{shown.path ? 'File contents unavailable.' : 'Waiting for a file.'}</p> :
+              <CodeLines key={shown.path} source={shown.source} language={language} lit={shown.lines} focusLine={paused ? undefined : shown.lines?.[0]} focusRevision={paused ? undefined : state.location} />}
+          </div>
+        </div>
+        <div className="sc-output" data-code-scheme="dark">
+          <h3><Terminal size={18} aria-hidden="true"/>Command output{tail.unseen && !tail.atBottom && <button type="button" className="sc-tail" onClick={() => tail.jump()}>Latest output</button>}</h3>
+          <pre ref={outputRef} tabIndex={0} aria-label="Command output">{state.output || 'No output yet.'}</pre>
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
+/** Supply an ordered event history to follow files, or programs for the recorded/live terminal view. */
+export interface FileRunPanelProps { run: FileRun; className?: string }
+
+export function CodeRunPanel(props: CodeRunPanelProps | FileRunPanelProps) {
+  useStyleSheet('tangle-story-code', STORY_CODE_CSS);
+  return 'run' in props ? <FileRunView key={props.run.id} {...props} /> : <RecordedRun {...props} />;
 }

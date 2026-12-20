@@ -1,3 +1,5 @@
+import { useEffect, useMemo, useState } from "react";
+import type { CodeRunEvent } from "./run-events";
 import type { Meta, StoryObj } from "@storybook/react"
 import "../../styles/marketing.css"
 import { CodeRunPanel, ProgramEditor, type CodeRunAgent } from "./index"
@@ -74,3 +76,86 @@ export const LongNames: Story = {
     ],
   },
 }
+
+const sample = [
+  'import { readMeter } from "./meter";', '',
+  'export interface Reading {', '  room: string;', '  watts: number;', '  unit: string;', '}', '',
+  'export function sample(room: string): Reading {', '  const watts = readMeter(room);', '',
+  '  return {', '    room,', '    watts,', '    unit: "kW",', '  };', '}', '',
+].join('\n');
+const check = [
+  'import { strict as assert } from "node:assert";',
+  'import { sample } from "../src/sample";', '',
+  'const reading = sample("North room");', '',
+  'assert.equal(reading.unit, "W");',
+  'console.log(reading.room, reading.watts, reading.unit);', '',
+].join('\n');
+
+type EditorMessage =
+  | { action: "visit"; file: string; line: number }
+  | { action: "save"; file: string; first: number; last: number; contents: string; modified: boolean };
+
+function fromEditor(msg: EditorMessage): CodeRunEvent {
+  return msg.action === "visit" ? { type: "opened", path: msg.file, lines: [msg.line, msg.line] } :
+    { type: "edited", path: msg.file, lines: [msg.first, msg.last], source: msg.contents, gitStatus: msg.modified ? "modified" : undefined };
+}
+
+type ShellMessage = ["exec", string, string, number] | ["stdout", string] | ["exit", number];
+
+function fromShell(msg: ShellMessage): CodeRunEvent {
+  switch (msg[0]) {
+    case "exec": return { type: "ran", command: msg[1], path: msg[2], lines: [msg[3], msg[3]] };
+    case "stdout": return { type: "output", text: msg[1] };
+    case "exit": return { type: "finished", exitCode: msg[1] };
+  }
+}
+
+const frames = [
+  [fromEditor({ action: "visit", file: "src/sample.ts", line: 9 })],
+  [fromEditor({ action: "save", file: "src/sample.ts", first: 12, last: 16, modified: true, contents: sample.replace('"kW"', '"W"') })],
+  [fromShell(["exec", "node tests/reading.ts", "tests/reading.ts", 6]), fromShell(["stdout", "North room "])],
+  [fromShell(["stdout", "240 W\n"]), fromShell(["exit", 0])],
+];
+const files = { "src/sample.ts": sample, "src/meter.ts": 'export const readMeter = (room: string) => room === "North room" ? 240 : 0;\n', "tests/reading.ts": check, "README.md": "# Meter readings\n\nReport each room in watts.\n" };
+
+function Replay({ frame = 0, failed = false }: { frame?: number; failed?: boolean }) {
+  const [step, setStep] = useState(frame);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => {
+      if (step === frames.length - 1) setPlaying(false);
+      else setStep(step + 1);
+    }, 1400);
+    return () => clearTimeout(timer);
+  }, [playing, step]);
+  const events = useMemo(() => failed ? [...frames.slice(0, 3).flat(), fromShell(["stdout", "meter offline\n"]), fromShell(["exit", 1])] : frames.slice(0, step + 1).flat(), [step, failed]);
+  return <div style={{ maxWidth: 1120 }}>
+    <CodeRunPanel run={{ id: "meter-replay", title: "Fix the meter reading", files, events }} />
+    {!failed && <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-[var(--chat-muted)]">
+      <button className="min-h-11 rounded-xl border border-border bg-card px-4 font-medium text-foreground" type="button" onClick={() => {
+        if (step === frames.length - 1) setStep(0);
+        setPlaying(!playing);
+      }}>{playing ? "Pause replay" : "Play sample run"}</button>
+      <label className="flex items-center gap-3">Frame {step + 1} of 4<input
+        aria-label="Replay frame" type="range" min="0" max="3" value={step} onChange={e => { setPlaying(false); setStep(Number(e.target.value)); }} /></label>
+    </div>}
+  </div>;
+}
+
+export const Opened: Story = { render: () => <Replay /> };
+export const Edited: Story = { render: () => <Replay frame={1} /> };
+export const RanCommand: Story = { render: () => <Replay frame={2} /> };
+export const Finished: Story = { render: () => <Replay frame={3} /> };
+export const FailedCommand: Story = { render: () => <Replay failed /> };
+
+export const Paused: Story = {
+  render: () => <Replay frame={1} />,
+  play: async ({ canvasElement }) => {
+    canvasElement.querySelector<HTMLButtonElement>(".sc-follow")?.click();
+  },
+};
+export const WaitingForFile: Story = { args: { run: { id: "waiting", title: "Check the meter", files: {}, events: [] } } };
+export const MissingSource: Story = { args: { run: { id: "partial", title: "Check the meter", files: {}, events: [
+  { type: "edited", path: "src/reading.ts", lines: [3, 5] },
+] } } };

@@ -41,3 +41,4 @@ export {
   type FileFormat,
   type FilePreviewKind,
 } from "./file-format";
+export { FileChanges, type FileChangesProps } from "./file-changes";

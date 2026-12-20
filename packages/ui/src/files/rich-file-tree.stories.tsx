@@ -8,7 +8,7 @@ const meta: Meta<typeof RichFileTree> = {
   parameters: { layout: "padded", backgrounds: { default: "dark" } },
   decorators: [
     (Story) => (
-      <div className="w-full max-w-[420px] h-[480px] rounded-xl border border-border bg-card overflow-hidden">
+      <div className="w-full max-w-[440px] h-[630px]">
         <Story />
       </div>
     ),
@@ -66,7 +66,7 @@ const flatPaths = [
 
 export const Default: Story = {
   name: "Default (paths input)",
-  args: { paths: flatPaths, search: true },
+  args: { paths: flatPaths, search: true, selectedPath: "brief.md" },
 };
 
 export const FromTreeNode: Story = {
@@ -77,9 +77,11 @@ export const FromTreeNode: Story = {
 export const WithGitStatus: Story = {
   name: "With git-status overlays",
   args: {
-    paths: flatPaths,
+    paths: [...flatPaths, "src/sample.ts", "src/meter.json"],
+    selectedPath: "personas/domain-saas-founder.md",
+    workingPath: "src/sample.ts",
     gitStatus: [
-      { path: "brief.md", status: "modified" },
+      { path: "src/sample.ts", status: "modified" },
       { path: "signals/2026-04-28/router-pricing.md", status: "added" },
       { path: "personas/skeptical-agent-builder.md", status: "modified" },
     ] as RichFileTreeGitEntry[],
@@ -102,3 +104,9 @@ export const HugeTree: Story = {
     search: true,
   },
 };
+
+// Ink lifts the index during long reading sessions. Desk brings it forward beside
+// an editor. Lamp gives a warmer field to an index tracking active work.
+export const Ink: Story = { args: { ...WithGitStatus.args, appearance: "ink" } };
+export const Desk: Story = { args: { ...WithGitStatus.args, appearance: "desk" } };
+export const Lamp: Story = { args: { ...WithGitStatus.args, appearance: "lamp" } };

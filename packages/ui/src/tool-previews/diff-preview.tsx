@@ -1,85 +1,37 @@
 import { memo } from "react";
-import { GitCompareArrows } from "lucide-react";
+import { FileChanges } from "../files/file-changes";
 import type { ToolPart } from "../types/parts";
-import { CodeBlock } from "../markdown/code-block";
-import { PreviewCard, PreviewEmpty, PreviewError, PreviewLoading } from "./preview-primitives";
 
-function extractString(record: Record<string, unknown>, ...keys: string[]) {
-  for (const key of keys) {
-    const value = record[key];
-    if (typeof value === "string" && value.length > 0) {
-      return value;
-    }
-  }
-
-  return undefined;
-}
-
-function extractDiffPayload(part: ToolPart): {
-  path?: string;
-  diff?: string;
-  before?: string;
-  after?: string;
-} {
+function readPayload(part: ToolPart) {
   const sources = [part.state.input, part.state.output, part.state.metadata];
-
-  for (const source of sources) {
-    if (!source || typeof source !== "object") {
-      continue;
-    }
-
-    const record = source as Record<string, unknown>;
-    const diff = extractString(record, "diff", "patch", "unifiedDiff", "unified_diff");
-    const before = extractString(record, "oldString", "old_string", "before", "previous");
-    const after = extractString(record, "newString", "new_string", "after", "updated");
-    const path = extractString(record, "file_path", "filePath", "path");
-
-    if (diff || before || after) {
-      return { path, diff, before, after };
+  function field(...keys: string[]) {
+    for (const source of sources) {
+      if (!source || typeof source !== "object") continue;
+      for (const key of keys) {
+        const value = (source as Record<string, unknown>)[key];
+        if (typeof value === "string") return value;
+      }
     }
   }
-
-  return {};
+  return {
+    path: field("file_path", "filePath", "path") || "File changes",
+    patch: field("diff", "patch", "unifiedDiff", "unified_diff"),
+    before: field("oldString", "old_string", "before", "previous"),
+    after: field("newString", "new_string", "after", "updated"),
+  };
 }
 
-export interface DiffPreviewProps {
-  part: ToolPart;
-}
+export interface DiffPreviewProps { part: ToolPart; initialLayout?: "unified" | "split" }
 
-export const DiffPreview = memo(({ part }: DiffPreviewProps) => {
-  const payload = extractDiffPayload(part);
-
-  return (
-    <PreviewCard
-      icon={<GitCompareArrows className="h-4 w-4" />}
-      title={payload.path ? `Changes for ${payload.path}` : "File changes"}
-    >
-      {part.state.status === "running" ? <PreviewLoading label="Computing changes…" /> : null}
-      {part.state.error ? <PreviewError error={part.state.error} /> : null}
-      {!payload.diff && !payload.before && !payload.after ? (
-        <PreviewEmpty label="No structured diff payload was provided." />
-      ) : null}
-      {payload.diff ? (
-        <CodeBlock code={payload.diff} language="diff" className="rounded-[var(--radius-md)]" />
-      ) : null}
-      {!payload.diff && payload.before ? (
-        <div className="space-y-2">
-          <div className="text-xs font-medium text-muted-foreground">
-            Before
-          </div>
-          <CodeBlock code={payload.before} language="text" className="rounded-[var(--radius-md)]" />
-        </div>
-      ) : null}
-      {!payload.diff && payload.after ? (
-        <div className="space-y-2">
-          <div className="text-xs font-medium text-muted-foreground">
-            After
-          </div>
-          <CodeBlock code={payload.after} language="text" className="rounded-[var(--radius-md)]" />
-        </div>
-      ) : null}
-    </PreviewCard>
-  );
+export const DiffPreview = memo(({ part, initialLayout }: DiffPreviewProps) => {
+  const payload = readPayload(part);
+  const hasContent = Boolean(payload.patch) || payload.before !== undefined || payload.after !== undefined;
+  return <div className="grid min-w-0 gap-3 text-sm text-[var(--chat-ink)]">
+    {part.state.error && <p role="alert" className="text-[var(--surface-danger-text)]">{part.state.error}</p>}
+    {part.state.status === "running" && <p role="status">Reading changes…</p>}
+    {hasContent ? <FileChanges {...payload} initialLayout={initialLayout} /> :
+      !part.state.error && part.state.status !== "running" && <p>No changes were supplied.</p>}
+  </div>;
 });
 
 DiffPreview.displayName = "DiffPreview";

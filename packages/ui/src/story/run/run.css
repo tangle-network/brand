@@ -232,8 +232,7 @@
 .sr-out-files ul, .sr-out-cmds ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .sr-out-files li, .sr-out-cmds li { overflow-wrap: anywhere; font: 400 14px/1.5 var(--sr-mono); }
 .sr-out-none, .sr-out-more { font-size: 14px; color: var(--sr-muted); }
-.sr-out-diff { margin: 0; max-height: 320px; overflow: auto; padding: 14px; background: var(--sr-ink); color: var(--sr-ink-text); border-radius: 10px; font: 400 14px/1.5 var(--sr-mono); }
-.sr-out-diff [data-line="add"] { color: var(--terminal-green); } .sr-out-diff [data-line="del"] { color: var(--terminal-red); }
+.sr-out-patch { max-height: 320px; overflow: auto; }
 
 .sr-card[data-still][data-status="working"] .sr-lamp, .sr-card[data-still] .sr-bar[data-busy] i { animation: none; }
 @media (prefers-reduced-motion: reduce) {
