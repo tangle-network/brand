@@ -1,3 +1,4 @@
+import { ProductMark } from "../primitives/product-mark";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Paperclip } from "lucide-react";
 import { TerminalInput } from "../primitives/terminal-display";
@@ -14,19 +15,7 @@ const harnesses = [
   { value: "codex", label: "Codex" },
   { value: "claude-code", label: "Claude Code" },
 ];
-const pictures = [
-  ["..oXXo..", ".XXXXXX.", "XXeXXeXX", "XXXXXXXX", ".XlXXlX.", "..XXXX..", ".X.XX.X.", "X......X"],
-  ["X.X..X.X", "XXXXXXXX", "XeXXXXeX", "XXXXXXXX", "XXllllXX", ".XXXXXX.", ".XX..XX.", ".XX..XX."],
-  ["...XX...", "..XXXX..", ".XeXXeX.", "XXXXXXXX", "XoXXXXoX", "..X..X..", ".X.XX.X.", "X.X..X.X"],
-  [".o....o.", "..X..X..", ".XXXXXX.", "XXeXXeXX", "XXXXXXXX", ".XllllX.", ".X....X.", "XX....XX"],
-];
-const pixelColors: Record<string, string> = { X: "--composer-picture", o: "--composer-picture-cool", e: "--composer-picture-ink", l: "--composer-picture-light" };
-const crew = ["Disco", "Lead", "Critic", "Scout"].map((label, index) => ({
-  label, value: label.toLowerCase(), icon: <svg aria-hidden viewBox="0 0 12 12" shapeRendering="crispEdges">
-    {pictures[index]!.flatMap((row, y) => [...row].map((pixel, x) => pixel !== "." &&
-      <rect key={y * 8 + x} x={x + 2} y={y + 2} width="1" height="1" fill={`var(${pixelColors[pixel]})`} />))}
-  </svg>,
-}));
+const crew = ["Disco", "Lead", "Critic", "Scout"].map(label => ({ label, value: label.toLowerCase() }));
 const glm = { value: "zai/glm-5.3", label: "GLM 5.3", provider: "zai", makerLabel: "Z.ai", price: "$0.60/M" };
 const gpt = { value: "openai/gpt-5.2", label: "GPT-5.2", provider: "openai", makerLabel: "OpenAI", price: "$10/M" };
 const sonnet = { value: "anthropic/claude-sonnet-4-5", label: "Claude Sonnet 4.5", provider: "anthropic", makerLabel: "Anthropic", price: "$3/M" };
@@ -135,7 +124,7 @@ export function ComposerExample({ showcase = false, focusDraft = false, initialM
   };
   const newAgent = () => {
     const number = agents.length + 1;
-    const added = { label: `Agent ${number}`, value: `agent-${number}`, icon: crew[(number - 1) % crew.length]!.icon };
+    const added = { label: `Agent ${number}`, value: `agent-${number}` };
     setAgents(previous => [...previous, added]);
     setAgent(added.value);
   };
@@ -148,7 +137,7 @@ export function ComposerExample({ showcase = false, focusDraft = false, initialM
       motion={motion} canSend={!failedFile && Boolean(draft.trim() || files.length)}
       error={failedFile ? "Upload failed. Retry or remove the file." : undefined}
       running={working ? { status: showcase ? <>{agent.label} is working <span className="tc-work-detail">reading proof.rs and 3 papers</span>
-        <span className="tc-work-crew" aria-hidden>{crew.slice(1).map(member => <span key={member.value}>{member.icon}</span>)}</span>
+        <span className="tc-work-crew" aria-hidden>{crew.slice(1).map(member => <ProductMark key={member.value} name={member.label} seed={member.value} size={22} decorative />)}</span>
         <span className="tc-work-elapsed">1:12</span></> : `${agent.label} is working`, onStop: () => setWorking(false) } : undefined}
       attachments={failedFile ? files.map(file => <span className="tc-file" key={file.id}>
         <span>{file.name}</span>

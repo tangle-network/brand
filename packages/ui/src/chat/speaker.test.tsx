@@ -74,10 +74,10 @@ describe("SpeakerHeader", () => {
     expect(container.querySelector("[data-speaker-state]")?.getAttribute("data-speaker-state")).toBe("done")
   })
 
-  it("draws the author line every participant gets, so an agent keeps its tone", () => {
-    const avatar = (node: HTMLElement) => node.querySelector("[aria-hidden]")!.className
+  it("draws the author line every participant gets, so an agent keeps its picture", () => {
+    const avatar = (node: HTMLElement) => node.querySelector("[data-identicon]")!.innerHTML
     const header = render(<SpeakerHeader speaker={{ id: "ap_writer", name: "Writer" }} />).container
-    const author = render(<MessageAuthor author={{ id: "ap_writer", name: "Writer" }} />).container
+    const author = render(<MessageAuthor agent author={{ id: "ap_writer", name: "Writer" }} />).container
     expect(avatar(header)).toBe(avatar(author))
   })
 })

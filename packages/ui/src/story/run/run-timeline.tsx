@@ -75,7 +75,7 @@ export function RunTimeline({ runs, clockMs, activeId, onSelect, axisMs, scoreLa
             const label = `${agent.name}${list.length > 1 ? ` run ${index + 1}` : ''}: ${state.status}, ${runSeconds(state.elapsedMs)}${run.costUsd != null && done ? `, ${runUsd(run.costUsd)}` : ''}. Show its terminal.`;
             return <div key={run.id} className="sr-tl-grid sr-tl-row" data-active={run.id === activeId || undefined}>
               <span className="sr-tl-who">
-                {index === 0 && <span className="sr-mark"><ProductMark name={agent.id} fallbackSrc={agent.logo} size={24} decorative /></span>}
+                {index === 0 && <span className="sr-mark"><ProductMark name={agent.name} seed={agent.id} productId={agent.productId} src={agent.logo} size={24} decorative /></span>}
                 <span>{index === 0 && <b>{agent.name}</b>}
                   <small><span style={{ color: `var(${statusMeta(state.status).token})` }}>{runStateLabel(state.status)}</span>
                     {index === 0 && agent.model && <span className="sr-tl-model"> · {agent.model.name}</span>}</small>

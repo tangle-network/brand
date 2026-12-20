@@ -283,6 +283,7 @@ export { HoverCard, HoverCardTrigger, HoverCardContent, HoverCardHeader, HoverCa
 export { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis } from "./breadcrumb";
 export type { WizardProps, WizardStepProps } from "./wizard";
 
+export { Identicon, type IdenticonProps } from "./identicon";
 export { IconTile, initialsOf } from "./icon-tile";
 export type { IconTileProps } from "./icon-tile";
 

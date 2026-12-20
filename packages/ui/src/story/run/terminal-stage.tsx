@@ -86,7 +86,7 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
   const position = from + Math.min(span, Math.max(0, clockMs - run.startMs));
   return <section className="sr-stage" data-theme="dark" data-code-scheme="dark" aria-label={`${run.agent.name}'s terminal`}>
     <header className="sr-stage-h">
-      <span className="sr-mark"><ProductMark name={run.agent.id} fallbackSrc={run.agent.logo} size={24} decorative /></span>
+      <span className="sr-mark"><ProductMark name={run.agent.name} seed={run.agent.id} productId={run.agent.productId} src={run.agent.logo} size={24} decorative /></span>
       <strong>{run.agent.name}</strong>
       {run.agent.model && <span className="sr-stage-model">{run.agent.model.name}</span>}
       {sandbox === 'tangle' ? <span className="sr-stage-location"><SandboxName id={run.sandboxId} /></span>

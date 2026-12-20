@@ -25,10 +25,10 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwC
 
 const PROJECTS: { name: string; src?: string; icon?: ReactNode; note: string }[] = [
   { name: "Acme Robotics", src: LOGO, note: "Image" },
-  { name: "Northwind Traders", src: "https://logo.invalid/northwind.png", note: "Broken image → initials" },
+  { name: "Northwind Traders", src: "https://logo.invalid/northwind.png", note: "Broken image → picture" },
   { name: "Website", icon: <Globe />, note: "Glyph" },
   { name: "Shared drive", icon: <Folder />, note: "Glyph" },
-  { name: "Quarterly enterprise procurement working group for the EMEA region", note: "Long name → initials" },
+  { name: "Quarterly enterprise procurement working group for the EMEA region", note: "Long name → picture" },
   { name: "x", note: "One letter" },
   { name: "李 小龍", note: "Non-Latin" },
 ];

@@ -17,6 +17,8 @@ export function isViewerMessage(author: ChatAuthor | undefined, viewerId: string
 
 export interface MessageAuthorProps extends HTMLAttributes<HTMLDivElement> {
   author: ChatAuthor;
+  /** Agent speakers use a stable picture when no artwork is available. */
+  agent?: boolean;
 }
 
 /**
@@ -29,15 +31,21 @@ export interface MessageAuthorProps extends HTMLAttributes<HTMLDivElement> {
  * participants, so the name is always shown beside it. The avatar repeats the
  * visible name and is hidden from assistive technology.
  */
-export function MessageAuthor({ author, className, children, ...props }: MessageAuthorProps) {
+export function MessageAuthor({ author, agent, className, children, ...props }: MessageAuthorProps) {
+  const isAgent = author.kind ? author.kind !== "person"
+    : agent || Boolean(author.productId) || /^via\s+/i.test(author.name.trim())
+      || /^(agent|bot|harness|ai)$/i.test(author.role?.trim() ?? "");
   return (
     <div data-message-author="" className={cn("flex min-w-0 max-w-full items-center gap-2", className)} {...props}>
       <IconTile
         size="sm"
+        seed={author.id}
+        productId={author.productId}
+        person={!isAgent}
         src={author.avatarUrl}
         name={author.name}
-        tone={toneFor(author.id)}
-        className="rounded-full"
+        tone={isAgent ? undefined : toneFor(author.id)}
+        className={isAgent ? undefined : "rounded-full"}
       />
       <span className="min-w-0 truncate font-medium text-foreground text-base" title={author.name}>
         {author.name}

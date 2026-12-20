@@ -6,7 +6,7 @@ import type { Speaker, SpeakerState } from "@tangle-network/agent-interface/spea
 export { partitionBySpeaker, type Speaker, type SpeakerPart, type SpeakerSection, type SpeakerState } from "@tangle-network/agent-interface/speaker";
 
 export interface SpeakerHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
-  speaker: Speaker;
+  speaker: Speaker & { productId?: string };
   /** The turn is still running, so a responder that has not reported an end is answering. */
   live?: boolean;
 }
@@ -24,7 +24,8 @@ export function SpeakerHeader({ speaker, live = false, ...props }: SpeakerHeader
   const state: SpeakerState = speaker.state ?? (live ? "answering" : "done");
   return (
     <MessageAuthor
-      author={{ id: speaker.id, name: speaker.name }}
+      agent
+      author={{ id: speaker.id, name: speaker.name, productId: speaker.productId }}
       data-speaker-state={state}
       {...props}
     >

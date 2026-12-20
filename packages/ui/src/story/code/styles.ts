@@ -19,10 +19,9 @@ export const STORY_CODE_CSS = `
 .sc-agent:hover { border-color: color-mix(in srgb, var(--sc-accent) 45%, var(--sc-edge)); }
 .sc-agent[aria-checked="true"] { border-color: var(--sc-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc-accent) 18%, transparent); }
 .sc-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; background: var(--on-media); border: 1px solid var(--border-subtle); flex: none; }
-.sc-mark { color: var(--terminal-background); }
-.sc-mark img { width: 28px; height: 28px; object-fit: contain; }
+.sc-mark .story-agent-mark { display: grid; color: var(--terminal-background); width: 28px; height: 28px; }
 .sc-mark-lg { width: 56px; height: 56px; border-radius: 14px; }
-.sc-mark-lg img { width: 36px; height: 36px; }
+.sc-mark-lg .story-agent-mark { width: 36px; height: 36px; }
 .sc-agent-name { display: grid; min-width: 0; }
 .sc-agent-name b { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sc-agent-name small { font: 13px/1.3 var(--sc-mono); color: var(--sc-page-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -34,7 +33,7 @@ export const STORY_CODE_CSS = `
   .sc-agents::-webkit-scrollbar { display: none; }
   .sc-agent { flex: none; width: 76px; grid-template-columns: 1fr; justify-items: center; gap: 6px; padding: 8px 4px 10px; text-align: center; }
   .sc-agent .sc-mark { width: 56px; height: 56px; border-radius: 14px; }
-  .sc-agent .sc-mark img { width: 34px; height: 34px; }
+  .sc-agent .sc-mark .story-agent-mark { width: 34px; height: 34px; }
   .sc-agent-name b { font-size: 13px; line-height: 1.2; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
   .sc-agent-name small, .sc-agent-time { display: none; }
   .sc-agent-bar { left: 10px; right: 10px; bottom: 4px; }
@@ -51,7 +50,7 @@ export const STORY_CODE_CSS = `
 @container story-panel (max-width: 660px) {
   .sc-agents[data-count="6"] .sc-agent { width: auto; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; text-align: center; }
   .sc-agents[data-count="6"] .sc-mark { width: 40px; height: 40px; }
-  .sc-agents[data-count="6"] .sc-mark img { width: 28px; height: 28px; }
+  .sc-agents[data-count="6"] .sc-mark .story-agent-mark { width: 28px; height: 28px; }
 }
 @container story-editor (max-width: 400px) {
   .sc-file { overflow-wrap: anywhere; white-space: normal; }
@@ -104,6 +103,7 @@ export const STORY_CODE_CSS = `
 .sc-term { box-shadow: var(--chat-shadow); background: var(--sc-ink); color: var(--sc-ink-text); border: 1px solid var(--sc-ink-edge); border-radius: 16px; padding: 12px; overflow: hidden; }
 .sc-location { display: flex; align-items: center; gap: 8px; margin: 0 4px 10px; font: 500 13px/1.35 var(--sc-mono); color: var(--sc-ink-dim); overflow-wrap: anywhere; }
 .sc-terminal-agent { display: inline-flex; gap: 7px; align-items: center; color: var(--code-text); font: 550 14px var(--sc-sans); }
+.sc-terminal-agent .story-agent-mark { display: grid; width: 18px; height: 18px; }
 .sc-location { flex-wrap: wrap; }
 .sc-location svg { flex: none; }
 .sc-location [data-region] { color: var(--sc-lilac); font-weight: 650; }

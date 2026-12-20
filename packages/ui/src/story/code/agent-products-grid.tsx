@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { AgentRef } from '../agent';
+import { StoryAgentMark, type AgentRef } from '../agent';
 import { STORY_CODE_CSS } from './styles';
 import { dollars, runClock, useStoryClock, useStyleSheet } from './story-clock';
 
@@ -138,7 +138,7 @@ function RunCard({ run, at, now, celebrate, shared, onSelect }: { run: ProductRu
   const title = run.result?.title ?? `${run.agent.name}'s version`;
   const body = <>
     <header className="sc-card-head">
-      <span className="sc-mark sc-mark-lg"><img src={run.agent.logo} alt="" /></span>
+      <span className="sc-mark sc-mark-lg"><StoryAgentMark agent={run.agent} /></span>
       <span className="sc-card-who">
         <b>{run.label ?? run.agent.name}</b>
         <small>{run.label ? run.agent.name : run.agent.model?.name ?? run.sandboxId}</small>

@@ -1,9 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Pause, Play, Terminal } from 'lucide-react';
 import { TerminalReplay } from '../../marketing/terminal-replay';
-import { ProductMark, productMarkId } from '../../primitives/product-mark';
 import { CopyButton } from '../../markdown/code-block';
-import type { AgentRef } from '../agent';
+import { StoryAgentMark, type AgentRef } from '../agent';
 import { changedLines, tokenize, type CodeLanguage } from './highlight';
 import { STORY_CODE_CSS } from './styles';
 import { runClock, useStoryClock, useStyleSheet } from './story-clock';
@@ -177,11 +176,6 @@ export function ProgramEditor({ programs, initialLanguage = 'typescript', instal
  * with the lines that differ for this agent marked and the lines lit as the recording reaches the output they cause.
  * Under the terminal is the watch link the program printed, when it printed one.
  */
-function AgentMark({ agent, size }: { agent: AgentRef; size: number }) {
-  return productMarkId(agent.id) ? <ProductMark name={agent.id} decorative size={size} /> :
-    <img src={agent.logo} alt="" width={size} height={size} />;
-}
-
 function RecordedRun({ agents: given, initialId, initialLanguage = 'typescript', install, onSelect, clockMs, autoAdvance = false, clock = true, className }: CodeRunPanelProps) {
   const agents = given.filter((entry) => entry.programs.typescript || entry.programs.python); // an agent with no program has no run to show
   const [activeId, setActiveId] = useState(initialId ?? agents[0]?.agent.id);
@@ -251,7 +245,7 @@ function RecordedRun({ agents: given, initialId, initialLanguage = 'typescript',
         const part = on && recorded ? Math.min(1, position / recorded) : 0;
         const time = timeOf(own, on);
         return <button key={entry.agent.id} type="button" role="radio" aria-checked={on} className="sc-agent" onClick={() => pick(entry.agent.id)}>
-          <span className="sc-mark"><AgentMark agent={entry.agent} size={28}/></span>
+          <span className="sc-mark"><StoryAgentMark agent={entry.agent} /></span>
           <span className="sc-agent-name"><b>{entry.agent.name}</b>{entry.agent.model && <small>{entry.agent.model.name}</small>}</span>
           {time && <span className="sc-agent-time">{time}</span>}
           {recorded ? <span className="sc-agent-bar" aria-hidden="true"><i style={{ transform: `scaleX(${part})` }} /></span> : null}
@@ -263,7 +257,7 @@ function RecordedRun({ agents: given, initialId, initialLanguage = 'typescript',
       <div className="sc-run">
         <div className="sc-term" data-code-scheme="dark">
           {(agents.length === 1 || program.sandboxId) && <header className="sc-location">
-            {agents.length === 1 && <span className="sc-terminal-agent"><AgentMark agent={active.agent} size={18}/>{active.agent.name}</span>}
+            {agents.length === 1 && <span className="sc-terminal-agent"><StoryAgentMark agent={active.agent} />{active.agent.name}</span>}
             {program.sandboxId && <SandboxName id={program.sandboxId} />}
           </header>}
           {program.prompt && <p className="sc-term-prompt"><b aria-hidden="true">❯ </b>{program.prompt}</p>}

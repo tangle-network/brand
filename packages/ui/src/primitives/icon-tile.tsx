@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ProductMark } from "./product-mark";
 import { cn } from "../lib/utils";
 import { type CategoryTone, TONE_CLASSES, toneFor } from "./tone";
 
@@ -9,7 +10,7 @@ import { type CategoryTone, TONE_CLASSES, toneFor } from "./tone";
  * 1. `src` — an image (a logo or favicon). If it fails to load, the tile falls
  *    through to the next option instead of showing a broken image.
  * 2. `icon` — a glyph, drawn in the tone's icon colour.
- * 3. `name` — up to two initials.
+ * 3. `name` — catalog artwork or a seeded picture. People keep their initials.
  *
  * The tone is categorical. Omit it to derive a stable one from `name`, so the
  * same project gets the same colour on every screen. A tile is decorative
@@ -26,8 +27,13 @@ export interface IconTileProps extends Omit<React.HTMLAttributes<HTMLSpanElement
   size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
   src?: string;
   icon?: React.ReactNode;
-  /** The thing's name. Supplies the initials and the derived tone. */
+  /** The name beside the picture. */
   name?: string;
+  /** Stable identity for generated artwork. Defaults to name. */
+  seed?: string;
+  productId?: string;
+  /** People use their initials when a photo is missing. */
+  person?: boolean;
   /** Accessible name. Give it only when no visible label names the thing. */
   label?: string;
 }
@@ -52,7 +58,7 @@ export function initialsOf(name: string): string {
 }
 
 const IconTile = React.forwardRef<HTMLSpanElement, IconTileProps>(
-  ({ className, tone, size = "md", src, icon, name, label, ...props }, ref) => {
+  ({ className, tone, size = "md", src, icon, name, seed, productId, person, label, ...props }, ref) => {
     const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
     const imgRef = React.useRef<HTMLImageElement>(null);
     // A server-rendered image that failed before hydration never fires onError
@@ -64,7 +70,7 @@ const IconTile = React.forwardRef<HTMLSpanElement, IconTileProps>(
     const resolvedTone = tone ?? (name ? toneFor(name) : "violet");
     const classes = TONE_CLASSES[resolvedTone];
     const showImage = Boolean(src) && failedSrc !== src;
-    const initials = name ? initialsOf(name) : "";
+    const namedMark = !showImage && !icon && !person && Boolean(productId || seed || name);
     return (
       <span
         ref={ref}
@@ -75,6 +81,8 @@ const IconTile = React.forwardRef<HTMLSpanElement, IconTileProps>(
           "inline-flex shrink-0 select-none items-center justify-center overflow-hidden border font-semibold",
           SIZE[size],
           showImage ? "border-[var(--border-subtle)] bg-[var(--surface-neutral-bg)]" : classes.surface,
+          namedMark && "rounded-[30%]",
+          namedMark && !tone && "border-0 bg-transparent",
           !showImage && icon ? classes.icon : null,
           className,
         )}
@@ -91,9 +99,9 @@ const IconTile = React.forwardRef<HTMLSpanElement, IconTileProps>(
           />
         ) : icon ? (
           icon
-        ) : (
-          initials
-        )}
+        ) : namedMark ? (
+          <ProductMark name={name ?? ""} productId={productId} seed={seed} size="100%" decorative />
+        ) : initialsOf(name ?? "")}
       </span>
     );
   },

@@ -89,7 +89,7 @@ export function RunOutcomes({ rows, commandLimit = 3, openDiffs }: RunOutcomesPr
             if (record) { record.open = true; record.querySelector('summary')?.focus(); }
           }}>{row.patch ? 'View the diff' : 'View run record'} <span aria-hidden="true">↓</span></a>}
         <div className="sr-out-who">
-          <span className="sr-mark"><ProductMark name={row.agent.id} fallbackSrc={row.agent.logo} size={26} decorative /></span>
+          <span className="sr-mark"><ProductMark name={row.agent.name} seed={row.agent.id} productId={row.agent.productId} src={row.agent.logo} size={26} decorative /></span>
           <span><b>{row.agent.name}</b>{row.agent.model && <small>{row.agent.model.name}</small>}</span>
           <span className="sr-out-time">{runSeconds(row.durationMs)}{row.costUsd != null && <> · {runUsd(row.costUsd)}</>}</span>
         </div>
