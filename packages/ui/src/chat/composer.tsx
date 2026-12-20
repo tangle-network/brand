@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
 import { ArrowUp, ChevronDown, ChevronRight, Clock, Plus, Square } from "lucide-react";
 import {
@@ -129,16 +130,20 @@ export function ComposerControls({
   const useSlider = effortPicker === undefined && effort !== undefined;
   const currentEffort = effortPicker === null ? undefined : effortLabel ?? (useSlider ? composerEffortLabels[effort] : undefined);
   const panelLabel = agent && currentEffort ? "Agent, model and thinking" : "Session settings";
+  const summaryId = useId();
+  const effortId = useId();
+  const summaryLabel = !useSlider && currentEffort ? `${summaryId} ${effortId}` : summaryId;
   const triggerName = [agent && `Agent ${agent.label}`, `model ${modelLabel}`, currentEffort && `thinking ${currentEffort}`].filter(Boolean).join(", ");
   const trigger = (
-    <button type="button" className="tc-control" aria-label={settingsSummary == null ? triggerName : undefined}>
-      {settingsSummary ?? <>
+    <button type="button" className="tc-control" aria-label={settingsSummary == null ? triggerName : undefined}
+      aria-labelledby={settingsSummary != null ? summaryLabel : undefined}>
+      {settingsSummary != null ? <span id={summaryId}>{settingsSummary}</span> : <>
         {agent?.icon}<strong>{agent?.label ?? modelLabel}</strong>
         {agent && <span className="tc-model-name">{modelLabel}</span>}
       </>}
       {useSlider ? <span className="tc-meter" aria-hidden>{composerEffortLabels.map((label, index) =>
         <i key={label} data-lit={index <= effort} style={{ height: 4 + index * 2 }} />)}</span>
-        : currentEffort && <span>{" "}{currentEffort}</span>}
+        : currentEffort && <span id={effortId}>{currentEffort}</span>}
       <ChevronDown size={16} aria-hidden />
     </button>
   );
