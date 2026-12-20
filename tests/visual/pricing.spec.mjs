@@ -136,3 +136,26 @@ for (const width of [1440, 390, 320]) {
     }
   })
 }
+
+test("only data rows highlight when the pointer moves across a comparison table", async ({ page }) => {
+  await openStory(page, "light", "light")
+  const table = page.getByRole("table", { name: "Sandbox plans" })
+  const data = table.locator("tbody tr").first()
+  const group = table.locator("tbody tr").last()
+  // A native section heading can occupy an entire comparison row.
+  await table.evaluate(node => {
+    const head = document.createElement("th")
+    head.scope = "rowgroup"
+    head.colSpan = 4
+    head.textContent = "Limits"
+    node.tBodies[0].insertRow().append(head)
+  })
+  const background = row => row.evaluate(node => getComputedStyle(node).backgroundColor)
+  const dataRest = await background(data)
+  const groupRest = await background(group)
+  await data.locator("th").hover()
+  await expect.poll(() => background(data)).not.toBe(dataRest)
+  await group.locator("th").hover()
+  await expect.poll(() => background(data)).toBe(dataRest)
+  expect(await background(group)).toBe(groupRest)
+})
