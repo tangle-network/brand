@@ -1,0 +1,67 @@
+/* Painted pixels and their crop belong together. Layout belongs to UI's Sprite. */
+[data-work-sprite] {
+  background-image: var(--work-sheet);
+  background-repeat: no-repeat;
+  background-size: 300% 200%;
+}
+[data-work-sprite="printer"],
+[data-work-sprite="keyboard"],
+[data-work-sprite="terminal"],
+[data-work-sprite="patchbay"],
+[data-work-sprite="lamp"],
+[data-work-sprite="clock"] {
+  --work-sheet: url("@tangle-network/brand/assets/work/work-1.webp");
+}
+[data-work-sprite="portal"],
+[data-work-sprite="cabin"],
+[data-work-sprite="cabinet"],
+[data-work-sprite="stack"],
+[data-work-sprite="toast"],
+[data-work-sprite="tv"] {
+  --work-sheet: url("@tangle-network/brand/assets/work/work-2.webp");
+}
+/* daylight.webp */
+[data-work-sprite="printer"] { background-position: 0% 0%; --work-light: 74% 36%; }
+/* keyboard.webp */
+[data-work-sprite="keyboard"] { background-position: 50% 0%; --work-light: 27% 78%; }
+/* terminal.webp */
+[data-work-sprite="terminal"] { background-position: 100% 0%; --work-light: 57% 57%; }
+/* workshop.webp */
+[data-work-sprite="patchbay"] { background-position: 0% 100%; --work-light: 60% 10%; }
+/* lamphouse.webp */
+[data-work-sprite="lamp"] { background-position: 50% 100%; --work-light: 66% 46%; }
+/* clock.webp */
+[data-work-sprite="clock"] { background-position: 100% 100%; --work-light: 54% 18%; }
+/* portal.webp */
+[data-work-sprite="portal"] { background-position: 0% 0%; --work-light: 51% 54%; }
+/* cabin.webp */
+[data-work-sprite="cabin"] { background-position: 50% 0%; --work-light: 55% 14%; }
+/* cabinet.webp */
+[data-work-sprite="cabinet"] { background-position: 100% 0%; --work-light: 37% 32%; }
+/* stack.webp */
+[data-work-sprite="stack"] { background-position: 0% 100%; --work-light: 53% 9%; }
+/* toast.webp */
+[data-work-sprite="toast"] { background-position: 50% 100%; --work-light: 68% 63%; }
+/* tv.webp */
+[data-work-sprite="tv"] { background-position: 100% 100%; --work-light: 68% 37%; }
+
+/* Brighten only the painted lamp, preserving the cutout's alpha and every edge. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-work-sprite][data-idle]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: inherit;
+    background-position: inherit;
+    background-size: inherit;
+    background-repeat: no-repeat;
+    mask-image: radial-gradient(circle at var(--work-light), var(--on-media) 1%, transparent 14%);
+    filter: brightness(1.75);
+    animation: tangle-work-light 3.2s ease-in-out infinite alternate;
+  }
+}
+@keyframes tangle-work-light {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

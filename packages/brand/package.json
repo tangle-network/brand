@@ -43,6 +43,8 @@
       "default": "./src/styles/index.css"
     },
     "./styles/index.css": "./src/styles/index.css",
+    "./assets/work/*.webp": "./src/assets/work/*.webp",
+    "./styles/work-sprites.css": "./src/styles/work-sprites.css",
     "./styles/tokens.css": "./src/styles/tokens.css",
     "./styles/globals.css": "./src/styles/globals.css",
     "./styles/theme.css": "./src/styles/theme.css",

@@ -1,9 +1,11 @@
 import { emptyStatePresentation } from "../presentation";
 import * as React from "react";
 import { cn } from "../lib/utils";
+import { Sprite, spriteFor, type WorkKind } from "./sprite";
 
 export interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
   icon?: React.ReactNode;
+  workKind?: WorkKind;
   title: string;
   description?: string;
   action?: React.ReactNode;
@@ -13,7 +15,7 @@ export interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
-  ({ className, icon, title, description, action, titleAs: Title = "h3", ...props }, ref) => {
+  ({ className, icon, workKind, title, description, action, titleAs: Title = "h3", ...props }, ref) => {
     return (
       <div
         ref={ref}
@@ -23,11 +25,11 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
         )}
         {...props}
       >
-        {icon && (
+        {icon ? (
           <div className={emptyStatePresentation.icon}>
             {icon}
           </div>
-        )}
+        ) : workKind && <Sprite name={spriteFor(workKind)} size={96} idle className="mb-4" />}
         <Title className={emptyStatePresentation.title}>{title}</Title>
         {description && (
           <p className={emptyStatePresentation.description}>

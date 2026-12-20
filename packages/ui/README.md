@@ -84,6 +84,17 @@ One consequence worth knowing. This is a scan, not a manifest, so a consumer emi
 
 See [`@tangle-network/brand`'s README](https://github.com/tangle-network/brand/blob/main/packages/brand/README.md) for the token-level breakdown, the finer-grained imports, and the fonts, which brand deliberately does not bundle.
 
+### Pictures for work
+
+`Sprite` and `spriteFor` are available from `@tangle-network/ui/primitives`. The standard Brand stylesheet includes the two painted sheets. Apps that import individual styles can import `@tangle-network/brand/styles/work-sprites.css`.
+
+```tsx
+const picture = spriteFor({ filename: "launch-brief.pdf" });
+<Sprite name={picture} size={64} plate />
+```
+
+Pass a file and its optional MIME type, a work kind such as `"spreadsheet"`, or `{ taskId }` for a repeatable assignment. Use 24 or 40 in a row and 64 or 96 for a featured object. Omit `label` beside visible text. Use `idle` while waiting to brighten the object's painted light. The light stays still under reduced motion.
+
 ### Focus treatment
 
 Every control shares one focus treatment, exported from `utils` as class strings.

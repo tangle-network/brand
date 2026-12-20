@@ -180,3 +180,14 @@ export const GenericFallback: Story = {
   args: { part: genericPart },
   render: (args) => wrap(<ExpandedToolDetail {...args} />),
 }
+
+export const MatchingFiles: Story = {
+  args: { part: {
+    type: 'tool', id: 'list-brief', tool: 'glob',
+    state: {
+      status: 'completed', input: { pattern: 'brief/**' },
+      output: ['brief/interviews.pdf', 'brief/responses.csv', 'brief/check.ts'],
+    },
+  } },
+  render: (args) => wrap(<ExpandedToolDetail {...args} />),
+}

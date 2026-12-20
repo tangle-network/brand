@@ -3,7 +3,6 @@ import { useState, type ReactNode } from "react";
 import {
   AlertTriangle,
   CircleDot,
-  FileText,
   Info,
   Layers,
 } from "lucide-react";
@@ -269,8 +268,8 @@ function StatusCard({ item }: { item: AgentTimelineStatusItem }) {
 function ArtifactCard({ item }: { item: AgentTimelineArtifactItem }) {
   const tone = TONE_STYLES[item.tone ?? "default"];
   return <WorkHandoff title={item.title} description={item.description} meta={item.meta}
-    icon={item.icon ?? <FileText className="size-4" />} action={item.action}
-    onOpen={item.onClick} className={cn(tone.card, tone.text)} />;
+    icon={item.icon} action={item.action}
+    onOpen={item.onClick} className={tone.text} />;
 }
 
 const FOLD_VERBS: Record<ToolCallData["type"], (n: number) => string> = {
