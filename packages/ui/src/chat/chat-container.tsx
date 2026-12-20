@@ -30,9 +30,8 @@ import {
 } from "../openui/openui-artifact-renderer";
 
 /**
- * Transcript-only container: message list + auto-scroll. Composers are
- * composed BELOW this by the app (the canonical one is `AgentComposer` in
- * `@tangle-network/sandbox-ui`) — this component never renders an input.
+ * Scrollable message transcript. Compose ChatComposer from @tangle-network/ui/chat
+ * below the transcript and connect it to the application’s send and stop commands.
  */
 export interface ChatContainerProps {
   messages: SessionMessage[];

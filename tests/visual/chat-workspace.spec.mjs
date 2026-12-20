@@ -3,13 +3,14 @@ import path from "node:path"
 import { expect, test } from "playwright/test"
 
 const media = process.env.CHAT_SHELL_EVIDENCE ? path.resolve("test-results/chat-shell-media") : null
+test.use({ video: media ? "on" : "off" })
 for (const width of [1440, 390]) {
   for (const theme of ["dark", "light"]) {
     test.describe(`Workspace at ${width} in ${theme}`, () => {
       const phone = width === 390
       const viewport = { width, height: phone ? 844 : 900 }
       const record = media && phone && theme === "light"
-      test.use({ viewport, hasTouch: phone, isMobile: phone, colorScheme: theme, video: record ? { mode: "on", size: viewport } : "off" })
+      test.use({ viewport, hasTouch: phone, isMobile: phone, colorScheme: theme })
       test("opens the sidebar, returns to a draft and sends a suggestion", async ({ page, context }) => {
         await page.goto(`/iframe.html?id=chat-workspace--${theme}-${phone ? "phone" : "desktop"}&viewMode=story`)
         const message = page.getByRole("textbox", { name: "Message" })
