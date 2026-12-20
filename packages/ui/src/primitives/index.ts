@@ -126,6 +126,7 @@ export {
   TableRow,
   TableCell,
   TableCaption,
+  TableCheck,
 } from "./table";
 export type { TableProps } from "./table";
 

@@ -3,9 +3,10 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import * as React from "react";
-import { controlSizes, fieldPresentation, fieldSizes, fieldTouchText } from "../lib/control-presentation";
+import { controlMinHeight, controlSizes, controlText, fieldPresentation, fieldSizes, fieldTouchText, touchTarget } from "../lib/control-presentation";
 import { choiceSurface, ixRow } from "../lib/interaction";
 import { cn } from "../lib/utils";
+import { descriptionIds, useFieldContext } from "./field-context";
 
 const Select = SelectPrimitive.Root;
 
@@ -19,30 +20,36 @@ const SelectTrigger = React.forwardRef<
     /** The shared control scale: sm 32px, default/md 36px, lg 44px. compact follows density, touch is at least 44px. */
     size?: "default" | "sm" | "md" | "lg" | "compact" | "touch";
   }
->(({ className, children, size = "default", ...props }, ref) => (
-  <SelectPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      "font-sans flex w-full items-center justify-between gap-2 whitespace-nowrap border py-1 placeholder:text-[var(--text-dim)] disabled:cursor-not-allowed disabled:opacity-50",
-      // A field (ixField, via fieldPresentation); only keyboard focus draws a ring.
-      fieldPresentation,
-      fieldTouchText,
-      // A long value ends in an ellipsis before the chevron: line-clamp cannot
-      // ellipsize a nowrap line, so it clipped mid-glyph under the icon.
-      "data-[placeholder]:text-[var(--text-dim)] [&>span]:min-w-0 [&>span]:truncate [&>span]:text-left",
-      // The chevron and edge anchor the open menu. Focus moves into its list.
-      "data-[state=open]:border-[var(--ix-hover-border)] data-[state=open]:shadow-none [&[data-state=open]>svg]:rotate-180 [&>svg]:transition-transform",
-      size === "compact" || size === "touch" ? cn(fieldSizes.md, controlSizes[size]) : fieldSizes[size === "default" ? "md" : size],
-      className,
-    )}
-    {...props}
-  >
-    {children}
-    <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
-    </SelectPrimitive.Icon>
-  </SelectPrimitive.Trigger>
-));
+>(({ className, children, size: ownSize, id, "aria-describedby": describedBy, "aria-invalid": invalid, ...props }, ref) => {
+  const field = useFieldContext(id);
+  const size = ownSize ?? field?.size ?? "default";
+  return (
+    <SelectPrimitive.Trigger
+      ref={ref}
+      id={id ?? field?.id}
+      aria-invalid={invalid ?? field?.invalid}
+      aria-describedby={descriptionIds(describedBy, field?.messageId)}
+      className={cn(
+        "font-sans flex w-full items-center justify-between gap-2 whitespace-nowrap border py-1 disabled:cursor-not-allowed disabled:opacity-50",
+        fieldPresentation,
+        fieldTouchText,
+        // A long value ends in an ellipsis before the chevron: line-clamp cannot
+        // ellipsize a nowrap line, so it clipped mid-glyph under the icon.
+        "data-[placeholder]:text-[var(--field-placeholder,var(--text-dim))] [&>span]:min-w-0 [&>span]:truncate [&>span]:text-left",
+        // The chevron and edge anchor the open menu. Focus moves into its list.
+        "data-[state=open]:border-[var(--ix-hover-border)] data-[state=open]:shadow-none [&[data-state=open]>svg]:rotate-180 [&>svg]:transition-transform",
+        size === "compact" || size === "touch" ? cn(fieldSizes.md, controlSizes[size]) : fieldSizes[size === "default" ? "md" : size],
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      <SelectPrimitive.Icon asChild>
+        <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+      </SelectPrimitive.Icon>
+    </SelectPrimitive.Trigger>
+  );
+});
 SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
 
 const SelectScrollUpButton = React.forwardRef<
@@ -129,24 +136,33 @@ SelectLabel.displayName = SelectPrimitive.Label.displayName;
 const SelectItem = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
->(({ className, children, ...props }, ref) => (
-  <SelectPrimitive.Item
-    ref={ref}
-    className={cn(
-      "relative flex w-full cursor-default select-none items-center rounded-md py-1.5 pr-8 pl-2 text-sm outline-none transition-[color,background-color,box-shadow] focus:text-foreground data-[state=checked]:font-medium data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-      ixRow,
-      className,
-    )}
-    {...props}
-  >
-    <span className="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">
-      <SelectPrimitive.ItemIndicator>
-        <Check className="h-4 w-4 text-[hsl(var(--hsl-ring))]" />
-      </SelectPrimitive.ItemIndicator>
-    </span>
-    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-  </SelectPrimitive.Item>
-));
+>(({ className, children, ...props }, ref) => {
+  const field = useFieldContext();
+  return (
+    <SelectPrimitive.Item
+      ref={ref}
+      className={cn(
+        "relative flex w-full cursor-default select-none items-center rounded-md py-1.5 pr-8 pl-2 outline-none",
+        "transition-[color,background-color,box-shadow] focus:text-foreground data-[state=checked]:font-medium",
+        "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        ixRow,
+        controlText[field?.size ?? "md"],
+        controlMinHeight[field?.size ?? "md"],
+        fieldTouchText,
+        touchTarget,
+        className,
+      )}
+      {...props}
+    >
+      <span className="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">
+        <SelectPrimitive.ItemIndicator>
+          <Check className="h-4 w-4 text-[hsl(var(--hsl-ring))]" />
+        </SelectPrimitive.ItemIndicator>
+      </span>
+      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+    </SelectPrimitive.Item>
+  );
+});
 SelectItem.displayName = SelectPrimitive.Item.displayName;
 
 const SelectSeparator = React.forwardRef<

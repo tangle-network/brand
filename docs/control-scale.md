@@ -8,7 +8,7 @@ A product picks a size name, never a pixel value.
 
 ## Sizes
 
-`Button`, `Input`, `Textarea` and `SelectTrigger` take the same `size`, so a row of controls at one size shares a height, a text size and a corner.
+Use the same `size` for `Button`, `Input`, `SelectTrigger`, horizontal `Slider` and `SegmentedControl` in a row. The slider height includes the space you can press around the track. Marks sit below it.
 
 | Size | Height | Text | Corner | Token |
 | --- | ---: | ---: | --- | --- |
@@ -17,10 +17,10 @@ A product picks a size name, never a pixel value.
 | `lg` | 44px | 16px | `rounded-lg` | `--control-height-lg`, `--control-text-lg` |
 
 - Every control defaults to `md`. Before this scale, a default `Input` was 44px beside a 36px default `Button` and `SelectTrigger`.
-- On a coarse primary pointer, `Button`, `Input` and `SelectTrigger` have a 44px minimum in both dimensions at every scale size, including `compact`. Density tokens can increase this height but cannot shrink the touch floor. Fine-primary-pointer devices, including hybrids with a secondary touch input, retain the table above, matching the existing SegmentedControl policy.
+- On a coarse primary pointer, these controls have a 44px minimum in both dimensions at every scale size, including `compact`. Density tokens can increase this height but cannot shrink the touch floor. Fine-primary-pointer devices, including hybrids with a secondary touch input, retain the table above, matching the existing SegmentedControl policy.
 - Icon-only buttons use `icon-sm`, `icon` and `icon-lg`: squares on the same three heights, with a 44px minimum in both dimensions on coarse pointers.
 - `md` reads `--control-height`, the density knob; set it on a subtree to make that region denser or roomier.
-- Fields (`Input`, `Textarea`, `SelectTrigger`) render 16px text on a coarse pointer at every size, because iOS Safari zooms the page when a field under 16px takes focus.
+- Fields, their labels and their value readouts use 16px on a coarse pointer to prevent zoom on focus in iOS Safari.
 - `compact` and `touch` remain for existing callers: `compact` is `md` with tighter padding; `touch` is at least 44px with 16px text.
 - A display call to action sits outside the scale. In a product view it is `Button size="display"` (`--display-control-height`, 46px), as the [framework-neutral table](framework-neutral-presentation.md) says. On a marketing page styled by `@tangle-network/ui/styles/marketing.css` it is `.mk-btn`, 48px, the same height as the `.mk-install` command box beside it. `Button` keeps `xl` (52px) for existing callers; new code does not use it. These are three heights today: a row never mixes them, and making them one is a token change.
 - A `Textarea` keeps its 120px minimum height; its size sets text, padding and corner.
@@ -42,22 +42,24 @@ The person's and the agent's messages use one family, size and leading: `--trans
 - `DatePicker` replaces `<input type="date">`: a trigger on the scale that opens `Calendar` (a keyboard-navigable month grid) and reports `YYYY-MM-DD`; it shows the date in the viewer's locale, never a `mm/dd/yyyy` mask. `Calendar` stands alone for inline pickers.
 - `TimeSelect` replaces `<input type="time">`: a Select of `step`-minute slots (default 15) that reports `HH:MM`.
 - `Checkbox` and `RadioGroup` replace native checkbox and radio inputs.
+- `SegmentedControl` fits its choices. Use `fill` for equal columns across the available width. Tabs keep their scrolling layout.
 - `Slider` takes `scale="log"` for a range that spans orders of magnitude, so $1 to $10 gets the same travel as $10 to $100, and `marks` for labelled, clickable ticks under the track. In a log slider `step` rounds the value, a drag within 2% of a mark settles on it, and the arrow keys move from mark to mark; `formatValue` labels the marks and gives the thumb its spoken value.
 - `Button variant="bare"` is for rows, tiles and pills that draw their own layout: it keeps the shared focus ring and disabled behavior and adds no surface or size. Anything that reads as a button uses a styled variant.
 
 ## Field surfaces
 
-Fields fill with the well for the level they sit on (`--well`, re-declared by each card level) and draw a `--field-border` hairline; see [surfaces and interaction states](surfaces-and-states.md) for the ladder, the hover, press and selected state layers, and which helper each primitive takes. `Toolbar` sets `--field-surface` to the card surface, so every field inside it (Input, SelectTrigger, DatePicker, TimeSelect) reads as a raised control with its border and focus ring. Filter rows belong in `Toolbar` with `FilterField` labels.
+Fields layer `--field-fill` and `--field-edge` over their panel. See [surfaces and interaction states](surfaces-and-states.md) for the surface ladder and theme overrides. `Toolbar` sets `--field-surface` to the card surface, so every field inside it (Input, SelectTrigger, DatePicker, TimeSelect) reads as a raised control with its border and focus ring. Filter rows belong in `Toolbar` with `FilterField` labels.
 
 ## Form text
 
 | Role | Primitive | Size | Token | Utility |
 | --- | --- | ---: | --- | --- |
-| Label | `Label` | 14px, medium | `--font-size-label` | `text-label` |
-| Hint or error under a field | `HelpText` (`tone="hint" \| "error"`) | 12px | `--font-size-help` | `text-help` |
+| Standalone label | `Label` | 14px, medium | `--font-size-label` | `text-label` |
+| Label and value | `Field` | Control size | `--control-text-*` | `text-control-*` |
+| Hint, error or slider mark | `HelpText` (`tone="hint" \| "error"`) | 14px | `--font-size-help` | `text-help` |
 
 `Input` and `Textarea` render their `hint` and `error` props with `HelpText` and point `aria-describedby` at them.
-A field composed by hand uses `Label` and `HelpText` and sets `aria-describedby` itself.
+Wrap a single control in `Field`. Give it a `label` and `htmlFor`. The input, textarea, select trigger, slider or segmented control inherits the id, size, invalid state and description. An explicit id on a different control keeps it independent. Pass the formatted slider reading to `Field` as `value`. A custom control must reference `fieldMessageId(htmlFor)` itself when a message is present.
 
 ## Settings pages
 

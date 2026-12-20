@@ -498,6 +498,11 @@
   --well-page: hsl(var(--hsl-card)); --well-card: hsl(var(--hsl-raised));
   --well-raised: hsl(var(--hsl-popover)); --well-raised-2: hsl(var(--hsl-raised));
   --well-overlay: hsl(var(--hsl-raised)); --well: var(--well-page); --field-border: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 38%);
+  /* A field sits on the actual panel, including panels outside Card. The border paints over this
+     wash. Muted ink keeps placeholders readable even on a field inside a dark popover. */
+  --field-fill: light-dark(hsl(var(--hsl-foreground) / 0.06), hsl(var(--hsl-foreground) / 0.07));
+  --field-edge: light-dark(hsl(var(--hsl-foreground) / 0.47), hsl(var(--hsl-foreground) / 0.37));
+  --field-placeholder: var(--text-muted);
   --shadow-raised: var(--shadow-card); --shadow-well: 0 0 0 0 transparent;
   --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   /* State layers: the ink at a fixed opacity, so a state is one step off any plane it lands on

@@ -5,9 +5,7 @@ import { labelVariants } from "../presentation";
 import * as React from "react";
 import { cn } from "../lib/utils";
 
-// One label size (`--font-size-label`, 14px) for every field size.
-
-
+// Field and Input supply their scale step. Standalone labels use the default.
 const Label = React.forwardRef<
   React.ElementRef<typeof LabelPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>

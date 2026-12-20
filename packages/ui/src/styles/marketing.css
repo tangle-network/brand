@@ -1,3 +1,11 @@
+@import "./comparison-table.css";
+/* Sites that scan just the component entry points still need the shared
+   control classes that live outside the primitives directory. */
+@source "../lib/control-presentation.ts";
+@source "../lib/focus.ts";
+@source "../lib/interaction.ts";
+@source "../lib/motion.ts";
+
 /* Recorded example window. All dimensions derive from the shared type and control scale. */
 .qs-editor, .mk {
   /* Recorded windows and command boxes stay recessed on a dark page, as they were before

@@ -191,6 +191,14 @@ Retained report readers can import existing `chat/agent-timeline`, `chat/speaker
 
 `HoverCard` shares Popover positioning, portal and keyboard behavior. Its optional `anchor` accepts an existing DOM element for virtualized rows or canvas nodes. Hover delays default to the trigger's `--duration-fast` token. `HoverCardContent` and `PopoverContent` accept the local theme container, so previews preserve inherited tokens without copying computed styles.
 
+### Forms and plan comparisons
+
+Wrap an input, select, slider or segmented control in `Field`. Supply `label` and `htmlFor` once. Set `size` on the field to size its label, control and optional `value` together. Use `hint` for help or `error` for validation. A segmented row fits its options by default. Set `fill` to give the options equal widths.
+
+For a plan comparison, import `@tangle-network/ui/styles/presentation.css` or `@tangle-network/ui/styles/marketing.css` after Brand. Use `Table variant="comparison"` with one `TableHead scope="col"` per column, then `TableHead scope="row"` for each feature name. Keep the wrapper so a narrow table stacks the feature name above its values. Set `--tangle-table-sticky-top` to clear a fixed page header.
+
+Use `TableCheck` with an `included` boolean for a yes or no cell. Set `label` to localize its spoken text. Mark the monthly fee row with `data-price` and each cell in the highlighted plan with `data-featured`. See the [light and dark pricing stories](https://github.com/tangle-network/brand/blob/main/packages/ui/src/primitives/pricing.stories.tsx).
+
 ### Product theme and table sorting
 
 Create a `createThemeController({ storageKey, defaultTheme, storageValues, attribute })` once outside React components when a product has established persisted names or a mode attribute. Its `useTheme` shares state across components and tabs; `setTheme` persists the preference, while `applyTheme` applies a temporary page mode without replacing it. The parameterless `useTheme` keeps the default `theme` key and named Brand themes.

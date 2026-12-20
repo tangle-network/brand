@@ -2,24 +2,30 @@
 
 import { CircleAlert } from "lucide-react";
 import * as React from "react";
+import { type ControlSize, fieldLabelText } from "../lib/control-presentation";
 import { cn } from "../lib/utils";
+import { helpPresentation } from "../presentation";
+import { FieldContext } from "./field-context";
 import { InfoTip } from "./info-tip";
 import { Label } from "./label";
 
 export interface FieldProps {
   label: string;
-  /** The control's id; the label targets it. */
+  /** The control's id. Shared controls inherit it unless they supply their own. */
   htmlFor: string;
-  /** Help that explains what the setting does, shown from an info button. */
+  /** Size of the control, its label and value. Defaults to md. */
+  size?: ControlSize;
+  /** A value beside the label, such as the current number on a slider. */
+  value?: React.ReactNode;
+  /** Extra help behind the info button. */
   info?: React.ReactNode;
-  /** One short sentence the person needs to fill the field in. */
   hint?: React.ReactNode;
-  /** A validation error. The control should set `aria-invalid` and reference {@link fieldMessageId}. */
+  /** Replaces status and hint and marks the control invalid. */
   error?: React.ReactNode;
-  /** A non-error status, such as a check that passed. */
   status?: React.ReactNode;
-  /** Trailing content in the label row, such as a "Use default" action. */
+  /** A trailing action, such as "Use default". */
   aside?: React.ReactNode;
+  className?: string;
   children: React.ReactNode;
 }
 
@@ -28,34 +34,44 @@ export function fieldMessageId(htmlFor: string): string {
   return `${htmlFor}-message`;
 }
 
-/**
- * A labelled form field: the label (with an optional info tip and a trailing
- * aside) above the control, and one message line under it. Every line is
- * 14px; an error replaces the status and the hint and is announced.
- */
-export function Field({ label, htmlFor, info, hint, error, status, aside, children }: FieldProps) {
+/** One label, one control and one message. Only the control inherits the field's wiring. */
+export function Field({ label, htmlFor, size = "md", value, info, hint, error, status, aside, className, children }: FieldProps) {
   const message = error ?? status ?? hint;
+  const labelId = `${htmlFor}-label`;
+  const messageId = message != null && message !== false && message !== "" ? fieldMessageId(htmlFor) : undefined;
+  const invalid = Boolean(error) || undefined;
+  const context = React.useMemo(
+    () => ({ id: htmlFor, size, labelId, messageId, invalid }),
+    [htmlFor, size, labelId, messageId, invalid],
+  );
+  const text = fieldLabelText(size);
   return (
-    <div className="min-w-0 space-y-2">
-      <div className="flex min-h-6 items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <Label htmlFor={htmlFor} className="leading-6 text-foreground">{label}</Label>
+    <div className={cn("grid min-w-0 grid-cols-1 gap-1.5", className)} data-field-size={size}>
+      <div className={cn("flex min-h-5 items-center gap-3", text)}>
+        <span className="me-auto flex min-w-0 items-center gap-1.5">
+          <Label id={labelId} htmlFor={htmlFor} className={cn(text, "text-foreground wrap-anywhere")}>{label}</Label>
           {info && <InfoTip label={label}>{info}</InfoTip>}
         </span>
+        {value != null && (
+          <output htmlFor={htmlFor} aria-live="off" className="font-semibold tabular-nums text-[var(--accent-text)]">
+            {value}
+          </output>
+        )}
         {aside}
       </div>
-      {children}
-      {message && (
+      <FieldContext.Provider value={context}>{children}</FieldContext.Provider>
+      {messageId && (
         <div
-          id={fieldMessageId(htmlFor)}
-          role={error ? "alert" : undefined}
+          id={messageId}
+          role={invalid ? "alert" : undefined}
           className={cn(
-            "text-sm leading-6 [overflow-wrap:anywhere]",
-            error ? "flex items-start gap-1.5 text-[var(--surface-danger-text)]" : "text-muted-foreground",
+            helpPresentation.root,
+            "wrap-anywhere [&_b]:font-semibold [&_b]:tabular-nums [&_b]:text-foreground [&_strong]:font-semibold [&_strong]:text-foreground",
+            invalid ? ["flex items-start gap-1.5", helpPresentation.error] : helpPresentation.hint,
           )}
         >
-          {error && <CircleAlert aria-hidden="true" className="mt-1 size-4 shrink-0" />}
-          {error ? <span className="min-w-0">{message}</span> : message}
+          {invalid && <CircleAlert aria-hidden="true" className="size-4 shrink-0" />}
+          {invalid ? <span className="min-w-0">{message}</span> : message}
         </div>
       )}
     </div>

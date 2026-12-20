@@ -47,7 +47,7 @@ export const focusField =
  * Base styles use its marker class to clear the inner editor fallback outline.
  *
  * The container is the field, so it takes `ixField` (lib/interaction.ts): its
- * own well fill, the `--field-border` hairline and the green hover edge. The
+ * own layered fill, hairline and hover edge. The
  * borderless field inside stays transparent.
  */
 export const focusFieldWithin =

@@ -53,7 +53,8 @@ export const buttonVariants = cva(
 
 export const inputVariants = cva(
   cn(
-    "flex w-full border py-1 placeholder:text-[var(--text-dim)] disabled:cursor-not-allowed disabled:opacity-50 file:border-0 file:bg-transparent file:font-medium",
+    "flex w-full border py-1 placeholder:text-[var(--field-placeholder,var(--text-dim))]",
+    "disabled:cursor-not-allowed disabled:opacity-50 file:border-0 file:bg-transparent file:font-medium",
     fieldPresentation,
     fieldTouchText,
   ),
@@ -85,6 +86,8 @@ export const inputVariants = cva(
 export const tablePresentation = {
   root: "w-full caption-bottom text-sm",
   wrapper: "relative w-full overflow-auto",
+  comparisonWrapper: "tangle-comparison-frame",
+  comparison: "tangle-comparison-table",
   head: "[&_tr]:border-b",
   body: "[&_tr:last-child]:border-0",
   footer: "border-t bg-card font-medium [&>tr]:last:border-b-0",
@@ -288,11 +291,11 @@ export function bindSettingsNav(nav: HTMLElement): () => void {
 }
 
 export const labelVariants = cva(
-  "font-medium text-[length:var(--font-size-label,0.875rem)] leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+  `font-medium text-[length:var(--font-size-label,0.875rem)] ${fieldTouchText} leading-5 peer-disabled:cursor-not-allowed peer-disabled:opacity-70`,
 );
 
 export const helpPresentation = {
- root: "text-[length:var(--font-size-help,0.75rem)] leading-4",
+ root: "text-[length:var(--font-size-help,0.875rem)] leading-5",
  error: "font-medium text-[var(--surface-danger-text)]",
  hint: "text-[var(--text-dim)]",
 };

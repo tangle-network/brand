@@ -6,14 +6,11 @@ import { Select, SelectTrigger, SelectValue } from "./select"
 /**
  * An empty field's example text must not read as an entered value.
  *
- * Placeholders used `text-muted-foreground`, which is `--text-muted`: the tier
- * one step below body text (#4c4c4c against #2d2d2d in light). An empty PTIN
- * field showing "P01234567" then looked like saved data. `--text-dim` is the
- * faintest TEXT tier — still 4.5:1 on every plane including the field well,
- * which tokens.test.ts asserts — so it is the quietest colour that is still
- * legible, and three tier steps from the value.
+ * Brand chooses a legible ink for the surface. Older sheets still use the
+ * dim tier on their opaque wells. The pricing browser test measures contrast
+ * on the composited field in both colour schemes.
  */
-const PLACEHOLDER_TIER = "--text-dim"
+const PLACEHOLDER_TIER = "var(--field-placeholder,var(--text-dim))"
 
 function placeholderColours(el: HTMLElement): string[] {
   return el.className
@@ -26,13 +23,13 @@ function expectQuietPlaceholder(el: HTMLElement, what: string) {
   expect(colours, `${what} must declare a placeholder colour`).not.toEqual([])
   for (const cls of colours) {
     expect(cls, `${what} placeholder must use ${PLACEHOLDER_TIER}`).toContain(
-      `var(${PLACEHOLDER_TIER})`,
+      PLACEHOLDER_TIER,
     )
     expect(cls, `${what} placeholder must not be faded with alpha`).not.toMatch(/\/\d{1,3}$/)
   }
 }
 
-describe("placeholder text sits on the faintest text tier", () => {
+describe("placeholder text uses Brand's field ink", () => {
   it("Input", () => {
     render(<Input aria-label="PTIN" placeholder="P01234567" />)
     expectQuietPlaceholder(screen.getByLabelText("PTIN"), "Input")

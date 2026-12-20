@@ -36,15 +36,12 @@ export const ixFillLayer =
 /** Ghost, icon, link and bare controls, and rows: the ink state layer on hover and press. */
 export const ixControlSoft = "hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]";
 
-/**
- * Field: its own well and a visible border that steps darker on hover. The well
- * is the `--well` context variable, which a card re-declares for its
- * descendants, so a field never takes its parent's colour. `--field-surface`
- * still lets a context such as Toolbar pick the fill.
- */
+/** Toolbar can raise a field. Hospitality and older Brand sheets use the contextual well. */
+export const ixTrack = "bg-[var(--field-surface,var(--field-fill,var(--well)))]";
+
+/** Keep the wash under the translucent edge so the edge follows the panel, too. */
 export const ixField =
-  "bg-[var(--field-surface,var(--well))] border-[var(--field-border)] shadow-[var(--shadow-well)] " +
-  "hover:border-[var(--ix-hover-border)]";
+  `${ixTrack} border-[var(--field-edge,var(--field-border))] shadow-[var(--shadow-well)] hover:border-[var(--ix-hover-border)]`;
 
 /**
  * Selected. A chosen value (`aria-pressed`, `aria-checked`, `data-state=on`)

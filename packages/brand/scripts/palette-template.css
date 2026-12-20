@@ -285,6 +285,11 @@
   --well-page: hsl(var(--hsl-card)); --well-card: hsl(var(--hsl-raised));
   --well-raised: hsl(var(--hsl-popover)); --well-raised-2: hsl(var(--hsl-raised));
   --well-overlay: hsl(var(--hsl-raised)); --well: var(--well-page); --field-border: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 38%);
+  /* A field sits on the actual panel, including panels outside Card. The border paints over this
+     wash. Muted ink keeps placeholders readable even on a field inside a dark popover. */
+  --field-fill: light-dark(hsl(var(--hsl-foreground) / 0.06), hsl(var(--hsl-foreground) / 0.07));
+  --field-edge: light-dark(hsl(var(--hsl-foreground) / 0.47), hsl(var(--hsl-foreground) / 0.37));
+  --field-placeholder: var(--text-muted);
   --shadow-raised: var(--shadow-card); --shadow-well: 0 0 0 0 transparent;
   --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   /* State layers: the ink at a fixed opacity, so a state is one step off any plane it lands on
@@ -648,6 +653,7 @@
   --field-border: @palette-field-border@; --border-accent: @palette-border-accent@; --border-accent-hover: @palette-border-accent-hover@;
   --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.07), 0 4px 14px -4px hsl(var(--shadow-color) / 0.1); --shadow-raised: 0 1px 1px hsl(var(--shadow-color) / 0.05), 0 2px 6px -2px hsl(var(--shadow-color) / 0.07);
   --shadow-well: inset 0 1px 2px hsl(var(--shadow-color) / 0.06); --edge-highlight: 0 0 0 0 transparent;
+  --field-fill: initial; --field-edge: var(--field-border); --field-placeholder: var(--text-dim); /* Use the Hospitality wells. */
   --accent-text: @palette-accent-text@; --accent-surface-soft: @palette-accent-surface-soft@; --accent-surface-strong: @palette-accent-surface-strong@;
   --accent-gradient-strong: @palette-accent-gradient-strong@; --brand-primary: @palette-brand-primary@; --brand-cool: @palette-brand-cool@; --brand-glow: @palette-brand-glow@; --brand-vibrant: @palette-brand-vibrant@;
   --btn-primary-bg: @palette-btn-primary-bg@; --btn-primary-hover: @palette-btn-primary-hover@; --btn-primary-text: @palette-btn-primary-text@; --text-primary: @palette-text-primary@; --text-secondary: @palette-text-secondary@; --text-muted: @palette-text-muted@; --text-dim: @palette-text-dim@;
@@ -673,6 +679,7 @@
   --field-border: @palette-field-border@; --border-accent: @palette-border-accent@; --border-accent-hover: @palette-border-accent-hover@;
   --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.45), 0 10px 24px -14px hsl(var(--shadow-color) / 0.6); --shadow-raised: 0 1px 2px hsl(var(--shadow-color) / 0.35);
   --shadow-well: inset 0 1px 2px hsl(var(--shadow-color) / 0.5); --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --field-fill: initial; --field-edge: var(--field-border); --field-placeholder: var(--text-dim); /* Use the Hospitality wells. */
   --accent-text: @palette-accent-text@; --accent-surface-soft: @palette-accent-surface-soft@; --accent-surface-strong: @palette-accent-surface-strong@;
   --accent-gradient-strong: @palette-accent-gradient-strong@; --brand-primary: @palette-brand-primary@; --brand-cool: @palette-brand-cool@; --brand-glow: @palette-brand-glow@; --brand-vibrant: @palette-brand-vibrant@;
   --btn-primary-bg: @palette-btn-primary-bg@; --btn-primary-hover: @palette-btn-primary-hover@; --btn-primary-text: @palette-btn-primary-text@; --text-primary: @palette-text-primary@; --text-secondary: @palette-text-secondary@; --text-muted: @palette-text-muted@; --text-dim: @palette-text-dim@;

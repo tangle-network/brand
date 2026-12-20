@@ -6,7 +6,7 @@ import { controlMotion } from "./motion";
 export { controlMotion } from "./motion";
 
 /**
- * The control scale. Button, Input, Textarea and SelectTrigger take the same
+ * The control scale. Button, Input, SelectTrigger, Slider and SegmentedControl share
  * `sm | md | lg` sizes and read the same Brand tokens, so any row of controls
  * at one size shares a height, a text size and a corner. md follows the
  * `--control-height` density knob. The fallbacks keep an app on an older
@@ -18,6 +18,13 @@ export const controlHeight = {
   sm: "h-[var(--control-height-sm,2rem)]",
   md: "h-[var(--control-height,2.25rem)]",
   lg: "h-[var(--control-height-lg,2.75rem)]",
+} as const satisfies Record<ControlSize, string>;
+
+/** A choice may wrap onto a second line. Its first line takes the same height as a field. */
+export const controlMinHeight = {
+  sm: "min-h-[var(--control-height-sm,2rem)]",
+  md: "min-h-[var(--control-height,2.25rem)]",
+  lg: "min-h-[var(--control-height-lg,2.75rem)]",
 } as const satisfies Record<ControlSize, string>;
 
 export const controlText = {
@@ -45,6 +52,12 @@ export const controlSquare = {
  */
 export const fieldTouchText = "pointer-coarse:text-base";
 
+/** Field labels and readings follow the control, including the older size names. */
+export function fieldLabelText(size?: ControlSize | "default" | "compact" | "touch") {
+  const step = size === "sm" ? "sm" : size === "lg" || size === "touch" ? "lg" : "md";
+  return cn(controlText[step], fieldTouchText, "leading-5");
+}
+
 /**
  * A control smaller than 44px on a fine pointer still gets a 44px target
  * in both dimensions on a coarse one (WCAG 2.5.5, Apple HIG). Same floor as `touch`.
@@ -67,16 +80,9 @@ export const controlSizes = {
   touch: "h-11 min-h-11 min-w-11 px-4 py-2 text-base",
 } as const;
 
-// --input is the shadcn border/track role, NOT a field background. The fill is
-// `ixField`'s `--well`, the brand's surface-context variable: the page well at
-// the top level, re-declared by each card level so a field is never the colour
-// of the plane it sits on. `ixField` also replaces focusField's resting
-// `border-border` and neutral hover with `--field-border` and the green hover
-// edge; focusField's `:focus` border and halo are kept exactly.
-// An autofill inset shadow coexists with the Tailwind focus ring; never hide
-// autofill with a seconds-long background transition or clear the focus halo.
-// --field-surface lets a context raise its fields: Toolbar sets it to the card
-// surface so filters on the page canvas read as controls, not as holes in it.
+// ixField owns the resting fill, edge and hover. Keep the opaque well under
+// autofilled text so the browser's autofill colour cannot bleed through the wash.
+// The inset shadow coexists with the focus ring.
 export const fieldPresentation = cn(
   focusField,
   ixField,

@@ -13,7 +13,7 @@ describe("shared control presentation", () => {
     render(<><Label htmlFor="x">Name</Label><HelpText>Plain</HelpText><Input label="Email" hint="We never share it" error="Enter an address" /></>);
     expect(screen.getByText("Name").className).toContain("text-[length:var(--font-size-label,0.875rem)]");
     for (const text of ["Plain", "We never share it", "Enter an address"]) {
-      expect(screen.getByText(text).className).toContain("text-[length:var(--font-size-help,0.75rem)]");
+      expect(screen.getByText(text).className).toContain("text-[length:var(--font-size-help,0.875rem)]");
     }
     expect(screen.getByText("Enter an address")).toHaveAttribute("data-tone", "error");
     const field = screen.getByLabelText("Email");
@@ -32,7 +32,7 @@ describe("shared control presentation", () => {
     expect(input.current).toHaveAttribute("aria-invalid", "true");
     expect(input.current!.className).toContain("autofill:shadow-");
     expect(input.current!.className.split(" ")).toContain("bg-card");
-    expect(input.current!.className).not.toContain("bg-[var(--field-surface,var(--well))]");
+    expect(input.current!.className).not.toContain("bg-[var(--field-surface,");
     expect(textarea.current).toBeDisabled();
     expect(trigger.current).toBe(screen.getByLabelText("Choice"));
     expect(trigger.current).toBeDisabled();
