@@ -1,5 +1,9 @@
-import { Fragment, type ReactNode } from "react";
-import { Minus } from "lucide-react";
+import { Fragment, useState, type FormEvent, type ReactNode } from "react";
+import { ChevronDown, FileText } from "lucide-react";
+import { Input } from "../primitives/input";
+import { MetricChart } from "../primitives/metric-chart";
+import { focusRing } from "../lib/focus";
+import { Sprite } from "../primitives/sprite";
 import { cn } from "../lib/utils";
 import { Badge } from "../primitives/badge";
 import { Button } from "../primitives/button";
@@ -23,6 +27,8 @@ export interface OpenUIAction {
   tone?: "default" | "secondary" | "outline" | "ghost" | "destructive";
   disabled?: boolean;
   onPress?: () => void;
+  /** Values returned by a form, keyed by its field names. */
+  answers?: Record<string, string>;
 }
 
 interface OpenUIBaseNode {
@@ -120,6 +126,7 @@ export interface OpenUIGridNode extends OpenUIBaseNode {
 
 export interface OpenUICardNode extends OpenUIBaseNode {
   type: "card";
+  mark?: "clock" | "keyboard" | "cabinet";
   title?: string;
   description?: string;
   eyebrow?: string;
@@ -128,7 +135,40 @@ export interface OpenUICardNode extends OpenUIBaseNode {
   children?: OpenUIComponentNode[];
 }
 
+export interface OpenUIChartNode extends OpenUIBaseNode {
+  type: "chart";
+  title: string;
+  unit: string;
+  timeScale?: "date" | "time";
+  decimals?: 0 | 1 | 2 | 3 | 4;
+  /** UTC epoch milliseconds. A null value breaks the line at a missing observation. */
+  points: Array<{ at: number; value: number | null }>;
+}
+
+export interface OpenUISourcesNode extends OpenUIBaseNode {
+  type: "sources";
+  items: Array<{ title: string; detail?: string; content: string }>;
+}
+
+export interface OpenUIFormNode extends OpenUIBaseNode {
+  type: "form";
+  action: Pick<OpenUIAction, "id" | "label">;
+  fields: Array<{
+    name: string;
+    label: string;
+    kind?: "text" | "email" | "number";
+    optional?: boolean;
+    initial?: string;
+    placeholder?: string;
+    min?: number;
+    max?: number;
+  }>;
+}
+
 export type OpenUIComponentNode =
+  | OpenUIChartNode
+  | OpenUIFormNode
+  | OpenUISourcesNode
   | OpenUIActionsNode
   | OpenUIBadgeNode
   | OpenUICardNode
@@ -145,6 +185,10 @@ export type OpenUIComponentNode =
 
 export interface OpenUIArtifactRendererProps {
   schema: OpenUIComponentNode | OpenUIComponentNode[];
+  /** A host presentation choice. Saved/model-authored nodes stay portable. */
+  appearance?: "spring" | "ink" | "desk" | "lamp";
+  /** True while this artifact is receiving new data. */
+  streaming?: boolean;
   onAction?: (action: OpenUIAction) => void;
   className?: string;
   urlTransform?: MarkdownProps["urlTransform"];
@@ -195,6 +239,8 @@ function asArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
 }
 
+const pressFeedback = "motion-safe:transition-[scale,background-color,box-shadow] motion-safe:duration-[140ms] motion-safe:active:scale-[.96]";
+
 function renderActions(actions: OpenUIAction[], onAction?: (action: OpenUIAction) => void) {
   if (actions.length === 0) return null;
 
@@ -204,7 +250,8 @@ function renderActions(actions: OpenUIAction[], onAction?: (action: OpenUIAction
         <Button
           key={action.id}
           type="button"
-          size="sm"
+          size="lg"
+          className={pressFeedback}
           variant={action.tone ?? "outline"}
           disabled={action.disabled}
           onClick={() => {
@@ -219,23 +266,126 @@ function renderActions(actions: OpenUIAction[], onAction?: (action: OpenUIAction
   );
 }
 
-function renderNode(
-  node: OpenUIComponentNode,
-  onAction?: (action: OpenUIAction) => void,
-  urlTransform?: MarkdownProps["urlTransform"],
-): ReactNode {
+type ArtifactAction = OpenUIArtifactRendererProps["onAction"];
+
+function ArtifactForm({ node, onAction }: { node: OpenUIFormNode; onAction?: ArtifactAction }) {
+  const [errors, setErrors] = useState<Map<string, string>>(() => new Map());
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const controls = Array.from(event.currentTarget.querySelectorAll("input"));
+    const next = new Map<string, string>();
+    for (const input of controls) {
+      if (!input.validity.valid) next.set(input.name, input.validationMessage);
+      else if (input.required && !input.value.trim()) next.set(input.name, "Enter an answer.");
+    }
+    setErrors(next);
+    if (next.size) {
+      controls.find((control) => next.has(control.name))?.focus();
+      return;
+    }
+    onAction?.({ ...node.action, answers: Object.fromEntries(controls.map((input) => [input.name, input.value])) });
+  }
+  return <form noValidate onSubmit={submit} className="grid gap-5">
+    {node.fields.map((field) => <Input key={field.name} name={field.name}
+      label={field.optional ? field.label + " (optional)" : field.label} type={field.kind ?? "text"}
+      size="lg" defaultValue={field.initial} required={!field.optional} placeholder={field.placeholder}
+      min={field.min} max={field.max} step={field.kind === "number" ? "any" : undefined}
+      error={errors.get(field.name)}
+      onChange={() => { if (errors.has(field.name)) setErrors((previous) => {
+        const next = new Map(previous);
+        next.delete(field.name);
+        return next;
+      }); }} />)}
+    <div><Button type="submit" size="lg" className={pressFeedback} disabled={!onAction}>{node.action.label}</Button>
+      {!onAction && <p className="mt-2 text-sm text-muted-foreground">Answers can only be returned in an interactive view.</p>}
+    </div>
+  </form>;
+}
+
+const appearanceClasses = {
+  spring: "[--artifact-plate:var(--chat-field)]",
+  ink: "[--chat-panel:var(--ink-work-plate)] [--chat-field:var(--ink-work-field)]",
+  desk: "[--chat-panel:var(--desk-console)] [--chat-field:var(--desk-switch)]",
+  lamp: "[--chat-panel:var(--lamp-work-plate)] [--chat-field:var(--lamp-work-field)]",
+} as const;
+
+function workMark(nodes: OpenUIComponentNode[] | undefined): OpenUICardNode["mark"] {
+  for (const child of nodes ?? []) {
+    if (child.type === "form") return "keyboard";
+    if (child.type === "chart") return "clock";
+    if (child.type === "stat" || child.type === "key_value" || child.type === "table") return "cabinet";
+    if ((child.type === "stack" || child.type === "grid") && Array.isArray(child.children)) {
+      const nested = workMark(child.children);
+      if (nested) return nested;
+    }
+  }
+}
+
+export function ArtifactCard({ node, onAction, children }: {
+  node: OpenUICardNode; onAction?: ArtifactAction; children?: ReactNode;
+}) {
+  const mark = node.mark ?? (node.title ? workMark(asArray(node.children)) : undefined);
+  const header = node.title || node.description || node.eyebrow || node.badge || mark;
+  return <Card data-artifact-card="" className="min-w-0 overflow-hidden rounded-[16px] border border-[var(--border-subtle)] bg-[var(--artifact-plate,var(--chat-panel))] text-[var(--chat-ink)] shadow-[var(--edge-highlight),var(--chat-shadow)]">
+    {header && <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 px-5 pt-5 pb-0 sm:gap-6 sm:px-7 sm:pt-6">
+      <div className="min-w-0 space-y-2 break-words">
+        {node.title && <CardTitle className="text-[24px] leading-[30px] font-[650] tracking-[-.02em] text-inherit">{node.title}</CardTitle>}
+        {node.eyebrow && <p className="text-sm text-[var(--chat-muted)]">{node.eyebrow}</p>}
+        {node.description && <CardDescription className="line-clamp-none text-[15px] leading-[22px] text-[var(--chat-secondary)]">{node.description}</CardDescription>}
+        {node.badge && <Badge variant={node.badge.tone ?? "outline"}>{node.badge.label}</Badge>}
+      </div>
+      {mark && <span aria-hidden="true" className="relative inline-grid shrink-0 place-items-center [[data-artifact-look=lamp]:focus-within_&]:drop-shadow-[0_0_12px_var(--lamp-working-light)] [[data-artifact-look=lamp][aria-busy=true]_&]:drop-shadow-[0_0_12px_var(--lamp-working-light)]">
+        <Sprite name={mark} size={96} className="max-sm:max-w-16 max-sm:max-h-16" />
+        <svg viewBox="0 0 16 16" className="absolute right-0 bottom-0 hidden size-[14px] text-[var(--ink-work-line)] motion-safe:animate-[spin_1.4s_linear_infinite] [[data-artifact-look=ink][aria-busy=true]_&]:block">
+          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" opacity=".28" />
+          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" pathLength="100" strokeDasharray="30 70" strokeLinecap="round" />
+        </svg>
+      </span>}
+    </CardHeader>}
+    <CardContent className="grid min-w-0 gap-5 p-5 sm:p-7 [&:not(:first-child)]:pt-5">
+      {children}
+      {renderActions(asArray<OpenUIAction>(node.actions), onAction)}
+    </CardContent>
+  </Card>;
+}
+
+type Leaf = Exclude<OpenUIComponentNode, OpenUICardNode | OpenUIGridNode | OpenUIStackNode>;
+export function ArtifactLeaf({ node, onAction, urlTransform }: {
+  node: Leaf; onAction?: ArtifactAction; urlTransform?: MarkdownProps["urlTransform"];
+}): ReactNode {
   switch (node.type) {
+    case "chart": {
+      const time = new Intl.DateTimeFormat("en", node.timeScale === "time"
+        ? { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }
+        : { month: "short", day: "numeric", timeZone: "UTC" });
+      return <figure className="m-0 min-w-0 rounded-[14px] bg-[var(--chat-field)] p-3 sm:p-4">
+        <figcaption className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 px-1">
+          <strong className="text-base font-semibold">{node.title}</strong>
+          <span className="text-sm text-[var(--chat-muted)]">{node.unit}{node.timeScale === "time" && " · UTC"}</span>
+        </figcaption>
+        <MetricChart title={node.title} unit={node.unit} decimals={node.decimals} points={node.points} formatTime={(at) => time.format(at)} />
+      </figure>;
+    }
+    case "form":
+      return <ArtifactForm node={node} onAction={onAction} />;
+    case "sources":
+      return <div className="min-w-0 divide-y divide-border border-y border-border">{node.items.map((source, i) =>
+        <details key={source.title + i} className="group">
+          <summary className={cn("flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-sm py-2 text-[15px] hover:bg-[var(--state-hover)] [&::-webkit-details-marker]:hidden", focusRing)}>
+            <FileText aria-hidden="true" className="size-5 shrink-0 text-[var(--chat-muted)]" />
+            <span className="min-w-0 flex-1 font-medium">{source.title}
+              {source.detail && <small className="block text-sm font-normal text-[var(--chat-muted)]">{source.detail}</small>}
+            </span>
+            <ChevronDown aria-hidden="true" className="me-1 size-4 shrink-0 group-open:rotate-180" />
+          </summary>
+          <p className="mb-3 rounded-lg bg-[var(--chat-field)] p-4 text-[15px] leading-6 whitespace-pre-wrap break-words tabular-nums [[data-artifact-look=desk]_&]:bg-[var(--work-slip)] [[data-artifact-look=desk]_&]:text-[var(--work-slip-ink)] [[data-artifact-look=desk]_&]:shadow-[inset_0_0_0_1px_var(--work-slip-edge),var(--shadow-overlay)]">{source.content}</p>
+        </details>)}</div>;
     case "heading": {
       const level = node.level ?? 2;
       const HeadingTag = `h${level}` as const;
 
       return (
         <div className="space-y-1">
-          {node.kicker && (
-            <div className="text-xs font-medium text-muted-foreground">
-              {node.kicker}
-            </div>
-          )}
           <HeadingTag
             className={cn(
               "font-semibold tracking-tight text-foreground",
@@ -247,6 +397,7 @@ function renderNode(
           >
             {node.text}
           </HeadingTag>
+          {node.kicker && <p className="text-sm text-muted-foreground">{node.kicker}</p>}
           {node.meta && <p className="text-sm text-muted-foreground">{node.meta}</p>}
         </div>
       );
@@ -256,12 +407,12 @@ function renderNode(
       return (
         <p
           className={cn(
-            "text-sm leading-6 text-foreground",
+            "text-[15px] leading-[22px] text-[var(--chat-ink)]",
             node.tone === "muted" && "text-muted-foreground",
             node.tone === "success" && "text-[var(--surface-success-text)]",
             node.tone === "warning" && "text-[var(--surface-warning-text)]",
             node.tone === "error" && "text-[var(--surface-danger-text)]",
-            node.mono && "font-mono text-[13px]",
+            node.mono && "font-mono",
           )}
         >
           {node.text}
@@ -273,18 +424,17 @@ function renderNode(
 
     case "stat":
       return (
-        <Card variant="glass" className="border-border shadow-[var(--shadow-card)]">
-          <CardContent className="space-y-2 p-4">
-            <div className="text-xs text-muted-foreground">
+        <div className="rounded-[14px] bg-[var(--chat-field)] px-4 py-3">
+            <div className="text-sm text-[var(--chat-muted)]">
               {node.label}
             </div>
-            <div className="text-2xl font-semibold tracking-tight text-foreground">
+            <div key={node.value} className="my-1 text-[28px] leading-8 font-bold tracking-[-.02em] tabular-nums motion-safe:animate-[tangle-breathe_var(--motion-stream)_1]">
               {node.value}
             </div>
             {node.change && (
               <div
                 className={cn(
-                  "text-xs",
+                  "text-sm",
                   node.tone === "success" && "text-[var(--surface-success-text)]",
                   node.tone === "warning" && "text-[var(--surface-warning-text)]",
                   node.tone === "error" && "text-[var(--surface-danger-text)]",
@@ -295,8 +445,7 @@ function renderNode(
                 {node.change}
               </div>
             )}
-          </CardContent>
-        </Card>
+        </div>
       );
 
     case "key_value":
@@ -304,19 +453,19 @@ function renderNode(
         return null;
       }
       return (
-        <dl className="grid gap-3 sm:grid-cols-2">
+        <dl className="divide-y divide-border border-y border-border">
           {asArray<OpenUIKeyValueNode["items"][number]>(node.items).map((item, index) => (
             <div
               key={item.id ?? `${item.label}-${index}`}
-              className="rounded-[var(--radius-lg)] border border-border bg-card px-4 py-3"
+              className="flex min-h-11 items-baseline justify-between gap-4 py-3 break-words"
             >
-              <dt className="text-xs text-muted-foreground">
+              <dt className="text-[15px] text-[var(--chat-muted)]">
                 {item.label}
               </dt>
               <dd
                 className={cn(
-                  "mt-1 text-sm font-medium text-foreground",
-                  item.tone === "muted" && "text-foreground",
+                  "min-w-0 text-right text-[15px] font-medium tabular-nums",
+                  item.tone === "muted" && "text-muted-foreground",
                 )}
               >
                 {formatValue(item.value)}
@@ -345,11 +494,9 @@ function renderNode(
 
     case "markdown":
       return (
-        <div className="rounded-[var(--radius-lg)] border border-border bg-card p-5">
-          <Markdown className="prose-sm max-w-none" urlTransform={urlTransform}>
-            {node.content}
-          </Markdown>
-        </div>
+        <Markdown className="max-w-prose" urlTransform={urlTransform}>
+          {node.content}
+        </Markdown>
       );
 
     case "table":
@@ -416,6 +563,11 @@ function renderNode(
         </div>
       );
 
+  }
+}
+
+function renderNode(node: OpenUIComponentNode, onAction?: ArtifactAction, urlTransform?: MarkdownProps["urlTransform"]): ReactNode {
+  switch (node.type) {
     case "stack":
       if (asArray(node.children).length === 0) {
         return null;
@@ -453,40 +605,12 @@ function renderNode(
       );
 
     case "card":
-      return (
-        <Card variant="glass" className="border-border shadow-[var(--shadow-card)]">
-          {(node.eyebrow || node.title || node.description || node.badge || asArray(node.actions).length > 0) && (
-            <CardHeader className="gap-2 p-4 pb-0">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 flex-1 space-y-1">
-                  {node.eyebrow && (
-                    <div className="text-xs font-medium text-muted-foreground">
-                      {node.eyebrow}
-                    </div>
-                  )}
-                  {node.title && <CardTitle className="text-base text-foreground">{node.title}</CardTitle>}
-                  {node.description && (
-                    <CardDescription className="text-muted-foreground">
-                      {node.description}
-                    </CardDescription>
-                  )}
-                </div>
-                {node.badge && <Badge variant={node.badge.tone ?? "outline"}>{node.badge.label}</Badge>}
-              </div>
-              {asArray(node.actions).length > 0 && renderActions(asArray<OpenUIAction>(node.actions), onAction)}
-            </CardHeader>
-          )}
-          {asArray(node.children).length > 0 && (
-            <CardContent className="space-y-4 p-4">
-              {asArray<OpenUIComponentNode>(node.children).map((child, index) => (
-                <Fragment key={child.id ?? `${child.type}-${index}`}>
-                  {renderNode(child, onAction, urlTransform)}
-                </Fragment>
-              ))}
-            </CardContent>
-          )}
-        </Card>
-      );
+      return <ArtifactCard node={node} onAction={onAction}>
+        {asArray<OpenUIComponentNode>(node.children).map((child, index) =>
+          <Fragment key={child.id ?? `${child.type}-${index}`}>{renderNode(child, onAction, urlTransform)}</Fragment>)}
+      </ArtifactCard>;
+    default:
+      return <ArtifactLeaf node={node} onAction={onAction} urlTransform={urlTransform} />;
   }
 }
 
@@ -498,6 +622,8 @@ function renderNode(
  */
 export function OpenUIArtifactRenderer({
   schema,
+  appearance = "spring",
+  streaming = false,
   onAction,
   className,
   urlTransform,
@@ -505,7 +631,7 @@ export function OpenUIArtifactRenderer({
   const issue = findUnsupportedOpenUINode(schema);
   if (issue) {
     return (
-      <div role="alert" className={cn("rounded-[var(--radius-xl)] border border-border bg-card p-5 text-sm text-foreground", className)}>
+      <div role="alert" className={cn("rounded-[16px] bg-[var(--chat-panel)] p-5 text-[15px] text-[var(--chat-ink)] shadow-[var(--chat-shadow)]", className)}>
         Cannot display this saved view. {issue.message} Path: {issue.path}.
       </div>
     );
@@ -520,18 +646,13 @@ export function OpenUIArtifactRenderer({
           className,
         )}
       >
-        <div className="space-y-2">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-muted/50 text-muted-foreground">
-            <Minus className="h-4 w-4" />
-          </div>
-          <div className="text-sm font-medium text-foreground">No view was generated.</div>
-        </div>
+        <p className="text-[15px] text-[var(--chat-muted)]">No view was generated.</p>
       </div>
     );
   }
 
   return (
-    <div className={cn("space-y-4", className)}>
+    <div data-artifact-look={appearance} aria-busy={streaming || undefined} className={cn("space-y-4", appearanceClasses[appearance], className)}>
       {nodes.map((node, index) => (
         <Fragment key={node.id ?? `${node.type}-${index}`}>
           {renderNode(node, onAction, urlTransform)}

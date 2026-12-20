@@ -33,7 +33,7 @@ const meta: Meta<typeof DocumentEditorPane> = {
   parameters: { layout: 'fullscreen', backgrounds: { default: 'dark' } },
   decorators: [
     (Story) => (
-      <div className="h-[620px] w-[900px] bg-background text-foreground">
+      <div className="h-[620px] w-full max-w-[900px] bg-background text-foreground">
         <Story />
       </div>
     ),
@@ -59,7 +59,7 @@ export const PreviewLight: Story = {
   parameters: { backgrounds: { default: 'light' } },
   decorators: [
     (Story) => (
-      <div data-theme="tangle-light" className="h-[620px] w-[900px] bg-background text-foreground">
+      <div data-theme="tangle-light" className="h-[620px] w-full max-w-[900px] bg-background text-foreground">
         <Story />
       </div>
     ),
@@ -70,5 +70,14 @@ export const PreviewLight: Story = {
     eyebrow: 'Artifact',
     markdown: MARKDOWN_SOURCE,
     mode: 'preview',
+  },
+}
+
+export const EditingInlineCode: Story = {
+  name: 'Editing inline code',
+  args: {
+    title: 'Handoff notes',
+    markdown: 'The morning handoff runs at six. Use `shiftAt(6)` to check the roster.',
+    mode: 'edit',
   },
 }

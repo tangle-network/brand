@@ -149,10 +149,13 @@ export function createMarkdownDocumentEditor(
           overflow-x: auto;
         }
 
-        .ProseMirror code {
-          background: hsl(var(--muted));
-          border-radius: 0.35rem;
-          padding: 0.12rem 0.3rem;
+        .ProseMirror :not(pre) > code {
+          color: var(--code-inline-ink);
+          background: var(--code-inline-fill);
+          border-radius: 4px;
+          padding: 0.12em 0.36em;
+          font-size: max(0.8125rem, 0.9375em);
+          font-family: var(--font-mono);
         }
 
         .ProseMirror pre code {

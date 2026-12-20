@@ -24,8 +24,6 @@ import {
 import {
   ChevronLeft,
   ChevronRight,
-  Download,
-  Info,
   LoaderCircle,
   ZoomIn,
   ZoomOut,
@@ -33,10 +31,10 @@ import {
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import { fieldPresentation } from "../lib/control-presentation";
 import { focusRingInset } from "../lib/focus";
+import { formatBytes } from "../utils/format";
 import { cn } from "../lib/utils";
-import { Alert, AlertDescription } from "../primitives/alert";
 import { Button } from "../primitives/button";
-import { FileCard } from "./file-card";
+import { FileFrame, FileLoading, FileNotice, type RenderFileFrame } from "./file-card";
 import { isMissingPdfjsError, loadPdfjs, pdfAssetParams } from "./pdf-loader";
 
 export interface PdfViewerProps {
@@ -126,14 +124,17 @@ function fallbackFor(error: unknown): { notice: string; retry: boolean } {
   };
 }
 
-export function PdfViewer({
-  src,
-  initialPage,
-  filename = "Document",
-  size,
-  onDownload,
-  className,
-}: PdfViewerProps) {
+export function PdfViewer({ src, initialPage, filename = "Document", onDownload, className, size }: PdfViewerProps) {
+  return <PdfPages src={src} initialPage={initialPage} filename={filename} renderFrame={(body, controls) =>
+    <FileFrame filename={filename} mimeType="application/pdf" onDownload={onDownload} className={className} toolbar={controls}>
+      {body}
+    </FileFrame>} size={size} />;
+}
+
+export function PdfPages({ src, initialPage, filename, renderFrame, size }: Pick<PdfViewerProps, "src" | "initialPage" | "size"> & {
+  filename: string;
+  renderFrame: RenderFileFrame;
+}) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<LoadState>({ status: "loading" });
 
@@ -177,72 +178,25 @@ export function PdfViewer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src, attempt]);
 
-  return (
-    <div
-      data-state={state.status}
-      className={cn(
-        "flex max-h-[100dvh] min-h-0 flex-col overflow-hidden rounded-[var(--radius-md)] border border-border bg-card",
-        className,
-      )}
-    >
-      {state.status === "ready" ? (
-        <PdfDocument doc={state.doc} filename={filename} initialPage={initialPage} onDownload={onDownload} />
-      ) : state.status === "loading" ? (
-        <div
-          role="status"
-          className="flex min-h-[12rem] flex-1 flex-col items-center justify-center gap-3 p-6 text-sm text-muted-foreground"
-        >
-          <LoaderCircle aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" />
-          <span>
-            Loading {filename}
-            {state.percent === undefined ? "…" : ` · ${state.percent}%`}
-          </span>
-        </div>
-      ) : (
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-3">
-          <Alert tone="info" icon={<Info />}>
-            <AlertDescription>{state.notice}</AlertDescription>
-            {state.retry && (
-              <div>
-                <Button type="button" variant="outline" size="sm" onClick={() => setAttempt((n) => n + 1)}>
-                  Try again
-                </Button>
-              </div>
-            )}
-          </Alert>
-          {/* A browser with a PDF viewer shows the file here; one without
-              (Android Chrome) shows the card. */}
-          <object
-            data={src}
-            type="application/pdf"
-            title={filename}
-            className="min-h-[20rem] w-full flex-1 rounded-[var(--radius-md)]"
-          >
-            <FileCard
-              filename={filename}
-              mimeType="application/pdf"
-              size={size}
-              description="This browser does not show PDFs inline."
-              onDownload={onDownload}
-              className="h-full"
-            />
-          </object>
-        </div>
-      )}
-    </div>
-  );
+  if (state.status === "ready") {
+    return <PdfDocument doc={state.doc} filename={filename} initialPage={initialPage} renderFrame={renderFrame} />;
+  }
+  if (state.status === "loading") return renderFrame(<FileLoading filename={filename} percent={state.percent} />);
+  return renderFrame(<>
+    <FileNotice error>{state.notice}
+      {state.retry && <Button variant="outline" size="sm" onClick={() => setAttempt(n => n + 1)}>Try again</Button>}
+    </FileNotice>
+    <object data={src} type="application/pdf" title={filename} className="min-h-48 w-full flex-1">
+      <FileNotice>This browser can’t display this PDF.{size !== undefined && ` Size: ${formatBytes(size)}.`}</FileNotice>
+    </object>
+  </>);
 }
 
-function PdfDocument({
-  doc,
-  filename,
-  initialPage,
-  onDownload,
-}: {
+function PdfDocument({ doc, filename, initialPage, renderFrame }: {
   doc: PDFDocumentProxy;
   filename: string;
   initialPage?: number;
-  onDownload?: () => void;
+  renderFrame: RenderFileFrame;
 }) {
   const pageCount = doc.numPages;
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
@@ -392,38 +346,41 @@ function PdfDocument({
   const percent = Math.round(zoom * 100);
   const fitting = zoomSetting.mode === "fit";
 
-  return (
-    <>
+  const controls = (
       <div
         role="group"
         aria-label={`${filename} controls`}
-        // Fits one row at 360px with a three-digit page count. Narrower than
-        // that it scrolls, because a squeezed button is a missed tap.
-        className="flex shrink-0 items-center gap-0.5 overflow-x-auto border-b border-border px-1 py-1 [&>*]:shrink-0"
+        className="flex shrink-0 items-center gap-0.5 [&>*]:shrink-0"
       >
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Previous page"
-          title="Previous page"
-          disabled={currentPage <= 1}
-          onClick={() => goToPage(currentPage - 1)}
-        >
-          <ChevronLeft />
-        </Button>
-        <PageField current={currentPage} total={pageCount} onCommit={goToPage} />
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Next page"
-          title="Next page"
-          disabled={currentPage >= pageCount}
-          onClick={() => goToPage(currentPage + 1)}
-        >
-          <ChevronRight />
-        </Button>
+        {pageCount === 1 ? (
+          <span className="whitespace-nowrap px-1 text-[13px] tabular-nums text-muted-foreground" aria-label="Page 1 of 1">1 / 1</span>
+        ) : (
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Previous page"
+              title="Previous page"
+              disabled={currentPage <= 1}
+              onClick={() => goToPage(currentPage - 1)}
+            >
+              <ChevronLeft />
+            </Button>
+            <PageField current={currentPage} total={pageCount} onCommit={goToPage} />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Next page"
+              title="Next page"
+              disabled={currentPage >= pageCount}
+              onClick={() => goToPage(currentPage + 1)}
+            >
+              <ChevronRight />
+            </Button>
+          </>
+        )}
         <div className="ml-auto flex items-center gap-0.5">
           <Button
             type="button"
@@ -470,20 +427,10 @@ function PdfDocument({
           >
             <ZoomIn />
           </Button>
-          {onDownload && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={`Download ${filename}`}
-              title="Download"
-              onClick={onDownload}
-            >
-              <Download />
-            </Button>
-          )}
         </div>
       </div>
+  );
+  return renderFrame(
       <div
         ref={setScroller}
         tabIndex={0}
@@ -494,6 +441,17 @@ function PdfDocument({
         onTouchMove={resumeScrolling}
         onPointerDown={(event) => { if (event.target === event.currentTarget) resumeScrolling(); }}
         onKeyDown={(event) => {
+          // A linked page can still be settling when the reader takes focus.
+          // Move this scroll region explicitly before a layout update can
+          // restore the linked page over the browser's deferred key scroll.
+          if ((event.key === "Home" || event.key === "End") && event.target === event.currentTarget
+              && !event.altKey && !event.metaKey && !event.shiftKey) {
+            event.preventDefault();
+            resumeScrolling();
+            event.currentTarget.scrollTop = event.key === "Home" ? 0 : event.currentTarget.scrollHeight;
+            readPosition();
+            return;
+          }
           if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "End", "Home", " "].includes(event.key)) resumeScrolling();
         }}
         // A stable gutter keeps fit-to-width from oscillating as the
@@ -524,8 +482,7 @@ function PdfDocument({
             <span className="sr-only">Loading {filename}…</span>
           </div>
         )}
-      </div>
-    </>
+      </div>, controls
   );
 }
 

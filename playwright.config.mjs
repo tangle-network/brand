@@ -15,7 +15,13 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   use: {
     ...devices["Desktop Chrome"],
+    // These tests drive a local story gallery. Playwright resets the page and
+    // storage between cases and creates fresh contexts when recording video.
+    reuseContext: true,
     baseURL: `http://127.0.0.1:${storybookPort}`,
+    // The local Vite server compresses each response on demand. Transfer the built
+    // assets directly over loopback so repeated story loads avoid that CPU cost.
+    extraHTTPHeaders: { "Accept-Encoding": "identity" },
     deviceScaleFactor: 1,
     locale: "en-US",
     screenshot: "only-on-failure",

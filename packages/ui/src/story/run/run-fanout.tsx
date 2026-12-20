@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import workstation from '../../run/workstation.webp';
+import { Sprite, spriteFor } from '../../primitives/sprite';
 import { AgentRunCard } from './agent-run-card';
 import { Wire, type WireAppearance } from './wire';
 import { runAt, type AgentRun, type RunTask, type RunState } from './types';
@@ -42,7 +42,7 @@ function Ticket({ task }: { task: RunTask }) {
   const skills = (task.skills ?? []).filter((skill) => !new RegExp(`(^|\\s)/${skill.replace(/[^\w-]/g, '')}(\\s|$)`).test(task.text));
   const repo = task.repo && task.repo.url.replace(/^https?:\/\/(www\.)?github\.com\//, '').replace(/\.git$/, '');
   return <div className="sr-ticket" data-ticket>
-    <img className="sr-ticket-art" src={task.artwork ?? workstation} alt="" />
+    {task.artwork ? <img className="sr-ticket-art" src={task.artwork} alt="" /> : <Sprite name={spriteFor("run")} size={96} className="sr-ticket-art" />}
     <div className="sr-ticket-h">
       <span>Assignment</span>
       {repo && <span className="sr-ticket-repo"><b>{repo}</b>{task.repo?.ref && <> @ {task.repo.ref}</>}</span>}

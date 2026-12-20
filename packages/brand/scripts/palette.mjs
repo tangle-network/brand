@@ -95,9 +95,13 @@ export function lch(L, C, hue) {
 // Search quantized sRGB, the actual output gamut. Every contrast target has
 // rounding headroom; no browser-dependent gamut clipping is needed at runtime.
 function solve(make, accepts, descending = false) {
+  let previous
   for (let n = 0; n <= 10000; n++) {
     const value = make((descending ? 10000 - n : n) / 100)
+    // Adjacent steps often round to the same sRGB triplet.
+    if (value === previous) continue
     if (accepts(value)) return value
+    previous = value
   }
   throw new Error('Palette has no colour satisfying its contrast target')
 }

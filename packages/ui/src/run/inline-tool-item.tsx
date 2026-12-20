@@ -1,17 +1,5 @@
-import { memo, type ComponentType, type ReactNode } from "react";
-import {
-  Terminal,
-  FileEdit,
-  FileSearch,
-  Search,
-  PencilLine,
-  Bot,
-  Globe,
-  ClipboardList,
-  Settings,
-  type LucideProps,
-} from "lucide-react";
-import { cn } from "../lib/utils";
+import { memo, useState, type ReactNode } from "react";
+import { Sprite, spriteFor, type WorkKind } from "../primitives/sprite";
 import {
   getToolDisplayMetadata,
   getToolErrorText,
@@ -21,24 +9,14 @@ import type { ToolPart } from "../types/parts";
 import type { ToolCategory } from "../types/run";
 import type { CustomToolRenderer } from "../types/tool-display";
 import { TextShimmer } from "../primitives/text-shimmer";
+import { InToolRow } from "../tool-previews/preview-primitives";
 import { ExpandedToolDetail } from "./expanded-tool-detail";
 import { RunRowShell, type RunRowStatus } from "./run-row-shell";
 
-/** Map tool category to a lucide-react icon component. */
-const TOOL_CATEGORY_ICON_MAP: Record<
-  ToolCategory,
-  ComponentType<LucideProps>
-> = {
-  command: Terminal,
-  write: FileEdit,
-  read: FileSearch,
-  search: Search,
-  edit: PencilLine,
-  task: Bot,
-  web: Globe,
-  todo: ClipboardList,
-  other: Settings,
-};
+const toolWork = {
+  command: "terminal", write: "document", read: "document", search: "snapshot",
+  edit: "code", task: "run", web: "play", todo: "log", other: "unknown",
+} as const satisfies Record<ToolCategory, WorkKind>;
 
 export interface InlineToolItemProps {
   part: ToolPart;
@@ -89,12 +67,17 @@ export const InlineToolItem = memo(
       startTime != null && endTime != null ? endTime - startTime : undefined;
 
     const category = getToolCategory(part.tool);
-    const DefaultIcon = TOOL_CATEGORY_ICON_MAP[category] ?? Settings;
+    const sprite = meta.targetPath ? spriteFor({ filename: meta.targetPath }) : spriteFor(toolWork[category]);
     const status = toRowStatus(part.state.status);
+
+    const [manualOpen, setOpen] = useState<boolean>();
+    const liveOutput = status === "running" && part.state.output != null;
 
     return (
       <RunRowShell
-        icon={<DefaultIcon className="h-3.5 w-3.5" />}
+        open={manualOpen ?? liveOutput}
+        onOpenChange={setOpen}
+        icon={<Sprite name={sprite} size={40} />}
         title={status === "running" ? <TextShimmer>{title}</TextShimmer> : title}
         description={description}
         descriptionMono
@@ -105,9 +88,9 @@ export const InlineToolItem = memo(
         collapsedError={errorText ?? undefined}
         actions={actions}
         className={className}
-        contentClassName={cn("p-2", contentClassName)}
+        contentClassName={contentClassName}
       >
-        {renderToolDetail?.(part) ?? <ExpandedToolDetail part={part} />}
+        <InToolRow.Provider value>{renderToolDetail?.(part) ?? <ExpandedToolDetail part={part} />}</InToolRow.Provider>
       </RunRowShell>
     );
   },

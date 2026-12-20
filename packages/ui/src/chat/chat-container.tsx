@@ -1,6 +1,7 @@
 import {
   memo,
   type ReactNode,
+  type CSSProperties,
   useMemo,
   useRef,
 } from "react";
@@ -22,10 +23,10 @@ import {
 } from "./agent-timeline";
 import { InlineThinkingItem } from "../run/inline-thinking-item";
 import { getToolDisplayMetadata } from "../utils/tool-display";
+import { extractOpenUISchema } from "../openui/schema";
 import {
   OpenUIArtifactRenderer,
   type OpenUIAction,
-  type OpenUIComponentNode,
 } from "../openui/openui-artifact-renderer";
 
 /**
@@ -42,6 +43,7 @@ export interface ChatContainerProps {
   isStreaming: boolean;
   branding?: AgentBranding;
   className?: string;
+  style?: CSSProperties;
   /** Custom renderer for tool details. Return ReactNode to override, null to use default. */
   renderToolDetail?: CustomToolRenderer;
   /** Presentation mode for the session view. */
@@ -70,57 +72,6 @@ export interface ChatContainerProps {
   /** In the `timeline` presentation, collapse to the first N spine rows behind
    *  a "Show N more steps" toggle. Omit to always show every row. */
   collapseTimelineAfter?: number;
-}
-
-const OPENUI_NODE_TYPES = new Set([
-  "heading", "text", "badge", "stat", "key_value", "code",
-  "markdown", "table", "actions", "separator", "stack", "grid", "card",
-]);
-
-function isOpenUINode(value: unknown): value is OpenUIComponentNode {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "type" in value &&
-    typeof (value as Record<string, unknown>).type === "string" &&
-    OPENUI_NODE_TYPES.has((value as Record<string, unknown>).type as string)
-  );
-}
-
-function extractOpenUISchema(output: unknown): OpenUIComponentNode[] | null {
-  if (output == null) return null;
-
-  // Direct node or array of nodes
-  if (isOpenUINode(output)) return [output];
-  if (Array.isArray(output) && output.length > 0 && output.every(isOpenUINode)) {
-    return output as OpenUIComponentNode[];
-  }
-
-  // Wrapped in { openui: ... } or { schema: ... } or { ui: ... }
-  if (typeof output === "object" && !Array.isArray(output)) {
-    const obj = output as Record<string, unknown>;
-    for (const key of ["openui", "schema", "ui"]) {
-      if (obj[key]) {
-        const inner = obj[key];
-        if (isOpenUINode(inner)) return [inner];
-        if (Array.isArray(inner) && inner.length > 0 && inner.every(isOpenUINode)) {
-          return inner as OpenUIComponentNode[];
-        }
-      }
-    }
-  }
-
-  // Try to parse string as JSON containing OpenUI
-  if (typeof output === "string") {
-    try {
-      const parsed = JSON.parse(output);
-      return extractOpenUISchema(parsed);
-    } catch {
-      return null;
-    }
-  }
-
-  return null;
 }
 
 function formatUnknown(value: unknown): string | undefined {
@@ -265,18 +216,18 @@ function buildTimelineItems(
         });
       }
 
-      // Render OpenUI schemas from completed tool outputs inline
+      // Render usable tool snapshots as they arrive, including the saved result.
       if (enableOpenUI) {
         for (const part of toolBuffer) {
-          if (part.state.status !== "completed" || !part.state.output) continue;
-          const schema = extractOpenUISchema(part.state.output);
+          if (part.state.status !== "completed" && part.state.status !== "running") continue;
+          const schema = extractOpenUISchema(part.state.output, part.state.status === "running");
           if (!schema) continue;
           items.push({
             id: `${message.id}-openui-${part.id}`,
             kind: "custom",
             content: (
-              <div className="my-2 rounded-[var(--radius-lg)] border border-border bg-card p-4 shadow-[var(--shadow-card)]">
-                <OpenUIArtifactRenderer schema={schema} onAction={onOpenUIAction} />
+              <div className="my-2 min-w-0">
+                <OpenUIArtifactRenderer schema={schema} streaming={part.state.status === "running"} onAction={onOpenUIAction} />
               </div>
             ),
           });
@@ -330,7 +281,7 @@ function buildTimelineItems(
                 id: `${itemId}-openui`,
                 kind: "custom",
                 content: (
-                  <div className="my-2 rounded-[var(--radius-lg)] border border-border bg-card p-4 shadow-[var(--shadow-card)]">
+                  <div className="my-2 min-w-0">
                     <OpenUIArtifactRenderer schema={schema} onAction={onOpenUIAction} />
                   </div>
                 ),
@@ -400,6 +351,7 @@ export const ChatContainer = memo(
     isStreaming,
     branding,
     className,
+    style,
     renderToolDetail,
     presentation = "runs",
     onOpenUIAction,
@@ -433,7 +385,7 @@ export const ChatContainer = memo(
     );
 
     return (
-      <div className={cn("flex h-full flex-col", className)}>
+      <div style={style} className={cn("flex h-full flex-col", className)}>
         {/* Message area */}
         <div
           ref={scrollRef}
@@ -463,6 +415,8 @@ export const ChatContainer = memo(
                 onToggleCollapse={toggleCollapse}
                 branding={branding}
                 renderToolDetail={renderToolDetail}
+                onOpenUIAction={onOpenUIAction}
+                enableOpenUI={enableOpenUI}
                 renderRunActions={renderRunActions}
                 renderUserMessageActions={renderUserMessageActions}
                 renderToolActions={renderToolActions}

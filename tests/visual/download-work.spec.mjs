@@ -16,7 +16,7 @@ for (const width of [320, 1440]) {
       const fits = await field.evaluate(el => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))
       expect(fits).toBe(true)
     }
-    const rect = await download.boundingBox()
+    const rect = await download.locator("xpath=ancestor::*[@data-work-handoff]").boundingBox()
     expect(rect.height).toBeGreaterThanOrEqual(44)
     expect(rect.width).toBeGreaterThan(200)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)

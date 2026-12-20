@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
-import { useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { useSdkSession } from '../hooks/use-sdk-session'
+import { InlineThinkingItem } from '../run/inline-thinking-item'
 import { AgentTimeline } from './agent-timeline'
 import type { AgentTimelineItem } from './agent-timeline'
 import { ChatContainer } from './chat-container'
@@ -666,4 +668,100 @@ export const FullTranscript: Story = {
       />
     </div>
   ),
+}
+
+const shiftParts: SessionPart[] = [
+  { type: 'reasoning', id: 'time', text: 'The roster starts at midnight. I’ll check which shift owns the last hour.', time: { start: 0, end: 1280 } },
+  { type: 'reasoning', id: 'handoff', text: 'The late shift ends at six. The morning handoff should use the same cutoff.', time: { start: 1400 } },
+]
+const shifts = [
+  '// Use local hours for the handoff.',
+  'export function shiftAt(hour: number) {',
+  '  return hour < 6 ? "Night" : "Day";',
+  '}',
+].join('\n')
+const shiftItems: AgentTimelineItem[] = [
+  { id: 'question', kind: 'message', role: 'user', content: 'When does the night shift hand over?' },
+  ...shiftParts.flatMap((part): AgentTimelineItem[] => part.type === 'reasoning' ? [{
+    id: part.id!, kind: 'custom', content: <InlineThinkingItem part={part} />,
+  }] : []),
+  { id: 'roster', kind: 'tool', call: { id: 'roster', type: 'read', label: 'Read', detail: 'roster/shifts.ts', status: 'running', output: shifts } },
+  { id: 'answer', kind: 'message', role: 'assistant', content: 'At six, `shiftAt` switches from night to day.' },
+]
+
+export const TwoThoughts: Story = {
+  name: 'Two thoughts',
+  args: { items: shiftItems },
+}
+
+const looks = {
+  Spring: {},
+  Ink: {
+    '--transcript-tool-surface': 'var(--transcript-ink-step)',
+    '--transcript-tool-border': 'var(--border-accent)',
+    '--transcript-tool-accent': 'var(--brand-primary)',
+    '--transcript-thinking-surface': 'var(--bg-input)',
+    '--transcript-thinking-text': 'var(--text-secondary)',
+    '--transcript-code-surface': 'var(--code-surface)',
+    '--transcript-code-highlight': 'var(--code-prompt)',
+  },
+  Lamp: {
+    '--transcript-tool-surface': 'var(--transcript-lamp-step)',
+    '--transcript-tool-border': 'color-mix(in srgb, var(--transcript-lamp-light) 35%, var(--border-subtle))',
+    '--transcript-tool-accent': 'var(--transcript-lamp-light)',
+    '--transcript-thinking-surface': 'radial-gradient(130% 190% at 16% -55%, color-mix(in srgb, var(--transcript-lamp-light) 24%, transparent), transparent 82%), var(--transcript-lamp-step)',
+    '--transcript-thinking-text': 'var(--text-primary)',
+    '--transcript-code-surface': 'var(--transcript-lamp-step)',
+    '--transcript-code-highlight': 'var(--transcript-lamp-light)',
+  },
+}
+
+export const TranscriptLooks: Story = {
+  name: 'Transcript looks',
+  render: () => <div className="mx-auto grid max-w-[96rem] gap-6 p-4 xl:grid-cols-3">
+    {Object.entries(looks).map(([name, style]) => <section key={name} aria-label={name}>
+      <h2 className="px-4 text-lg font-semibold text-foreground">{name}</h2>
+      <AgentTimeline items={shiftItems} style={style as CSSProperties} />
+    </section>)}
+  </div>,
+}
+
+function HandoffStream() {
+  const { messages, partMap, isStreaming, beginAssistantMessage, applySdkEvent, completeAssistantMessage, reset } = useSdkSession();
+  const [take, replay] = useState(0);
+  useEffect(() => {
+    reset();
+    const id = beginAssistantMessage({ id: 'handoff' });
+    const start = Date.now();
+    const blocks = [
+      { type: 'reasoning', id: 'roster', time: { start }, text: 'I’ll read the night roster and check the end of the shift.' },
+      { type: 'reasoning', id: 'hours', time: { start }, text: 'The cutoff uses local time, so the date does not change the answer.' },
+      { type: 'text', id: 'reply', text: 'The morning shift takes over at six local time.' },
+    ];
+    let offset = 0;
+    const timer = window.setInterval(() => {
+      for (const { text, ...part } of blocks) {
+        const delta = text.slice(offset, offset + 1);
+        if (delta) applySdkEvent({ type: 'message.part.updated', data: { part, delta } }, { messageId: id });
+      }
+      offset++;
+      if (blocks.every(block => offset >= block.text.length)) {
+        window.clearInterval(timer);
+        for (const block of blocks.filter(block => block.type === 'reasoning')) {
+          applySdkEvent({ type: 'message.part.updated', data: { part: { ...block, time: { start, end: Date.now() } } } }, { messageId: id });
+        }
+        completeAssistantMessage({ messageId: id });
+      }
+    }, 40);
+    return () => window.clearInterval(timer);
+  }, [take, reset, beginAssistantMessage, applySdkEvent, completeAssistantMessage]);
+  return <section className="mx-auto max-w-3xl p-4">
+    <button className="rounded-md border border-border px-3 py-2 text-sm text-foreground" onClick={() => replay(value => value + 1)}>Replay stream</button>
+    <ChatContainer presentation="timeline" messages={messages} partMap={partMap} isStreaming={isStreaming} />
+  </section>;
+}
+
+export const StreamingThoughts: Story = {
+  name: 'Streaming thoughts',
+  render: () => <HandoffStream />,
 }

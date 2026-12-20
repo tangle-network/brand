@@ -91,6 +91,7 @@ export const HookExample: Story = {
 export const NoCopyButton: Story = {
   name: 'No Copy Button',
   args: {
+    showCopy: false,
     code: `$ curl -X POST https://api.tangle.network/v1/sessions \\\n  -H "Authorization: Bearer $TANGLE_API_KEY" \\\n  -d '{"image": "node:20-alpine"}'`,
     showLineNumbers: false,
   },

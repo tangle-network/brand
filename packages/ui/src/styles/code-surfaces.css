@@ -67,7 +67,7 @@
 /* A code word inside a sentence: the sentence's colour, never the link colour. */
 .tangle-inline-code {
   padding: 1px 5px; border: 1px solid var(--code-inline-edge); border-radius: var(--radius-tag, 4px);
-  background: var(--code-inline-fill); color: inherit; font-family: var(--font-mono); font-size: 0.875em;
+  background: var(--code-inline-fill); color: var(--code-inline-ink); font-family: var(--font-mono); font-size: max(.8125rem, .9375em);
 }
 
 /* Opt in a CodeBlock (or any highlighted block) to the code roles: paper on a light section, ink on a dark one. */
@@ -76,7 +76,7 @@
   --syntax-keyword: var(--code-token-keyword); --syntax-meta: var(--code-prompt); --syntax-function: var(--code-token-function);
   --syntax-string: var(--code-token-string); --syntax-number: var(--code-token-number); --code-header-bg: var(--code-surface);
   border-color: var(--code-edge); border-radius: var(--radius-xl, 12px); background: var(--code-surface); color: var(--code-text);
-  --code-font-size: 0.875rem; --code-line-height: 1.375rem; --code-padding-x: 1rem; --code-padding-y: 1rem;
+  --code-font-size: 0.9375rem; --code-line-height: 1.6; --code-padding-x: 1rem; --code-padding-y: 1rem;
 }
 .tangle-code-roles > * { border-color: var(--code-rule); }
 /* The block's header reads the code roles too, not the page theme's muted text. */
@@ -84,3 +84,51 @@
 .tangle-code-roles :where([class*="text-foreground"]) { color: var(--code-text); }
 
 @media (prefers-reduced-motion: reduce) { .tangle-command-row, .tangle-copy { transition: none; } }
+
+.tangle-code-block {
+  background: var(--transcript-code-surface, var(--bg-card));
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+  box-shadow: var(--edge-highlight), var(--shadow-card);
+  --syntax-keyword: var(--code-token-keyword);
+  --syntax-string: var(--code-token-string);
+  --syntax-function: var(--code-token-function);
+  --syntax-number: var(--code-token-number);
+  --syntax-comment: var(--code-token-comment);
+}
+.tangle-code-tools {
+  position: absolute;
+  z-index: 1;
+  inset: .375rem .5rem auto auto;
+  max-width: calc(100% - 1rem);
+  border-radius: var(--radius-md);
+  padding-inline-start: .5rem;
+  color: var(--text-secondary);
+  background: var(--transcript-code-surface, var(--bg-card));
+  opacity: 0;
+  pointer-events: none;
+}
+.tangle-code-block:hover > .tangle-code-tools,
+.tangle-code-block:focus-within > .tangle-code-tools {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* A float takes space only beside the opening lines. Even a long file name
+   cannot cover the first token. The code keeps the full width below it. */
+.tangle-code-block pre > .tangle-code-tools {
+  position: sticky; float: right; top: 0; right: 0;
+  max-width: min(60%, 26rem); margin: -.25rem 0 .25rem .75rem;
+  white-space: normal; line-height: 1.25rem;
+}
+.tangle-code-block:hover .tangle-code-tools,
+.tangle-code-block:focus-within .tangle-code-tools { opacity: 1; pointer-events: auto; }
+@media (hover: none), (pointer: coarse) {
+  .tangle-code-tools { opacity: 1; pointer-events: auto; }
+}
+
+.tangle-code-block pre { white-space: pre-wrap; }
+.tangle-code-line { display: inline-block; white-space: pre; }
+.tangle-code-line[aria-current=location] {
+  min-width: 100%;
+  background: color-mix(in srgb, var(--transcript-code-highlight, var(--accent-text)) 18%, transparent);
+}

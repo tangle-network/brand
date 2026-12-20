@@ -744,7 +744,7 @@ describe("code surfaces read one set of roles, one light and one dark value each
     "code-prompt", "code-done", "code-selection", "code-token-keyword", "code-token-string",
     "code-token-function", "code-token-number", "code-token-comment", "code-copy-fill",
     "code-copy-fill-active", "code-copy-edge", "code-copy-edge-active", "code-copy-text", "code-copy-icon",
-    "code-inline-fill", "code-inline-edge",
+    "code-inline-fill", "code-inline-edge", "code-inline-ink",
   ];
   // Fixed pairs live in their own block beside the chart pairs, outside the generated spines.
   const at = tokens.indexOf("--code-surface:");
@@ -781,6 +781,7 @@ describe("code surfaces read one set of roles, one light and one dark value each
 
   it("reads every code text role at 4.5:1 or better on its own surface, on paper and on ink", () => {
     const pairs: Array<[string, string]> = [
+      ["code-inline-ink", "code-inline-fill"],
       ...["code-text", "code-output", "code-dim", "code-prompt", "code-done", "code-token-keyword",
         "code-token-string", "code-token-function", "code-token-number", "code-token-comment"]
         .map((role): [string, string] => [role, "code-surface"]),

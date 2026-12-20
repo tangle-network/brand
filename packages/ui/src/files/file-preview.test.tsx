@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
+import { FileArtifactPane } from "./file-artifact-pane";
 import { FilePreview } from "./file-preview";
 
 describe("FilePreview", () => {
@@ -8,16 +9,34 @@ describe("FilePreview", () => {
       <FilePreview filename="server.ts" content={'const x: number = 1;\nexport { x };'} />,
     );
 
-    // react-syntax-highlighter emits a <code> element; the old plain viewer
+    // The shared highlighter emits a <code> element; the old plain viewer
     // used a <table>. Asserting both pins the artifact viewer to the shared,
     // theme-aware CodeBlock used by chat.
     expect(container.querySelector("code")).not.toBeNull();
     expect(container.querySelector("table")).toBeNull();
 
-    // Header label carries the extension + line count, and a copy button is wired.
-    expect(getByText(/ts · 2 lines/i)).toBeInTheDocument();
-    expect(container.querySelector('button[title="Copy to clipboard"]')).not.toBeNull();
+    const header = container.querySelector("header");
+    expect(container.querySelectorAll("header")).toHaveLength(1);
+    expect(header).toContainElement(getByText("2 lines"));
+    expect(header).toContainElement(getByText("server.ts"));
+    expect(header?.querySelector('button[title="Copy to clipboard"]')).toBeTruthy();
+    expect(container.querySelectorAll('button[title="Copy to clipboard"]')).toHaveLength(1);
+    expect(container.querySelector("pre")).not.toContainElement(header);
   });
+
+  it.each(["recording.wav", "report.pdf", "cover.png", "clip.webm", "parcel.bin", "stock.xlsx"])(
+    "keeps the identity and actions for %s in one header when a preview is unavailable", filename => {
+      const { container, getByRole, getByText } = render(<FileArtifactPane filename={filename}
+        path={`saved/${filename}`} onDownload={() => {}} onClose={() => {}} />);
+      const header = container.querySelector("header");
+      expect(container.querySelectorAll("header")).toHaveLength(1);
+      expect(header).toContainElement(getByText(filename));
+      expect(header).toContainElement(getByText(`saved/${filename}`));
+      expect(header).toContainElement(getByRole("button", { name: `Download ${filename}` }));
+      expect(header).toContainElement(getByRole("button", { name: `Close ${filename}` }));
+      expect(getByRole("status")).toBeVisible();
+    },
+  );
 
   it("renders JSON through the highlighter too", () => {
     const { container } = render(

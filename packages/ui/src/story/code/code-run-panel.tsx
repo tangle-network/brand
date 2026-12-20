@@ -10,7 +10,7 @@ import { DIFF_TINTS } from '../terminal-colors';
 import { RichFileTree } from '../../files/rich-file-tree';
 import { useFollowTail } from '../../hooks/use-follow-tail';
 import { readRun, type FileRun } from './run-events';
-import terminalArt from './run-terminal.png';
+import { Sprite, spriteFor } from '../../primitives/sprite';
 import typescriptMark from './typescript.svg';
 import pythonMark from './python.svg';
 import { SandboxName } from '../sandbox-name';
@@ -202,7 +202,7 @@ function RecordedRun({ agents: given, initialId, initialLanguage = 'typescript',
     return new Set(program && base ? changedLines(program.source, base) : []);
   }, [agents, previous, language, program]);
   const lit = program?.steps?.findLast((step) => step.atMs <= position)?.lines;
-  // The terminal's width picks its text size: wide enough, the clip is drawn to fit; on a phone it keeps 12 px and scrolls.
+  // The terminal's width picks its text size: wide enough, the clip is drawn to fit; on a phone it keeps 13 px and scrolls.
   const term = useRef<HTMLDivElement>(null);
   const [termWidth, setTermWidth] = useState(0);
   useEffect(() => {
@@ -295,7 +295,7 @@ function FileRunView({ run, className }: { run: FileRun; className?: string }) {
   const language = shown.path.endsWith('.py') ? 'python' : /\.[cm]?tsx?$/.test(shown.path) ? 'typescript' : 'text';
   return <section className={['sc-panel sc-workbench', className].filter(Boolean).join(' ')} aria-label={run.title}>
     <header className="sc-job">
-      <img src={terminalArt} alt="" width={64} height={64} />
+      <Sprite name={spriteFor("terminal")} size={64} className="sc-job-art" />
       <div className="sc-job-name"><h2>{run.title}</h2>
         <p>{state.exitCode === undefined ? (state.workingPath ? <>{verb}<span className="sc-route" aria-hidden="true" /><code>{target}</code></> : state.output ? 'Running command' : 'Waiting for a file') :
           state.exitCode === 0 ? 'Command finished successfully' : `Command exited with code ${state.exitCode}`}</p>

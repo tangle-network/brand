@@ -48,12 +48,13 @@ export function parseToolEvent(event: {
   }
 
   if (type === "tool.result" || type === "tool_result") {
+    const output = data.output ?? data.result ?? "";
     return {
       id: (data.id || data.toolUseId || "") as string,
       type: mapToolName((data.name || data.tool || "unknown") as string),
       label: formatToolLabel((data.name || data.tool || "unknown") as string),
       status: data.error ? "error" : "success",
-      output: truncate((data.output || data.result || "") as string, 500),
+      output: typeof output === "object" ? JSON.stringify(output, null, 2) : String(output),
       duration: data.duration as number | undefined,
     };
   }
@@ -119,8 +120,4 @@ function formatToolInput(toolName: string, input: Record<string, unknown>): stri
   if (input.command) return String(input.command);
   if (input.path) return String(input.path);
   return JSON.stringify(input, null, 2).slice(0, 300);
-}
-
-function truncate(text: string, max: number): string {
-  return text.length > max ? text.slice(0, max - 3) + "..." : text;
 }

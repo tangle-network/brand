@@ -8,7 +8,7 @@
 
 import { type ReactNode } from "react";
 import { cn } from "../lib/utils";
-import { CodeBlock } from "../markdown/code-block";
+import { CodeBlock, CopyButton } from "../markdown/code-block";
 import type { ToolPart, ToolStatus } from "../types/parts";
 import { InlineToolItem } from "./inline-tool-item";
 
@@ -120,8 +120,8 @@ export function ToolCallStep({
                 <CodeBlock
                   code={output}
                   language={lang}
-                  className="max-h-72 overflow-auto text-xs"
-                />
+                  className="[--code-max-height:18rem]"
+                ><CopyButton text={output} /></CodeBlock>
               )
             : () => null
       }
