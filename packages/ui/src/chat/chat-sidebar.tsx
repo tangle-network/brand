@@ -7,6 +7,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../pr
 import { ChatAccountCompactContext } from "./chat-account-menu";
 import { ProductMark } from "../primitives/product-mark";
 import { cn } from "../lib/utils";
+import { inertAttribute } from "./inert-attribute";
 
 export type ChatSidebarStatus =
   | { kind: "running" | "reply" }
@@ -188,7 +189,7 @@ export function ChatSidebar({ label, header, account, sections, children, collap
   </aside>;
   return <div className="tangle-chat-layout" data-phone={phone}>
     {phone ? <Sheet open={phoneOpen} onOpenChange={onPhoneOpenChange}>
-      <div className="tangle-phone-rail-header" inert={phoneOpen}><SheetTrigger asChild><button type="button" className="tangle-rail-button" aria-label="Open sidebar"><PanelLeft size={20}/></button></SheetTrigger>{!phoneOpen && <>{header}{phoneActions}{accountSlot}</>}</div>
+      <div className="tangle-phone-rail-header" {...inertAttribute(phoneOpen)}><SheetTrigger asChild><button type="button" className="tangle-rail-button" aria-label="Open sidebar"><PanelLeft size={20}/></button></SheetTrigger>{!phoneOpen && <>{header}{phoneActions}{accountSlot}</>}</div>
       <SheetContent side="left" className="tangle-sidebar-drawer" aria-describedby={undefined} hideCloseButton
         onOpenAutoFocus={event => {
           if (!drawerClose.current) return;
@@ -205,6 +206,6 @@ export function ChatSidebar({ label, header, account, sections, children, collap
         <SheetTitle className="sr-only">{label}</SheetTitle>{rail}
       </SheetContent>
     </Sheet> : rail}
-    <div className="tangle-sidebar-destination" ref={destination} inert={phone && phoneOpen}>{children}</div>
+    <div className="tangle-sidebar-destination" ref={destination} {...inertAttribute(phone && phoneOpen)}>{children}</div>
   </div>;
 }

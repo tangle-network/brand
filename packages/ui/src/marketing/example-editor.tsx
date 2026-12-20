@@ -1,5 +1,6 @@
 import { AgentTimeline, type AgentTimelineItem } from '../chat/agent-timeline';
 import { useFollowTail } from '../hooks/use-follow-tail';
+import { inertAttribute } from '../chat/inert-attribute';
 import { CodeBlock, CopyButton } from '../markdown/code-block';
 import { InlineThinkingItem } from '../run/inline-thinking-item';
 import { Button } from '../primitives/button';
@@ -370,7 +371,7 @@ function Editor({ subjects, initial, featured, value, onSelect, compact = false,
         const open = subject === task.subject;
         return <Fragment key={subject.id}>
           <Button size="sm" variant="ghost" className="qs-group" aria-expanded={open} onClick={() => open || choose(`${subject.id}/${subject.ideas[0].id}`)}>{subject.label}</Button>
-          <div className="qs-rows" inert={!open}>
+          <div className="qs-rows" {...inertAttribute(!open)}>
             <div className="qs-list">
               {subject.ideas.map((idea) => <Button key={idea.id} size="sm" variant="ghost" aria-pressed={idea === task.idea} onClick={() => choose(`${subject.id}/${idea.id}`)}>
                 {idea.title}
