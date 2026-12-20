@@ -41,6 +41,8 @@ export interface CodeRunProgram {
 export interface CodeRunAgent {
   agent: AgentRef;
   programs: Partial<Record<CodeLanguage, CodeRunProgram>>;
+  /** A result shared by the language examples, such as a score plot from this recording. */
+  result?: ReactNode;
 }
 
 export interface CodeRunPanelProps {
@@ -117,13 +119,14 @@ function useProgram<T extends Source>(programs: Programs<T> | undefined, initial
 
 type EditorProps = ReturnType<typeof useProgram> & {
   program: Source;
+  result?: ReactNode;
   install?: CodeRunPanelProps['install'];
   changed?: Set<number>;
   lit?: [number, number];
   resetKey?: number;
 };
 
-function Editor({ languages, language, setChosen, program, install, changed, lit, resetKey }: EditorProps) {
+function Editor({ languages, language, setChosen, program, install, changed, lit, resetKey, result }: EditorProps) {
   const panelId = useId();
   const tabId = (lang: CodeLanguage) => `${panelId}-${lang}`;
   function switchTab(event: React.KeyboardEvent<HTMLDivElement>) {
@@ -147,6 +150,7 @@ function Editor({ languages, language, setChosen, program, install, changed, lit
     <div role="tabpanel" id={panelId} aria-labelledby={tabId(language)} className="sc-editor-body">
       <CodeLines key={resetKey} source={program.source} language={language} changed={changed} lit={lit} focusLine={program.focusLine} />
     </div>
+    {result != null && <div className="sc-result">{result}</div>}
     {install?.[language] && <div className="sc-install" data-code-scheme="dark">
       <span className="sc-install-line"><span className="sc-prompt" aria-hidden="true">$</span><code>{install[language]}</code></span>
       <CopyChip text={install[language]!} label="Copy the install command" />
@@ -256,7 +260,7 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
       })}
     </div>}
     <div className="sc-split">
-      <Editor {...editor} program={program} install={install} changed={changed} lit={lit} resetKey={previous?.at} />
+      <Editor {...editor} program={program} install={install} changed={changed} lit={lit} resetKey={previous?.at} result={active.result} />
       <div className="sc-run">
         <div className="sc-term" data-code-scheme="dark">
           {program.sandboxId && <header className="sc-location"><SandboxName id={program.sandboxId} /></header>}

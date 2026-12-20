@@ -73,6 +73,7 @@ export const STORY_CODE_CSS = `
 .sc-copy svg { width: 14px; height: 14px; }
 .sc-copy[data-copy-state="done"] { color: #12805c; }
 .sc-editor-body { flex: 1; min-height: 0; height: 540px; overflow: auto; }
+.sc-result { flex: none; border-top: 1px solid var(--sc-paper-edge); }
 .sc-standalone .sc-editor-body { flex: none; height: var(--sc-editor-height, 24rem); }
 @media (max-width: 900px) { .sc-editor-body { height: 380px; } }
 .sc-code { margin: 0; padding: 12px 0; font: 12.5px/1.65 var(--sc-mono); counter-reset: none; min-width: max-content; }

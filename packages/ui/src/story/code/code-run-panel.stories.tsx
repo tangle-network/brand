@@ -43,6 +43,17 @@ const failed: CodeRunAgent = {
 /** Pick an agent: the program, the lines that differ and the run all change with it. */
 export const RealRuns: Story = { args: { agents: REAL, install } }
 
+/** Timings from hero-claude.cast. Switching examples keeps the result with its own run. */
+export const WithResult: Story = {
+  args: { agents: [{
+    ...claude,
+    result: <dl style={{ display: "grid", gridTemplateColumns: "1fr auto", margin: 16, gap: 6 }}>
+      <dt>Watch link printed</dt><dd>6.46 s</dd>
+      <dt>First terminal frame</dt><dd>8.35 s</dd>
+    </dl>,
+  }, failed], install },
+}
+
 export const Program: Story = {
   name: "ProgramEditor: open at the sandbox call",
   render: () => <ProgramEditor programs={{ typescript: {
