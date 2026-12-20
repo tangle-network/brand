@@ -71,8 +71,8 @@ export function seriesExtent(
     ),
     ...(options.include ?? []),
   ];
-  let lo = values.length > 0 ? Math.min(...values) : 0;
-  let hi = values.length > 0 ? Math.max(...values) : 1;
+  let lo = values.length > 0 ? values.reduce((min, value) => Math.min(min, value), Infinity) : 0;
+  let hi = values.length > 0 ? values.reduce((max, value) => Math.max(max, value), -Infinity) : 1;
   if (lo === hi) {
     lo -= 1;
     hi += 1;
@@ -87,6 +87,50 @@ export function seriesExtent(
     tHi += TWELVE_HOURS_MS;
   }
   return { lo, hi, tLo, tHi };
+}
+
+/** Preserve the time occupied by missing samples on both channels. */
+export type ChartSample = Omit<SeriesPointInput, "value" | "value2"> & {
+  value: number | null;
+  value2?: number | null;
+};
+
+export function chartSeries(points: readonly ChartSample[], references: readonly { value: number; series?: "primary" | "secondary" }[] = []) {
+  const samples = points.flatMap(point => {
+    const at = asTime(point.at);
+    return at === null ? [] : [{ ...point, at }];
+  }).sort((a, b) => a.at - b.at);
+
+  function runs(channel: "value" | "value2") {
+    const segments: SeriesPoint[][] = [];
+    let segment: SeriesPoint[] = [];
+    for (const sample of samples) {
+      const value = sample[channel];
+      if (typeof value !== "number" || !Number.isFinite(value)) {
+        segment = [];
+        continue;
+      }
+      if (!segment.length) segments.push(segment);
+      segment.push({ at: sample.at, value });
+    }
+    return segments;
+  }
+
+  const primary = runs("value");
+  const secondary = runs("value2");
+  const include = references
+    .filter(line => Number.isFinite(line.value) && (line.series !== "secondary" || secondary.length > 0))
+    .map(line => line.value);
+  const extent = seriesExtent([...primary.flat(), ...secondary.flat()], { include });
+  if (samples.length) {
+    extent.tLo = samples[0]!.at;
+    extent.tHi = samples[samples.length - 1]!.at;
+    if (extent.tLo === extent.tHi) {
+      extent.tLo -= TWELVE_HOURS_MS;
+      extent.tHi += TWELVE_HOURS_MS;
+    }
+  }
+  return { primary, secondary, samples, extent };
 }
 
 export interface SeriesScale {

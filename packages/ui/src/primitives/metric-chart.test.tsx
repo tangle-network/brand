@@ -79,7 +79,7 @@ describe("MetricChart", () => {
     const { container, rerender } = render(
       <MetricChart points={[points[0]!]} title="Blood pressure" />,
     );
-    expect(container.querySelectorAll("circle")).toHaveLength(1);
+    expect(container.querySelectorAll("circle")).toHaveLength(2);
     rerender(<MetricChart points={[]} title="Blood pressure" />);
     expect(container.querySelectorAll("line")).toHaveLength(0);
     expect(container.querySelectorAll("path")).toHaveLength(0);

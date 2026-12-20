@@ -2,13 +2,12 @@ import * as React from "react";
 import { chartPresentation } from "../presentation";
 import { cn } from "../lib/utils";
 import {
-  normalizeSeries,
+  chartSeries,
   seriesAreaPath,
-  seriesExtent,
   seriesLinePath,
   seriesMean,
   seriesScale,
-  type SeriesPointInput,
+  type ChartSample,
 } from "../lib/series";
 
 export interface ChartReferenceLine {
@@ -20,7 +19,7 @@ export interface ChartReferenceLine {
 }
 
 export type MetricChartProps = Omit<React.SVGAttributes<SVGSVGElement>, "points"> & {
-  points: SeriesPointInput[];
+  points: ChartSample[];
   /** Accessible name; also rendered as the svg title. */
   title: string;
   /** Unit noun for the generated description ("bpm", "ms"). */
@@ -69,48 +68,47 @@ const MetricChart = React.forwardRef<SVGSVGElement, MetricChartProps>(
     },
     ref,
   ) => {
-    const series = normalizeSeries(points);
-    const width = 680;
+    const element = React.useRef<SVGSVGElement>(null);
+    React.useImperativeHandle(ref, () => element.current!, []);
+    const [width, setWidth] = React.useState(680);
+    React.useEffect(() => {
+      if (!element.current || typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(([entry]) => {
+        if (entry && entry.contentRect.width > 0) setWidth(entry.contentRect.width);
+      });
+      observer.observe(element.current);
+      return () => observer.disconnect();
+    }, []);
     const height = 260;
     const padX = 46;
     const padY = 16;
-    const dual = series.some((point) => point.value2 !== undefined);
+    const { primary, secondary, samples, extent } = chartSeries(points, referenceLines);
+    const dual = secondary.length > 0;
     const lines = (referenceLines ?? []).filter(
-      (line) => line.series !== "secondary" || dual,
+      (line) => Number.isFinite(line.value) && (line.series !== "secondary" || dual),
     );
     // Plot box runs right of the y-label gutter; x() is box-local, hence +padX.
-    const extent = seriesExtent(series, {
-      include: lines.map((line) => line.value),
-    });
     const plot = seriesScale(extent, width - padX - 8, height, padY);
     const xAt = (at: number) => padX + plot.x(at);
     const yAt = plot.y;
     const { lo, hi, tLo, tHi } = extent;
-    const primary = series.map((point) => ({
-      x: xAt(point.at),
-      y: yAt(point.value),
-    }));
-    const secondary = series
-      .filter((point) => point.value2 !== undefined)
-      .map((point) => ({ x: xAt(point.at), y: yAt(point.value2!) }));
     const ticks = Array.from(
       { length: 4 },
       (_, index) => lo + ((hi - lo) * (index + 1)) / 5,
     );
     const xTicks = [tLo, tLo + (tHi - tLo) / 2, tHi];
-    const lastPrimary = primary[primary.length - 1];
     const valueLabel = formatValue ?? defaultValueLabel(decimals);
     const timeLabel = formatTime ?? defaultTimeLabel;
-    const values = series.map((point) => point.value);
+    const values = primary.flat().map((point) => point.value);
     const describe =
-      description ??
-      `${title}: ${series.length} readings from ${timeLabel(tLo)} to ${timeLabel(tHi)}, ` +
-        `min ${valueLabel(series.length > 0 ? Math.min(...values) : 0)}, ` +
-        `max ${valueLabel(series.length > 0 ? Math.max(...values) : 0)}, ` +
-        `average ${valueLabel(seriesMean(values) ?? 0)}${unit ? ` ${unit}` : ""}.`;
+      description ?? (values.length === 0 ? `${title}: No primary readings available.` :
+      `${title}: ${values.length} readings from ${timeLabel(tLo)} to ${timeLabel(tHi)}, ` +
+        `min ${valueLabel(values.reduce((min, v) => Math.min(min, v), Infinity))}, ` +
+        `max ${valueLabel(values.reduce((max, v) => Math.max(max, v), -Infinity))}, ` +
+        `average ${valueLabel(seriesMean(values) ?? 0)}${unit ? ` ${unit}` : ""}.` + (samples.length > values.length ? ` ${samples.length - values.length} unavailable.` : ""));
     return (
       <svg
-        ref={ref}
+        ref={element}
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label={title}
@@ -119,7 +117,12 @@ const MetricChart = React.forwardRef<SVGSVGElement, MetricChartProps>(
       >
         <title>{title}</title>
         <desc>{describe}</desc>
-        {series.length > 0 && (
+        {!primary.length && !secondary.length && (
+          <text x="50%" y="50%" textAnchor="middle" fill="currentColor" fontSize="14" className={chartPresentation.axis}>
+            {samples.length ? "No readings available" : "No readings yet"}
+          </text>
+        )}
+        {(primary.length > 0 || secondary.length > 0) && (
           <>
             {ticks.map((tick) => (
               <g key={tick} className={chartPresentation.axis}>
@@ -136,7 +139,7 @@ const MetricChart = React.forwardRef<SVGSVGElement, MetricChartProps>(
                   x={padX - 8}
                   y={yAt(tick) + 4}
                   textAnchor="end"
-                  fontSize="11"
+                  fontSize="12"
                   fill="currentColor"
                 >
                   {valueLabel(tick)}
@@ -147,7 +150,7 @@ const MetricChart = React.forwardRef<SVGSVGElement, MetricChartProps>(
               <text
                 key={tick}
                 className={chartPresentation.axis}
-                fontSize="11"
+                fontSize="12"
                 fill="currentColor"
                 x={xAt(tick)}
                 y={height - 4}
@@ -179,7 +182,7 @@ const MetricChart = React.forwardRef<SVGSVGElement, MetricChartProps>(
                     x={width - 12}
                     y={yAt(line.value) - 5}
                     textAnchor="end"
-                    fontSize="11"
+                    fontSize="12"
                     fill="currentColor"
                   >
                     {line.label}
@@ -187,53 +190,22 @@ const MetricChart = React.forwardRef<SVGSVGElement, MetricChartProps>(
                 )}
               </g>
             ))}
-            {primary.length > 1 && (
-              <path
-                d={seriesAreaPath(primary, yAt(lo))}
-                fill="currentColor"
-                stroke="none"
-                className={cn(chartPresentation.primarySeries, chartPresentation.area)}
-              />
-            )}
-            <path
-              d={seriesLinePath(primary)}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              className={chartPresentation.primarySeries}
-            />
-            {secondary.length > 0 && (
-              <path
-                d={seriesLinePath(secondary)}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                strokeDasharray="2 5"
-                className={chartPresentation.secondarySeries}
-              />
-            )}
-            {primary.length === 1 ? (
-              <circle
-                cx={primary[0]!.x}
-                cy={primary[0]!.y}
-                r="4"
-                fill="currentColor"
-                className={chartPresentation.primarySeries}
-              />
-            ) : (
-              lastPrimary && (
-                <circle
-                  cx={lastPrimary.x}
-                  cy={lastPrimary.y}
-                  r="3.5"
-                  fill="currentColor"
-                  className={chartPresentation.primarySeries}
-                />
-              )
+            {[primary, secondary].map((segments, channel) =>
+              segments.map((segment, index) => {
+                const placed = segment.map(({ at, value }) => ({ x: xAt(at), y: yAt(value) }));
+                const last = placed[placed.length - 1]!;
+                return (
+                  <g key={`${channel}-${index}`} className={channel ? "text-[color:var(--chart-series-2)]" : "text-[color:var(--chart-series-1)]"}>
+                    {placed.length > 1 && <>
+                      {channel === 0 && <path d={seriesAreaPath(placed, yAt(lo))} fill="currentColor" className={chartPresentation.area} />}
+                      <path d={seriesLinePath(placed)} fill="none" stroke="currentColor" strokeWidth="2"
+                        strokeLinejoin="round" strokeLinecap="round" strokeDasharray={channel ? "2 5" : undefined} />
+                    </>}
+                    {(placed.length === 1 || (channel === 0 && index === segments.length - 1)) &&
+                      <circle cx={last.x} cy={last.y} r="3.5" fill="currentColor" />}
+                  </g>
+                );
+              })
             )}
           </>
         )}
