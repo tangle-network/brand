@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronRight, LoaderCircle } from "lucide-react";
-import { useId, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { cloneElement, useId, useState, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { cn } from "../lib/utils";
 
 export type ChatSidebarStatus =
@@ -22,33 +22,46 @@ function RowStatus({ status }: { status: ChatSidebarStatus }) {
   }
 }
 
-export interface ChatSidebarRowProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
+export type ChatSidebarRowProps = {
   label: string;
   icon?: ReactNode;
   selected?: boolean;
   status?: ChatSidebarStatus;
-}
+  className?: string;
+} & (
+  | ({ link?: never } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">)
+  | { link: ReactElement<{ className?: string; children?: ReactNode; "aria-current"?: "page" }> }
+);
 
-export function ChatSidebarRow({ label, icon, selected, status, className, ...props }: ChatSidebarRowProps) {
-  return (
-    <button type="button" aria-current={selected ? "page" : undefined} className={cn("tangle-chat-row", className)} {...props}>
+export function ChatSidebarRow({ label, icon, selected, status, className, link, ...props }: ChatSidebarRowProps) {
+  const content = (
+    <>
       <span className="tangle-chat-row-icon" aria-hidden="true">{icon}</span>
       <span className="tangle-chat-row-label">{label}</span>
       {status && <span className="tangle-chat-row-status" data-kind={status.kind}><RowStatus status={status} /></span>}
-    </button>
+    </>
   );
+  const rowProps = {
+    className: cn("tangle-chat-row", link?.props.className, className),
+    "aria-current": selected ? "page" as const : undefined,
+  };
+  return link
+    ? cloneElement(link, rowProps, content)
+    : <button type="button" {...rowProps} {...props}>{content}</button>;
 }
 
 export interface ChatSidebarSectionProps {
   label: string;
   count: number;
   children: ReactNode;
+  /** Independent full-history link or action beside the disclosure. */
+  action?: ReactNode;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
-export function ChatSidebarSection({ label, count, children, open, defaultOpen = true, onOpenChange }: ChatSidebarSectionProps) {
+export function ChatSidebarSection({ label, count, children, action, open, defaultOpen = true, onOpenChange }: ChatSidebarSectionProps) {
   const id = useId();
   const [expanded, setExpanded] = useState(defaultOpen);
   const visible = open ?? expanded;
@@ -58,10 +71,13 @@ export function ChatSidebarSection({ label, count, children, open, defaultOpen =
   }
   return (
     <div className="tangle-chat-section">
+      <div className="tangle-chat-section-header">
       <button type="button" className="tangle-chat-row tangle-chat-section-trigger" aria-expanded={visible} aria-controls={id} onClick={toggle}>
         <span className="tangle-chat-section-title"><span className="tangle-chat-row-label">{label}</span><ChevronRight aria-hidden="true" size={14} /></span>
         <span className="tangle-chat-row-status">{count}</span>
       </button>
+      {action}
+      </div>
       <div id={id} hidden={!visible}>{children}</div>
     </div>
   );

@@ -25,13 +25,16 @@ function SidebarExample() {
             return <ChatSidebarRow key={label} label={label} icon={<Icon />} selected={selected === label} onClick={() => select(label)} />;
           })}
         </nav>
-        <ChatSidebarSection label="Recents" count={entries.length} defaultOpen>
+        <ChatSidebarSection label="Recents" count={entries.length} defaultOpen action={
+          <a className="px-2 text-sm" href="#history">History</a>
+        }>
           {entries.map(({ text, ...entry }) => (
             <ChatSidebarRow key={entry.label} {...entry} selected={selected === entry.label} onClick={() => select(entry.label)} />
           ))}
         </ChatSidebarSection>
+        <ChatSidebarRow label="All chats" link={<a href="#history" />} />
       </aside>
-      <main className="m-2 ml-0 hidden min-w-0 flex-1 items-center justify-center rounded-2xl bg-[var(--chat-panel)] p-8 sm:flex">
+      <main id="history" className="m-2 ml-0 hidden min-w-0 flex-1 items-center justify-center rounded-2xl bg-[var(--chat-panel)] p-8 sm:flex">
         <div className="max-w-md">
           <h1 className="text-3xl font-medium tracking-tight">{selected}</h1>
           {current && <p className="mt-3 leading-relaxed text-[var(--chat-secondary)]">{current.text}</p>}

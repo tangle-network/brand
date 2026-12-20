@@ -737,8 +737,6 @@
   --tone-icon: var(--tone-lime-icon);
 }
 /* tone-scopes:end */
-/* palette:end */
-
 /* Shared chat shell planes follow the enclosing color scheme, including portals. */
 :root,
 [data-sandbox-ui],
@@ -765,3 +763,4 @@
   --chat-focus: light-dark(#5f53cc, #ccc7fd);
   --chat-shadow: 0 16px 40px light-dark(rgb(24 22 48 / .16), rgb(0 0 0 / .5)), 0 2px 8px light-dark(rgb(24 22 48 / .08), rgb(0 0 0 / .35)), inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / .06)), 0 0 0 1px light-dark(rgb(24 22 48 / .07), transparent);
 }
+/* palette:end */

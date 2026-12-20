@@ -32,3 +32,7 @@
 .tangle-chat-section-title { display: flex; min-width: 0; gap: 6px; align-items: center; }
 .tangle-chat-section-title svg { flex: none; }
 .tangle-chat-section-trigger[aria-expanded="true"] svg { transform: rotate(90deg); }
+
+.tangle-chat-section-header { display: flex; align-items: center; }
+.tangle-chat-section-trigger { flex: 1; }
+a.tangle-chat-row { text-decoration: none; }

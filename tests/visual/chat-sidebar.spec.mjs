@@ -36,6 +36,8 @@ for (const width of [1440, 390]) {
         await page.keyboard.press("Enter")
         await expect(section).toHaveAttribute("aria-expanded", "false")
         await expect(running).toBeHidden()
+        await expect(page.getByRole("link", { name: "History", exact: true })).toHaveAttribute("href", "#history")
+        await expect(page.getByRole("link", { name: "All chats" })).toHaveAttribute("href", "#history")
         if (record) await page.waitForTimeout(700)
         await page.keyboard.press("Space")
         await expect(running).toBeVisible()
