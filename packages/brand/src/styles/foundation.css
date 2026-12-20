@@ -18,7 +18,7 @@ html :is([data-sandbox-ui], [data-sandbox-theme], [data-theme], .dark, .light) {
   --well-page: var(--field-fill); --well-card: var(--field-fill); --well-raised: var(--field-fill);
   --well-raised-2: var(--field-fill); --well-overlay: var(--field-fill); --well: var(--field-fill);
   --surface-sunken: var(--field-fill); --bg-input: var(--field-fill);
-  --field-border: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 30%);
+  --field-border: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 30%); --field-edge: var(--field-border);
 
   /* Type ramp: one size per role, 15 px floor. Brand's scale steps map onto it, so every var(--font-size-*),
      text-* utility and control text lands on a role. */

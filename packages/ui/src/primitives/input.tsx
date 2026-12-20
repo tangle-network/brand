@@ -4,6 +4,7 @@ import * as React from "react";
 import { controlRadius, controlSizes, controlText, fieldPresentation, fieldTouchText } from "../lib/control-presentation";
 import { focusFieldInvalid } from "../lib/focus";
 import { cn } from "../lib/utils";
+import { useFieldContext } from "./field";
 import { HelpText } from "./help-text";
 import { Label } from "./label";
 
@@ -35,6 +36,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     ref,
   ) => {
     const generatedId = React.useId();
+    const field = useFieldContext();
     const inputId = id ?? generatedId;
     const hintId = hint ? `${inputId}-hint` : undefined;
     const errorId = error ? `${inputId}-error` : undefined;
@@ -43,10 +45,10 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         type={type}
         id={inputId}
-        className={cn(inputVariants({ variant: error ? "error" : variant, size, className }))}
+        className={cn(inputVariants({ variant: error ? "error" : variant, size: size ?? field?.size, className }))}
         ref={ref}
         {...props}
-        aria-describedby={descriptionIds(describedBy, hintId, errorId)}
+        aria-describedby={descriptionIds(describedBy, field?.messageId, hintId, errorId)}
         aria-invalid={error || variant === "error" ? true : invalid}
       />
     );
@@ -80,16 +82,18 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   (
     // `variant` is taken out so it never reaches the DOM element.
     {
-      className, variant: _variant, size = "default", label, error, hint, id,
+      className, variant: _variant, size: ownSize, label, error, hint, id,
       "aria-describedby": describedBy, "aria-invalid": invalid, ...props
     },
     ref,
   ) => {
     const generatedId = React.useId();
+    const field = useFieldContext();
     const textareaId = id ?? generatedId;
     const hintId = hint ? `${textareaId}-hint` : undefined;
     const errorId = error ? `${textareaId}-error` : undefined;
 
+    const size = ownSize ?? field?.size ?? "default";
     const textarea = (
       <textarea
         id={textareaId}
@@ -107,7 +111,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         )}
         ref={ref}
         {...props}
-        aria-describedby={descriptionIds(describedBy, hintId, errorId)}
+        aria-describedby={descriptionIds(describedBy, field?.messageId, hintId, errorId)}
         aria-invalid={error ? true : invalid}
       />
     );

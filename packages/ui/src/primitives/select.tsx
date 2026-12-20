@@ -6,6 +6,7 @@ import * as React from "react";
 import { controlSizes, fieldPresentation, fieldSizes, fieldTouchText } from "../lib/control-presentation";
 import { choiceSurface, ixRow } from "../lib/interaction";
 import { cn } from "../lib/utils";
+import { useFieldContext } from "./field";
 
 const Select = SelectPrimitive.Root;
 
@@ -19,9 +20,14 @@ const SelectTrigger = React.forwardRef<
     /** The shared control scale: sm 32px, default/md 36px, lg 44px. compact follows density, touch is at least 44px. */
     size?: "default" | "sm" | "md" | "lg" | "compact" | "touch";
   }
->(({ className, children, size = "default", ...props }, ref) => (
+>(({ className, children, size: ownSize, "aria-describedby": describedBy, ...props }, ref) => {
+  const field = useFieldContext();
+  const size = ownSize ?? field?.size ?? "default";
+  const describedByIds = [...new Set([describedBy, field?.messageId].join(" ").split(/\s+/).filter(Boolean))].join(" ") || undefined;
+  return (
   <SelectPrimitive.Trigger
     ref={ref}
+    aria-describedby={describedByIds}
     className={cn(
       "font-sans flex w-full items-center justify-between gap-2 whitespace-nowrap border py-1 placeholder:text-[var(--text-dim)] disabled:cursor-not-allowed disabled:opacity-50",
       // A field (ixField, via fieldPresentation); only keyboard focus draws a ring.
@@ -42,7 +48,8 @@ const SelectTrigger = React.forwardRef<
       <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
-));
+  );
+});
 SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
 
 const SelectScrollUpButton = React.forwardRef<

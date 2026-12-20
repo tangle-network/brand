@@ -37,14 +37,19 @@ export const ixFillLayer =
 export const ixControlSoft = "hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]";
 
 /**
- * Field: its own well and a visible border that steps darker on hover. The well
- * is the `--well` context variable, which a card re-declares for its
- * descendants, so a field never takes its parent's colour. `--field-surface`
- * still lets a context such as Toolbar pick the fill.
+ * Field: Brand's layered fill (`--field-fill`, the ink washed over whatever holds the field, so a field is one step off
+ * any plane, a hand-painted white panel included) behind a soft hairline edge (`--field-edge`) that steps to
+ * `--ix-hover-border` on hover. A theme that keeps tuned wells unsets `--field-fill` and the field takes the `--well`
+ * context variable, which a card re-declares for its descendants. `--field-surface` still lets a context such as
+ * Toolbar pick the fill. The fallbacks keep an app on an older Brand stylesheet on its well and field border.
  */
 export const ixField =
-  "bg-[var(--field-surface,var(--well))] border-[var(--field-border)] shadow-[var(--shadow-well)] " +
+  "bg-[var(--field-surface,var(--field-fill,var(--well)))] border-[var(--field-edge,var(--field-border))] shadow-[var(--shadow-well)] " +
   "hover:border-[var(--ix-hover-border)]";
+
+/** A segmented track or another inset group that is not typed into: the field's fill and edge, no hover step. */
+export const ixTrack =
+  "bg-[var(--field-surface,var(--field-fill,var(--well)))] border-[var(--field-edge,var(--field-border))]";
 
 /**
  * Selected. A chosen value (`aria-pressed`, `aria-checked`, `data-state=on`)

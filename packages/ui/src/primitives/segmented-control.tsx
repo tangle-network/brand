@@ -4,10 +4,11 @@ declare const process: { env: { NODE_ENV?: string } } | undefined
 
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import * as React from "react"
-import { touchTarget } from "../lib/control-presentation"
+import { type ControlSize, controlText, touchTarget } from "../lib/control-presentation"
 import { focusRing, focusRingInset } from "../lib/focus"
-import { ixControlSoft, ixTabBar, ixTabUnderline } from "../lib/interaction"
+import { ixControlSoft, ixTabBar, ixTabUnderline, ixTrack } from "../lib/interaction"
 import { cn } from "../lib/utils"
+import { useFieldContext } from "./field"
 
 /**
  * The row variant's selected segment: a raised thumb on the well, not a tint inside a ring.
@@ -15,7 +16,20 @@ import { cn } from "../lib/utils"
  * so a card-coloured thumb would match the track.
  */
 const rowThumb =
-  "aria-checked:bg-popover aria-checked:border-border aria-checked:shadow-[0_1px_2px_rgb(0_0_0/0.08)] hover:aria-checked:bg-popover"
+  "aria-checked:bg-popover aria-checked:border-border aria-checked:shadow-[0_1px_2px_rgb(0_0_0/0.1),0_1px_1px_rgb(0_0_0/0.04)] hover:aria-checked:bg-popover"
+
+/** A row segment's corner and inline padding at each control size; the track's corner is one step larger. */
+const segmentSize: Record<ControlSize, string> = {
+  sm: "rounded-[5px] px-2.5",
+  md: "rounded-md px-3",
+  lg: "rounded-md px-4",
+}
+const trackRadius: Record<ControlSize, string> = { sm: "rounded-md", md: "rounded-lg", lg: "rounded-lg" }
+const trackHeight: Record<ControlSize, string> = {
+  sm: "min-h-[var(--control-height-sm,2rem)]",
+  md: "min-h-[var(--control-height,2.25rem)]",
+  lg: "min-h-[var(--control-height-lg,2.75rem)]",
+}
 
 /**
  * Visually lightweight segmented control for single-value selection.
@@ -29,10 +43,13 @@ const rowThumb =
  * console warning fires when both are omitted.
  *
  * Design rules baked into the default variant:
- *   - The row track is one quiet well (`--well`, the hairline `border`), so
- *     the control reads as one inset group on whatever plane it sits on, and
- *     it is compact (36px) so it sits inside a 44px toolbar with air above
- *     and below instead of touching its edges.
+ *   - The row track is one inset group in the field's layered fill and soft
+ *     edge (`ixTrack`), so it reads the same as an Input or a Select beside
+ *     it on whatever plane it sits on. It takes the control scale's `size`
+ *     (sm 32px, md 36px, lg 44px; inside a Field, the Field's size), so a
+ *     form row of controls shares one height and one text size.
+ *   - The row hugs its options: the track is as wide as its segments and never
+ *     leaves empty track. `fill` spans the container with equal segments.
  *   - Only the SELECTED segment shows a surface: a raised thumb (the overlay
  *     colour with a hairline and a soft shadow) with accent text. No ring is
  *     drawn around the track's segments, so the group never stacks rings. A tab
@@ -72,10 +89,12 @@ export interface SegmentedControlProps<T extends string = string>
    *              reads as a classic tab (used on the Team page)
    */
   variant?: "row" | "tabs"
-  /** Share a row's available space between short choices. Wrap labels and
+  /** Share a row's available space between short choices in equal segments. Wrap labels and
    *  move whole choices to another line when touch targets no longer fit.
-   *  Scrolling tabs always keep their intrinsic width. */
+   *  Without it the row hugs its options. Scrolling tabs always keep their intrinsic width. */
   fill?: boolean
+  /** The control scale for the row variant: sm 32px, md 36px (default), lg 44px. Inside a Field, the Field's size. */
+  size?: ControlSize
   /** Rendered as the group's `data-testid`. */
   "data-testid"?: string
 }
@@ -128,14 +147,18 @@ export function SegmentedControl<T extends string = string>({
   options,
   variant = "row",
   fill = false,
+  size: ownSize,
   className,
   ...rest
 }: SegmentedControlProps<T>) {
+  const field = useFieldContext()
+  const size = ownSize ?? field?.size ?? "md"
+  const labelledBy = rest["aria-labelledby"] ?? (rest["aria-label"] ? undefined : field?.labelId)
   if (
     typeof process !== "undefined" &&
     process?.env?.NODE_ENV !== "production" &&
     !rest["aria-label"] &&
-    !rest["aria-labelledby"]
+    !labelledBy
   ) {
     console.warn(
       '[SegmentedControl] role="radiogroup" requires either aria-label or aria-labelledby for accessibility.',
@@ -231,7 +254,8 @@ export function SegmentedControl<T extends string = string>({
       role="radiogroup"
       id={rest.id}
       aria-label={rest["aria-label"]}
-      aria-labelledby={rest["aria-labelledby"]}
+      aria-labelledby={labelledBy}
+      data-size={variant === "row" ? size : undefined}
       data-testid={rest["data-testid"]}
       data-overflow-start={overflow.start || undefined}
       data-overflow-end={overflow.end || undefined}
@@ -240,11 +264,19 @@ export function SegmentedControl<T extends string = string>({
       onScroll={measureOverflow}
       className={cn(
         "relative flex gap-1",
-        variant === "row" &&
-          "flex-wrap items-center rounded-lg border border-border bg-[var(--well)] p-0.5",
+        variant === "row" && [
+          "min-h-0 flex-wrap items-stretch border p-[3px] gap-[3px]",
+          ixTrack,
+          trackRadius[size],
+          controlText[size],
+          // The track is the control's height (1px edges, 3px inset, the segments fill the rest), and grows only when
+          // the options wrap or a coarse pointer needs a taller target.
+          trackHeight[size],
+        ],
+        variant === "row" && !fill && "inline-flex w-fit max-w-full align-middle",
         variant === "tabs" &&
           "flex-nowrap items-end border-b border-border pb-0 overflow-x-auto",
-        filledRow && "w-full min-w-0 max-w-full gap-0 p-px",
+        filledRow && "flex w-full min-w-0 max-w-full",
         className,
       )}
     >
@@ -268,10 +300,11 @@ export function SegmentedControl<T extends string = string>({
               if (!active) onValueChange(option.value)
             }}
             className={cn(
-              "relative inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium transition-[color,background-color,border-color,box-shadow]",
-              variant === "row" && ["rounded-md border border-transparent px-3 py-1", focusRing, ixControlSoft, rowThumb],
+              "relative inline-flex items-center gap-2 whitespace-nowrap font-medium transition-[color,background-color,border-color,box-shadow]",
+              variant === "tabs" && "text-sm",
+              variant === "row" && ["justify-center border border-transparent leading-tight", segmentSize[size], focusRing, ixControlSoft, rowThumb],
               filledRow && [
-                "min-w-11 flex-1 flex-wrap justify-center self-stretch gap-1 whitespace-normal px-1 text-center leading-snug [overflow-wrap:anywhere]",
+                "min-w-11 flex-1 basis-0 flex-wrap self-stretch gap-1 whitespace-normal px-2 text-center leading-snug [overflow-wrap:anywhere]",
                 touchTarget,
               ],
               // The strip scrolls horizontally, which would clip an outer ring.
@@ -287,7 +320,8 @@ export function SegmentedControl<T extends string = string>({
             {option.adornment && (
               <span
                 className={cn(
-                  "text-sm tabular-nums",
+                  "tabular-nums",
+                  variant === "tabs" && "text-sm",
                   variant === "tabs" && "self-center font-normal",
                   active && variant === "row" ? "text-[var(--accent-text)]/80" : "text-muted-foreground",
                 )}

@@ -498,6 +498,11 @@
   --well-page: hsl(var(--hsl-card)); --well-card: hsl(var(--hsl-raised));
   --well-raised: hsl(var(--hsl-popover)); --well-raised-2: hsl(var(--hsl-raised));
   --well-overlay: hsl(var(--hsl-raised)); --well: var(--well-page); --field-border: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 38%);
+  /* A field, a segmented track and a slider rail are their parent plus a wash of the ink, so a field never takes the colour
+     of whatever holds it, a hand-painted panel included; the resting edge is a soft hairline and steps to
+     --ix-hover-border on hover. surfaces-and-states.md. */
+  --field-fill: light-dark(hsl(var(--hsl-foreground) / 0.06), hsl(var(--hsl-foreground) / 0.07));
+  --field-edge: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 24%);
   --shadow-raised: var(--shadow-card); --shadow-well: 0 0 0 0 transparent;
   --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   /* State layers: the ink at a fixed opacity, so a state is one step off any plane it lands on
