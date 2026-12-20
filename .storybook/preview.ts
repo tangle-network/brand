@@ -1,4 +1,11 @@
 import type { Preview } from "@storybook/react";
+// The faces the brand theme names (--font-sans, --font-mono), bundled so a story draws the same offline,
+// behind a proxy and in a test sandbox as it does in an app.
+import "@fontsource-variable/inter";
+import "@fontsource/geist-mono/400.css";
+import "@fontsource/geist-mono/500.css";
+import "@fontsource/geist-mono/600.css";
+import "@fontsource/geist-mono/700.css";
 import "./storybook.css";
 
 const THEMES = [
