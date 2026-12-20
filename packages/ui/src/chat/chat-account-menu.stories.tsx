@@ -1,10 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { BookOpen, CircleHelp, KeyRound, LogOut, Settings, UserRound } from "lucide-react";
-import { useState } from "react";
-import { createThemeController } from "../primitives/theme-toggle";
+import { useMemo, useState } from "react";
+import { createAccountAppearance } from "../primitives/theme-toggle";
 import { ChatAccountMenu } from "./chat-account-menu";
 
-const previewTheme = createThemeController();
 export function accountActions(go: (label: string) => void) {
   return {
     items: [
@@ -22,7 +21,8 @@ export function accountActions(go: (label: string) => void) {
 }
 
 function AccountExample({ initialTheme, personal = false }: { initialTheme: "dark" | "light"; personal?: boolean }) {
-  const [theme, setTheme] = useState<"dark" | "light" | "system">(initialTheme);
+  const controller = useMemo(() => createAccountAppearance("rowan-vale", initialTheme), [initialTheme]);
+  const appearance = controller.useAppearance();
   const [destination, setDestination] = useState("");
   const actions = accountActions(setDestination);
   if (personal) {
@@ -34,7 +34,7 @@ function AccountExample({ initialTheme, personal = false }: { initialTheme: "dar
       {destination && <p role="status" className="mx-3 mb-4">{destination}</p>}
       <ChatAccountMenu defaultOpen className="max-w-[272px]" name="Rowan Vale" initials="RV" plan="Pro plan"
         balance={{ amount: "$41.20", detail: "left of $50", summary: "$41.20 left", percent: 82.4 }}
-        appearance={{ value: theme, onChange: value => { setTheme(value); previewTheme.applyTheme(value); } }}
+        appearance={appearance}
         {...actions} />
     </div>
   );

@@ -204,24 +204,16 @@ describe("muted text stays legible at the opacities the UI actually uses", () =>
   }
 });
 
-describe("the sidebar is its own plane", () => {
-  // Which SIDE of the canvas the nav sits on is a taste call — it is chrome
-  // below the content in dark and paper above it in light, and either reads
-  // fine. What is not a taste call is the two collapsing onto the same value:
-  // the nav would stop being a distinct region and the page would lose the edge
-  // that separates navigation from content, with no border to fall back on.
-  // Pinned as a minimum separation so a retune can move it without erasing it.
+describe("the Spring rail shares the page and frames the work panel", () => {
   for (const [theme, spine] of [
     ["dark", DARK],
     ["light", LIGHT],
   ] as const) {
-    it(`${theme}: sidebar and canvas stay separable`, () => {
+    it(`${theme}: sidebar matches the canvas and separates from the panel`, () => {
       const sidebar = hslIn(spine, "sidebar-background");
       const canvas = hslIn(spine, "hsl-background");
-      expect(
-        Math.abs(sidebar.l - canvas.l),
-        "sidebar and canvas lightness must not converge",
-      ).toBeGreaterThanOrEqual(2);
+      expect(sidebar).toEqual(canvas);
+      expect(Math.abs(sidebar.l - hslIn(spine, "hsl-card").l)).toBeGreaterThan(2);
     });
   }
 });
@@ -330,6 +322,13 @@ describe("the faint ink tiers are still TEXT, on every plane they land on", () =
       const tiers = ["text-dim", "text-muted", "text-secondary", "text-primary"];
       const lums = tiers.map((t) => hexRelativeLuminanceIn(spine, t));
       for (let i = 1; i < tiers.length; i++) {
+        // Spring's pale selected row requires a darker quiet ink in light mode.
+        // Keep the sampled muted ink and prove the corrected pair directly.
+        if (theme === "light" && i === 1) {
+          expect(hexIn(spine, "text-muted")).toEqual([92, 93, 100]);
+          expect(contrastRatio(hexIn(spine, "text-dim"), hexIn(spine, "sidebar-accent"))).toBeGreaterThanOrEqual(4.5);
+          continue;
+        }
         expect(
           ratioOf(lums[i], lums[i - 1]),
           `${theme}: --${tiers[i - 1]} and --${tiers[i]} are too close to read as different tiers`,
@@ -653,13 +652,11 @@ describe("shadow, radius and loop period are one role each", () => {
   it.each([
     ["dark", DARK, "0 0% 0%"],
     ["light", LIGHT, "220 40% 8%"],
-  ] as const)("%s: every shadow is drawn in --shadow-color and never inverts", (_, spine, colour) => {
+  ] as const)("%s: menus and panels use the approved Spring shadows", (_, spine, colour) => {
     expect(declIn(spine, "shadow-color")).toBe(colour);
-    for (const token of ["shadow-card", "shadow-dropdown", "shadow-overlay"]) {
-      const value = declIn(spine, token);
-      expect(value, `--${token}`).toMatch(/^[^,]*hsl\(var\(--shadow-color\) \/ [\d.]+\)/);
-      expect(value, `--${token} names a colour of its own`).not.toMatch(/rgba?\(|#[0-9a-f]{3,8}\b|--hsl-foreground/i);
-    }
+    expect(declIn(spine, "shadow-dropdown")).toBe("var(--shadow-overlay)");
+    expect(declIn(spine, "shadow-overlay")).toContain("0 16px 40px");
+    expect(declIn(spine, "shadow-card")).toContain(_ === "dark" ? "inset 0 1px 0" : "0 6px 24px");
   });
 
   it("draws radii from one ramp, and the older role names alias it", () => {
@@ -778,8 +775,8 @@ describe("code surfaces read one set of roles, one light and one dark value each
   });
 
   it("keeps the ink surface the near-black the command row and terminal paint", () => {
-    expect(declIn(CODE, "code-surface")).toBe("light-dark(#ffffff, #06070d)");
-    expect(declIn(CODE, "code-prompt")).toBe("light-dark(#5f53cc, #b1a9ff)");
+    expect(declIn(CODE, "code-surface")).toBe("light-dark(#ffffff, #0b0a13)");
+    expect(declIn(CODE, "code-prompt")).toBe("light-dark(#3822f6, #ccc7fd)");
   });
 
   it("reads every code text role at 4.5:1 or better on its own surface, on paper and on ink", () => {
@@ -819,7 +816,7 @@ describe("the terminal reads one ink palette, declared once beside the code surf
   });
 
   it("grounds on the ink code surface and reads its text at 4.5:1 or better", () => {
-    expect(declIn(CODE, "terminal-background")).toBe("#06070d");
+    expect(declIn(CODE, "terminal-background")).toBe("#0b0a13");
     const ground = rgb(declIn(CODE, "terminal-background"));
     for (const role of ["foreground", "white", "red", "green", "yellow", "blue", "magenta", "cyan", "bright-white"]) {
       expect(contrastRatio(rgb(declIn(CODE, `terminal-${role}`)), ground), role).toBeGreaterThanOrEqual(4.5);

@@ -26,3 +26,19 @@ describe("ChatAccountMenu in a compact app header", () => {
   });
 
 });
+
+describe("account appearance before React mounts", () => {
+  it("restores the returning person's choice and follows system for a new person", async () => {
+    const { createAccountAppearance } = await import("../primitives/theme-toggle");
+    const account = createAccountAppearance("rowan");
+    localStorage.setItem("tangle:appearance:rowan:look", "desk");
+    localStorage.setItem("tangle:appearance:rowan:mode", "light");
+    Function(account.initialScript)();
+    expect(document.documentElement.dataset.theme).toBe("desk-light");
+    expect(document.documentElement.classList.contains("light")).toBe(true);
+    Function(createAccountAppearance("sam", "dark").initialScript)();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset.chatLook).toBe("spring");
+    localStorage.clear();
+  });
+});

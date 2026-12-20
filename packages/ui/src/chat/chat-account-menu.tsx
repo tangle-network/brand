@@ -1,6 +1,8 @@
 "use client";
 
-import { ChevronsUpDown, Monitor, Moon, Sun, Wallet } from "lucide-react";
+import { defaultLook, workspaceLooks, type WorkspaceLook } from "@tangle-network/brand";
+import type { AccountAppearance } from "../primitives/theme-toggle";
+import { ChevronsUpDown, Monitor, Moon, Palette, Sun, Wallet } from "lucide-react";
 import * as React from "react";
 import { cn } from "../lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "../primitives/avatar";
@@ -49,8 +51,8 @@ function accountItem(item: AccountItem, look: ChatSidebarLook) {
   </DropdownMenuSub>;
 }
 
-export type ChatSidebarLook = "spring" | "ink" | "desk" | "lamp";
-export const ChatSidebarLookContext = React.createContext<ChatSidebarLook>("spring");
+export type ChatSidebarLook = WorkspaceLook;
+export const ChatSidebarLookContext = React.createContext<ChatSidebarLook>(defaultLook);
 
 export interface ChatAccountMenuProps {
   look?: ChatSidebarLook;
@@ -60,7 +62,7 @@ export interface ChatAccountMenuProps {
   plan?: string;
   /** App-formatted currency keeps the amount meaningful to the signed-in account. */
   balance?: { amount: string; detail: string; summary: string; percent?: number };
-  appearance?: { value: Appearance; modes?: readonly Appearance[]; onChange: (value: Appearance) => void };
+  appearance?: AccountAppearance | { value: Appearance; modes?: readonly Appearance[]; onChange: (value: Appearance) => void };
   /** Profile, settings, and other product-owned menu items. */
   items?: readonly AccountItem[];
   children?: React.ReactNode;
@@ -73,15 +75,47 @@ export interface ChatAccountMenuProps {
   compact?: boolean;
 }
 
+/** Shared account-menu choices. A controlled mode-only adapter remains supported. */
+export function AccountThemeSwitcher({ appearance }: { appearance: NonNullable<ChatAccountMenuProps["appearance"]> }) {
+  const personal = "look" in appearance;
+  const value = personal ? appearance.mode : appearance.value;
+  const onChange = personal ? appearance.setMode : appearance.onChange;
+  const modes = appearances.filter(({ value }) => personal || (appearance.modes?.includes(value) ?? true));
+  return <>
+    {personal && <DropdownMenuSub>
+      <DropdownMenuSubTrigger><Palette aria-hidden="true" className="size-[18px]" />Look<span className="ml-auto capitalize text-[color:var(--chat-muted)]">{appearance.look}</span></DropdownMenuSubTrigger>
+      <DropdownMenuPortal><DropdownMenuSubContent data-chat-look={appearance.look} aria-label="Look" className="tangle-sidebar-menu" collisionPadding={8}>
+        <DropdownMenuRadioGroup value={appearance.look}>
+          {workspaceLooks.map(look => <DropdownMenuRadioItem key={look} value={look}
+            onSelect={event => { event.preventDefault(); appearance.setLook(look); }}>
+            {look[0]!.toUpperCase() + look.slice(1)}
+          </DropdownMenuRadioItem>)}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuSubContent></DropdownMenuPortal>
+    </DropdownMenuSub>}
+    {modes.length > 0 && <div className="flex min-h-12 items-center gap-3 px-3 py-0.5 text-[15px]">
+      <Sun aria-hidden="true" className="size-[18px]" />{personal ? "Mode" : "Theme"}
+      <DropdownMenuRadioGroup aria-label={personal ? "Mode" : "Theme"} className="ml-auto flex gap-0.5 rounded-xl bg-[var(--chat-menu-nested)] p-0.5" value={value}>
+        {modes.map(({ value, label, Icon }) => (
+          <DropdownMenuRadioItem key={value} value={value} textValue={label} aria-label={label} title={label} showIndicator={false}
+            onSelect={event => { event.preventDefault(); onChange(value); }}
+            className="size-10 justify-center p-0 text-[color:var(--chat-muted)]">
+            <Icon aria-hidden="true" className="size-4" />
+          </DropdownMenuRadioItem>
+        ))}
+      </DropdownMenuRadioGroup>
+    </div>}
+  </>;
+}
+
 export function ChatAccountMenu({
   name, initials, imageSrc, plan, balance, appearance, look: ownLook, items, children, footerItems, footer, className, defaultOpen, compact: compactProp,
 }: ChatAccountMenuProps) {
   const sidebarLook = React.useContext(ChatSidebarLookContext);
-  const look = ownLook ?? sidebarLook;
+  const look = ownLook ?? (appearance && "look" in appearance ? appearance.look : sidebarLook);
   const compactLayout = React.useContext(ChatAccountCompactContext);
   const compact = compactProp ?? compactLayout;
   const summaryId = React.useId();
-  const modes = appearances.filter(({ value }) => appearance?.modes?.includes(value) ?? true);
   const avatar = (
     <Avatar aria-hidden="true" className="size-7 rounded-[9px]">
       {imageSrc && <AvatarImage src={imageSrc} alt="" />}
@@ -131,20 +165,7 @@ export function ChatAccountMenu({
         )}
         {items?.map(item => accountItem(item, look))}
         {children}
-        {appearance && modes.length > 0 && (
-          <div className="flex min-h-12 items-center gap-3 px-3 py-0.5 text-[15px]">
-            <Sun aria-hidden="true" className="size-[18px]" />Theme
-            <DropdownMenuRadioGroup aria-label="Theme" className="ml-auto flex gap-0.5 rounded-xl bg-[var(--chat-menu-nested)] p-0.5" value={appearance.value}>
-              {modes.map(({ value, label, Icon }) => (
-                <DropdownMenuRadioItem key={value} value={value} textValue={label} aria-label={label} title={label} showIndicator={false}
-                  onSelect={event => { event.preventDefault(); appearance.onChange(value); }}
-                  className="size-10 justify-center p-0 text-[color:var(--chat-muted)]">
-                  <Icon aria-hidden="true" className="size-4" />
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </div>
-        )}
+        {appearance && <AccountThemeSwitcher appearance={appearance}/>}
         {(!!footerItems?.length || footer) && <div className="mt-2">{footerItems?.map(item => accountItem(item, look))}{footer}</div>}
       </DropdownMenuContent>
     </DropdownMenu>

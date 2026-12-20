@@ -1,120 +1,78 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { TangleKnot } from "@tangle-network/brand";
+import { Pin } from "lucide-react";
+import { useMemo, useState } from "react";
+import painting from "../../fixtures/story/money/paintings/company-switchyard.webp";
+import { ChatAccountMenu, type ChatSidebarLook } from "../chat/chat-account-menu";
+import { ChatSidebar } from "../chat/chat-sidebar";
+import { ComposerExample } from "../chat/composer.example";
+import { WorkHandoff } from "../chat/work-handoff";
+import { FileArtifactPane } from "../files/file-artifact-pane";
+import { InlineThinkingItem } from "../run/inline-thinking-item";
 import { InlineToolItem } from "../run/inline-tool-item";
-import type { ToolPart } from "../types/parts";
 
-const meta: Meta = {
-  title: "Foundations/Theme Showcase",
-  parameters: { layout: "fullscreen" },
-};
-export default meta;
-type Story = StoryObj;
+import { createAccountAppearance } from "../primitives/theme-toggle";
 
-const THEMES: { name: string; theme?: string }[] = [
-  { name: "Tangle (neutral)", theme: undefined }, // default :root dark
-  { name: "Tangle · dark", theme: "tangle-dark" }, // the same spine, named
-  { name: "Tangle · light", theme: "tangle-light" },
-  { name: "Aubergine (bazaar)", theme: "aubergine" },
-  { name: "Aubergine · light", theme: "aubergine-light" },
-  { name: "Experimental green", theme: "arena" },
-  { name: "Experimental green · light", theme: "arena-light" },
-  { name: "Super (forest)", theme: "super" },
-  { name: "Super · light", theme: "super-light" },
-];
+function Workspace({ look: preset, mode = "system" }: { look: ChatSidebarLook; mode?: "light" | "dark" | "system" }) {
+  const controller = useMemo(() => createAccountAppearance("rowan-vale", mode, preset), [mode, preset]);
+  const appearance = controller.useAppearance();
+  const { look } = appearance;
+  const [collapsed, setCollapsed] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [expanded, setExpanded] = useState(true);
+  const [file, setFile] = useState(() => window.innerWidth >= 1024);
+  const filename = "cover-notes.md";
+  const notes = `# Switchyard cover
 
-const NOW = Date.now();
+![Purple cables leading into the lit switchyard](${painting})
 
-const themeToolParts: ToolPart[] = [
-  {
-    type: "tool",
-    id: "theme-read",
-    tool: "read",
-    state: {
-      status: "completed",
-      input: { file_path: "src/batch-writer.ts" },
-      time: { start: NOW - 3100, end: NOW - 2500 },
-    },
-  },
-  {
-    type: "tool",
-    id: "theme-search",
-    tool: "grep",
-    state: {
-      status: "completed",
-      input: { pattern: "await sleep\\(" },
-      time: { start: NOW - 2200, end: NOW - 1800 },
-    },
-  },
-  {
-    type: "tool",
-    id: "theme-build",
-    tool: "bash",
-    state: {
-      status: "error",
-      input: { command: "pnpm test" },
-      error: "1 failing test",
-      time: { start: NOW - 1600, end: NOW - 400 },
-    },
-  },
-];
+The cable and its destination should both stay visible in the cover crop.
 
-function Cell({ name, theme }: { name: string; theme?: string }) {
-  return (
-    <div
-      data-theme={theme}
-      className="flex flex-col gap-3 rounded-2xl border border-border bg-background p-5"
-    >
-      <div className="flex items-center justify-between">
-        <span className="font-semibold text-foreground text-sm">{name}</span>
-        <span className="font-medium text-muted-foreground text-xs">
-          {theme?.includes("light") ? "Light" : "Dark"}
-        </span>
-      </div>
+## Crop notes
 
-      <div className="space-y-1.5 rounded-xl border border-[var(--border-subtle)] bg-surface-container-high p-3">
-        <div className="flex items-center gap-2">
-          <span className="size-2 rounded-full bg-primary" />
-          <span className="font-semibold text-foreground text-xs">Agent</span>
-          <span className="text-[11px] text-muted-foreground">4 tools · 3s</span>
+- **Wide cover** — Keep the full sweep of cable across the foreground.
+- **Phone cover** — Centre the lit doorway where the cables enter the hall.
+`;
+  return <ChatSidebar look={look} collapsed={collapsed} onCollapsedChange={setCollapsed}
+    phoneOpen={drawer} onPhoneOpenChange={setDrawer} label="Workspace sidebar"
+    header={<span className="flex items-center gap-2 pl-3 text-lg font-semibold"><TangleKnot size={24} label=""/>Studio</span>}
+    account={<ChatAccountMenu name="Rowan Vale" initials="RV" plan="Studio" appearance={appearance}/>}
+    sections={[{ id: "pinned", label: "Pinned", count: 1, open: expanded, onOpenChange: setExpanded,
+      rows: [{ id: "art", label: "Switchyard cover", icon: <Pin/>, selected: true, onClick: () => setDrawer(false),
+        status: { kind: "running" } }] }]}>
+    <div className="flex min-h-full gap-2 bg-background p-2 text-foreground">
+      <main className="flex min-w-0 flex-1 flex-col rounded-2xl bg-card px-4 py-5 shadow-[var(--shadow-card)] md:px-8 md:py-8">
+        <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col">
+          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Switchyard cover</h1>
+          <div className="mt-8 space-y-5 md:mt-12">
+            <p className="ml-auto w-fit max-w-[90%] rounded-2xl bg-secondary px-4 py-3">Save crop notes for the switchyard cover.</p>
+            <InlineThinkingItem part={{ type: "reasoning", text: "Check the wide crop and keep the cable in view.", time: { start: 0, end: 2000 } }}/>
+            <InlineToolItem title="Checking the cover crop" description={filename} part={{ type: "tool", id: "cover", tool: "read",
+              state: { status: "running", input: { file_path: filename } } }}/>
+            <p>I saved the crop notes with the painting. Keep the cable entrance and the lit doorway together in the phone crop.</p>
+            <WorkHandoff title={filename} description="Cover artwork and crop notes" icon={<img src={painting} alt="" className="size-9 rounded-lg object-cover"/>}
+              onOpen={() => setFile(true)}/>
+          </div>
+          <div className="mt-auto pt-8"><ComposerExample openingWork={false} initialDraft="Keep the cable in the crop." initiallyWorking motion={look === "ink" ? "orbit" : look}/></div>
         </div>
-        {themeToolParts.map((part, index) => (
-          <InlineToolItem
-            key={part.id}
-            part={part}
-            groupPosition={index === 0 ? "first" : index === themeToolParts.length - 1 ? "last" : "middle"}
-          />
-        ))}
-      </div>
-
-      <p className="text-muted-foreground text-xs leading-relaxed">
-        Body copy on the canvas. Surfaces separate by fill; the border is a quiet edge.
-      </p>
-
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          className="rounded-lg bg-primary px-3 py-1.5 font-medium text-primary-foreground text-xs"
-        >
-          Primary
-        </button>
-        <button
-          type="button"
-          className="rounded-lg border border-border bg-muted px-3 py-1.5 font-medium text-foreground text-xs"
-        >
-          Secondary
-        </button>
-      </div>
+      </main>
+      {file && <aside aria-label="Cover artwork" className="fixed inset-2 z-10 overflow-hidden rounded-2xl bg-card shadow-[var(--shadow-overlay)] lg:static lg:z-auto lg:w-[32%]">
+        <FileArtifactPane filename={filename} content={notes} eyebrow={null} onClose={() => setFile(false)} className="h-full"/>
+      </aside>}
     </div>
-  );
+  </ChatSidebar>;
 }
 
-export const AllThemes: Story = {
-  render: () => (
-    <div className="min-h-screen bg-[#0a0a0c] p-6">
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        {THEMES.map((t) => (
-          <Cell key={t.name} name={t.name} theme={t.theme} />
-        ))}
-      </div>
-    </div>
-  ),
-};
+const meta = {
+  title: "Foundations/Theme Showcase",
+  component: Workspace,
+  parameters: { layout: "fullscreen" },
+  args: { look: "spring" },
+  render: (args, context) => <Workspace {...args} mode={context.globals.theme === "light" ? "light" : "dark"}/>,
+} satisfies Meta<typeof Workspace>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const AllThemes: Story = { name: "Spring" };
+export const Ink: Story = { args: { look: "ink" } };
+export const Desk: Story = { args: { look: "desk" } };
+export const Lamp: Story = { args: { look: "lamp" } };

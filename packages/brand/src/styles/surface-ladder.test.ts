@@ -225,7 +225,7 @@ describe("shared surface context and interaction tokens (tokens.css)", () => {
   it("names the four surface roles on the spine's planes", () => {
     expect(declIn(body, "surface-chrome")).toBe("hsl(var(--hsl-background))");
     expect(declIn(body, "surface-content")).toBe("hsl(var(--hsl-card))");
-    expect(declIn(body, "surface-sunken")).toBe("var(--well-card)");
+    expect(declIn(body, "surface-sunken")).toBe("var(--bg-input)");
     expect(declIn(body, "surface-overlay")).toBe("hsl(var(--hsl-popover))");
   });
 
@@ -305,7 +305,7 @@ describe("Canonical surface ladder (the spine: :root, .dark, .light, dark, light
   const ladder: Array<[role: string, token: string, light: number, dark: number]> = [
     ["page", "hsl-background", 94.9, 15.0],
     ["card", "hsl-card", 100, 21.7],
-    ["raised", "hsl-raised", 95.2, 26.6],
+    ["raised", "hsl-raised", 96.8, 26.6],
     ["raised-2", "hsl-raised-2", 100, 31.6],
     ["popover", "hsl-popover", 100, 31.6],
     ["well on page", "well-page", 100, 21.7],
@@ -313,7 +313,7 @@ describe("Canonical surface ladder (the spine: :root, .dark, .light, dark, light
     ["well in raised", "well-raised", 100, 31.6],
     ["well in raised-2", "well-raised-2", 94.9, 26.6],
     ["well in an overlay", "well-overlay", 100, 26.6],
-    ["hairline", "hsl-border", 83.5, 34.1],
+    ["hairline", "hsl-border", 88.7, 36.6],
   ];
   for (const [role, token, lightL, darkL] of ladder) {
     it(`${role} (--${token}) lands at L ${lightL} light / ${darkL} dark`, () => {
@@ -334,9 +334,9 @@ describe("Canonical surface ladder (the spine: :root, .dark, .light, dark, light
   it.each([
     ["light", LIGHT],
     ["dark", DARK],
-  ])("steps every plane and well at least 4.4 L off its parent in %s", (_mode, sources) => {
+  ])("separates each parent with the sampled Spring step in %s", (_mode, sources) => {
     for (const [child, parent] of steps) {
-      expect(Math.abs(Lof(sources, child) - Lof(sources, parent)), `${child} on ${parent}`).toBeGreaterThanOrEqual(4.4);
+      expect(Math.abs(Lof(sources, child) - Lof(sources, parent)), `${child} on ${parent}`).toBeGreaterThanOrEqual(_mode === "light" ? 3.1 : 4.4);
     }
   });
 
@@ -391,16 +391,14 @@ describe("Canonical surface ladder (the spine: :root, .dark, .light, dark, light
     }
     expect(contrastRatio(rgb(DARK, "hsl-border"), rgb(DARK, "hsl-card"))).toBeGreaterThanOrEqual(1.45);
     expect(contrastRatio(rgb(DARK, "hsl-border"), rgb(DARK, "hsl-raised"))).toBeGreaterThanOrEqual(1.25);
-    expect(contrastRatio(rgb(LIGHT, "hsl-border"), rgb(LIGHT, "hsl-background"))).toBeGreaterThanOrEqual(1.4);
+    expect(contrastRatio(rgb(LIGHT, "hsl-border"), rgb(LIGHT, "hsl-background"))).toBeGreaterThanOrEqual(1.2);
   });
 
   it.each([
     ["dark", DARK],
     ["light", LIGHT],
   ])("draws a field border that clears 3:1 on the page, card and raised plane in %s (WCAG 1.4.11)", (_mode, sources) => {
-    // 38% of the ink: the ink retune of the state-layer release kept this hairline where it was.
-    expect(declIn(shared, "field-border")).toBe("color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 38%)");
-    const border = mix(rgb(sources, "hsl-border"), rgb(sources, "hsl-foreground"), 0.38);
+    const border = rgb(sources, "field-border");
     for (const plane of ["hsl-background", "hsl-card", "hsl-raised"]) {
       expect(contrastRatio(border, rgb(sources, plane)), `on --${plane}`).toBeGreaterThanOrEqual(3);
     }

@@ -9,16 +9,14 @@ import "@fontsource/geist-mono/700.css";
 import "./storybook.css";
 
 const THEMES = [
-  { value: "dark", title: "Dark (default)" },
-  { value: "light", title: "Light" },
+  { value: "dark", title: "Spring · dark" },
+  { value: "light", title: "Spring · light" },
   { value: "aubergine", title: "Aubergine" },
   { value: "aubergine-light", title: "Aubergine · light" },
-  { value: "arena", title: "Arena (green)" },
-  { value: "arena-light", title: "Arena · light" },
-  { value: "super", title: "Super (forest)" },
-  { value: "super-light", title: "Super · light" },
-  { value: "tangle-dark", title: "Tangle · dark" },
-  { value: "tangle-light", title: "Tangle · light" },
+  ...["ink", "desk", "lamp"].flatMap(look => [
+    { value: look, title: look[0]!.toUpperCase() + look.slice(1) },
+    { value: look + "-light", title: look[0]!.toUpperCase() + look.slice(1) + " · light" },
+  ]),
 ] as const;
 
 const preview: Preview = {
@@ -49,10 +47,8 @@ const preview: Preview = {
       if (typeof document !== "undefined") {
         // Every theme (incl. dark/light) is a data-theme scope; the spine + @theme
         // layer re-skin from it. Body tracks the theme's own canvas token.
-        document.documentElement.setAttribute("data-theme", theme);
-        document.documentElement.style.colorScheme = theme.includes("light")
-          ? "light"
-          : "dark";
+        if (!context.id.startsWith("chat-account-menu--") || !document.documentElement.dataset.chatLook)
+          document.documentElement.setAttribute("data-theme", theme);
         document.body.style.background = "var(--bg-root)";
       }
       return Story();

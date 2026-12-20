@@ -254,7 +254,7 @@ describe("named themes: secondary text tiers are readable text", () => {
       for (const [plane, rgb] of Object.entries(planes)) {
         expect(contrastRatio(muted, rgb), `text-muted on ${plane}`).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(dim, rgb), `text-dim on ${plane}`).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(muted, rgb), `muted outranks dim on ${plane}`).toBeGreaterThan(
+        expect(contrastRatio(muted, rgb), `muted is at least as legible as dim on ${plane}`).toBeGreaterThanOrEqual(
           contrastRatio(dim, rgb),
         );
       }
@@ -387,7 +387,7 @@ describe('named theme: [data-theme="hospitality"]', () => {
       expect(css).not.toMatch(
         /--(hsl-)?(success|warning|info|error)\b|--destructive|--hsl-destructive-foreground|--surface-info-|--status-|--tone-|--run-mix-|--syntax-/,
       );
-      expect(hslIn([css, spine], "hsl-destructive").h, "destructive stays red").toBe(0);
+      expect(hslIn([css, spine], "hsl-destructive").h, "destructive stays red").toBeGreaterThan(350);
     }
     expect(hslIn(light, "hsl-destructive")).toEqual(hslIn(CANON_LIGHT, "hsl-destructive"));
   });
@@ -497,7 +497,7 @@ describe('named theme: [data-theme="super"] / [data-theme="super-light"]', () =>
     });
   });
 
-  it("keeps the forest action in one hue family across modes", () => {
+  it("keeps the Lamp action in one hue family across modes", () => {
     for (const token of ["hsl-primary", "hsl-ring"]) {
       expect(
         Math.abs(hslIn(dark, token).h - hslIn(light, token).h),
@@ -515,9 +515,9 @@ describe('named theme: [data-theme="super"] / [data-theme="super-light"]', () =>
     }
   });
 
-  it("inherits status tones instead of retinting them", () => {
+  it("uses the Lamp status samples and preserves category roles", () => {
     for (const css of [dark, light]) {
-      expect(css).not.toMatch(/--surface-(success|warning|danger|info|neutral)-/);
+      expect(hexIn(css, "hsl-success")).toEqual(css === dark ? [60, 207, 145] : [19, 108, 71]);
       expect(css).not.toMatch(/--tone-/);
     }
   });

@@ -2,8 +2,8 @@ import { expect, test } from "playwright/test"
 
 // The run module draws every state through statusMeta, on Brand's roles: a
 // running glyph breathes only when motion is enabled, and nothing spins;
-// Failed and Done take their status inks; every
-// shadow is the mode's one shadow colour, so dark mode has no light halo.
+// Failed and Done take their status inks. Raised surfaces carry Spring's
+// faint inset edge in dark mode and cool layered shadows in light mode.
 
 const VIEWPORTS = { desktop: { width: 1280, height: 900 }, phone: { width: 390, height: 844 } }
 const STORIES = ["run-rungroup--streaming", "run-rungroup--complete-debugging-run", "run-runphaselist--phases"]
@@ -70,11 +70,12 @@ for (const theme of ["dark", "light"]) {
           await expect(running).toHaveCSS("animation-duration", "2s")
           await page.emulateMedia({ reducedMotion: "reduce" })
         }
-        // One shadow colour: black in dark, rgb(12 18 29) (220 40% 8%) in light; never the light ink.
-        const colour = theme === "dark" ? /rgba\(0, 0, 0, / : /rgba\(12, 18, 29, /
-        for (const value of [facts.overlay, facts.card]) {
-          expect(value, `${id}: shadow colour`).toMatch(colour)
-          expect(value, `${id}: no light halo`).not.toMatch(/rgba\((2[0-5]\d), \1, \1/)
+        if (theme === "dark") {
+          expect(facts.overlay).toBe("rgba(0, 0, 0, 0.5) 0px 16px 40px 0px, rgba(0, 0, 0, 0.35) 0px 2px 8px 0px, rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset")
+          expect(facts.card).toBe("rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset")
+        } else {
+          expect(facts.overlay).toBe("rgba(24, 22, 48, 0.16) 0px 16px 40px 0px, rgba(24, 22, 48, 0.08) 0px 2px 8px 0px, rgba(24, 22, 48, 0.07) 0px 0px 0px 1px")
+          expect(facts.card).toBe("rgba(24, 22, 48, 0.06) 0px 1px 2px 0px, rgba(24, 22, 48, 0.05) 0px 6px 24px 0px")
         }
         expect(facts.radii).toEqual(["4px", "8px", "12px", "16px"])
         await shot(page, `test-results/run-status/${id}-${theme}-${viewport}.png`)

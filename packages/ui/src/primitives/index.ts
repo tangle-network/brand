@@ -228,7 +228,7 @@ export type { CodeBlockProps, InlineCodeProps } from "./code-block";
 export { CommandRow, CopyChip } from "./command-row";
 export type { CommandRowProps, CopyChipProps } from "./command-row";
 
-export { ThemeToggle, useTheme, createThemeController } from "./theme-toggle";
+export { ThemeToggle, useTheme, createAccountAppearance, createThemeController } from "./theme-toggle";
 
 export { Heading } from "./heading";
 export type { HeadingProps, HeadingVariant } from "./heading";
@@ -322,7 +322,7 @@ export type { ToolbarProps, FilterFieldProps } from "./toolbar";
 export { ExpandablePanel } from "./expandable-panel";
 export type { ExpandablePanelProps } from "./expandable-panel";
 
-export type { ThemeControllerOptions } from "./theme-toggle";
+export type { AccountAppearance, ThemeControllerOptions } from "./theme-toggle";
 export type { TableHeadProps } from "./table";
 
 export { Command, defaultFilter } from "cmdk";
