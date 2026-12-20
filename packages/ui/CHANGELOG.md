@@ -1,3 +1,9 @@
+## 12.0.3
+
+### Patch Changes
+
+- a5a8cdb: Apps get one responsive sidebar layout, `ChatSidebar`, with a compact rail, a phone drawer and an account menu that shows the balance. Charts keep a gap where a sample is missing and can draw bars above and below zero.
+
 ## 12.0.2
 
 ### Patch Changes
