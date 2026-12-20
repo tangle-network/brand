@@ -1,0 +1,38 @@
+/* A 15px inset, an 18px icon and an 11px gap put every title at 44px. */
+.tangle-chat-row {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  align-items: center;
+  gap: 11px;
+  padding: 0 12px 0 15px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--chat-secondary);
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  text-align: start;
+  cursor: pointer;
+}
+.tangle-chat-row:hover { background: var(--chat-row-hover); }
+.tangle-chat-row[aria-current="page"] { background: var(--chat-row-selected); color: var(--chat-gold); font-weight: 500; }
+.tangle-chat-row:focus-visible { outline: 2px solid var(--chat-focus); outline-offset: 2px; }
+.tangle-chat-row:disabled { cursor: default; opacity: .55; }
+.tangle-chat-row-icon { display: grid; place-items: center; flex: 0 0 18px; color: var(--chat-muted); }
+.tangle-chat-row-icon svg { width: 18px; height: 18px; }
+.tangle-chat-row[aria-current="page"] .tangle-chat-row-icon { color: inherit; }
+.tangle-chat-row-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.tangle-chat-row-status { flex: none; margin-inline-start: auto; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--chat-muted); }
+.tangle-chat-row-status[data-kind="running"], .tangle-chat-row-status[data-kind="reply"] { color: var(--chat-gold); }
+.tangle-chat-row-status progress { width: 3rem; height: 5px; accent-color: var(--chat-gold); vertical-align: middle; }
+.tangle-chat-section-trigger { padding-inline-start: 44px; color: var(--chat-muted); font-size: 14px; font-weight: 600; }
+.tangle-chat-section-title { display: flex; min-width: 0; gap: 6px; align-items: center; }
+.tangle-chat-section-title svg { flex: none; }
+.tangle-chat-section-trigger[aria-expanded="true"] svg { transform: rotate(90deg); }
+
+.tangle-chat-section-header { display: flex; align-items: center; }
+.tangle-chat-section-trigger { flex: 1; }
+a.tangle-chat-row { text-decoration: none; }

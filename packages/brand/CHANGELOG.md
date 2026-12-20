@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.31.24
+
+### Patch Changes
+
+- 26a3283: Add the dark and light chat surface tokens, flat sidebar rows with trailing status, and collapsible sections with aligned labels.
+
 ## 1.31.23
 
 ### Patch Changes
