@@ -1,3 +1,9 @@
+## 11.51.113
+
+### Patch Changes
+
+- 0c7591f: Share the account menu, composer, agent and model controls, effort slider, suggestion rows, and running work strip. Dropdowns and popovers now use the chat surfaces in both themes.
+
 ## 11.51.112
 
 ### Patch Changes
