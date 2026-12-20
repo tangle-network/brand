@@ -472,13 +472,14 @@ export const ChatContainer = memo(
           )}
         </div>
 
-        {/* Scroll-to-bottom button */}
+        {/* Scroll-to-bottom button. The strip is as tall as its negative margin, so showing it never resizes the
+            message area: a taller area would put a slow scroller back inside the bottom zone and snap them down. */}
         {!isAtBottom && (
-          <div className="relative z-10 -mt-10 flex justify-center">
+          <div className="pointer-events-none relative z-10 -mt-10 flex h-10 items-end justify-center">
             <button
               onClick={scrollToBottom}
               className={cn(
-                "flex items-center gap-1.5 px-3 py-1.5 rounded-full",
+                "pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full",
                 "border border-border bg-card shadow-[0_6px_16px_rgba(15,23,42,0.08)]",
                 "text-xs text-foreground transition-colors hover:bg-accent",
                 focusRing,

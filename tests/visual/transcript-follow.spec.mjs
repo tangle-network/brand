@@ -32,4 +32,28 @@ test.describe("A transcript held at its bottom", () => {
     await expect.poll(gap).toBeLessThan(2)
     await expect(page.getByRole("button", { name: "Scroll to bottom" })).toHaveCount(0)
   })
+
+  test("lets the reader leave the bottom slowly, and the message area keeps its height", async ({ page }) => {
+    const { row, gap } = await openAtBottom(page)
+    const paneHeight = () => row.evaluate(el => el.closest(".overflow-y-auto").clientHeight)
+    const height = await paneHeight()
+    const scrollUp = (step, times) => row.evaluate(async (el, [step, times]) => {
+      const pane = el.closest(".overflow-y-auto")
+      for (let i = 0; i < times; i++) {
+        pane.scrollTop -= step
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      }
+    }, [step, times])
+    const jump = page.getByRole("button", { name: "Scroll to bottom" })
+    // One pixel at a time is a finger drag or a gentle trackpad. Crossing out of the bottom zone shows the
+    // button; if that resized the message area, the reader would land back in the zone and be snapped down.
+    await scrollUp(1, 90)
+    await expect.poll(gap).toBeGreaterThan(80)
+    await expect(jump).toBeVisible()
+    expect(await paneHeight()).toBe(height)
+    await jump.click()
+    await expect.poll(gap).toBeLessThan(2)
+    await expect(jump).toHaveCount(0)
+    expect(await paneHeight()).toBe(height)
+  })
 })
