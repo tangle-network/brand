@@ -1,7 +1,8 @@
+import { ProductMark, productMarkId } from "../../primitives/product-mark";
 import { useEffect, useRef, useState, type FocusEvent } from 'react';
 
-/** A company or product drawn by its logo. Without a logo it is drawn as its first letter. */
-export interface NamedLogo { name: string; logo?: string }
+/** A company or product drawn by its logo. A known name or markId uses the shared artwork. */
+export interface NamedLogo { name: string; logo?: string; markId?: string }
 
 /** Rounds down, never up, so a price is never shown higher than it is. */
 export const down = (n: number, digits: number) => Math.floor(n * 10 ** digits + 1e-9) / 10 ** digits;
@@ -61,9 +62,10 @@ export const developing = () => typeof process !== 'undefined' && process?.env?.
 
 /** A logo on a tile: md is 32 px (rows and machine lanes), sm is 26 px (the list of charges). */
 export function LogoTile({ mark, size = 'md' }: { mark: NamedLogo; size?: 'sm' | 'md' }) {
+  const catalogId = productMarkId(mark.markId ?? mark.name);
   return (
     <span className="tg-mark" data-size={size} aria-hidden="true">
-      {mark.logo ? <img src={mark.logo} alt="" loading="lazy" decoding="async" /> : <b>{mark.name.trim().charAt(0).toUpperCase()}</b>}
+      {mark.logo ? <img src={mark.logo} alt="" loading="lazy" decoding="async" /> : catalogId ? <ProductMark name={catalogId} size="80%" decorative /> : <b>{mark.name.trim().charAt(0).toUpperCase()}</b>}
     </span>
   );
 }

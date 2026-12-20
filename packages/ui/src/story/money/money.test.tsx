@@ -142,6 +142,13 @@ describe("CapBill", () => {
 })
 
 describe("PaintingStage", () => {
+  it("renders the bill without requesting artwork by default", () => {
+    const { container } = render(<PaintingStage><p>Bill</p></PaintingStage>)
+    expect(container.querySelector("img")).toBeNull()
+    expect(container.querySelector("[data-painted]")).toBeNull()
+    expect(screen.getByText("Bill")).toBeTruthy()
+  })
+
   it("sets its child over a painting that assistive technology skips", () => {
     const { container } = render(<PaintingStage painting="company-switchyard" blur={6}><p>Bill</p></PaintingStage>)
     const img = container.querySelector("img")!

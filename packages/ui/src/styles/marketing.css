@@ -349,15 +349,6 @@
 .mk-chrome .mk-line { color: var(--ink-4); overflow: hidden; text-overflow: ellipsis; }
 .mk-chrome .mk-copy { width: calc(var(--font-size-base) * 1.875); height: calc(var(--font-size-base) * 1.875); }
 
-/* ---------- HarnessStrip ---------- */
-.mk-harness-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: calc(var(--font-size-base) * 0.0625); border: calc(var(--font-size-base) * 0.0625) solid var(--qs-line); border-radius: var(--radius-panel); overflow: hidden; background: var(--qs-line); }
-.mk-harness { display: flex; flex-direction: column; align-items: center; gap: calc(var(--font-size-base) * 0.625); padding: calc(var(--font-size-base) * 1.5) calc(var(--font-size-base) * 0.5) calc(var(--font-size-base) * 1.25); background: var(--well); text-align: center; }
-.mk-harness:hover { background: color-mix(in srgb, var(--depth-2) 60%, var(--well)); }
-.mk-harness { --harness-mark-size: calc(var(--font-size-base) * 2.75); }
-.mk-harness img { width: var(--harness-mark-size); height: var(--harness-mark-size); border-radius: var(--radius-lg); object-fit: contain; }
-.mk-harness b { font-weight: 600; font-size: calc(var(--font-size-base) * 0.96875); color: var(--ink); white-space: nowrap; }
-.mk-harness code { margin-top: calc(var(--font-size-base) * -0.375); font-size: calc(var(--font-size-base) * 0.75); color: var(--qs-muted); white-space: nowrap; }
-
 /* ---------- PlanTable rate card ---------- */
 .mk-rate { flex: none; min-width: calc(var(--font-size-base) * 22.5); padding: calc(var(--font-size-base) * 0.875) calc(var(--font-size-base) * 1); border: calc(var(--font-size-base) * 0.0625) solid var(--qs-line); border-radius: var(--radius-xl); background: var(--well); }
 .mk-rate > div { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--font-size-base) * 1.125); padding: calc(var(--font-size-base) * 0.3125) 0; font-size: calc(var(--font-size-base) * 0.90625); color: var(--ink-2); }
@@ -430,11 +421,6 @@
  .mk-arrow::after { right: auto; left: calc(50% - var(--font-size-base) * .28125); top: auto; bottom: calc(var(--font-size-base) / 4); border: calc(var(--font-size-base) * .3125) solid transparent; border-top: var(--radius-md) solid var(--accent-text); border-bottom: 0; }
  .mk-arrow span { left: calc(50% + var(--font-size-sm)); right: auto; bottom: auto; top: var(--font-size-xs); text-align: left; }
  .mk-arrow em { left: calc(50% + var(--font-size-sm)); right: auto; top: calc(var(--font-size-base) * 1.75); text-align: left; }
- .mk-harness-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
- .mk-harness { flex-direction: row; justify-content: flex-start; text-align: left; padding: var(--font-size-sm) var(--font-size-xs); gap: var(--radius-lg); flex-wrap: wrap; }
- .mk-harness { --harness-mark-size: calc(var(--font-size-base) * 2); }
- .mk-harness b { font-size: calc(var(--font-size-base) * .90625); }
- .mk-harness code { margin: calc(var(--font-size-sm) * -1) 0 0; width: 100%; font-size: calc(var(--font-size-base) * .71875); }
  .mk-live-slot { position: relative; bottom: auto; margin-bottom: calc(var(--font-size-base) * 1.625); }
  .mk-section:has(.mk-plan-table) .mk-heading { padding-right: 0; min-height: 0; }
  .mk-plan-table .mk-rate { position: relative; min-width: 0; width: 100%; margin-bottom: var(--font-size-2xl); }
@@ -454,7 +440,6 @@
   .qs-main[data-example-view="spend"] .qs-panes { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .mk-split > .mk-wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: calc(var(--font-size-base) * 3); align-items: center; }
   .mk-split .mk-heading { display: flex; flex-direction: column; align-items: flex-start; gap: var(--font-size-xl); margin-bottom: 0; }
-  .mk-split .mk-harness-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .mk-split .mk-live-slot { position: static; display: flex; justify-content: flex-end; margin-bottom: var(--font-size-xl); }
   .qs-editor .text-xs, .qs-editor .qs-pane code, .qs-tabs button > span, .qs-list span, .qs-ret, .qs-tool,
   .qs-record-timeline [data-run-row][data-state="closed"] > button > span:nth-child(2),
@@ -462,7 +447,7 @@
   .qs-score-head > span:last-child, .qs-scoreboard > p, .qs-state-row small, .qs-tree-card, .qs-fork,
   .mk-trace-title > span:last-child, .mk-task-meta, .mk-trace-tools, .mk-router,
   .mk-arrow span, .mk-arrow em, .mk-back .mk-file-stats, .mk-back .mk-clock span,
-  .mk-harness code, .mk-rate strong small, .mk-rate > a {
+  .mk-rate strong small, .mk-rate > a {
     font-size: calc(var(--font-size-base) * .8125);
   }
 }
@@ -472,22 +457,66 @@
   .qs-spend .tgc-figure-panel .tgc-phone-plot svg { min-width: 0; width: 100%; height: auto; }
 }
 
-/* ---------- HarnessStrip: selectable tiles and the recording panel ---------- */
-.mk-harness-grid[data-selectable] .mk-harness { position: relative; border: 0; color: inherit; font: inherit; cursor: pointer; box-shadow: inset calc(var(--font-size-base) / -16) calc(var(--font-size-base) / -16) 0 var(--qs-line); }
-.mk-harness-grid[data-selectable] { gap: 0; background: var(--well); }
-.mk-harness-grid[data-selectable] .mk-harness > :is(img, [data-product-mark]) { transition: transform .2s cubic-bezier(.2, .8, .2, 1), opacity .2s ease; }
-.mk-harness-grid[data-selectable] .mk-harness:hover > :is(img, [data-product-mark]) { transform: translateY(calc(var(--font-size-base) * -.1875)) scale(1.06); }
-.mk-harness-grid[data-selectable] .mk-harness::after { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--font-size-base) / 8); background: var(--accent-text); transform: scaleX(0); opacity: 0; transition: transform .22s cubic-bezier(.2, .8, .2, 1), opacity .22s ease; }
-.mk-harness[aria-expanded="true"] { background: color-mix(in srgb, var(--depth-3) 70%, var(--well)); }
-.mk-harness[aria-expanded="true"]::after { transform: scaleX(1); opacity: 1; }
-.mk-harness [data-product-mark] + b, .mk-harness img + b { min-width: 0; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.mk-harness-panel { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--font-size-base); min-width: 0; padding: calc(var(--font-size-base) * 1.25); background: var(--well); box-shadow: inset 0 calc(var(--font-size-base) / -16) 0 var(--qs-line); animation: mk-open .24s cubic-bezier(.2, .8, .2, 1); }
+/* Each disclosure owns its mark, command and the panel below its row. */
+.mk-harnesses { --harness-spring: cubic-bezier(.34, 1.56, .64, 1); container-type: inline-size; }
+.mk-harness-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@container (max-width: 62rem) { .mk-harness-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (max-width: 47rem) { .mk-harness-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 31rem) { .mk-harness-grid { grid-template-columns: minmax(0, 1fr); } }
+.mk-harness {
+  --harness-mark-size: 46px;
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr);
+  align-items: center; gap: 12px; padding: 14px 16px; text-align: left;
+  border: 1px solid var(--qs-line); border-radius: 14px; cursor: pointer;
+  background: var(--chat-panel); color: var(--chat-ink);
+  box-shadow: var(--spring-panel-shadow), var(--shadow-raised);
+  transition: transform 140ms var(--harness-spring), background-color 150ms, box-shadow 150ms;
+}
+.mk-harness-mark {
+  display: grid; place-items: center; width: 58px; height: 58px; border-radius: 12px;
+  background: var(--chat-field); box-shadow: var(--spring-panel-shadow);
+}
+.mk-harness-mark img { border-radius: 8px; }
+.mk-harness-mark > img { width: var(--harness-mark-size); height: var(--harness-mark-size); object-fit: contain; }
+.mk-harness-title { display: grid; gap: 4px; font: 400 14px/20px var(--font-sans); color: var(--chat-secondary); }
+.mk-harness-title b { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--chat-ink); }
+.mk-harness code {
+  grid-column: 1 / -1; display: block; min-width: 0; padding: 6px 32px 6px 10px;
+  background: var(--chat-field); color: var(--chat-ink); border-radius: 8px;
+  font: 500 13px/20px var(--font-mono); overflow-wrap: anywhere;
+}
+.mk-harness code span, .mk-harness-chevron { color: var(--chat-focus); }
+.mk-harness-chevron { position: absolute; right: 26px; bottom: 22px; transition: transform 420ms var(--harness-spring); }
+.mk-harness:hover { background: var(--chat-control-hover); }
+.mk-harness:active { transform: scale(.96); }
+.mk-harness[aria-expanded="true"] {
+  border-color: transparent;
+  background: linear-gradient(var(--chat-popover), var(--chat-popover)) padding-box, var(--spring-ring) border-box;
+  box-shadow: var(--spring-halo), var(--spring-panel-shadow);
+}
+.mk-harness[aria-expanded="true"] .mk-harness-chevron { transform: rotate(180deg); }
+.mk-harness[aria-expanded="true"]:not(:active) { z-index: 1; animation: mk-harness-pop 600ms; }
+@keyframes mk-harness-pop {
+  0% { transform: scale(.96); animation-timing-function: ease-out; }
+  30% { transform: scale(1.06); animation-timing-function: var(--harness-spring); }
+  100% { transform: scale(1); }
+}
+.mk .mk-harness:focus-visible { outline: 2px solid var(--chat-focus); outline-offset: 2px; box-shadow: var(--spring-halo); }
+.mk-harness-panel {
+  grid-column: 1 / -1; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  padding: 16px; border-radius: 16px; background: var(--chat-popover); box-shadow: var(--chat-shadow);
+  animation: mk-harness-open 420ms var(--harness-spring);
+}
+@keyframes mk-harness-open { from { opacity: 0; transform: scale(.96); } }
 @keyframes mk-open { from { opacity: 0; transform: translateY(calc(var(--font-size-base) * -.5)); } }
 .mk-provenance { display: flex; flex-wrap: wrap; gap: calc(var(--font-size-base) * .25) var(--font-size-base); margin: 0; font: calc(var(--font-size-base) * .8125)/1.5 var(--font-mono); color: var(--qs-muted); }
 .mk-provenance b { font-weight: 400; color: var(--ink); }
-.mk-harness-empty { margin: 0; padding: calc(var(--font-size-base) * 2) var(--font-size-base); border: calc(var(--font-size-base) / 16) dashed var(--qs-line); border-radius: var(--radius-lg); color: var(--ink-2); text-align: center; }
+.mk-harness-detail-name { margin: 0; font: 600 15px/20px var(--font-sans); color: var(--chat-ink); }
 .mk-harness-action { display: flex; flex-wrap: wrap; gap: var(--font-size-sm); align-items: center; }
-.mk-harness-action .mk-install { max-width: 100%; }
+.mk-harness-action .tangle-command-row { max-width: 100%; }
+@container (min-width: 38rem) {
+  .mk-harness-panel:has(.mk-harness-detail-name) { flex-direction: row; align-items: center; justify-content: space-between; }
+}
 
 /* ---------- TerminalReplay ---------- */
 .mk-term { display: flex; flex-direction: column; min-width: 0; border: calc(var(--font-size-base) / 16) solid var(--qs-line); border-radius: var(--radius-panel); overflow: hidden; background: var(--depth-1); }
@@ -557,17 +586,15 @@
 .mk-story-links > a:not(.mk-btn) { color: var(--accent-text); font-size: var(--font-size-sm); }
 .mk-story-links > .mk-btn { height: calc(var(--font-size-base) * 2.5); }
 @media (max-width: 860px) {
-  .mk-harness-grid[data-selectable] .mk-harness { flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; flex-wrap: nowrap; }
-  .mk-harness-grid[data-selectable] .mk-harness code { margin: calc(var(--font-size-base) * -.375) 0 0; width: auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .mk-harness-panel { padding: var(--font-size-sm); }
   .mk-harness-action > * { width: 100%; }
   .mk-cli-body { grid-template-columns: minmax(0, 1fr); }
   .mk-cli-list { border-right: 0; border-bottom: calc(var(--font-size-base) / 16) solid var(--qs-line); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mk-harness-grid[data-selectable] .mk-harness, .mk-harness-grid[data-selectable] .mk-harness > *, .mk-harness-grid[data-selectable] .mk-harness::after,
+  .mk-harness, .mk-harness:active { transform: none; transition: none; }
+  .mk-harness[aria-expanded="true"]:not(:active), .mk-harness-chevron,
   .mk-harness-panel, .mk-term-mark, .mk-story-steps li, .mk-story-result { transition: none; animation: none; }
-  .mk-harness-grid[data-selectable] .mk-harness:hover > :is(img, [data-product-mark]) { transform: none; }
 }
 
 .qs-execution-timeline { min-width: 0; color: var(--text-primary); }

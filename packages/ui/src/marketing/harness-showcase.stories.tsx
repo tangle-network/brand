@@ -1,3 +1,4 @@
+import { expect, userEvent, within } from "storybook/test"
 import type { Meta, StoryObj } from "@storybook/react"
 import "../styles/marketing.css"
 import { CliPlayground, HarnessStrip, Section, UseCaseCards, type ExampleRun, type Harness, type HarnessCapture, type UseCase } from "./index"
@@ -9,7 +10,13 @@ import piCast from "../../fixtures/marketing/pi.cast?url"
 import commandRecord from "../../fixtures/marketing/run-code.json"
 import fixRecord from "../../fixtures/marketing/fix-and-commit.json"
 
-const meta: Meta = { title: "Marketing/Harness showcase", parameters: { layout: "fullscreen" } }
+const meta: Meta = { title: "Marketing/Harness showcase", parameters: {
+  layout: "fullscreen",
+  viewport: { options: {
+    desktop: { name: "Desktop 1440", styles: { width: "1440px", height: "900px" } },
+    phone: { name: "Phone 390", styles: { width: "390px", height: "844px" } },
+  } },
+} }
 export default meta
 type Story = StoryObj
 
@@ -17,19 +24,33 @@ const task = "Reply without tools using at least 60 characters: confirm you rece
 const followUp = "Reply without tools using at least 60 characters: confirm this follow-up arrived in the same interactive session and you are ready for another task."
 const capture = (url: string, recordedAt: string, harnessVersion: string, durationMs: number): HarnessCapture =>
   ({ url, ok: true, recordedAt, sandboxId: "sandbox-e6316a96d0db", harnessVersion, cliVersion: "0.22.120", durationMs })
-const launch = (id: string) => `https://sandbox.tangle.tools/dashboard/new?harness=${id}`
-
+// IDs and launch destinations from https://sandbox.tangle.tools/harnesses.json.
+// Keep the story offline. A local command remains useful for tools without a hosted launch link.
+const harness = (id: string, name: string, description: string, command: string, launch = false): Harness => ({
+  id, name, description, command, launchHref: launch ? `https://sandbox.tangle.tools/dashboard/new?harness=${id}` : null,
+})
 const harnesses: Harness[] = [
-  { id: "claude-code", name: "Claude Code", capture: null, launchHref: launch("claude-code") },
-  { id: "codex", name: "Codex", capture: capture(codexCast, "2026-11-14T09:08:10Z", "0.164.0", 132650), inputs: [task, followUp], launchHref: launch("codex") },
-  { id: "opencode", name: "OpenCode", capture: capture(opencodeCast, "2026-11-14T09:19:16Z", "1.19.4", 157881), inputs: [task], launchHref: launch("opencode") },
-  { id: "pi", name: "Pi", capture: capture(piCast, "2026-11-14T09:19:24Z", "1.5.0", 149659), inputs: [task], launchHref: launch("pi") },
-  { id: "kimi-code", name: "Kimi Code", capture: null, launchHref: launch("kimi-code") },
-  { id: "hermes", name: "Hermes", capture: null, launchHref: launch("hermes") },
-  { id: "openclaw", name: "OpenClaw", capture: null, launchHref: null },
-  { id: "prime", name: "Prime Agent", capture: null, launchHref: null },
-  ...Object.entries({ amp: "Amp", "factory-droids": "Factory Droid", nanocode: "NanoCode", exo: "Exo", acp: "ACP", cursor: "Cursor", grok: "Grok" })
-    .map(([id, name]) => ({ id, name, capture: null, launchHref: null })),
+  harness("goose", "Goose", "Extend with MCP tools", "goose session"),
+  harness("claude-code", "Claude Code", "Anthropic’s coding agent", "claude", true),
+  { ...harness("codex", "Codex", "OpenAI’s coding agent", "codex", true), capture: capture(codexCast, "2026-11-14T09:08:10Z", "0.164.0", 132650), inputs: [task, followUp] },
+  { ...harness("opencode", "OpenCode", "Code with any provider", "opencode", true), capture: capture(opencodeCast, "2026-11-14T09:19:16Z", "1.19.4", 157881), inputs: [task] },
+  { ...harness("pi", "Pi", "Scriptable coding tools", "pi", true), capture: capture(piCast, "2026-11-14T09:19:24Z", "1.5.0", 149659), inputs: [task] },
+  harness("gemini", "Gemini CLI", "Google’s terminal agent", "gemini"),
+  harness("github-copilot", "GitHub Copilot", "GitHub’s terminal agent", "copilot"),
+  harness("qwen-code", "Qwen Code", "Code with Qwen models", "qwen"),
+  harness("deepseek-harness", "DeepSeek Harness", "A plugin-based agent", "dsh web"),
+  harness("kimi-code", "Kimi Code", "Moonshot’s coding agent", "kimi", true),
+  harness("hermes", "Hermes", "An agent that learns skills", "hermes", true),
+  harness("openclaw", "OpenClaw", "A personal AI assistant", "openclaw tui", true),
+  harness("prime", "Prime Agent", "Code and run experiments", "prime-agent", true),
+  harness("amp", "Amp", "Sourcegraph’s coding agent", "amp"),
+  harness("factory-droids", "Factory Droid", "Factory’s coding agent", "droid", true),
+  { ...harness("nanoclaw", "NanoClaw", "Runs in a local container", "ncl --help"), setupCommand: "ncl --help" },
+  harness("nanocode", "NanoCode", "A minimal coding agent", "nanocode"),
+  harness("exo", "Exo", "A terminal coding agent", "exo --help", true),
+  harness("acp", "ACP", "Connect an editor to an agent", "codex-acp"),
+  harness("cursor", "Cursor", "Cursor’s terminal agent", "agent"),
+  harness("grok", "Grok", "Code with Grok", "grok"),
 ]
 
 type RunRecord = { run: { id: string; recordedAt: string; exitCode: number; costUsd: number | null; sdk: Record<string, string> }; source: { sha256: string }; events: NonNullable<ExampleRun["events"]> }
@@ -47,7 +68,7 @@ const cases: UseCase[] = [
 
 export const Showcase: Story = {
   render: () => <main>
-    <Section id="agents" heading="Every coding agent, installed.">
+    <Section id="agents" heading="Choose a coding agent">
       <HarnessStrip harnesses={harnesses} hrefTemplate="https://sandbox.tangle.tools/dashboard/new?harness={id}" />
     </Section>
     <Section id="cli" heading="The tangle CLI.">
@@ -65,8 +86,16 @@ export const Showcase: Story = {
   </main>,
 }
 
-export const LegacyLinks: Story = {
-  render: () => <Section id="legacy" heading="Every coding agent, installed.">
-    <HarnessStrip harnesses={harnesses.slice(0, 8).map(({ id, name }) => ({ id, name }))} hrefTemplate="https://sandbox.tangle.tools/dashboard/new?harness={id}" liveLabel="Run Pi now" />
-  </Section>,
-}
+const choose = (name: RegExp): Story => ({
+  render: () => <Section id="agents" heading="Choose a coding agent"><HarnessStrip harnesses={harnesses} /></Section>,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const tile = canvas.getByRole("button", { name })
+    tile.focus()
+    await userEvent.keyboard("{Enter}")
+    await expect(tile).toHaveAttribute("aria-expanded", "true")
+  },
+})
+export const Selected = choose(/^Goose/)
+export const RecordedSession = choose(/^Codex/)
+export const HostedLaunch = choose(/^Claude Code/)

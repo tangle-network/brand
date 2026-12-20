@@ -1,3 +1,4 @@
+import { expect, userEvent, within } from "storybook/test"
 import type { Meta, StoryObj } from "@storybook/react"
 import "../../styles/marketing.css"
 import "./money.css"
@@ -13,7 +14,6 @@ import tangle from "../../../fixtures/story/money/logos/tangle-knot.svg?url"
 import claudeCast1 from "../../../fixtures/story/money/agents/claude-code-1.cast?url"
 import claudeCast2 from "../../../fixtures/story/money/agents/claude-code-2.cast?url"
 import opencodeCast from "../../../fixtures/story/money/agents/opencode.cast?url"
-import opencodeLogo from "../../product-marks/opencode.svg?url"
 import northflank from "../../../fixtures/story/money/logos/northflank.png?url"
 import morph from "../../../fixtures/story/money/logos/morph.png?url"
 import novita from "../../../fixtures/story/money/logos/novita.png?url"
@@ -22,13 +22,15 @@ import e2b from "../../../fixtures/story/money/logos/e2b.svg?url"
 import daytona from "../../../fixtures/story/money/logos/daytona.png?url"
 import blaxel from "../../../fixtures/story/money/logos/blaxel.svg?url"
 import modal from "../../../fixtures/story/money/logos/modal.svg?url"
-import vercel from "../../product-marks/vercel.svg?url"
 import switchyard from "../../../fixtures/story/money/paintings/company-switchyard.webp?url"
-import workshop from "../../../fixtures/story/money/paintings/router-workshop.webp?url"
-import openai from "../../product-marks/openai.svg?url"
-import claudeCode from "../../product-marks/claude-code.svg?url"
 
-const meta: Meta = { title: "Story/Money", parameters: { layout: "fullscreen" } }
+const meta: Meta = { title: "Story/Money", parameters: {
+  layout: "fullscreen",
+  viewport: { options: {
+    desktop: { name: "Desktop 1440", styles: { width: "1440px", height: "900px" } },
+    phone: { name: "Phone 390", styles: { width: "390px", height: "844px" } },
+  } },
+} }
 export default meta
 type Story = StoryObj
 
@@ -47,7 +49,7 @@ const prices: PriceRow[] = [
   { name: "Daytona", logo: daytona, hourlyUsd: 0.1656 },
   { name: "Blaxel", logo: blaxel, hourlyUsd: 0.1656 },
   { name: "Modal", logo: modal, hourlyUsd: 0.238032 },
-  { name: "Vercel Sandbox", logo: vercel, hourlyUsd: 0.3408 },
+  { name: "Vercel Sandbox", markId: "vercel", hourlyUsd: 0.3408 },
 ]
 
 type Run = typeof capRun
@@ -56,17 +58,18 @@ const charges: CapCharge[] = (capRun as Run).charges.map((c) => ({ atMs: c.tMs, 
 const calls: CapCall[] = [...(capRun as Run).requests].sort((a, b) => a.i - b.i)
   .map((r) => ({ startMs: r.startMs, endMs: r.endMs, charged: r.state !== "refused", holdUsd: r.usd }))
 const machines: CapMachine[] = (capRun as Run).machines.map((m) => ({ stopMs: m.stopMs, stoppedBy: "cap" }))
-const gpt = { name: "gpt-6.2-sol", logo: openai }
+const gpt = { name: "gpt-6.2-sol", markId: "openai" }
 
 const six = ["Tangle", "E2B", "Daytona", "Modal", "Northflank", "Vercel Sandbox"]
 
 /** One machine for a day: Tangle and five providers people compare us with. */
-export const PriceDayOnPainting: Story = {
-  name: "PriceDay",
-  render: () => page(<PaintingStage painting={{ src: switchyard, focus: [4, 92], zoom: 1.5 }}>
+const priceExample = (painted: boolean) =>
+  page(<PaintingStage painting={painted ? { src: switchyard, focus: [4, 92] } : undefined}>
     <PriceDay machine={{ cpu: 2, memoryGb: 4 }} rows={prices.filter((row) => six.includes(row.name))} />
-  </PaintingStage>),
-}
+  </PaintingStage>)
+
+export const DailyPrice: Story = { name: "Daily price", render: () => priceExample(false) }
+export const PriceDayOnPainting: Story = { name: "Daily price with a painting", render: () => priceExample(true) }
 
 /**
  * Awkward data: one rival with a long name and no logo, Tangle's two machine kinds, and a provider cheaper than Tangle
@@ -80,7 +83,7 @@ export const PriceDayAwkward: Story = {
       { name: "Tangle, shared cores", logo: tangle, hourlyUsd: 0.050563, ours: true },
       { name: "Tangle, dedicated cores", logo: tangle, hourlyUsd: 0.092272, ours: true },
       { name: "Upstash Box", hourlyUsd: 0.0111 },
-      { name: "Vercel Sandbox, both cores busy all day on the Pro plan", logo: vercel, hourlyUsd: 0.3408 },
+      { name: "Vercel Sandbox, both cores busy all day on the Pro plan", markId: "vercel", hourlyUsd: 0.3408 },
     ]} />
     <PriceDay machine={{ cpu: 2, memoryGb: 4 }} rows={prices} max={3} />
     <PriceDay machine={{ cpu: 2, memoryGb: 4 }} rows={[{ name: "Tangle", logo: tangle, hourlyUsd: 0.050563, ours: true }]} />
@@ -88,16 +91,17 @@ export const PriceDayAwkward: Story = {
 }
 
 /** The production cap test: 50 model calls and 10 machines on one key with a $1.00 cap. */
-export const CapBillOnPainting: Story = {
-  name: "CapBill",
-  render: () => page(<PaintingStage painting={{ src: switchyard, focus: [64, 40], zoom: 1.9 }}>
+const capExample = (painted: boolean) =>
+  page(<PaintingStage painting={painted ? { src: switchyard, focus: [64, 40] } : undefined}>
     <CapBill capUsd={(capRun as Run).capUsd} charges={charges} calls={calls} machines={machines} model={gpt} />
-  </PaintingStage>),
-}
+  </PaintingStage>)
 
-const claude = { name: "Claude Code", logo: claudeCode }
-const opencode = { name: "OpenCode", logo: opencodeLogo }
-const thumb = (src: string, stopMs: number) => (ms: number) => <TerminalReplay src={src} positionMs={Math.min(ms, stopMs)} title="Agent terminal" />
+export const SpendingCap: Story = { name: "Spending cap", render: () => capExample(false) }
+export const CapBillOnPainting: Story = { name: "Spending cap with a painting", render: () => capExample(true) }
+
+const claude = { name: "Claude Code", markId: "claude-code" }
+const opencode = { name: "OpenCode", markId: "opencode" }
+const thumb = (src: string, stopMs: number) => (ms: number) => <TerminalReplay readable fontSize={15} src={src} positionMs={Math.min(ms, stopMs)} title="Agent terminal" />
 // Three real sandboxes, each capped at $0.50 at create; the bill shows the three caps together. Times are from each recording's
 // own start, and each machine charge is that sandbox's spend read with getSpendCap() before it was deleted.
 const agentMachines: CapMachine[] = [
@@ -114,12 +118,12 @@ const agentCharges: CapCharge[] = [
 /** Three coding agents in three sandboxes, each with its own start, stop and live terminal. */
 export const CapBillAgents: Story = {
   name: "CapBill, three agents",
-  render: () => page(<PaintingStage painting={{ src: workshop, focus: [50, 40] }}>
+  render: () => page(<PaintingStage>
     <CapBill capUsd={1.5} charges={agentCharges} machines={agentMachines} />
   </PaintingStage>),
 }
 
-const longAgent = { name: "Claude Code on the overnight dependency upgrade for the billing service", logo: claudeCode }
+const longAgent = { name: "Claude Code on the overnight dependency upgrade for the billing service", markId: "claude-code" }
 
 /**
  * Awkward data: one agent with a long name in one machine; twelve calls where the first takes the whole cap and the
@@ -144,13 +148,20 @@ export const CapBillAwkward: Story = {
 export const PaintingStageTones: Story = {
   name: "PaintingStage",
   render: () => page(<div style={{ display: "grid", gap: 32 }}>
-    <PaintingStage painting={{ src: workshop, focus: [50, 40] }}>
+    <PaintingStage painting={{ src: switchyard }} tone="night">
       <PriceDay machine={{ cpu: 2, memoryGb: 4 }} rows={prices.slice(0, 3)} />
     </PaintingStage>
     <PaintingStage painting={{ src: switchyard, focus: [80, 20], zoom: 1.2 }} tone="day" blur={8}>
-      <div style={{ maxWidth: 420, margin: "0 auto", padding: 24, borderRadius: 16, background: "#06070d", color: "#eeeef0", font: "500 14px/1.6 var(--font-mono)" }}>
-        <span style={{ color: "#b1a9ff" }}>$</span> npm install @tangle-network/sandbox
+      <div style={{ maxWidth: 420, margin: "0 auto", padding: 24, borderRadius: 16, background: "var(--terminal-background)", color: "var(--terminal-foreground)", font: "500 14px/1.6 var(--font-mono)" }}>
+        <span style={{ color: "var(--terminal-magenta)" }}>$</span> npm install @tangle-network/sandbox
       </div>
     </PaintingStage>
   </div>),
 }
+
+const focusBill: Story["play"] = async ({ canvasElement }) => {
+  await userEvent.tab()
+  await expect(within(canvasElement).getByRole("figure")).toHaveFocus()
+}
+export const DailyPriceFocus: Story = { render: DailyPrice.render, play: focusBill }
+export const SpendingCapFocus: Story = { render: SpendingCap.render, play: focusBill }

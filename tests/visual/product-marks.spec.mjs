@@ -46,9 +46,11 @@ for (const width of [1440, 390]) {
       test("opens the harness panel using the shared catalog artwork", async ({ page }) => {
         await page.goto(`/iframe.html?id=marketing-harness-showcase--showcase&viewMode=story&globals=theme:${theme}`)
         const tiles = page.locator(".mk-harness-grid button.mk-harness")
-        await expect(tiles).toHaveCount(15)
-        await expect(tiles.locator("[data-product-mark]")).toHaveCount(15)
+        await expect(tiles).toHaveCount(21)
+        await expect(tiles.locator("[data-product-mark]")).toHaveCount(21)
         await expect(tiles.locator('[data-product-mark="fallback"]')).toHaveCount(0)
+        await expect(tiles.locator('[data-product-mark="goose"]')).toHaveCount(1)
+        await expect(tiles.locator("code")).toHaveCount(21)
         const cursor = page.getByRole("button", { name: /Cursor/i })
         await cursor.click()
         await expect(page.getByRole("region", { name: "Cursor" })).toBeVisible()
