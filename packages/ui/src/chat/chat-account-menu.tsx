@@ -58,11 +58,11 @@ export function ChatAccountMenu({
         )}>
           {avatar}
           {!compact && <>
-          <span className="flex min-w-0 flex-col leading-[18px]">
-            <span className="truncate text-[15px] font-semibold">{name}</span>
-            {balance && <span id={summaryId} className="truncate font-mono text-[13px] text-[color:var(--chat-muted)]">{balance.summary}</span>}
-          </span>
-          <ChevronsUpDown aria-hidden="true" className="ml-auto size-4 shrink-0 text-[color:var(--chat-muted)]" />
+            <span className="flex min-w-0 flex-col leading-[18px]">
+              <span className="truncate text-[15px] font-semibold">{name}</span>
+              {balance && <span id={summaryId} className="truncate font-mono text-[13px] text-[color:var(--chat-muted)]">{balance.summary}</span>}
+            </span>
+            <ChevronsUpDown aria-hidden="true" className="ml-auto size-4 shrink-0 text-[color:var(--chat-muted)]" />
           </>}
         </button>
       </DropdownMenuTrigger>
