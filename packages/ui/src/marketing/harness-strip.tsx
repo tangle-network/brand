@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { Fragment, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ProductMark, productMarkId } from '../primitives/product-mark';
+import { ProductMark } from '../primitives/product-mark';
 import { InstallRow } from './install-row';
 import { TerminalReplay } from './terminal-replay';
 
@@ -37,10 +37,6 @@ export interface HarnessStripProps {
 
 const fill = (template: string, id: string) => template.replace('{id}', encodeURIComponent(id));
 const date = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
-
-function Logo({ harness }: { harness: Harness }) {
-  return harness.logo ? <img src={harness.logo} alt="" width={44} height={44} loading="lazy" /> : <ProductMark name={productMarkId(harness.id) ?? harness.name} size="var(--harness-mark-size)" decorative />;
-}
 
 function Panel({ harness, id, href, command, origin }: { origin: string; harness: Harness; id: string; href: string | null; command: string }) {
   const capture = harness.capture?.ok ? harness.capture : null;
@@ -102,7 +98,7 @@ export function HarnessStrip({ harnesses, hrefTemplate, liveLabel, children, com
               aria-expanded={index === picked} aria-controls={index === picked ? panelId : undefined}
               data-track="harness-select" data-harness={item.id} onFocus={() => setFocus(index)}
               onClick={() => setPicked(index === picked ? null : index)}>
-              <span className="mk-harness-mark"><Logo harness={item} /></span>
+              <span className="mk-harness-mark"><ProductMark name={item.name} seed={item.id} src={item.logo} size="var(--harness-mark-size)" decorative /></span>
               <span className="mk-harness-title"><b>{item.name}</b>{item.description && <span>{item.description}</span>}</span>
               <code><span aria-hidden="true">$ </span>{item.command ?? commandTemplate.replace('{id}', item.id)}</code>
               <ChevronDown className="mk-harness-chevron" size={16} aria-hidden="true" />

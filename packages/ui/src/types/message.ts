@@ -30,6 +30,10 @@ export interface ChatAuthor {
    * name, such as "Attorney". Unrelated to the message's `role`.
    */
   role?: string;
-  /** Falls back to initials when absent or when the image fails to load. */
+  /** Identify non-human senders even when their message arrives on the user channel. */
+  kind?: 'person' | 'agent' | 'bot' | 'harness';
+  /** Catalog id of the product that sent the message, independent of the participant id. */
+  productId?: string;
+  /** A missing photo falls back to initials for a person and a seeded picture for an agent. */
   avatarUrl?: string;
 }

@@ -78,7 +78,7 @@ export function ChatMessage({
       {!hideRoleLabel && (
         <div className={cn("flex items-center gap-2 px-1", fromViewer && "flex-row-reverse")}>
           {shownAuthor ? (
-            <MessageAuthor author={shownAuthor} />
+            <MessageAuthor agent={isAssistant} author={shownAuthor} />
           ) : (
             <span className="font-medium text-foreground text-xs">
               {isUser ? userLabel : assistantLabel}

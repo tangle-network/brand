@@ -51,6 +51,8 @@ export type ChatSidebarRowProps = {
   trailing?: ReactNode;
   /** Agent ID for a destination belonging to a coding agent. */
   agent?: string;
+  /** Stable record id when agent is a display name. */
+  agentId?: string;
   /** Chat titles start at the text edge. Navigation and agent destinations may lead with a mark. */
   kind?: "chat" | "navigation";
   unread?: boolean;
@@ -64,8 +66,8 @@ export type ChatSidebarRowProps = {
   | { menu?: never; menuDefaultOpen?: never; link: ReactElement<{ className?: string; children?: ReactNode; "aria-current"?: "page" }> }
 );
 
-export function ChatSidebarRow({ label, icon, agent, kind, unread, detail, trailing, compact, menu, menuDefaultOpen, selectionTone = "warm", selected, status, className, link, ...props }: ChatSidebarRowProps) {
-  const mark = icon ?? (agent && <ProductMark name={agent} size={18}/>);
+export function ChatSidebarRow({ label, icon, agent, agentId, kind, unread, detail, trailing, compact, menu, menuDefaultOpen, selectionTone = "warm", selected, status, className, link, ...props }: ChatSidebarRowProps) {
+  const mark = icon ?? (agent && <ProductMark name={agent} seed={agentId} size={18} decorative/>);
   const showMark = compact || (mark && (kind === "navigation" || (kind !== "chat" && !status)));
   const content = (
     <>

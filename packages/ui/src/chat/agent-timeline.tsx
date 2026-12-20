@@ -242,7 +242,7 @@ const STREAMING_CARET =
 function AssistantMessage({ item, author }: { item: AgentTimelineMessageItem; author?: ChatAuthor }) {
   return (
     <div>
-      {author && <MessageAuthor author={author} className="mb-1.5" />}
+      {author && <MessageAuthor agent author={author} className="mb-1.5" />}
       {item.content && (
         <Markdown
           compactChecksums={item.compactChecksums

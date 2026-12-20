@@ -26,9 +26,8 @@
 /* A logo on a light tile (the --tg-mark-bg token), so a black mark stays visible on a dark theme. */
 .tg-mark { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--terminal-background); background: var(--tg-mark-bg); border: 1px solid color-mix(in srgb, var(--mn-edge) 80%, transparent); overflow: hidden; }
 .tg-mark[data-size="sm"] { width: 26px; height: 26px; border-radius: 7px; }
+.tg-mark:has([data-identicon]) { --product-mark-picture-size: 100%; background: var(--identicon-tile); border: 0; }
 .tg-mark img { width: 80%; height: 80%; object-fit: contain; }
-.tg-mark b { font: 700 15px/1 var(--mn-sans, sans-serif); color: var(--terminal-background); }
-.tg-mark[data-size="sm"] b { font-size: 13px; }
 
 /* PriceDay */
 .tg-pd { padding: 28px 32px 30px; }
