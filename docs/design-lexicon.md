@@ -18,6 +18,8 @@ The last column is the first thing to inspect. Resolve [tokens](../packages/bran
 | Signifier | A visible cue tells people which action is available. | `SelectTrigger` chevron |
 | Progressive disclosure | Keep the decision and its consequences visible while revealing secondary detail on demand. | `WorkReader`, `Popover` |
 | Recognition over recall | A visible task or current choice frees the reader from remembering an earlier screen. | `PickerTrigger`, chart task |
+| Choice complexity | The time to decide depends on how many plausible alternatives compete and how easily their names distinguish them. | `ModelPicker` groups and current value |
+| Gestalt grouping | People perceive related parts as a unit through proximity, similarity, continuity or a shared region. | `RunFanout` with `AgentRunCard` |
 | Proximity | Elements read as a group when the space between them is smaller than the space around them. | `Field` and `HelpText` |
 | Similarity | Repeated shapes and typography make objects look as if they behave alike. | `AgentRunCard`, `Button` variants |
 | Common region | A shared boundary groups related elements even when they are far apart. | `Toolbar`, `Card` |
@@ -25,6 +27,7 @@ The last column is the first thing to inspect. Resolve [tokens](../packages/bran
 | Figure and ground | The object a person reads must separate perceptually from the scene behind it. | `PaintingStage` and receipt |
 | Cognitive load | The number of details a person must hold in mind rises when evidence and controls move apart. | `CodeRunPanel` and local tabs |
 | Object constancy | A familiar object stays recognisable across changes of scale, state or location. | `WorkHandoff` → `WorkReader` title |
+| Spatial memory | Repeated use teaches people where to find a control even before they read its label. | Receipt presets and amount columns |
 
 ## Layout and space
 
@@ -37,6 +40,9 @@ The last column is the first thing to inspect. Resolve [tokens](../packages/bran
 | Negative space | An unoccupied area around an object gives its shape and importance room to register. | `--hero-padding-bottom`, `PaintingStage` |
 | Density | The useful information that fits at a readable size depends on grouping, alignment and control spacing. | `--control-height`, `SettingsRow` |
 | Intrinsic size | Content and its wrapping rules determine how much space an element needs before extra space is distributed. | Task ticket prompt track |
+| Alignment guide | A common coordinate makes drift between neighbouring labels or controls measurable. | `ChatSidebarSection` and `ChatSidebarRow` title starts |
+| Line box | The height consumed by each laid-out line contributes to the final height of a wrapped block. | Task ticket `[data-reserve]::after` |
+| Device pixel ratio | The ratio of physical pixels to CSS pixels determines how to interpret a screenshot at the captured scale. | `ChatSidebarRow` computed bounds beside the actual capture |
 | Optical alignment | Align the visible edges or centres of marks and letters even when transparent icon bounds differ. | `HarnessLogo` beside `RailButton` text |
 | Concentric corners | An inset rounded shape follows the outer curve when its radius is reduced by the intervening distance. | `--radius-composer` and Send |
 | Breakpoint | The width where the current arrangement no longer fits triggers a different composition. | `RunFanout` row |
@@ -76,7 +82,7 @@ The last column is the first thing to inspect. Resolve [tokens](../packages/bran
 | OKLCH | A colour described by perceptual lightness, chroma and hue lets a designer adjust depth independently of hue. | `--hsl-card` and `--hsl-raised` after conversion |
 | Chroma | Distance from a neutral at a given lightness controls how colourful a surface feels. | `--text-primary` against `--accent-text` |
 | Contrast ratio | Relative luminance of the foreground and its composited background determines their light-to-dark ratio. | `--text-muted` on `--surface-overlay` |
-| Chrome | Persistent framing and navigation surround the working surface. | `--surface-chrome`, `--sidebar-background` |
+| Chrome | Persistent framing and navigation surround the working surface. | `--surface-chrome`, `--sidebar-background`, `--chat-rail` |
 | Well | A bounded area for input or code steps away from the surrounding surface and can become lighter in dark mode. | `--well`, `--surface-sunken` |
 | Elevation | A shadow, highlight or edge explains which surface covers another. | `--shadow-overlay`, `--edge-highlight` |
 | Hairline | A fine rule marks a boundary between related rows or surfaces. | `--hsl-border` |
@@ -95,14 +101,14 @@ The last column is the first thing to inspect. Resolve [tokens](../packages/bran
 | State layer | A translucent wash over the existing plane expresses a temporary interaction or current selection. | `--state-hover`, `--state-pressed`, `--state-selected` |
 | Hover | Pointer presence previews a possible interaction before activation. | `ixControlSoft`, `ixFillLayer` |
 | Press | A held pointer or key gives immediate feedback while the action is being activated. | `--state-pressed` |
-| Current location | The destination already open keeps a neutral highlight distinct from focus. | `ixSelected` and `aria-current="page"` |
+| Current location | The destination already open stays marked while focus moves elsewhere. | `aria-current="page"`, `ixSelected` or `ChatSidebarRow` with `--chat-row-selected` |
 | Chosen value | The committed option keeps its check or pressed state while focus moves elsewhere. | `--ix-sel-bg`, `aria-checked` |
 | Focus ring | A visible outline identifies the target of the next keyboard interaction. | `focusRing`, `--focus-border`, `--focus-halo` |
 | Focus within | An enclosing field can show that a descendant owns keyboard focus. | `focusFieldWithin` |
 | Focus return | Closing a transient surface restores the trigger or the nearest surviving logical control. | `Dialog`, `DropdownMenu` |
 | Accessible name | A programmatic label identifies the object or action to someone using assistive technology. | `Label`, Copy `Button` |
 | Live region | A dedicated changing text node announces a result without taking focus. | Task ticket Copy feedback |
-| Disclosure | A trigger controls whether related content is visible and exposes its expanded state. | `RailExpandable`, `aria-expanded` |
+| Disclosure | A trigger controls whether related content is visible and exposes its expanded state. | `ChatSidebarSection`, `RailExpandable`, `aria-expanded` |
 | Portal | A floating element rendered outside its trigger's DOM subtree still needs the correct theme and focus order. | `Popover`, `DropdownMenuContent` |
 | Collision handling | An overlay flips, shifts or scrolls to stay reachable near a viewport boundary. | `DropdownMenuSubContent` |
 | Skeleton | A placeholder reserves the shape of a specific pending read until the data settles. | `WorkReader` |
@@ -123,6 +129,7 @@ The last column is the first thing to inspect. Resolve [tokens](../packages/bran
 | Reduced motion | A motion preference removes spatial travel and loops while keeping state changes clear. | `Wire still`, `useRunClock` |
 | Feedback latency | Time from the input event to the first visible response measures how promptly the control answers. | `--interaction-feedback-budget` |
 | Pending state | An accepted action remains unresolved until the system acknowledges success or failure. | `--interaction-pending-delay`, Send |
+| Stale response | A result for an earlier selection arrives after the person has moved to a different object. | `RunFanout` selection and `TerminalStage` output |
 | Streaming | Incremental output appends without disturbing the reader's place or moving focus. | `AgentTimeline`, `--motion-stream` |
 | Hydration | Client code takes over a server-rendered control and must preserve its geometry and first intent. | `PickerTrigger`, `RunFanout` |
 
@@ -131,6 +138,10 @@ The last column is the first thing to inspect. Resolve [tokens](../packages/bran
 | Term | Meaning | Inspect |
 | --- | --- | --- |
 | Focal crop | The part of an image that must survive resizing sets the anchor for cover and zoom. | `PaintingStage` focus and zoom |
+| Value grouping | Grouping light and dark masses preserves the main silhouette when colour and fine detail disappear. | `PaintingStage` in greyscale behind a receipt |
+| Contact shadow | A short dark edge where two surfaces meet makes a prop appear to rest on the surface. | Task ticket miniature on `--sr-paper` |
+| Foreshortening | A form extending into the scene appears shorter along the receding dimension. | `PaintingStage` console, keyboard and operator's hands |
+| Tangency | Two contours that barely touch can make unrelated objects appear attached. | `Wire` bends beside card corners |
 | Bleed | An image extends to the edge of its stage or the page. | `PaintingStage` bleed |
 | Texture | Fine variation such as paper tooth or a blueprint grid gives a background material character. | `PaintingStage` artwork |
 | Sprite sheet | A regularly spaced grid of small illustrations allows one crop to follow the active job. | Task ticket stamp |
@@ -151,6 +162,8 @@ The last column is the first thing to inspect. Resolve [tokens](../packages/bran
 | Unit of account | The thing billed determines the quantity and time base of each amount. | Receipt sandbox-hours and GB-months |
 | Small multiples | Repeated plots with shared scales let a reader compare tasks or entrants without relearning axes. | Charts panel grid |
 | Histogram | Adjacent bins show how many observations fall in each numerical interval. | Chart of per-run costs |
+| Common scale | Keeping the same domain and units lets equal distances represent equal changes across views. | Chart axes across task filters |
+| Visual encoding | A mark's position, length, colour or shape represents a specified data field. | Chart bar length for cost and marker shape for agent |
 | Independent repeat | A fresh execution of the same task under the same conditions contributes one independent observation. | Chart run record |
 | Confidence interval | A range from a stated sampling procedure conveys uncertainty in an estimate across repeated samples. | Chart whiskers or bands |
 | Paired change | The difference between two observations on the same unit preserves their connection. | Chart first and final grade |

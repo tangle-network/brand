@@ -27,7 +27,37 @@ Measurements are CSS pixels at a 16px root unless specified. Use the [control sc
 3. Fit the [task sprite](design-bible.md#give-the-work-a-mark) alongside the work. When the caller supplies the image and position, leave all `background-*` properties on the stamp alone. Size and place the box only. The split example uses a square clamped from 70px to 100px at 7vw. At 490px and below, move a 52px stamp clear of the text and button, or give it a separate track. Below 370px drop the stamp first. Keep wires behind the paper.
 4. Stabilise the paper **before** selecting another agent. Size one grid track to the deepest wrapped prompt at this width and font. Stack the visible text and an inert, hidden measuring copy in the same cell. An empty `[data-reserve]` with the string in its attribute needs `content: attr(data-reserve)` on its pseudo-element, `visibility: hidden` and the same line metrics. Keep it out of copying and the accessibility tree. The longest string can wrap into fewer lines, so check every actual prompt. Reserve header space for the longest name and feedback too. Avoid a fixed height that clips at zoom.
 
-**Exercise.** Switch from the shortest assignment to the longest and back. Agent name, sprite, prompt, highlighted cable, output and copied bytes must refer to the same selection. Keep the next socket under the pointer. Copy announces success locally after the write. On refusal select only the visible prompt and offer manual copy. Clear old feedback on switch. A missing prompt gets a truthful unavailable state and no active Copy.
+### A prompt that holds its place
+
+For an existing prompt with a paragraph and an empty `aria-hidden="true"` sibling carrying the reserve string, the following is the sizing part alone. Set the type and line height on their common parent. Scope the selectors to the component.
+
+```css
+.prompt {
+  display: grid;
+  min-inline-size: 0;
+}
+.prompt > p,
+.prompt > [data-reserve] {
+  grid-area: 1 / 1;
+  margin: 0;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.prompt > [data-reserve] {
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+.prompt > [data-reserve]::after {
+  content: attr(data-reserve);
+}
+```
+
+An attribute alone contributes no line boxes. `display: none` removes them too. Inspect `::after` in the browser. If content is bounded, several hidden alternatives can share that grid cell. For unbounded content let the paper grow and preserve the reading anchor. Reserve only real space needed at this width.
+
+**Exercise.** Switch from the shortest assignment to the longest and back. Agent name, sprite, prompt, highlighted cable, output and copied bytes must refer to the same selection. Copy announces success locally after the write. On refusal select only the visible prompt and offer manual copy. Clear old feedback on switch. A missing prompt gets a truthful unavailable state and no active Copy.
+
+**Check the rendered ticket once more.** Find the mark and name above the dashed rule, the complete mono prompt below it and one matching miniature where space permits. Measure the Copy button itself, including a minimum 44px width and height on coarse input. Check for a later small-button style that overrides the height. Tab to it and try both feedback labels. Compare the position of the next card across every choice and Copy state. The same point should still activate that card.
 
 ## Agent card
 
@@ -121,8 +151,10 @@ Measurements are CSS pixels at a 16px root unless specified. Use the [control sc
 **Build.** Keep one entry for files and tools, a labelled draft field, a visible current model near the typing point, and one Send control. Retain the active agent when it changes where the message goes. A duplicate paperclip, permanent effort legend and multiple bordered pills compete with the draft. Reveal secondary choices in the [menu](#menu). Give attachments their own removable row.
 
 - For a compact single line, centre a 36px control inside 8px top and bottom space. That gives 52px before borders. A 26px outer radius (`--radius-composer`) nests an 18px inner radius. On touch allow 44px controls and at least 60px with the same padding. Remeasure with a multiline draft. Use 16px or larger input text. Keep the caret visible above the software keyboard.
-- Put the well one tonal step off the working panel. If the product uses Foundation's `.tangle-context-ring`, keep the 1.5px rim on this one object. Use one related colour family, never a gradient on every topic. Keep a distinct keyboard focus indicator, including around individual controls. Test the rim with colour removed.
+- Put the well one tonal step off the working panel. In the [chat shell](surfaces-and-states.md#chat-shell) use `--chat-field` on `--chat-panel`. If the product uses Foundation's `.tangle-context-ring`, keep the 1.5px rim on this one object. Use one related colour family, never a gradient on every topic. Keep a distinct keyboard focus indicator, including around individual controls. Test the rim with colour removed.
 - Keep the draft, attachments and selection while a picker is open. During composition with an input method, Enter confirms text first. A deliberate submission changes Send to Stop in the same slot. Show stopping until confirmed. On failure keep a recoverable draft and reconcile the existing request before retrying.
+
+**Choose what stays in view.** In the reviewed Disco layout, 560px of available row width separated the inline choices from the single settings popover. Measure the row inside its pane. Open a file beside it and test the longest model and effort labels on each side of the change. Preserve the draft, the current model and the route to the other settings. A second attach entry is a sign to reconcile the product wrapper with the shared composer.
 
 **Exercise.** Type, attach, change model, cancel a second choice, send, scroll up during output, stop and reopen. Check reply identity, draft, focus and reading position. Let the field grow above its anchored controls. On narrow layouts move lower-priority settings behind one labelled entry before any action shrinks.
 
@@ -130,14 +162,17 @@ Measurements are CSS pixels at a 16px root unless specified. Use the [control sc
 
 > “The indentation needs to go.”
 
-![Measured text edges in a history list before and after removing two sources of indentation.](design-examples/row-edges.svg)
+![In the audited history the first letters fell on three guides. The shared chat row uses one text edge 44px from the row start.](design-examples/row-edges.svg)
 
-**Reference.** Inspect `SidebarLayout`, `RailButton`, `RailExpandable`, `RailFlyout` and `ProfileAvatar` in Sandbox UI, plus the product's list adapter. The shared `ShellHeader` is 56px high. Use its inset variant to align the divider with an inset pane. The 8px shell gutter, 12px row inset and 20px medium icon give a starting grid. Use a 36px row with 14px text, 8px corners and the coarse target floor.
+**Reference.** Use [`ChatSidebarRow` and `ChatSidebarSection`](../packages/ui/src/chat/chat-sidebar.tsx) with the [shared styles](../packages/ui/src/styles/chat-sidebar.css). The [story](../packages/ui/src/chat/chat-sidebar.stories.tsx) gives the rail an 8px gutter. From each **row** edge, 15px inset + 18px icon slot + 11px gap put the label at 44px. From the **rail** edge that is 52px. Keep the slot even without an icon. Use the same label edge for the section title, navigation, chats, plays, topics and their children. Keep the trailing inset at 12px.
 
-**Build.** Put Recent, chat titles, plays, topics and child items on one text edge. Move unread, phase, count, chevron and overflow to the trailing side. Remove the empty status track as well as padding at each ancestor. A useful leading icon belongs to a consistent navigation column. Never reserve a phantom icon for a text-only history. Use order, headings, space, an accessible relationship and disclosure state to express grouping.
+The row is 40px high with 10px corners and 15px text on 20px lines. The [current browser check](../tests/visual/chat-sidebar.spec.mjs) expects 40px even on the phone. That leaves a gap to the 44px coarse target in the control scale. Check the actual hit area in the consumer and resolve undersizing in the shared component before claiming touch coverage.
 
-- Compare the first glyph of long and short titles with a vertical guide. In the audited shell a 19px heading edge and 45px title edge exposed a reserved column. A further 28px play indent compounded it. Fix both causes. Check the collapsed flyout separately.
-- Use [`ixRow` and `ixSelected`](../packages/ui/src/lib/interaction.ts). Current location takes `aria-current="page"`, `--state-selected` and primary ink. Hover stays transient, keyboard focus visible and unread independent. Make overflow discoverable on focus and touch. Keep it a sibling control with a contextual name.
+**Build.** Align the first letters with a guide. In the audited shell a 19px heading edge and a 45px title edge exposed a reserved status column. A further 28px play indent compounded it. Remove both offsets. Group by heading and space. Check the collapsed flyout separately.
+
+- Put a short label first in the reading order. Let it ellipsise before the trailing status shrinks. Choose one `status` kind. Use `running` for activity, `reply` when an answer is needed, `time` for a 13px tabular time or `progress` for a measured value out of 100 in a 3rem by 5px track. Put any additional action beside the row with its own contextual name. Expose it to touch and keyboard.
+- Use `link` for a destination and the default button for an in-place action. A current row takes `selected` and `aria-current="page"`. The current recipe pairs `--chat-row-selected` with medium `--chat-gold` ink. Hover takes `--chat-row-hover`. Check the [light contrast gap](surfaces-and-states.md#chat-shell) before reuse. Keyboard focus adds a 2px `--chat-focus` outline with 2px offset. Verify focus on a selected row. Keep unread independent. Outside chat use the [general list states](surfaces-and-states.md#state-layers).
+- Give the section a 14px semibold title, a 6px gap to its 14px chevron, and a trailing count. Check `aria-expanded`, `aria-controls` and the hidden panel. Keep full history in the independent `action` so it works when the list is closed.
 - Preserve the active row, expansion, draft and scroll on collapse and return. While loading reserve the same slots. Show a genuine empty list, a failed read with retry and a no-match search with Clear as separate states.
 
 **Exercise.** Mark an item unread, open its play, rename a neighbour and collapse the rail. Compare text starts before and after every change. Restore the rail on a phone, dismiss it, then return by keyboard. Selecting overflow must never open the chat underneath.
@@ -151,6 +186,7 @@ Measurements are CSS pixels at a 16px root unless specified. Use the [control sc
 **Build.** Give the trigger a plain label or the selected value, the actual mark and an expanded state. Align the leading edge of the open surface with its trigger where space permits. Use the overlay well for search. Align option names, one differentiating fact and a trailing check or submenu arrow. For products, use real product marks and direct destinations in the order the product owner approved. Avoid a taxonomy of chips or a second header inside the menu.
 
 - Keep highlighted, checked, focused and disabled distinct. Arrowing over another option leaves the chosen value marked. Commit on selection. Explain unavailable options once. A failed load keeps the current choice and offers recovery.
+- In a chat picker, check `--chat-popover` and `--chat-shadow` against the draft field. Put `--chat-menu-hover` on the pointed row and use `--chat-menu-nested` for the inner group. Check the child boundary with the parent row highlighted. Verify both surfaces resolve the same colour scheme across the portal.
 - Open with Enter or Space, use arrows and typeahead for a menu, and preserve native link and Tab behaviour for navigation. Open and close submenus with directional keys. Escape unwinds one level and returns focus. Keep pointer travel to a child open across the gap. Flip near an edge and scroll the list within the available height.
 - Reuse the shell for attach, account, agent, model and effort choices. Show the current effort in words alongside a meter. For an ordered adjustment use the shared `Slider` with named stops and a spoken value. Keep destructive commands separate and require confirmation for consequential changes.
 

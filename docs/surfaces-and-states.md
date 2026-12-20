@@ -38,6 +38,21 @@ An app shell names four roles, so a page can say what a plane is for rather than
 
 An overlay never takes the page colour: `Popover`, `ContextMenu`, `SelectContent`, `DropdownMenuContent`, `Dialog` and `Sheet` paint `bg-popover` with `--shadow-overlay`.
 
+### Chat shell
+
+For chat the [palette template](../packages/brand/scripts/palette-template.css) defines a scoped set of roles. They resolve through `light-dark()`. Check the enclosing `color-scheme` in the working pane **and** in a portalled menu. Read the computed paint from [tokens.css](../packages/brand/src/styles/tokens.css). Keep chat colours inside chat.
+
+| Place | Rest | Change to inspect |
+| --- | --- | --- |
+| Surround | `--chat-page` and `--chat-rail` share one plane. | `--chat-panel` separates the transcript. A hover in the rail uses `--chat-row-hover`. |
+| Draft | `--chat-field` steps off the panel. | `--chat-control-hover` distinguishes a control under the pointer. |
+| Menu | `--chat-popover` and `--chat-shadow` lift the menu over the field. | Check `--chat-menu-hover` beside `--chat-menu-nested`. Both resolve to the same shade in dark mode, so keep a visible group boundary or a label. |
+| Current chat | `--chat-row-selected` keeps the row visible after the pointer leaves. | `--chat-gold` picks out the current label and mark. `--chat-focus` follows the keyboard independently. |
+
+Use [`ChatSidebarRow`](component-anatomy.md#sidebar-row) for this last case. A trailing activity mark or Reply may also use chat gold. Its shape and accessible name carry the meaning. Keep the ordinary status tones for a product outcome such as an error.
+
+**Check the light selection before reuse.** In the [initial chat palette](https://github.com/tangle-network/brand/blob/766795855142441419bc8f94d922e9addc027c23/packages/brand/src/styles/tokens.css#L740-L766), gold on the dark selected row measures 7.32:1. On the light rail the same role measures 4.71:1 at rest, 4.31:1 over hover and 3.89:1 over selection. The last two are below the 4.5:1 floor for the 15px title or 13px Reply. Check the computed foreground against the nearest opaque fill in all three states. Resolve the light ink in the shared palette or row recipe before extending this treatment. For comparison, `--chat-secondary` on the light selected fill measures 7.26:1. A product override would leave every other consumer with the same problem.
+
 ### Surface context
 
 `Card` renders `data-slot="card"`. One brand rule in `tokens.css`, keyed only on that attribute, re-declares two context variables for everything inside a card:
@@ -119,7 +134,7 @@ Hover, press and selected are layers of the ink, not surface colours, so each is
 
 Measured on the canonical spine, a hover steps 1.11 to 1.18:1 off every plane (4.2 or more OKLCH L) and selected 1.16 to 1.24:1; muted ink keeps 4.5:1 on every hovered or selected plane (4.55 on the dark popover), which `surface-ladder.test.ts` holds. Before these layers the light hover was the page colour: 1.009:1 on the page.
 
-- Selection is neutral for navigation and rows: the current page, the open row and an active tab take `--state-selected` and the primary ink. The accent marks only a chosen value, the primary action, focus, links in prose and live status.
+- In general navigation the current page and open row take `--state-selected` and primary ink. Use the accent for a chosen value, primary action, focus, links in prose and live status. The [chat shell](#chat-shell) owns its current-row ink and fill.
 - A ring is drawn only for keyboard focus. A mouse click leaves none, and a hover never glows; `ixControlAfter` is kept as an empty recipe for existing imports.
 - `bg-accent` and `bg-muted` paint states in shadcn-shaped code, so Brand's Tailwind registration and runtime bridge map `--color-accent` and `--color-muted` to `--state-hover`. The `--accent` and `--muted` channel triples keep the solid plane, so `hsl(var(--muted) / .5)` still works. A Tailwind preset that maps `accent` or `muted` itself (Agent App's) keeps the old solid until it maps them to `var(--state-hover)`.
 - `--ix-hover-bg` is `--state-hover`; code that painted a hover with it is neutral now.
@@ -150,7 +165,7 @@ An underline tab strip is one rule. Every label keeps one weight (semibold); the
 | `TabsTrigger` pills | `ixControlSoft` + `ixSelected` |
 | `Slider` | `scale="log"` and `marks` for ranges that span orders of magnitude (a budget of $1 to $100) |
 
-A product list row (sidebar nav, conversation rows, table rows) uses `ixRow` + `ixSelected` with `aria-current="page"` on the current item: a neutral selected layer, never an accent box.
+General product lists use `ixRow` + `ixSelected`. Use `aria-current="page"` on the current destination. For chat history use the [shared row](../packages/ui/src/chat/chat-sidebar.tsx).
 Use the installed-package presentation fixture and `tests/visual/control-accessibility.spec.mjs` to check control geometry, focus and interaction.
 
 ## Status

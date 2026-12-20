@@ -119,6 +119,12 @@ Use the [evidence contract](design-evidence-contract.md) for methods and thresho
 - [ ] **Include.** Use keyboard alone, touch, a real screen reader, browser zoom and narrow reflow. Enable reduced motion before load and during motion. Follow the [accessibility coverage](design-evidence-contract.md#accessibility-and-content-coverage).
 - [ ] **Compare.** Keep matched stills, the uninterrupted flow, failed cases, the fixes and a repeat on the actual consumer. Check routes beyond the hero. After an authorised release, verify the served revision and repeat the changed journey.
 
+## Teach the next designer
+
+Turn one failure into an example that travels. Keep the task, the smallest counterexample, the underlying cause, the component that owns the fix and a check that would catch a recurrence. A note such as “make it feel stable” leaves the cause open. “The next card moved on the second click because the reserve string generated no line boxes” points to [a specific repair](component-anatomy.md#a-prompt-that-holds-its-place).
+
+Try the lesson on a small assignment. Before looking, define the checks and what counts as a miss. Give the identical brief and fixture to fresh sessions of the same model, one with the relevant guide and one without. Keep the first valid answers. Render both, use the same actions and save every miss. If a second pass is allowed, give each designer its own captures and measurements and score that pass separately. A successful reproduction shows the lesson can be followed on that task. Check a different task before claiming transfer. For a question of taste, hide the labels and ask the owner.
+
 ## Hand the owner a decision
 
 Show the strongest two working alternatives in a neutral order on the same task. State which you recommend, the observed reason, the cost of the tradeoff and what evidence would change your mind. Ask which opening, emphasis or level of illustration should carry forward, what to retain from the other, and where that decision applies. A useful answer can be “keep the workbench in the app and the painted room on the site.”

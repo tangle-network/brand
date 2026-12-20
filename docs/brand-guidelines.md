@@ -16,6 +16,7 @@ This is the one table of which package owns which piece. Other documents link he
 | Class helpers for pages rendered on the server (Hono) | `@tangle-network/ui/presentation` and `/code-presentation` | [Shared React and Hono presentation](framework-neutral-presentation.md) |
 | Code block, command row, terminal frame and the xterm theme (`terminalTheme`) | `@tangle-network/ui` | The live terminal socket stays in Sandbox UI `TerminalView` |
 | Chat transcript and run rendering, files, editor, auth, markdown and tool previews | `@tangle-network/ui` (`/chat`, `/run`, `/files`, `/editor`, `/auth`, `/markdown`, `/tool-previews`) | |
+| Chat sidebar rows and sections | `@tangle-network/ui/chat` | [Row geometry and behaviour](component-anatomy.md#sidebar-row) use Brand's [chat roles](surfaces-and-states.md#chat-shell). The shell owns the list and routing. |
 | Marketing shell, 404 page and story components | `@tangle-network/ui` (`/marketing`, `/story`) | |
 | Model, effort and harness pickers, the composer and the chat shell | `@tangle-network/agent-app` (`web-react`) | [Picker canon](https://github.com/tangle-network/agent-app/blob/main/docs/ui-picker-canon.md). Sandbox UI's older pickers are deleted at its next major |
 | Settings sections: members, invites, workspace switcher, typed confirmation | `@tangle-network/agent-app` (`settings-react`, `web-react`) | [Product surfaces](https://github.com/tangle-network/agent-app/blob/main/docs/product-surfaces.md) |
