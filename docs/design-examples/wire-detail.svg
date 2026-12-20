@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 872 300" width="872" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">A selected cable between a task and a worker</title>
+  <desc id="desc">Three paths leave a paper task. The selected cable is gold with a white pulse, a wider casing and a checked destination. A detail separates the core, casing, pulse and pointer target.</desc>
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="0.8" fill="#37354d"/>
+    </pattern>
+    <path id="left" d="M191 94v20q0 16-16 16h-77q-16 0-16 16v61"/>
+    <path id="centre" d="M212 94v113"/>
+    <path id="right" d="M233 94v20q0 16 16 16h77q16 0 16 16v61"/>
+    <g id="destination">
+      <rect width="104" height="52" rx="12" fill="#191826" stroke="#595772"/>
+      <circle cx="52" r="5" fill="#191826" stroke="#8c83ea" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect width="872" height="300" rx="16" fill="#0b0a13"/>
+  <rect x="16" y="16" width="392" height="268" rx="12" fill="url(#dots)"/>
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#403d72" stroke-width="7"><use href="#left"/><use href="#right"/></g>
+    <g stroke="#8c83ea" stroke-width="3.5"><use href="#left"/><use href="#right"/></g>
+    <use href="#centre" stroke="#59548c" stroke-width="9"/>
+    <use href="#centre" stroke="#ffba18" stroke-width="3.5"/>
+    <path d="M212 145v14" stroke="#fffdf8" stroke-width="3.5"/>
+  </g>
+  <rect x="94" y="40" width="236" height="56" rx="14" fill="#fffdf8" stroke="#d9d4c6"/>
+  <g font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" text-anchor="middle">
+    <text x="212" y="74" fill="#201e3e">Assignment</text>
+    <use href="#destination" x="30" y="205"/><use href="#destination" x="290" y="205"/>
+    <rect x="160" y="205" width="104" height="52" rx="12" fill="#242335" stroke="#b1a9ff" stroke-width="2"/>
+    <circle cx="212" cy="205" r="5" fill="#242335" stroke="#ffba18" stroke-width="2"/>
+    <g fill="#e7e6ee">
+      <text x="82" y="237">Worker</text>
+      <text x="342" y="237">Worker</text>
+      <text x="222" y="237">Pinned</text>
+    </g>
+    <path d="m172 231 5 5 9-10" fill="none" stroke="#ffba18" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M425 30v240" stroke="#37354d"/>
+  <g font-family="Inter, system-ui, sans-serif" font-size="16" fill="#e7e6ee">
+    <text x="458" y="55" font-weight="600">Selected route</text>
+    <text x="836" y="55" text-anchor="end" font-size="14" fill="#aaaab1">SVG units</text>
+    <g stroke-linecap="round">
+      <path d="M478 97h74" stroke="#59548c" stroke-width="9"/>
+      <path d="M478 136h74" stroke="#ffba18" stroke-width="3.5"/>
+      <path d="M478 175h74" stroke="#59548c" stroke-width="9"/>
+      <path d="M478 175h74" stroke="#ffba18" stroke-width="3.5"/>
+      <path d="M486 175h14m46 0h6" stroke="#fffdf8" stroke-width="3.5"/>
+      <rect x="470" y="206" width="90" height="16" rx="8" fill="none" stroke="#aaaab1" stroke-dasharray="3 4"/>
+    </g>
+    <text x="584" y="102">Casing</text><text x="584" y="141">Core</text>
+    <text x="584" y="180">Pulse / pitch</text><text x="584" y="219">Pointer target</text>
+    <g text-anchor="end" font-family="ui-monospace, monospace">
+      <text x="836" y="102">9</text><text x="836" y="141">3.5</text>
+      <text x="836" y="180">14 / 60</text><text x="836" y="219">16</text>
+    </g>
+    <text x="458" y="265" font-size="14" fill="#c7c7ce">Keyboard and touch use the full worker card.</text>
+  </g>
+</svg>

@@ -2,11 +2,13 @@
 
 ## Vision
 
-Tangle makes delegated work visible, usable and controllable. A cropped canonical knot and a restrained accent establish identity. In a workspace the material sets the composition. Keep the assignment, the evidence that changed the answer and the delivered work within reach of each other. In approval, foreground the consequence. On completion, foreground the artifact. Marketing makes a memorable argument backed by product proof. Editorial pages use paper, ink and sustained reading.
+Tangle makes delegated work visible, usable and controllable. In the paintings, bundles of purple cable carry light into rooms where work happens. In the product, choose a worker and follow one assignment to the file it changed and the sandbox it ran on. The same idea gives a launch page its character and a workspace its structure. In approval, foreground the consequence. On completion, foreground the artifact. Editorial pages use paper, ink and sustained reading.
 
 Open **Corpus verification, August 5** in the public record viewer. Choose a verifier, open a tool call, and read what came back. Six sessions share one investigation. Its capture preserves 400 calls and 399 results. That missing result matters as much as a success when someone returns to decide which evidence they can trust. [Explore the recorded investigation](https://drewstone.github.io/agent-record/) · [Capture and source hashes](https://github.com/drewstone/agent-record/blob/main/docs/evidence/README.md)
 
 ## From intent to a working product
+
+Start with the [brief and comparison procedure](design-climb.md#write-the-brief). Read the [visual grammar](#visual-grammar) and the [anatomy of the piece you are changing](component-anatomy.md). Use the [design lexicon](design-lexicon.md) to turn a reaction into an edit. Finish with the [review walk](design-climb.md#review-walk).
 
 Before composing screens, name the user's job, the first useful artifact and what makes completion trustworthy. Choose a strong default path for that task; reveal advanced choices when they become useful. Ask only for information or decisions the product cannot safely infer. Explain consequential defaults and keep them reversible where possible. Defaults never replace required consent for spending, publishing, permissions or other consequential actions.
 
@@ -38,15 +40,69 @@ Share the recovery behavior, focus, scroll handling and saved-result links throu
 
 ## Visual grammar
 
-Keep the canonical knot intact; crop or scale supplied assets. Router’s grid, centered composition, badges and loops are choices for that page. Use supplied smooth waves for launches and light wave/paper assets for editorial work.
+“I like this as a brand identity. I like the gold and purple.” — Product review, 20 December 2026
 
-Use **the accent** (`--brand-primary`, with `--hsl-primary` for fills and `--accent-text` for text), cool surfaces and paper/ink. Documents call it "the accent", not by a hue name. Named themes own variations. Display type carries short claims; sans carries work and reading; mono carries code and aligned identifiers. Align optical edges, constrain reading measure and remove redundancy before reducing type. Recompose for phones.
+Keep the canonical knot intact. Crop or scale the supplied asset. Use purple for connected paths and gold for the working light. A reader should be able to point to where the work starts, who has it and what came back. Pick the device that makes that relationship easier to see.
 
-Borders explain grouping; elevation explains overlap. Avoid meaningless nested cards. Executable tokens own values; follow the [control](control-scale.md) and [surface](surfaces-and-states.md) contracts.
+| Place | Lead with | Stop at |
+| --- | --- | --- |
+| Arrival | One clear promise, a useful action and a view into the data centre. | The control room diagram belongs where a visitor can operate it. Keep the opening free of a dashboard's controls. |
+| Demonstration | A paper task, selectable workers, light moving down a cable, readable output. | Once a worker is chosen, give the terminal, changed file or result the space. |
+| Decision | A receipt someone can reprice or a chart tied to the actual task. | Stop the illustration at the edge of the reading surface. Keep every amount and mark on clean ground. |
+| Daily work | The conversation, file or log, with a quiet rail and a clear next action. | Let the illustration recede entirely. Keep the alignment, depth, selection and continuity. |
+
+### Paint a place
+
+<img src="../packages/ui/fixtures/story/money/paintings/company-switchyard.webp" width="56%" alt="A violet cable bundle runs from the foreground into a lit switchyard. Dark sky leaves room at the left."> <img src="../packages/ui/fixtures/story/money/paintings/router-workshop.webp" width="40%" alt="A cutaway workshop with a brass lamp and a patch panel on the right.">
+
+**Brief the scene at two scales.** From outside, an industrial hall, terraced rooms and a sweeping cable give parallel work a physical scale. Inside, cut away an enamel case to reveal a desk, a person at a console and the socket where the cable lands. A meter can feed paper into a real [receipt](component-anatomy.md#receipt). Give each scene a foreground, a working middle distance and a quiet field for type. Keep one perspective, one light source per pool and plausible connections between rooms. Reject a computer nested inside another computer, malformed hands, extra limbs, invented labels and cords cut off above their destination.
+
+**Specify the material.** Aim for a printed science atlas. Use opaque gouache shapes, dry pigment at the edges, fine pen hatching, blue enamel and deep indigo shadow. Concentrate warm brass and lamp gold where someone is working. Carry a little paper tooth, blueprint grid or grain to a margin. Hide it under code, amounts and plot marks. A busy integration grid gets a calm field. Compare the page with texture disabled. If a letter or grid line becomes easier to read, move the texture.
+
+**Compose the crop with the content.** Keep the bright machinery opposite the headline. Put type and controls in the DOM. On a phone move the focal point or supply a separate crop before reducing type. With art hidden, the task and action must still be clear. For a component over art use [`PaintingStage`](../packages/ui/src/story/money/painting-stage.tsx), `night` behind light paper or `day` behind a dark panel. Its [stage styles](../packages/ui/src/story/money/money.css) blur the art alone by 2.5px and saturate it by 1.15. The inset radius goes from 28px to 22px below 720px. The switchyard preset focuses at 4% across, 92% down with 1.5× zoom. Check the socket and the brightest patch at both crops. A full hero needs its own crop and loading strategy.
+
+### Give the work a mark
+
+“I like these little icons, these little sprites” — Product review
+
+A sprite depicts the job. Use a dial for time travel, a toaster for a toast experiment, an adding machine for a calculation. Repeat the same three-quarter view, blue shell, paper face, gold light and contact shadow. Test the silhouette at the smallest placement on paper and on ink. A sprite is expendable. The agent's real logo and the task text stay.
+
+For six objects use a transparent sheet of three columns and two rows of equal squares. Keep clear space inside every cell. Set a square crop, `background-size: 300% 200%`, horizontal positions 0%, 50%, 100% and vertical positions 0%, 100%. Change cell with the task ID. Inspect the edge of each crop at device scale. Mark redundant art decorative. Never bake words, provider marks or prices into the sheet.
+
+**Preserve the crop when restyling.** The asset owner sets the background image, sheet scale and cell position. The component sizes and places the square. A `background` shorthand resets the crop. `contain` shows the entire sheet as a cluster of tiny machines. Switch jobs and verify a single different object appears each time.
+
+### Give light a job
+
+Purple carries the available route. Gold follows the chosen connection. The moving light shows direction. Trace it between two actual sockets at rest, while scrolling and after resize. On light paper a white pulse disappears. Give it a contrasting core and casing. Keep the selected card outlined and named when colour or motion goes away. Use the [wire construction and state rules](component-anatomy.md#wire).
+
+In product UI use the active theme's accent (`--brand-primary`, `--hsl-primary` for fills, `--accent-text` for text). Gold in the art or a selected demonstration cable has no billing, warning or success meaning. Use the [status and category roles](brand-guidelines.md#color-roles) for observations. A measured green track belongs to progress. Preserve the theme through charts, menus and pending states.
+
+### Let people read
+
+Display type carries short claims. Sans carries work, mono carries code and aligned identifiers, and the reading face supports long editorial text. Start with `--display-max-width` for the opening and `--reading-max-width` for sustained reading. Keep the visible left edges of related labels together. Give actions `--hero-action-gap` and the next idea `--hero-content-gap`. Remove repeated words and empty wrappers before shrinking type. Replace a paragraph describing a picture with the actual action, changed line or amount.
+
+Borders explain grouping and elevation explains overlap. Follow the [control](control-scale.md) and [surface](surfaces-and-states.md) contracts. Check every foreground against its final painted background in both modes. For exact values read the [tokens](../packages/brand/src/styles/tokens.css).
 
 ## Visual restrictions
 
 Avoid green identity, default pure-black canvases, tiny heading eyebrows, taxonomy chips, traffic-light rows, fake status boards, generic agent-step cards and pages made entirely of text/chips/cards. Keep theme experiments in scratch files.
+
+## Rules from the December 20 review
+
+Each rule below comes from the owner's review of ten site directions and five shell designs. The quote is the reason.
+
+1. **Type must earn trust.** Headings and body use the standard sans; code uses the mono. No rounded or whimsical display face anywhere: site, apps, motion, stills. “Not trustworthy for AI infra.” Playfulness lives in the art, the wires and the motion, never in the letterforms.
+2. **The original painting is the standard.** New art is kept only when a careful viewer could not tell it from the original's family: same palette, line, light, detail and way of drawing people. Otherwise use a crop or extension of the original. “These almost look slightly different and worse than the original.” Inspect every generated image at full size; a wrong number of limbs or fingers is a reject.
+3. **The painted world is the foundation; toy objects are accents.** The factory and data-centre world with people working beside the wires is what only Tangle has. Sprites and toy objects sit inside it. They never replace it.
+4. **The site speaks the product's language.** The chat shell's surface ladder, gold selection, focus ring, spacing and components are the visual system for marketing pages too. Show real product on screen. The painting appears with intent, never as wallpaper behind everything.
+5. **A wire states a real connection.** Two sandboxes that run the same prompt are not connected to each other: the wire runs from the prompt to each. A painted cable hands over to a drawn wire with no visible seam. Wires stay visible on light backgrounds.
+6. **Give each idea room.** One idea on screen at a time, a real transition between sections, generous and even vertical rhythm. Cut a section before cramming one in. “It feels like instant to jump to the next idea.”
+7. **Count sandboxes, not agents.** One sandbox runs several agents. Prices are in dollars, with a realistic disk size, and the reader sets machine, disk and volume sizes. Never publish a comparison that only holds at the smallest configuration.
+8. **Nothing invented.** A design shows only what the product does, or marks a proposal as one. No counting for its own sake, no provenance labels, no sentence that restates a picture.
+9. **Replace, do not add.** A visual primitive lives in one place: this library. A change that adds a primitive names what it replaces and removes it. The distinctive ideas of competing designs become named options of the one component, each with a story and a line on when to choose it. The component count does not grow without a named removal.
+10. **Real marks.** Wherever a real product is named (a coding agent, a model maker, a connected app), show its mark from the shared logo set, with a monogram fallback.
+11. **Art is found by a climb, not a remix.** Diverge across unrelated territories with references from outside tech, kill most concepts before making an image, improve survivors by pairwise comparison over rounds, and let the owner's picks decide. Never hand an artist a list of ingredients to combine.
+12. **Run the climb on sandboxes.** Each competing attempt is an agent in its own Tangle sandbox that returns a patch and rendered proof; the laptop only sequences and applies. See [the design climb](design-climb.md).
 
 ## Theme roles
 
@@ -68,7 +124,7 @@ Charts come from [`@tangle-network/charts`](https://github.com/tangle-network/ch
 
 ## Component standard
 
-Show components that real products consume, in real states. Keep one canonical run/tool row; retain adapters only for active migration. Stories teach useful work, not process theater.
+Show components that real products consume, in real states. Keep one canonical run/tool row. Retain adapters only for active migration. Use [component anatomy](component-anatomy.md) to build the example from the task through the return trip.
 
 ## Shared review requirements
 
@@ -158,7 +214,17 @@ When someone gives an address and creates a link, the question that survives the
 
 ## Motion character
 
-Keep the shell anchored and controls locally responsive. Panels emerge from triggers; artifacts expand from previews. Preserve content identity across containers. Settle without default bounce; keep routine work quiet.
+Keep the shell anchored and controls locally responsive. Panels emerge from triggers and artifacts expand from previews. Preserve content identity across containers. Settle without default bounce and keep routine work quiet.
+
+| Intent | Role | Default timing |
+| --- | --- | --- |
+| Change a control's state | `--motion-control` | 150ms, `--ease-standard` |
+| Open a picker or sheet | `--motion-surface` | 240ms, `--ease-entrance` |
+| Dismiss it | `--motion-dismiss` | 90ms, `--ease-exit` |
+| Move a streaming indicator | `--motion-stream` | 420ms, `--ease-expo` |
+| Introduce an important result once | `--motion-arrive` | 600ms, `--ease-expo` |
+
+These [durations and curves](../packages/brand/src/styles/tokens.css) describe motion after input. The control must respond before a transition finishes. Use linear travel for a light moving at steady speed along a wire.
 
 | Sequence | Required behavior |
 |---|---|

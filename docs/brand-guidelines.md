@@ -32,7 +32,10 @@ A piece missing from its owner is added there, with a story and a consumer, befo
 | Token values, planes, ink, state layers, field wells | [Surfaces and states](surfaces-and-states.md) |
 | Control sizes, type sizes, page title, shell header | [Control scale](control-scale.md) |
 | Which package owns which piece | This section |
-| Visual policy: action priority, logos, motion, loops, the accent | [Design bible](design-bible.md) |
+| Visual identity, art direction, action priority, logos and motion | [Design bible](design-bible.md#visual-grammar) |
+| Design terms and the token or component to inspect | [Design lexicon](design-lexicon.md) |
+| Parts, measurements and behaviour of recurring compositions | [Component anatomy](component-anatomy.md) |
+| Briefs, competing directions, revisions and the review walk | [Design climb](design-climb.md) |
 | Words: voice, headlines, product UI words, vocabulary, rejected lines, rivals | [Copy bible](copy-bible.md) |
 | Posts | [Post bible](post-bible.md) |
 | Evidence a UI change needs | [Design evidence contract](design-evidence-contract.md) |

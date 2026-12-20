@@ -17,7 +17,7 @@ Each level has a token. A card is one level; what it contains is the next.
 | card | `--hsl-card` | `Card`, `bg-card` |
 | raised | `--hsl-raised` | a card or `bg-card` box inside a card |
 | raised-2 | `--hsl-raised-2` | a card inside that |
-| popover | `--hsl-popover` | `SelectContent`, `DropdownMenuContent` (a portal never takes the card level) |
+| popover | `--hsl-popover` | `SelectContent` and the default overlay plane. See the [shared menu roles](#chat-shell) for menus and popovers. |
 | well | `--well-page`, `--well-card`, `--well-raised`, `--well-raised-2`, `--well-overlay` | opaque recessed surfaces on each level and in a dialog or popover |
 | field | `--field-fill`, `--field-edge`, `--field-placeholder` | translucent fill, hairline and placeholder ink |
 | well border | `--field-border` | opaque fallback for wells |
@@ -36,7 +36,22 @@ An app shell names four roles, so a page can say what a plane is for rather than
 | sunken | `--surface-sunken` | well in a card | fields at rest, the composer, code, chips (the name is historical: in dark this sits one plane above the card) |
 | overlay | `--surface-overlay` | popover, with `--shadow-overlay` and a hairline | menus, popovers, dialogs and sheets |
 
-An overlay never takes the page colour: `Popover`, `ContextMenu`, `SelectContent`, `DropdownMenuContent`, `Dialog` and `Sheet` paint `bg-popover` with `--shadow-overlay`.
+An overlay needs a boundary against the page. Check the [recipe on the actual primitive](#which-helper-each-primitive-takes), including the shadow on a light overlay.
+
+### Chat shell
+
+The [palette template](../packages/brand/scripts/palette-template.css) defines roles for the chat shell and the shared menus and popovers. They resolve through `light-dark()`. Check the enclosing `color-scheme` in the working pane **and** in a portalled menu. Read the computed paint from [tokens.css](../packages/brand/src/styles/tokens.css). The [menu recipes](../packages/ui/src/lib/interaction.ts) also apply outside chat.
+
+| Place | Rest | Change to inspect |
+| --- | --- | --- |
+| Surround | `--chat-page` and `--chat-rail` share one plane. | `--chat-panel` separates the transcript. A hover in the rail uses `--chat-row-hover`. |
+| Draft | `--chat-field` steps off the panel. | `--chat-control-hover` distinguishes a control under the pointer. |
+| Menu | `--chat-popover` and `--chat-shadow` lift the menu over the field. | Check `--chat-menu-hover` beside `--chat-menu-nested`. Both resolve to the same shade in dark mode, so keep a visible group boundary or a label. |
+| Current chat | `--chat-row-selected` keeps the row visible after the pointer leaves. | `--chat-gold` picks out the current label and mark. `--chat-focus` follows the keyboard independently. |
+
+Use [`ChatSidebarRow`](component-anatomy.md#sidebar-row) for this last case. A trailing activity mark or Reply may also use chat gold. Its shape and accessible name carry the meaning. Keep the ordinary status tones for a product outcome such as an error.
+
+**Check the light selection before reuse.** In the [initial chat palette](https://github.com/tangle-network/brand/blob/766795855142441419bc8f94d922e9addc027c23/packages/brand/src/styles/tokens.css#L740-L766), gold on the dark selected row measures 7.32:1. On the light rail the same role measures 4.71:1 at rest, 4.31:1 over hover and 3.89:1 over selection. The last two are below the 4.5:1 floor for the 15px title or 13px Reply. Check the computed foreground against the nearest opaque fill in all three states. Resolve the light ink in the shared palette or row recipe before extending this treatment. For comparison, `--chat-secondary` on the light selected fill measures 7.26:1. A product override would leave every other consumer with the same problem.
 
 ### Surface context
 
@@ -55,18 +70,18 @@ Fields and segmented tracks layer foreground ink over the actual panel. `--field
 
 ### Values
 
-The canonical spine (`:root`, `.dark`, `.light`, `data-theme="dark"`, `"light"` and `"tangle-dark"`) takes its raised levels from its own planes: raised is L3 (`--hsl-secondary`) and raised-2 is L4 (`--hsl-popover`). OKLCH L x100, gated in `surface-ladder.test.ts`:
+The canonical spine (`:root`, `.dark`, `.light`, `data-theme="dark"`, `"light"` and `"tangle-dark"`) takes its raised levels from its own planes. Raised uses `--hsl-secondary` and raised-2 uses `--hsl-popover`. The table gives [lightness targets](../packages/brand/src/styles/surface-ladder.test.ts) in OKLCH L × 100. Read the exact colours from [tokens.css](../packages/brand/src/styles/tokens.css) in the active theme.
 
 | Level | Light | Dark |
 | --- | ---: | ---: |
-| page | 94.9 `#eceef3` | 15.0 `#0a0a14` |
-| card | 100 `#ffffff` + shadow | 21.7 `#191826` |
-| raised | 95.2 `#edeff4` | 26.6 `#252237` + top highlight |
-| raised-2, popover | 100 `#ffffff` | 31.6 `#312e47` |
+| page | 94.9 | 15.0 |
+| card | 100 + shadow | 21.7 |
+| raised | 95.2 | 26.6 + top highlight |
+| raised-2, popover | 100 | 31.6 |
 | well on page / in card | 100 / 94.9 | 21.7 (the card) / 26.6 (raised) |
 | well in raised / raised-2 | 100 / 94.9 | 31.6 (the popover) / 26.6 (raised) |
 | well in a dialog or popover | 100 | 26.6 (raised) |
-| hairline | 83.5 `#c8c7d6` | 34.1 `#37364a` (1.5:1 on the card) |
+| hairline | 83.5 | 34.1 |
 
 Hospitality tunes its own ladder:
 
@@ -119,7 +134,7 @@ Hover, press and selected are layers of the ink, not surface colours, so each is
 
 Measured on the canonical spine, a hover steps 1.11 to 1.18:1 off every plane (4.2 or more OKLCH L) and selected 1.16 to 1.24:1; muted ink keeps 4.5:1 on every hovered or selected plane (4.55 on the dark popover), which `surface-ladder.test.ts` holds. Before these layers the light hover was the page colour: 1.009:1 on the page.
 
-- Selection is neutral for navigation and rows: the current page, the open row and an active tab take `--state-selected` and the primary ink. The accent marks only a chosen value, the primary action, focus, links in prose and live status.
+- In general navigation the current page and open row take `--state-selected` and primary ink. Use the accent for a chosen value, primary action, focus, links in prose and live status. The [chat shell](#chat-shell) owns its current-row ink and fill.
 - A ring is drawn only for keyboard focus. A mouse click leaves none, and a hover never glows; `ixControlAfter` is kept as an empty recipe for existing imports.
 - `bg-accent` and `bg-muted` paint states in shadcn-shaped code, so Brand's Tailwind registration and runtime bridge map `--color-accent` and `--color-muted` to `--state-hover`. The `--accent` and `--muted` channel triples keep the solid plane, so `hsl(var(--muted) / .5)` still works. A Tailwind preset that maps `accent` or `muted` itself (Agent App's) keeps the old solid until it maps them to `var(--state-hover)`.
 - `--ix-hover-bg` is `--state-hover`; code that painted a hover with it is neutral now.
@@ -140,8 +155,10 @@ An underline tab strip is one rule. Every label keeps one weight (semibold); the
 | `Input`, `Textarea` | `ixField` + focusField's `:focus` border and halo |
 | `focusFieldWithin` (search wrapper, composer) | `ixField` + its has-focus ring; the inner bare field stays transparent |
 | `SelectTrigger` | `ixField`; open keeps the well and the hover border |
-| `SelectItem`, `DropdownMenuItem` / `CheckboxItem` / `RadioItem` / `SubTrigger` | `ixRow` (the state layer; a checked item keeps the accent tint) |
-| `SelectContent`, `DropdownMenuContent`, `PopoverContent`, `ContextMenuContent` | `bg-popover`, `--shadow-overlay` |
+| `SelectItem` and `SelectContent` | `ixRow` for an item and `choiceSurface` on the popover plane |
+| Dropdown and context menu items, checkboxes, radio items and submenu triggers | `menuRow`, `menuIndicator` for the trailing mark and `menuShortcut` for the key hint |
+| `DropdownMenuContent` and `ContextMenuContent` | `menuSurface` uses `chatMenuSurface`. A submenu also takes `subMenuPosition` to stay on screen. |
+| `PopoverContent` | `chatMenuSurface` for `--chat-popover`, `--chat-ink`, `--chat-shadow` and the shared 16px radius |
 | `Card` | `data-slot="card"` + `--edge-highlight`, `--shadow-card`; `hover` or `interactive` adds `ixControl` |
 | `CardDescription` | `line-clamp-2` as a guard; short copy is the fix |
 | `SegmentedControl` row | well track; items `ixControlSoft` with a raised thumb and accent text for the chosen value |
@@ -150,7 +167,7 @@ An underline tab strip is one rule. Every label keeps one weight (semibold); the
 | `TabsTrigger` pills | `ixControlSoft` + `ixSelected` |
 | `Slider` | `scale="log"` and `marks` for ranges that span orders of magnitude (a budget of $1 to $100) |
 
-A product list row (sidebar nav, conversation rows, table rows) uses `ixRow` + `ixSelected` with `aria-current="page"` on the current item: a neutral selected layer, never an accent box.
+General product lists use `ixRow` + `ixSelected`. Use `aria-current="page"` on the current destination. For chat history use the [shared row](../packages/ui/src/chat/chat-sidebar.tsx).
 Use the installed-package presentation fixture and `tests/visual/control-accessibility.spec.mjs` to check control geometry, focus and interaction.
 
 ## Status
