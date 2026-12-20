@@ -65,8 +65,8 @@ async function checkScale(page, height, font) {
   return row
 }
 
-for (const width of [1440, 390]) {
-  const phone = width === 390
+for (const width of [1440, 390, 320]) {
+  const phone = width < 500
   test.describe(`Pricing at ${width}px`, () => {
     test.use({ viewport: { width, height: 844 }, hasTouch: phone, isMobile: phone, reducedMotion: "reduce" })
 
@@ -91,7 +91,7 @@ for (const width of [1440, 390]) {
         const machine = page.getByRole("combobox", { name: "Machine" })
         await expect(machine).toHaveCSS("background-color", await days.evaluate((node) => getComputedStyle(node).backgroundColor))
         await expect(machine).toHaveAccessibleDescription(/0\.0506/)
-        await expect(page.getByText(/Billed at/)).toHaveCSS("font-size", "14px")
+        await expect(page.getByText(/billed by the second/)).toHaveCSS("font-size", "14px")
         await expect(page.getByText("1,000", { exact: true })).toHaveCSS("font-size", "14px")
 
         const agents = page.getByRole("slider", { name: "Agents at once" })
@@ -104,9 +104,11 @@ for (const width of [1440, 390]) {
         await machine.click()
         await page.getByRole("option", { name: /4 vCPU/ }).click()
         await expect(machine).toContainText("4 vCPU")
+        const clipped = await machine.locator("span").first().evaluate((value) => value.scrollWidth > value.clientWidth + 1)
+        expect(clipped, "the selected machine fits beside the chevron").toBe(false)
         await days.fill("32")
         await expect(days).toHaveAttribute("aria-invalid", "true")
-        await expect(days).toHaveAccessibleDescription("Enter 1 to 31.")
+        await expect(days).toHaveAccessibleDescription("Use 1–31.")
         await days.fill("28")
         await expect(days).not.toHaveAttribute("aria-invalid", "true")
 

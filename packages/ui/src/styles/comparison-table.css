@@ -130,6 +130,15 @@
     text-align: center;
   }
   .tangle-comparison-table tbody tr + tr > td { border: 0; }
+  /* On a phone the row names interrupt the plan columns. Keep the accent
+     on the heading and price and use a quiet stripe to group each row. */
+  .tangle-comparison-table tbody td[data-featured]:not([data-featured="false"]) { background: transparent; }
+  .tangle-comparison-table [data-price] td[data-featured]:not([data-featured="false"]) { color: var(--accent-text); }
+  .tangle-comparison-table tbody tr:where(:nth-child(even)) {
+    background: color-mix(in oklab, hsl(var(--foreground)) 3%, transparent);
+  }
+  .tangle-comparison-table [scope="row"] { color: var(--text-muted); }
+  .tangle-comparison-table tbody td { font-weight: 600; }
   .tangle-comparison-table [data-price] td {
     padding-block: 0.5rem 1rem;
     font-size: clamp(var(--font-size-lg), 6cqi, var(--font-size-2xl));

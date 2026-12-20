@@ -54,13 +54,14 @@ function Estimate({ size, fill }: EstimateProps) {
       </Field>
       <Field
         label="Machine" htmlFor={id + "-machine"} size={size}
-        hint={<>Billed at <b>${rate.toFixed(4)}</b> an hour, by the second.</>}
+        aside={<span className="text-muted-foreground">2 GB disk</span>}
+        hint={<><b>${rate.toFixed(4)}</b>/hour, billed by the second.</>}
       >
         <Select value={machine} onValueChange={setMachine}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             {machines.map((cpu) => (
-              <SelectItem key={cpu} value={String(cpu)}>{cpu} vCPU · {2 * cpu} GB RAM · 2 GB disk</SelectItem>
+              <SelectItem key={cpu} value={String(cpu)}>{cpu} vCPU · {2 * cpu} GB RAM</SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -72,7 +73,7 @@ function Estimate({ size, fill }: EstimateProps) {
             options={[{ value: "shared", label: "Shared" }, { value: "dedicated", label: "Dedicated" }]}
           />
         </Field>
-        <Field label="Days" htmlFor={id + "-days"} size={size} className="w-24" error={valid ? undefined : "Enter 1 to 31."}>
+        <Field label="Days" htmlFor={id + "-days"} size={size} className="w-24" error={valid ? undefined : "Use 1–31."}>
           <Input
             type="number" inputMode="numeric" min={1} max={31} step={1}
             value={days} onChange={(event) => setDays(event.target.value)} placeholder="1 to 31"

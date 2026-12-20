@@ -47,13 +47,13 @@ export function Field({ label, htmlFor, size = "md", value, info, hint, error, s
   const text = fieldLabelText(size);
   return (
     <div className={cn("grid min-w-0 grid-cols-1 gap-1.5", className)} data-field-size={size}>
-      <div className="flex min-h-5 items-center gap-3">
+      <div className={cn("flex min-h-5 items-center gap-3", text)}>
         <span className="me-auto flex min-w-0 items-center gap-1.5">
           <Label id={labelId} htmlFor={htmlFor} className={cn(text, "text-foreground wrap-anywhere")}>{label}</Label>
           {info && <InfoTip label={label}>{info}</InfoTip>}
         </span>
         {value != null && (
-          <output htmlFor={htmlFor} aria-live="off" className={cn(text, "font-semibold tabular-nums text-[var(--accent-text)]")}>
+          <output htmlFor={htmlFor} aria-live="off" className="font-semibold tabular-nums text-[var(--accent-text)]">
             {value}
           </output>
         )}

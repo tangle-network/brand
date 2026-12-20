@@ -154,7 +154,7 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
             "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5",
           )}
         >
-          <SliderPrimitive.Range className="absolute bg-primary data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full" />
+          <SliderPrimitive.Range className="absolute bg-[var(--brand-primary)] data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full" />
         </SliderPrimitive.Track>
         {current.map((v, index) => (
           <SliderPrimitive.Thumb
@@ -167,7 +167,7 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
             {...(log ? { "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": v } : {})}
             aria-valuetext={formatValue?.(v)}
             className={cn(
-              "relative block size-4 shrink-0 rounded-full border-2 border-primary bg-popover shadow-sm",
+              "relative block size-4 shrink-0 rounded-full border-2 border-[var(--brand-primary)] bg-popover shadow-sm",
               "transition-shadow hover:shadow-md motion-reduce:transition-none data-[disabled]:pointer-events-none",
               focusRing,
             )}
