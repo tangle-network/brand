@@ -45,9 +45,9 @@
   margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary);
   white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
 }
-/* Opening a reader focuses its scroll region; a ring shows only for keyboard focus. */
+/* Opening a reader focuses its scroll region quietly; a ring shows when the keyboard reaches it again. */
 [data-reader-scroll]:focus { outline: none; }
-[data-reader-scroll]:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+[data-reader-scroll]:focus-visible:not([data-reader-quiet]) { outline: 2px solid var(--accent-text); outline-offset: -2px; }
 [data-reader-scroll] { min-width: 0; scrollbar-gutter: stable; }
 [data-reader-page] {
   --reader-gutter: clamp(1.125rem, 4vw, 3rem);

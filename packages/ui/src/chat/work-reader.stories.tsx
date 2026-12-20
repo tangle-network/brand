@@ -9,8 +9,8 @@ import { WorkReader } from "./work-reader";
 
 export default { title: "Chat/Opening work", parameters: { layout: "fullscreen" } } satisfies Meta;
 
-function LaunchBrief({ workspace = false }: { workspace?: boolean }) {
-  const [selected, select] = useState<"research" | "brief">();
+function LaunchBrief({ workspace = false, initial }: { workspace?: boolean; initial?: "research" | "brief" }) {
+  const [selected, select] = useState<"research" | "brief" | undefined>(initial);
   const inspect = workspace && selected === "research";
   const label = workspace ? "Customer research for the autumn launch" : "Customer research";
   return <main className="min-h-screen bg-background p-5 text-foreground sm:p-12">
@@ -45,6 +45,8 @@ function LaunchBrief({ workspace = false }: { workspace?: boolean }) {
 
 export const ConversationAndArtifact: StoryObj = { render: () => <LaunchBrief /> };
 export const AgentWorkspace: StoryObj = { render: () => <LaunchBrief workspace /> };
+/** A shared link that opens straight into the reader, before any pointer or key input. */
+export const OpenedFromLink: StoryObj = { render: () => <LaunchBrief initial="brief" /> };
 export const Loading: StoryObj = { render: () => <div className="max-w-xl p-5"><WorkHandoffSkeleton label="Reading the assignment" /></div> };
 
 const notes = "The launch brief should link directly to the interview notes.\n";

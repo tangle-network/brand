@@ -79,7 +79,12 @@ export function WorkReader({ title, kind = "conversation", layout = "reading", n
         event.preventDefault();
         opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         // Focus the reading surface, not Back: a programmatic focus on Back drew a ring on every deep-link open.
-        scroll.current?.focus({ preventScroll: true });
+        // Chromium matches :focus-visible for a script focus before any input, so the open itself is marked quiet
+        // until the region first loses focus; reaching it again by keyboard shows the ring.
+        if (scroll.current) {
+          scroll.current.dataset.readerQuiet = "";
+          scroll.current.focus({ preventScroll: true });
+        }
       }}
       onCloseAutoFocus={event => {
         if (opener.current?.isConnected) {
@@ -99,7 +104,9 @@ export function WorkReader({ title, kind = "conversation", layout = "reading", n
         </div>
         {actions}
       </header>
-      <div ref={scrollTarget} data-reader-scroll tabIndex={-1} aria-label={title} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      {/* A keyboard-reachable scroll region (tabIndex 0) and the last tabbable in the dialog, so Tab wraps to Back. */}
+      <div ref={scrollTarget} data-reader-scroll tabIndex={0} role="region" aria-label={title}
+        onBlur={event => { delete event.currentTarget.dataset.readerQuiet; }} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div data-reader-page data-kind={kind} className="mx-auto w-full max-w-[72ch] px-5 py-6 sm:px-8 sm:py-9
           data-[kind=document]:font-reading data-[kind=document]:text-lg data-[kind=document]:leading-relaxed
           data-[kind=document]:[&_h1]:mb-6 data-[kind=document]:[&_h1]:text-3xl data-[kind=document]:[&_h1]:leading-tight

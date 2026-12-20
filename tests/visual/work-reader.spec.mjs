@@ -54,6 +54,22 @@ for (const width of [390, 1440]) {
   })
 }
 
+test("a shared link opens the reader with no focus ring, and Tab stays in the reader", async ({ page }, testInfo) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 840 })
+    await page.goto("/iframe.html?id=chat-opening-work--opened-from-link&viewMode=story")
+    const reader = page.getByRole("dialog")
+    const scroll = reader.locator("[data-reader-scroll]")
+    await expect(scroll).toBeFocused()
+    await expect(scroll).toHaveCSS("outline-style", "none")
+    await expect(reader.locator("[data-reader-back]")).not.toBeFocused()
+    await expectShellRow(reader)
+    await page.screenshot({ path: testInfo.outputPath(`opened-from-link-${width}.png`) })
+    await page.keyboard.press("Tab")
+    await expect.poll(() => reader.evaluate(el => el.contains(document.activeElement))).toBe(true)
+  }
+})
+
 test("a compact workspace gives the document its reading width back", async ({ page }, testInfo) => {
   await page.goto("/iframe.html?id=chat-opening-work--agent-workspace&viewMode=story")
   const opener = page.getByRole("button", { name: /Customer research/ })
