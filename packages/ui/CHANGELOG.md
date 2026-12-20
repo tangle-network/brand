@@ -1,3 +1,9 @@
+## 12.0.2
+
+### Patch Changes
+
+- 3d861b0: Keep the hover highlight on comparison data rows when apps bundle the shared table styles.
+
 ## 12.0.1
 
 ### Patch Changes
