@@ -206,7 +206,7 @@ export function RunningWorkStrip({ title, detail, team, state = "Working", actio
   return <div className="tc-running">
     {team && <div className="tc-team">{team}</div>}
     <div className="tc-work-info"><strong>{title}</strong><small>{detail}</small></div>
-    <span className="tc-work-state">{state}</span>{action}
+    <span className="tc-work-state">{state}</span><div className="tc-work-action">{action}</div>
     <svg className="tc-wire" aria-hidden viewBox="0 0 760 4" preserveAspectRatio="none">
       <Wire d="M0 2H760" />
     </svg>

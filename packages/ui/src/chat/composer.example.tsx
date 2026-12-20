@@ -62,7 +62,9 @@ export function ComposerExample() {
     </div>
     <RunningWorkStrip title="Field sample comparison" detail="12:41 of 1 h · $0.31 of $2.00 · 3 agents"
       team={agents.map(a => <span key={a.value}>{a.icon}</span>)}
-      action={<Button size="sm" variant="secondary" aria-expanded={workOpen} onClick={() => setWorkOpen(open => !open)}>{workOpen ? "Close play" : "Open the play"}</Button>} />
+      action={<Button size="sm" variant="secondary" aria-expanded={workOpen} aria-label={workOpen ? "Close play" : "Open the play"} onClick={() => setWorkOpen(open => !open)}>
+        <span className="sm:hidden">{workOpen ? "Close" : "Open"}</span><span className="hidden sm:inline">{workOpen ? "Close play" : "Open the play"}</span>
+      </Button>} />
     {workOpen && <p role="status">Scout is comparing the latest samples with yesterday’s field report.</p>}
   </div>;
 }
