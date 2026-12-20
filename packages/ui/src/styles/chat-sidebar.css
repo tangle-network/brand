@@ -25,7 +25,6 @@
 }
 .tangle-chat-row[data-selection-tone="warm"][aria-current="page"] .tangle-chat-row-icon { color: var(--chat-gold); }
 .tangle-chat-row[data-selection-tone="neutral"][aria-current="page"] { color: var(--chat-ink); }
-.tangle-chat-row[data-selection-tone="warm"]:focus-visible { outline-color: var(--chat-gold); }
 .tangle-chat-row:focus-visible { outline: 2px solid var(--chat-focus); outline-offset: 2px; }
 .tangle-chat-row:disabled { cursor: default; opacity: .55; }
 .tangle-chat-row-icon { display: grid; place-items: center; flex: 0 0 18px; color: var(--chat-muted); }
@@ -54,3 +53,38 @@ a.tangle-chat-row { text-decoration: none; }
 .tangle-chat-row-status progress::-webkit-progress-bar { background: var(--chat-chip); }
 .tangle-chat-row-status progress::-webkit-progress-value { background: var(--chat-gold); }
 .tangle-chat-row-status progress::-moz-progress-bar { background: var(--chat-gold); }
+
+.tangle-chat-layout { display: flex; height: 100dvh; background: var(--chat-page); color: var(--chat-ink); }
+.tangle-sidebar-destination { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
+.tangle-chat-rail { box-sizing: border-box; display: flex; flex-direction: column; width: 288px; max-width: 100%; height: 100%; flex: none; padding: 0 8px; background: var(--chat-rail); color: var(--chat-ink); }
+.tangle-chat-rail[data-compact=true] { width: 56px; }
+.tangle-chat-rail > header { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+.tangle-chat-rail > nav { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+.tangle-chat-rail > footer { padding-block: 8px; }
+.tangle-rail-button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; }
+.tangle-rail-button:hover { background: var(--chat-row-hover); }
+.tangle-rail-button:focus-visible { outline: 2px solid var(--chat-focus); outline-offset: -2px; }
+[data-focus-tone=warm] :focus-visible { outline-color: var(--chat-gold); }
+.tangle-chat-rail .tangle-chat-row:focus-visible { outline-offset: -2px; }
+.tangle-chat-row[data-selection-tone=warm][aria-current=page] { box-shadow: inset 2px 0 var(--chat-gold); color: var(--chat-gold); }
+.tangle-sidebar-entry[data-child=true] { position: relative; }
+.tangle-sidebar-entry[data-child=true]::before { content: ""; position: absolute; left: 6px; top: 0; height: 50%; width: 6px; border-inline-start: 1px solid var(--chat-muted); border-bottom: 1px solid var(--chat-muted); border-end-start-radius: 4px; pointer-events: none; }
+[data-status-style=signal] .tangle-running-label { position: static; clip-path: none; width: auto; height: auto; white-space: normal; }
+[data-status-style=signal] .tangle-chat-row-status { display: inline-flex; gap: 4px; align-items: center; }
+[data-status-style=signal] .tangle-chat-row-status[data-kind=finished] { color: var(--surface-success-text); }
+[data-status-style=signal] .tangle-chat-row-status[data-kind=failed] { color: var(--surface-danger-text); }
+[data-status-style=signal] [data-kind=scheduled]::before { content: "◷"; }
+[data-status-style=signal] [data-kind=finished]::before { content: "✓"; }
+[data-status-style=signal] [data-kind=failed]::before { content: "×"; }
+[data-status-style=signal] [data-kind=reply]::before { content: "↩"; }
+.tangle-sidebar-drawer { width: min(288px, calc(100vw - 48px)); max-width: none; gap: 0; padding: 0; }
+.tangle-chat-layout[data-phone=true] { flex-direction: column; }
+.tangle-phone-rail-header { display: flex; flex: none; align-items: center; gap: 8px; padding: 4px 8px; }
+.tangle-phone-rail-header > :last-child:not(:first-child) { margin-inline-start: auto; }
+.tangle-sidebar-entry { display: flex; align-items: center; }
+.tangle-sidebar-entry > .tangle-chat-row { flex: 1; }
+:is([data-icon-rows=true] .tangle-chat-row,.tangle-chat-row[data-compact-row=true]) { justify-content: center; padding: 0; }
+:is([data-icon-rows=true],.tangle-chat-row[data-compact-row=true]) :is(.tangle-chat-row-label,.tangle-chat-row-status) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+
+.tangle-chat-row[data-detail=true] { min-height: 48px; }
+.tangle-chat-row-detail { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--chat-muted); }
