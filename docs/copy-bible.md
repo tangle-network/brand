@@ -43,15 +43,15 @@ A subline exists only to add a fact the headline lacks. If it restates, delete i
 
 ## Charts and benchmark pages
 
-A benchmark page is a one-line head, its headline numbers, and a dense grid of small charts: every measure we have, as much of it on one screen as fits.
+Name the task where the reader compares results. Keep the prompt within reach. Lead with the finding the data supports. Group the measures someone needs to check it. See [chart anatomy](component-anatomy.md#chart) for the comparison and the evidence behind each mark.
 
-- A chart is a title, marks and numbers. No subtitle, caption, note, run id, commit or "lower is better".
+- Put the unit and direction in the axis or column name, such as “Time to first reply (ms)”. Cut subtitles, method captions, run IDs, commits and “lower is better” badges.
 - The title names the thing in the reader's nouns: "Lifecycle, base image", "First reply, from create".
 - Draw the uncertainty on the chart. A latency row is a p50 dot, a p95 diamond and each one's 95% confidence band, with p50, p95 and n lined up at the row's end.
 - A score board is columns: model and harness across, score up, a confidence whisker on each.
-- Hover adds what the chart cannot hold. A tooltip is a bold title, then aligned key and value lines, never wrapped or cut.
+- Hover, focus and tap reveal the same detail. Keep the value and unit together. Let a long title wrap inside the viewport.
 - One row per entrant. A second run is history, not a second row.
-- One chart per measure. Never the same numbers as a chart and a table.
+- One chart per measure. Offer the underlying values in an accessible view without printing a second copy of the figure beside it.
 - A printed rate comes from the record that states it. If a run failed a check, the row says so. Nothing partial goes up: every cell shown ran to completion with a valid grade.
 - Every chart comes from [`@tangle-network/charts`](https://github.com/tangle-network/charts), rendered with `{ presentation: "panel" }` in a grid. Never hand-roll one in a page.
 
@@ -61,7 +61,9 @@ A marketing page carries no source, date, version, method or "recorded on produc
 
 ## Rivals
 
-Compare loudly, with true numbers. Put Tangle beside named rivals on price and on measured numbers, each rival shown with its logo, at the same CPU and RAM: "Same CPU and RAM. This is the price on each provider." Never recommend a rival, never tell a reader when to pick one, never reprint a rival's claims or link its pricing, and never explain a rival's plan in a footnote. Where a rival wins is an internal battlecard fact. (Drew, 23 Nov, 17 Dec and 18 Dec 2026.)
+Name each provider and show its logo. Compare the same workload, CPU class and count, memory, sandbox disk, durable storage and period. Show every comparable result when inputs change, including a lower rival price. Mark an unavailable match explicitly. Never recommend a rival or explain its plan in a footnote. Keep dated rate sources with the calculation. The [receipt](component-anatomy.md#receipt) owns the interaction.
+
+Count and price **sandboxes**. Several coding agents can use one sandbox. Use dollars with a unit and enough precision to distinguish small hourly rates. Lead a pricing page with plans, what each includes and the cost of the reader's configuration. Cut countdowns of how many hours a top-up might buy.
 
 ## Product UI words
 
@@ -100,7 +102,7 @@ The running list of lines and shapes Drew or the market rejected. Add a row when
 | Every example ran on production. | A computer for every agent. | The reader can picture where their code will run; our proof is not their reason. |
 | Recorded on production, Dec 14 · All timings, with p95 (captions under a product picture) | No caption. | A caption about our method reads as hedging and makes a page a lab report (Drew, 14 Dec 2026). |
 | Production test · Rate card · a date or a clock on a component | No header. | Over-labelling makes a component worse (Drew, 18 Dec 2026). |
-| E2B hobby is 2 vCPU and 4 GB RAM. (a footnote) | Same CPU and RAM. This is the price on each provider. | Never explain a rival's plan; compare at the same configuration, with logos (Drew, 18 Dec 2026). |
+| E2B hobby is 2 vCPU and 4 GB RAM. (a footnote) | Put the machine and storage controls above the amounts. | Readers can change the comparison themselves. |
 | Pick E2B when you want… | Leave it out. | Our page never sends a buyer to a rival (Drew, 23 Nov 2026). |
 | Pick a job. Copy the file. Run it. | A computer for every agent. It can edit your repo and run the tests. You get a patch to review. | The subline names the work and what the developer gets back. |
 | Run any harness. On any cloud. | Run any coding agent. On any cloud. | Marketing says "coding agent"; "harness" is for product controls and benchmarks. |

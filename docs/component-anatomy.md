@@ -1,0 +1,157 @@
+# Component anatomy
+
+Choose a piece by what someone needs to do. The short quotations are from the product owner's December 2026 reviews. Each is followed by a construction rule, a failure to avoid and an action that can disprove the design.
+
+| Job | Read in this order |
+| --- | --- |
+| Follow an assignment into a sandbox | [Task ticket](#task-ticket) → [wire](#wire) → [agent card](#agent-card) → [code pane](#code-pane) |
+| Decide what to run and pay | [Chart](#chart) → [receipt](#receipt) |
+| Start work and come back | [Sidebar row](#sidebar-row) → [composer](#composer) → [menu](#menu) |
+
+## How to use the measurements
+
+**Reference** describes an existing implementation. **Build** describes the intended result, including changes a consumer may still need. Use the [package boundary](brand-guidelines.md#package-boundary) before adding a prop or a local rule. Names in backticks refer to source or DOM parts. A private part of a composition is available through its parent. The [story exports](../packages/ui/src/story/index.ts) list the public API.
+
+Measurements are CSS pixels at a 16px root unless specified. Use the [control scale](control-scale.md) for new controls. A row defaults to `md`, 36px with 14px type. On a coarse primary pointer make each target at least 44 × 44 and field text 16px. Give every action a name, visible keyboard focus, distinct hover and press, a reason when unavailable and a way back on failure. Check both [surface modes](surfaces-and-states.md) and reduced motion. [Tokens](../packages/brand/src/styles/tokens.css) own values. [Foundation](../packages/brand/src/styles/foundation.css) measurements apply where that optional sheet is loaded.
+
+## Task ticket
+
+> “I wanted to see what the task was.” “I like the task in the center.”
+
+**Reference.** [`RunFanout`](../packages/ui/src/story/run/run-fanout.tsx) owns its ticket. The [run styles](../packages/ui/src/story/run/run.css) cap the standalone paper at 720px, with a 1px `--sr-paper-edge`, 14px corners and 14px 18px 16px padding. The ticket is the visual origin of the fan. Centre it over the sockets when it stands alone. In a split opening it can share a row with the heading.
+
+**Build.** Preserve this reading order.
+
+1. Paper face (`--sr-paper`) and dark ink (`--sr-paper-text`) in either surrounding theme. Use the real agent mark and mixed-case “Task for …” at the start, a quiet Copy at the end. Let the name wrap. Keep a 12px gap where space allows and a dashed paper-edge rule under the header. Use the strong ink for necessary text. The soft paper colour is too faint for a label.
+2. Print the complete prompt as selectable, wrapping text in `--sr-mono`, 500 weight, 15px type on 24px lines, 12px below the rule. At a fan width below 640px use at least 13.5px on 21px lines with 12px 14px 14px padding. Put the actual constraint and desired outcome here. A title, elapsed time or test count cannot stand in for them.
+3. Fit the [task sprite](design-bible.md#give-the-work-a-mark) alongside the work. The split example uses a square clamped from 70px to 100px at 7vw. At 490px and below, move a 52px stamp clear of the text and button, or give it a separate track. Below 370px drop the stamp first. Keep wires behind the paper.
+4. Stabilise the paper **before** selecting another agent. Size one grid track to the deepest wrapped prompt at this width and font. Stack the visible text and an inert, hidden measuring copy in the same cell. An empty `[data-reserve]` with the string in its attribute needs `content: attr(data-reserve)` on its pseudo-element, `visibility: hidden` and the same line metrics. Keep it out of copying and the accessibility tree. The longest string can wrap into fewer lines, so check every actual prompt. Reserve header space for the longest name and feedback too. Avoid a fixed height that clips at zoom.
+
+**Exercise.** Switch from the shortest assignment to the longest and back. Agent name, sprite, prompt, highlighted cable, output and copied bytes must refer to the same selection. Keep the next socket under the pointer. Copy announces success locally after the write. On refusal select only the visible prompt and offer manual copy. Clear old feedback on switch. A missing prompt gets a truthful unavailable state and no active Copy.
+
+## Agent card
+
+> “I really like these little cards with the green progress or whatnot.” “You're just showing me that it ran.”
+
+**Reference.** [`AgentRunCard`](../packages/ui/src/story/run/agent-run-card.tsx) has a mark, name, result or clock, lamp, track, sandbox identity and optional last line. [Run styles](../packages/ui/src/story/run/run.css) use 12px corners, 11px 12px 10px padding, a 9px row gap, 32px logo tile, 14px semibold name and 8px track. The shared fan starts with 216px minimum columns and 12px gaps. Under 640px of **container** width it becomes a single list beside the wires.
+
+**Build.** Put the actual job or changed file on the last line. Give the whole button `onSelect`. `selected` identifies the visible run and `pinned` sets `aria-pressed` for a deliberate pin. When the user chooses, keep both on that run until they choose again. An `href` navigates instead. Keep any separate action outside the button. Show an actual result on completion. `clock={false}` removes the printed clock, while the current accessible label still includes time. Inspect the spoken name as the clock advances.
+
+| Observed state | Show | Avoid |
+| --- | --- | --- |
+| Starting, working | Name and phase immediately. Give `progress` real done and total values only for measured checks. Otherwise show activity. | A timer that fills a success bar or an invented percentage. |
+| Recorded, paused or stopped | Identify playback in the surrounding control. A playback track measures position in the recording. Keep an informative still. | Reporting a finished clip as a passed task or calling a recording live. |
+| Passed | A short `result` and access to the changed file, diff or grade. | A green lamp as the only evidence. |
+| Stalled, failed or missing | Last confirmed output, precise error or missing item and a supported recovery. | A retry that could duplicate work or a made-up zero. |
+
+**Exercise.** Select the slow worker and immediately select another. Highlight the second at once, retain its task during loading and discard any late first response. Open its real result. Return to the same worker and line. Reject a wall of interchangeable terminal thumbnails.
+
+## Wire
+
+> “I really like that these wires are changing from purple to gold to show the selected one.” “I like how the wires are clickable” “they sometimes just connect into dead space”
+
+![Selected route with three sockets and a dimensioned key to the casing, core, moving light and hit stroke.](design-examples/wire-detail.svg)
+
+**Reference.** [`Wire`](../packages/ui/src/story/run/wire.tsx) draws an SVG group. Its parent supplies `d`. The [board style](../packages/ui/src/story/run/run.css) draws a 7-unit casing, 3.5-unit core, rounded joins and a 14px pulse every 60px. One pitch travels in 1.1s at constant speed. A selected casing widens to 9 units. The bundle and orbit variants have their own scale. Keep geometry and dash offsets in the same coordinate system.
+
+**Build the route.**
+
+1. Name the two objects and the relationship, for example assignment → worker or worker → terminal. Reserve a gutter between them. Read both socket rectangles relative to the same board, convert through the SVG transform when scaled, and let each end disappear just under a socket. Bend in the gutter. Separate parallel lanes and leave type and controls clear.
+2. Observe the board, ticket and slots with `ResizeObserver`. Redraw on font settlement, inner scroll and layout change. Fold wide lanes into a shared vertical run with short branches beside phone rows. Omit a connection if a real endpoint disappears. Keep the overlay transparent to input outside the stroke.
+3. Start with `--sr-cable` purple. The Control room example uses a scoped `--amber-10` core and `--iris-5` casing on `[data-on]`. That gold treatment belongs to the demonstration. The shared default changes the casing and uses the core for status. Where status owns the core, preserve it and distinguish selection on the casing and card. Never repurpose a warning token as a general selection colour. On paper darken the casing or light until the pulse is visible through its full journey.
+4. Set `flow` to `forward` for a request, `reverse` for the return, `both` for an exchange or `off` when idle. Animate dash offset, leaving the path anchored. Pause offscreen. Pass `still` for a frozen frame and reduced motion, and turn off every independent animation clock. Selection and direction must remain readable through the named endpoints and order.
+
+**Exercise.** Follow each path with a finger from start to finish on light and dark. Click the transparent 16-unit `onClick` stroke and select the same run from the keyboard. The full card supplies the touch and keyboard equivalent. A thin path alone is an inadequate target. Resize mid-selection and inspect both ends, including the last row.
+
+## Code pane
+
+> “The code examples are a bit small” “I want it to just be able to be swapped on each one” “I want to be able to reset each one”
+
+**Reference.** [`ProgramEditor` and `CodeRunPanel`](../packages/ui/src/story/code/code-run-panel.tsx) keep language choice inside each editor. The [story styles](../packages/ui/src/story/code/styles.ts) use a 48px minimum bar, 14px tabs with a 2px selected rule, 44px line gutter and a 24rem standalone body. At a 560px editor the gutter drops to 36px and continuations hang by 2ch. The current 12.5px story code and 30px Copy control need a legibility and touch pass.
+
+**Build.** Name the step, show the current coding agent with its logo, put recognisable TypeScript and Python marks with their names on each pane, then local Reset and Copy. Start at the shared `--code-font-size` (13px) and `--code-line-height` (1.5) for compact code. Use the 14px scale step for the focal example. Spend width on the line that matters. Use `--code-token-*` for both grammars and a restrained purple line highlight. Inspect imports, comments, numbers and strings in each language.
+
+| Action | Changes | Stays put |
+| --- | --- | --- |
+| Choose an agent | Its prompt, launch target, example source, output and relevant highlighted lines together. | Card positions, pane order and supported per-pane language choices. |
+| Arrow between languages, Home or End | This tab's selected state, panel, install line and copy source. | Every other pane's language, place and focus history. |
+| Expand or reset | Open the full file at the relevant line. Reset this pane to its initial view and highlighted line. | Page anchor and sibling editors. Preserve unsaved edits. |
+| Copy or run | Copy the full runnable file in the active language, without line numbers. Show failure and a manual fallback. Run only through the real action. | The displayed source matches the copied file. A partial snippet has a distinct label. |
+
+**Exercise.** Start with profile → sandbox → prompt → watch. Show the actual command or SDK call and the link it returns to the authorised viewer. A jump up the page cannot serve as a share link. [`TerminalStage`](../packages/ui/src/story/run/terminal-stage.tsx) can present a cast. Use the live terminal integration when the visitor can type. Alternate code with a legible terminal, the resulting app or a diff with changed lines. Try Python in the middle, scroll the file, reset it, then copy the untouched TypeScript neighbour and run it in the example's sandbox. Verify a denied watch link and an unavailable language.
+
+## Receipt
+
+> “I love the receipt.” “I also want to be able to change the size of the disc and the size of the machine.” “Columns shouldn't move”
+
+**Reference.** [`PriceDay`](../packages/ui/src/story/money/price-day.tsx) takes a prepared hourly price per machine. [`CapBill`](../packages/ui/src/story/money/cap-bill.tsx) explains a cap. Neither calculates a buyer's complete multi-provider estimate. The [money styles](../packages/ui/src/story/money/money.css) use a 1px edge, 20px radius, 32px logo tiles and tabular figures. Keep the typewriter, perforation or meter outside the numeric columns. Set light paper over the darker part of the painting.
+
+**Build.** Lead the pricing page with subscriptions and inclusions. Use the same estimator and input model on the homepage. Put the consequential choices on the face of the receipt.
+
+- Label the count **Sandboxes**. Several agents can share one. Pair a named shape with editable vCPU, CPU class, memory and sandbox disk. Show shared and dedicated rates together. Explain what capacity is shared or reserved using the provider's actual terms. Set hours per day and the period explicitly.
+- Initialise from a realistic [shape and current rates](https://sandbox.tangle.tools/v1/pricing/sandboxes). Exercise 50 GB and 100 GB of sandbox disk as separate configurations. Keep durable volume capacity and its retention period separate. A no-flags API default is a poor estimate of a working disk.
+- Use labelled controls with keyboard entry as well as presets. Give each line a quantity, unit price and right-aligned dollar amount. Reserve numeric columns for the widest formatted value, including discounts. Stack labels above amounts on narrow screens. Keep the total, button and background anchored as digits change.
+- Recompute every row from the same inputs in one update. Include each provider's logo, the same class of machine, storage and time. If an equivalent cannot be priced, identify the missing match. Never extrapolate an unavailable shape, omit a cheaper result or reuse a small-disk comparison. Keep source URLs, units, retrieval dates and rounding tests with the data.
+
+**Reconcile one edit.** For a uniform fleet, multiply sandbox count by hours per day and days. Multiply those sandbox-hours by the greater of the hourly minimum and the sum of each resource quantity times its hourly rate (CPU, memory and attached sandbox disk). Show any minimum adjustment. Add durable GB-months at the storage rate, counting a shared volume once. Apply [plan](https://id.tangle.tools/v1/plans) fees and eligible credits once for their billing period. Keep model spend separate and unpriced when unknown. Round for display after summing. A cap is a spending control. Show where the estimate reaches it without silently lowering the estimate.
+
+**Exercise.** Change only disk, then CPU class, then volume retention. Compare the hourly, daily and period amounts against the rate file and the same inputs on both pages. Include a configuration where the ordering reverses if the data permits. Try empty, zero, out of range and unavailable rates. Preserve edits, mark stale totals, explain the correction beside the field and never show a failed lookup as free. Check the printable result.
+
+## Chart
+
+> “Scores by round: I don't know if I follow this.” “A benchmark would really be at least 3 runs per task across every single agent”
+
+**Reference.** Use [Charts](https://github.com/tangle-network/charts) in panel presentation and the [chart copy rules](copy-bible.md#charts-and-benchmark-pages). Put the task and criterion within the same view as the result. A useful starting layout is 16px title, 14px controls and row labels, the 12px type floor for ticks and tabular end values. Use the [type scale](control-scale.md). Reserve the widest label and interval before drawing the plot. Collapse the side-by-side brief and plot into one column before labels collide.
+
+**Build the comparison before the chart.**
+
+1. Freeze the task, grading rule, direction, budget, machine, model and allowed tools. If comparing combinations, identify both model and coding agent. Hold the same conditions across entrants. Give each agent at least three independent runs on **each** task before calling this comparison a benchmark. A minimum repeat count alone cannot establish a winner.
+2. Retain the run ID, round, submission, grade, failure reason and measured cost. Count independent runs, never turns or correlated rounds, as `n`. Decide what to estimate and how to calculate the interval before looking. For a pass rate use a binomial interval appropriate to the study. For paired changes preserve each run's pair when estimating uncertainty. Carry the method and actual denominators in the study record. Never manufacture whiskers from a single trace.
+3. Draw a distribution of costs with common bin edges and units or a dot and interval for a comparison. Give bars a common zero. Use a line for the same run over ordered rounds. Distinguish first, best and final scores. Split the line at a missing grade. A tie, a regression, no submission and no valid grade are four different outcomes. Keep incomplete cells out of headline rankings. Expose gaps in the inspectable run record.
+4. Keep axes, units, scale and columns stable between choices. Name the task and measure directly. Pair each series with a name or shape as well as colour. Include sample size and confidence intervals where making a comparison. Offer keyboard, pointer and touch access to the same value, run and artifact. Reflow the tooltip inside the viewport.
+
+**Exercise.** From a mark open the submission, diff, verdict, cost and runnable script. Show how the script launches independent sandboxes, grades results, chooses a change and repeats. A collection of parallel drafts establishes breadth. Only a new measured iteration establishes a climb. Remove the best intermediate round and check whether the claimed final improvement still follows. An incomplete study can teach a workflow without a leaderboard.
+
+## Composer
+
+> “I'm finding our system to be pretty weak, including maybe even our composer.” “it's a little colorful which might benefit from some consistency or toning down but i like it”
+
+**Reference.** Start in Agent App's `ChatComposer` and `ComposerInputCard`. `AgentSessionControls`, `PickerTrigger` and `ComposerProfilePill` carry the current choices. Use the transcript's reading column and the card's well. Check the **computed** size in the application, including Foundation and the active density. A class name alone cannot tell you what the user sees.
+
+**Build.** Keep one entry for files and tools, a labelled draft field, a visible current model near the typing point, and one Send control. Retain the active agent when it changes where the message goes. A duplicate paperclip, permanent effort legend and multiple bordered pills compete with the draft. Reveal secondary choices in the [menu](#menu). Give attachments their own removable row.
+
+- For a compact single line, centre a 36px control inside 8px top and bottom space. That gives 52px before borders. A 26px outer radius (`--radius-composer`) nests an 18px inner radius. On touch allow 44px controls and at least 60px with the same padding. Remeasure with a multiline draft. Use 16px or larger input text. Keep the caret visible above the software keyboard.
+- Put the well one tonal step off the working panel. If the product uses Foundation's `.tangle-context-ring`, keep the 1.5px rim on this one object. Use one related colour family, never a gradient on every topic. Keep a distinct keyboard focus indicator, including around individual controls. Test the rim with colour removed.
+- Keep the draft, attachments and selection while a picker is open. During composition with an input method, Enter confirms text first. A deliberate submission changes Send to Stop in the same slot. Show stopping until confirmed. On failure keep a recoverable draft and reconcile the existing request before retrying.
+
+**Exercise.** Type, attach, change model, cancel a second choice, send, scroll up during output, stop and reopen. Check reply identity, draft, focus and reading position. Let the field grow above its anchored controls. On narrow layouts move lower-priority settings behind one labelled entry before any action shrinks.
+
+## Sidebar row
+
+> “The indentation needs to go.”
+
+![Measured text edges in a history list before and after removing two sources of indentation.](design-examples/row-edges.svg)
+
+**Reference.** Inspect `SidebarLayout`, `RailButton`, `RailExpandable`, `RailFlyout` and `ProfileAvatar` in Sandbox UI, plus the product's list adapter. The shared `ShellHeader` is 56px high. Use its inset variant to align the divider with an inset pane. The 8px shell gutter, 12px row inset and 20px medium icon give a starting grid. Use a 36px row with 14px text, 8px corners and the coarse target floor.
+
+**Build.** Put Recent, chat titles, plays, topics and child items on one text edge. Move unread, phase, count, chevron and overflow to the trailing side. Remove the empty status track as well as padding at each ancestor. A useful leading icon belongs to a consistent navigation column. Never reserve a phantom icon for a text-only history. Use order, headings, space, an accessible relationship and disclosure state to express grouping.
+
+- Compare the first glyph of long and short titles with a vertical guide. In the audited shell a 19px heading edge and 45px title edge exposed a reserved column. A further 28px play indent compounded it. Fix both causes. Check the collapsed flyout separately.
+- Use [`ixRow` and `ixSelected`](../packages/ui/src/lib/interaction.ts). Current location takes `aria-current="page"`, `--state-selected` and primary ink. Hover stays transient, keyboard focus visible and unread independent. Make overflow discoverable on focus and touch. Keep it a sibling control with a contextual name.
+- Preserve the active row, expansion, draft and scroll on collapse and return. While loading reserve the same slots. Show a genuine empty list, a failed read with retry and a no-match search with Clear as separate states.
+
+**Exercise.** Mark an item unread, open its play, rename a neighbour and collapse the rail. Compare text starts before and after every change. Restore the rail on a phone, dismiss it, then return by keyboard. Selecting overflow must never open the chat underneath.
+
+## Menu
+
+> “the dropdown for the products is kind of weak.”
+
+**Reference.** Use [`DropdownMenu`](../packages/ui/src/primitives/dropdown-menu.tsx) for commands, a select or radio group for a single value, and a labelled search with listbox for filtering. Ordinary site links belong in a navigation disclosure. Use [`choiceSurface` and `ixRow`](../packages/ui/src/lib/interaction.ts) for matching surfaces. The dropdown starts 4px from the trigger, has 4px padding, a minimum width of 8rem and a viewport allowance of 1rem. Rows start at 32px with 14px type, rising to 44px and 16px on coarse pointers. Use one overlay elevation and the same edge for submenus.
+
+**Build.** Give the trigger a plain label or the selected value, the actual mark and an expanded state. Align the leading edge of the open surface with its trigger where space permits. Use the overlay well for search. Align option names, one differentiating fact and a trailing check or submenu arrow. For products, use real product marks and direct destinations in the order the product owner approved. Avoid a taxonomy of chips or a second header inside the menu.
+
+- Keep highlighted, checked, focused and disabled distinct. Arrowing over another option leaves the chosen value marked. Commit on selection. Explain unavailable options once. A failed load keeps the current choice and offers recovery.
+- Open with Enter or Space, use arrows and typeahead for a menu, and preserve native link and Tab behaviour for navigation. Open and close submenus with directional keys. Escape unwinds one level and returns focus. Keep pointer travel to a child open across the gap. Flip near an edge and scroll the list within the available height.
+- Reuse the shell for attach, account, agent, model and effort choices. Show the current effort in words alongside a meter. For an ordered adjustment use the shared `Slider` with named stops and a spoken value. Keep destructive commands separate and require confirmation for consequential changes.
+
+**Exercise.** Open at the bottom corner before and after hydration. Filter to no results, clear, choose by keyboard, reopen, traverse a submenu and back out. Repeat with a long translated label, touch and a nested opposite theme. Verify the actual destination, chosen model or attachment, then confirm the draft and trigger survived.

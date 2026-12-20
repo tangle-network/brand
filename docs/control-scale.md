@@ -35,7 +35,7 @@ Every header row in the app shell is `--shell-header-height` (56px) tall: the si
 
 ## Transcript text
 
-The person's and the agent's messages use one family, size and leading: `--transcript-font-size` (16px, the chat reading size) and `--transcript-line-height` (1.6), applied by `tangle-transcript-text`. They differ only by alignment and surface. UI's `AgentTimeline`, `UserMessage` and `ChatMessage` apply it through the exported `TRANSCRIPT_TEXT`; a product that wants a roomier transcript sets the two tokens on a subtree, never a rule on `.tangle-prose` (`transcript_type_override`).
+The person's and the agent's messages share one family, size and leading. `tangle-transcript-text` uses `--transcript-font-size` (`--font-size-lg`, 1.125rem or 18px at a 16px root) and `--transcript-line-height` (`--line-height-base`, 1.6) from the [tokens](../packages/brand/src/styles/tokens.css). They differ only by alignment and surface. UI's `AgentTimeline`, `UserMessage` and `ChatMessage` apply it through the exported `TRANSCRIPT_TEXT`. A product that wants a roomier transcript sets the two tokens on a subtree, never a rule on `.tangle-prose` (`transcript_type_override`).
 
 ## Dates, times and pressables
 

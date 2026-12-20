@@ -55,18 +55,18 @@ Fields and segmented tracks layer foreground ink over the actual panel. `--field
 
 ### Values
 
-The canonical spine (`:root`, `.dark`, `.light`, `data-theme="dark"`, `"light"` and `"tangle-dark"`) takes its raised levels from its own planes: raised is L3 (`--hsl-secondary`) and raised-2 is L4 (`--hsl-popover`). OKLCH L x100, gated in `surface-ladder.test.ts`:
+The canonical spine (`:root`, `.dark`, `.light`, `data-theme="dark"`, `"light"` and `"tangle-dark"`) takes its raised levels from its own planes. Raised uses `--hsl-secondary` and raised-2 uses `--hsl-popover`. The table gives [lightness targets](../packages/brand/src/styles/surface-ladder.test.ts) in OKLCH L × 100. Read the exact colours from [tokens.css](../packages/brand/src/styles/tokens.css) in the active theme.
 
 | Level | Light | Dark |
 | --- | ---: | ---: |
-| page | 94.9 `#eceef3` | 15.0 `#0a0a14` |
-| card | 100 `#ffffff` + shadow | 21.7 `#191826` |
-| raised | 95.2 `#edeff4` | 26.6 `#252237` + top highlight |
-| raised-2, popover | 100 `#ffffff` | 31.6 `#312e47` |
+| page | 94.9 | 15.0 |
+| card | 100 + shadow | 21.7 |
+| raised | 95.2 | 26.6 + top highlight |
+| raised-2, popover | 100 | 31.6 |
 | well on page / in card | 100 / 94.9 | 21.7 (the card) / 26.6 (raised) |
 | well in raised / raised-2 | 100 / 94.9 | 31.6 (the popover) / 26.6 (raised) |
 | well in a dialog or popover | 100 | 26.6 (raised) |
-| hairline | 83.5 `#c8c7d6` | 34.1 `#37364a` (1.5:1 on the card) |
+| hairline | 83.5 | 34.1 |
 
 Hospitality tunes its own ladder:
 
