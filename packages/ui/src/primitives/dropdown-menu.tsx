@@ -1,7 +1,7 @@
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronRight, Ellipsis } from "lucide-react";
 import * as React from "react";
-import { chatMenuSurface } from "../lib/interaction";
+import { menuIndicator, menuRow, menuShortcut, menuSurface, subMenuPosition } from "../lib/interaction";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 
@@ -16,24 +16,6 @@ const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
 const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 
 const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
-
-// One surface for a menu and its submenus, one row for its items.
-const menuRow = cn(
-  "relative flex min-h-10 min-w-0 cursor-pointer select-none items-center gap-3 rounded-[10px] px-3 py-1.5 text-[15px] wrap-anywhere outline-none transition-colors",
-  "hover:bg-[var(--chat-menu-hover)] data-[highlighted]:bg-[var(--chat-menu-hover)] data-[state=open]:bg-[var(--chat-menu-hover)]",
-  "data-[state=checked]:font-semibold data-[state=checked]:text-[color:var(--chat-gold)]",
-  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[var(--chat-focus)] focus-visible:-outline-offset-2",
-  "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-);
-const menuSurface = cn(
-  "z-50 min-w-32 max-w-[calc(100vw-1rem)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-auto p-1.5",
-  chatMenuSurface,
-  "data-[state=closed]:animate-out data-[state=open]:animate-in",
-  "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-  "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-  "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2",
-  "data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-);
 
 const DropdownMenuSubTrigger = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubTrigger>,
@@ -63,14 +45,7 @@ const DropdownMenuSubContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DropdownMenuPrimitive.SubContent
     ref={ref}
-    // On a narrow screen the second level overlaps its trigger just enough to fit.
-    // translate is independent of the scale/slide transform used on entry.
-    className={cn(
-      menuSurface,
-      "data-[side=right]:translate-x-[min(0px,calc(var(--radix-dropdown-menu-content-available-width)-100%))]",
-      "data-[side=left]:translate-x-[max(0px,calc(100%-var(--radix-dropdown-menu-content-available-width)))]",
-      className,
-    )}
+    className={cn(menuSurface, subMenuPosition, className)}
     {...props}
   />
 ));
@@ -178,8 +153,8 @@ const DropdownMenuCheckboxItem = React.forwardRef<
     {...props}
   >
     {children}
-    <DropdownMenuPrimitive.ItemIndicator className="ml-auto inline-flex shrink-0">
-      <Check aria-hidden="true" className="size-4" />
+    <DropdownMenuPrimitive.ItemIndicator className={menuIndicator}>
+      <Check aria-hidden="true" />
     </DropdownMenuPrimitive.ItemIndicator>
   </DropdownMenuPrimitive.CheckboxItem>
 ));
@@ -196,8 +171,8 @@ const DropdownMenuRadioItem = React.forwardRef<
     {...props}
   >
     {children}
-    {showIndicator && <DropdownMenuPrimitive.ItemIndicator className="ml-auto inline-flex shrink-0">
-      <Check aria-hidden="true" className="size-4" />
+    {showIndicator && <DropdownMenuPrimitive.ItemIndicator className={menuIndicator}>
+      <Check aria-hidden="true" />
     </DropdownMenuPrimitive.ItemIndicator>}
   </DropdownMenuPrimitive.RadioItem>
 ));
@@ -244,7 +219,7 @@ const DropdownMenuShortcut = ({
 }: React.HTMLAttributes<HTMLSpanElement>) => {
   return (
     <span
-      className={cn("ml-auto shrink-0 rounded-[7px] bg-[var(--chat-chip)] px-[7px] py-[3px] font-mono text-xs text-[color:var(--chat-ink)]", className)}
+      className={cn(menuShortcut, className)}
       {...props}
     />
   );

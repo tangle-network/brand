@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
 import { ArrowUp, ChevronDown, ChevronRight, Clock, Plus, Square } from "lucide-react";
 import {
@@ -93,12 +94,18 @@ export const composerEffortLabels = ["Off", "Quick", "Standard", "Extended", "Ex
 export type ComposerEffort = 0 | 1 | 2 | 3 | 4;
 
 export interface ComposerControlsProps {
-  agent: ComposerChoice;
+  agent?: ComposerChoice | null;
   modelLabel: string;
-  effort: ComposerEffort;
-  onEffortChange: (value: ComposerEffort) => void;
+  /** Application-owned trigger content, such as the current workspace profile. */
+  settingsSummary?: ReactNode;
+  /** Supply a model-specific picker, or null when the model has no reasoning control. */
+  effortPicker?: ReactNode;
+  /** Current application-defined effort, including a selection outside the offered levels. */
+  effortLabel?: string;
+  effort?: ComposerEffort;
+  onEffortChange?: (value: ComposerEffort) => void;
   /** Supply the application's existing ChoicePicker when it owns agent search or availability. */
-  agentPicker: ReactNode;
+  agentPicker?: ReactNode;
   /** Use ComposerModelPicker for a catalog with a second level, or pass a catalog-owned picker. */
   modelPicker: ReactNode;
   /** Application-owned harness ChoicePicker. */
@@ -115,33 +122,48 @@ export function ComposerAgentTiles({ agents, value, onChange }: {
     options={agents.map(agent => ({ value: agent.value, label: <span className="tc-tile">{agent.icon}{agent.label}</span> }))} />;
 }
 
-export function ComposerControls({ agent, modelLabel, effort, agentPicker, modelPicker, runsOnPicker, estimate, onEffortChange }: ComposerControlsProps) {
+export function ComposerControls({
+  agent, modelLabel, settingsSummary, effortPicker, effortLabel, effort,
+  agentPicker, modelPicker, runsOnPicker, estimate, onEffortChange,
+}: ComposerControlsProps) {
   const phone = usePhone("(max-width: 560px)");
+  const useSlider = effortPicker === undefined && effort !== undefined;
+  const currentEffort = effortPicker === null ? undefined : effortLabel ?? (useSlider ? composerEffortLabels[effort] : undefined);
+  const panelLabel = agent && currentEffort ? "Agent, model and thinking" : "Session settings";
+  const summaryId = useId();
+  const effortId = useId();
+  const summaryLabel = !useSlider && currentEffort ? `${summaryId} ${effortId}` : summaryId;
+  const triggerName = [agent && `Agent ${agent.label}`, `model ${modelLabel}`, currentEffort && `thinking ${currentEffort}`].filter(Boolean).join(", ");
   const trigger = (
-      <button type="button" className="tc-control" aria-label={`Agent ${agent.label}, model ${modelLabel}, thinking ${composerEffortLabels[effort]}`}>
-        {agent.icon}<strong>{agent.label}</strong><span className="tc-model-name">{modelLabel}</span>
-        <span className="tc-meter" aria-hidden>{composerEffortLabels.map((label, index) =>
-          <i key={label} data-lit={index <= effort} style={{ height: 4 + index * 2 }} />)}</span>
-        <ChevronDown size={16} />
-      </button>
+    <button type="button" className="tc-control" aria-label={settingsSummary == null ? triggerName : undefined}
+      aria-labelledby={settingsSummary != null ? summaryLabel : undefined}>
+      {settingsSummary != null ? <span id={summaryId}>{settingsSummary}</span> : <>
+        {agent?.icon}<strong>{agent?.label ?? modelLabel}</strong>
+        {agent && <span className="tc-model-name">{modelLabel}</span>}
+      </>}
+      {useSlider ? <span className="tc-meter" aria-hidden>{composerEffortLabels.map((label, index) =>
+        <i key={label} data-lit={index <= effort} style={{ height: 4 + index * 2 }} />)}</span>
+        : currentEffort && <span id={effortId}>{currentEffort}</span>}
+      <ChevronDown size={16} aria-hidden />
+    </button>
   );
   const content = <>
-      {agentPicker}{modelPicker}{runsOnPicker}
-      <div className="tc-fader">
-        <div className="tc-fader-title">Thinking<strong>{composerEffortLabels[effort]}</strong></div>
-        <Slider aria-label="Thinking" min={0} max={4} step={1} value={[effort]}
-          marks={[0, 1, 2, 3, 4]} formatValue={value => composerEffortLabels[value]!}
-          onValueChange={([next]) => onEffortChange(next as ComposerEffort)} />
-        {estimate && <small>{estimate}</small>}
-      </div>
+    {agentPicker}{modelPicker}{runsOnPicker}
+    {useSlider ? <div className="tc-fader">
+      <div className="tc-fader-title">Thinking<strong>{currentEffort}</strong></div>
+      <Slider aria-label="Thinking" min={0} max={4} step={1} value={[effort]}
+        marks={[0, 1, 2, 3, 4]} formatValue={value => composerEffortLabels[value]!}
+        disabled={!onEffortChange} onValueChange={([next]) => onEffortChange?.(next as ComposerEffort)} />
+      {estimate && <small>{estimate}</small>}
+    </div> : effortPicker}
   </>;
   if (phone) return <Sheet><SheetTrigger asChild>{trigger}</SheetTrigger>
     <SheetContent side="bottom" aria-describedby={undefined} className="tc-settings tc-settings-sheet">
-      <SheetTitle className="mb-3 px-2">Agent, model and thinking</SheetTitle>{content}
+      <SheetTitle className="mb-3 px-2">{panelLabel}</SheetTitle>{content}
     </SheetContent>
   </Sheet>;
   return <Popover><PopoverTrigger asChild>{trigger}</PopoverTrigger>
-    <PopoverContent align="end" collisionPadding={8} className="tc-settings" aria-label="Agent, model and thinking">{content}</PopoverContent>
+    <PopoverContent align="end" collisionPadding={8} className="tc-settings" aria-label={panelLabel}>{content}</PopoverContent>
   </Popover>;
 }
 
