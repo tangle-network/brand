@@ -31,25 +31,36 @@ for (const theme of ["light", "dark"]) {
     const strip = page.getByRole("tablist", { name: "Plan details" })
     const active = strip.getByRole("tab", { selected: true })
     const panel = page.getByRole("tabpanel")
-    await active.focus()
-    const start = await page.evaluate(() => [scrollX, scrollY])
+    await strip.evaluate(list => {
+      const outer = document.createElement("div")
+      outer.style.cssText = "width: 164px; height: 72px; overflow: auto"
+      list.before(outer)
+      const content = document.createElement("div")
+      content.style.cssText = "width: 400px; height: 160px; padding: 32px 0 0 80px"
+      outer.append(content)
+      content.append(list)
+      list.style.width = "186px"
+      outer.scrollTo(96, 20)
+    })
+    await active.evaluate(tab => tab.focus({ preventScroll: true }))
+    const start = await strip.evaluate(list => [scrollX, scrollY, list.parentElement.parentElement.scrollLeft,
+      list.parentElement.parentElement.scrollTop])
     for (const [key, label] of [["End", "Evidence"], ["ArrowLeft", "Usage"], ["Home", "Overview"], ["ArrowRight", "Conversation"]]) {
       await page.keyboard.press(key)
       await expect(active).toHaveText(label)
       await expect(active).toBeFocused()
       await expect(panel).toHaveAttribute("id", await active.getAttribute("aria-controls"))
       await expect(panel).toHaveAttribute("aria-labelledby", await active.getAttribute("id"))
-      const geometry = await strip.evaluate(list => {
+      await expect.poll(() => strip.evaluate(list => {
         const box = list.getBoundingClientRect()
         const tab = list.querySelector('[aria-selected="true"]').getBoundingClientRect()
         const marker = list.querySelector('[data-tab-indicator]').getBoundingClientRect()
         return {
           fits: tab.left >= box.left - 1 && tab.right <= box.right + 1,
           marked: Math.abs(marker.left - tab.left) < 1 && Math.abs(marker.width - tab.width) < 1,
-          page: [scrollX, scrollY],
+          page: [scrollX, scrollY, list.parentElement.parentElement.scrollLeft, list.parentElement.parentElement.scrollTop],
         }
-      })
-      expect(geometry).toEqual({ fits: true, marked: true, page: start })
+      })).toEqual({ fits: true, marked: true, page: start })
     }
     expect(errors).toEqual([])
   })

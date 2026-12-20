@@ -8,15 +8,43 @@ const Tabs = TabsPrimitive.Root;
 
 // Keep the selection inside this strip. scrollIntoView also scrolls parent
 // readers, which loses the place the user was comparing against.
+function revealPill(strip: HTMLElement, tab: HTMLElement) {
+  if (strip.scrollWidth <= strip.clientWidth) return;
+  const style = getComputedStyle(strip);
+  const offset = tab.offsetLeft - strip.scrollLeft;
+  const left = offset - parseFloat(style.paddingLeft);
+  const right = offset + tab.offsetWidth + parseFloat(style.paddingRight) - strip.clientWidth;
+  if (left < 0) strip.scrollLeft += left;
+  else if (right > 0) strip.scrollLeft += right;
+}
+
+// The browser scrolls every ancestor when a roving focus group moves focus.
+// Move within the strip synchronously. Radix still owns activation, including
+// manual activation, disabled controls and changes from outside this reader.
+function movePill(event: React.KeyboardEvent<HTMLButtonElement>) {
+  const { currentTarget, key } = event;
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) return;
+  const strip = currentTarget.closest<HTMLElement>('[role="tablist"][data-pill-navigation]');
+  if (!strip || strip.getAttribute("aria-orientation") === "vertical") return;
+  const tabs = [...strip.querySelectorAll<HTMLElement>('[role="tab"]:not(:disabled,[data-disabled])')];
+  const index = tabs.indexOf(currentTarget);
+  if (index === -1) return;
+  event.preventDefault();
+  const forward = (key === "ArrowRight") !== (getComputedStyle(strip).direction === "rtl");
+  const next = key === "Home" ? 0 : key === "End" ? tabs.length - 1 : index + (forward ? 1 : -1);
+  const target = strip.dataset.pillNavigation === "loop" ? tabs[(next + tabs.length) % tabs.length] : tabs[next];
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  revealPill(strip, target);
+  // A phone can finish a swipe one frame after the following key press.
+  requestAnimationFrame(() => {
+    if (document.activeElement === target && strip.contains(target)) revealPill(strip, target);
+  });
+}
+
 function followPills(strip: HTMLElement, marker: HTMLElement | null) {
   let selected: HTMLElement | null = null;
-  const reveal = (tab: HTMLElement) => {
-    if (strip.scrollWidth <= strip.clientWidth) return;
-    const left = tab.offsetLeft - strip.scrollLeft;
-    const right = left + tab.offsetWidth - strip.clientWidth;
-    if (left < 0) strip.scrollLeft += left;
-    else if (right > 0) strip.scrollLeft += right;
-  };
   const align = () => {
     const tab = strip.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     if (marker) {
@@ -29,7 +57,7 @@ function followPills(strip: HTMLElement, marker: HTMLElement | null) {
       }
     }
     selected = tab;
-    if (tab) reveal(tab);
+    if (tab) revealPill(strip, tab);
   };
   const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(align);
   const observe = () => {
@@ -40,8 +68,6 @@ function followPills(strip: HTMLElement, marker: HTMLElement | null) {
     align();
   };
   observe();
-  // Radix owns both controlled and uncontrolled selection, including
-  // changes initiated outside the tablist. Keep its keyboard handling.
   const changes = new MutationObserver((entries) => {
     if (entries.some((entry) => entry.type === "childList")) observe();
     else align();
@@ -73,10 +99,11 @@ const TabsList = React.forwardRef<
   return (
     <TabsPrimitive.List
       ref={strip}
+      data-pill-navigation={pill ? (props.loop === false ? "clamp" : "loop") : undefined}
       className={cn(
         tabsPresentation.list[variant],
         fill && variant === "underline" && tabsPresentation.fill,
-        pill && "relative isolate min-w-0 max-w-full overflow-x-auto overscroll-x-contain [scrollbar-width:none]",
+        pill && "relative isolate min-w-0 max-w-full overflow-x-auto overscroll-x-contain px-1 [scrollbar-width:none]",
         className,
       )}
       {...props}
@@ -85,7 +112,7 @@ const TabsList = React.forwardRef<
         <span aria-hidden="true" hidden ref={marker} data-tab-indicator=""
           className={cn(
             "pointer-events-none absolute top-0 left-0 -z-10 rounded-full bg-[var(--state-selected)]",
-            "[&:not([hidden])~[role=tab][aria-selected=true]]:bg-transparent",
+            "[&:not([hidden])~[role=tab][aria-selected=true]:not(:active)]:bg-transparent",
             "[transition:transform_var(--motion-control),width_var(--motion-control)] motion-reduce:transition-none",
           )}
         />
@@ -101,7 +128,7 @@ const TabsTrigger = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & {
     variant?: "default" | "pills" | "underline";
   }
->(({ className, variant = "default", asChild, children, ...props }, ref) => (
+>(({ className, variant = "default", asChild, children, onKeyDown, ...props }, ref) => (
   // Selection (lib/interaction.ts): a raised thumb for default, the neutral
   // selected layer for pills. An underline tab darkens its label and draws an
   // accent bar under the label alone, so its label is wrapped unless the
@@ -109,6 +136,10 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     asChild={asChild}
+    onKeyDown={variant === "pills" ? (event) => {
+      onKeyDown?.(event);
+      movePill(event);
+    } : onKeyDown}
     className={cn(tabsPresentation.trigger[variant], className)}
     {...props}
   >
