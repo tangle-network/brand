@@ -57,6 +57,7 @@ export function ChatAccountMenu({
           className,
         )}>
           {avatar}
+          {compact && balance && <span id={summaryId} className="sr-only">{balance.summary}</span>}
           {!compact && <>
             <span className="flex min-w-0 flex-col leading-[18px]">
               <span className="truncate text-[15px] font-semibold">{name}</span>
