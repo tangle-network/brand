@@ -47,3 +47,4 @@ export {
   WorkCollection, WorkCollectionSkeleton, WorkEntry, WorkFilter,
   type WorkEntryProps, type WorkFilterOption, type WorkFilterProps,
 } from "./work-collection";
+export * from "./chat-sidebar";

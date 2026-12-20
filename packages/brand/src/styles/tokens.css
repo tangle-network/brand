@@ -738,3 +738,30 @@
 }
 /* tone-scopes:end */
 /* palette:end */
+
+/* Shared chat shell planes follow the enclosing color scheme, including portals. */
+:root,
+[data-sandbox-ui],
+[data-sandbox-theme],
+[data-theme],
+.dark,
+.light {
+  --chat-page: light-dark(#eceef4, #0b0a13);
+  --chat-rail: light-dark(#eceef4, #0b0a13);
+  --chat-panel: light-dark(#ffffff, #191826);
+  --chat-row-hover: light-dark(#e2e4ec, #191826);
+  --chat-row-selected: light-dark(#d7d9e4, #242335);
+  --chat-field: light-dark(#f4f4f8, #242335);
+  --chat-popover: light-dark(#ffffff, #302f45);
+  --chat-control-hover: light-dark(#e9eaf1, #302f45);
+  --chat-menu-hover: light-dark(#eceef4, #3d3c51);
+  --chat-menu-nested: light-dark(#f4f4f8, #3d3c51);
+  --chat-chip: light-dark(#e2e4ec, #4a4960);
+  --chat-ink: light-dark(#212227, #e7e6ee);
+  --chat-secondary: light-dark(#3f4147, #c7c7ce);
+  --chat-muted: light-dark(#5c5d64, #aaaab1);
+  --chat-dim: light-dark(#696b71, #99999f);
+  --chat-gold: light-dark(#8f5f2c, #d5ac7a);
+  --chat-focus: light-dark(#5f53cc, #ccc7fd);
+  --chat-shadow: 0 16px 40px light-dark(rgb(24 22 48 / .16), rgb(0 0 0 / .5)), 0 2px 8px light-dark(rgb(24 22 48 / .08), rgb(0 0 0 / .35)), inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / .06)), 0 0 0 1px light-dark(rgb(24 22 48 / .07), transparent);
+}
