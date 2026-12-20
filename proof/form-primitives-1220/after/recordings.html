@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pricing · Tangle UI</title>
+<style>
+  :root{color-scheme:light dark;background:light-dark(#f5f5fb,#11111b);color:light-dark(#232331,#f5f5fb);font:500 1rem/1.5 Inter,system-ui,sans-serif}
+  body{margin:0 auto;max-width:100rem;padding:clamp(1rem,3vw,3rem)}
+  header{display:flex;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+  h1{margin:0;font-size:clamp(1.175rem,2vw,1.65rem);letter-spacing:-.04em}
+  button{font:inherit;border-radius:0.75rem;min-height:44px;padding:.5rem 1rem;border:0;background:light-dark(#e2e1f6,#363454);color:inherit}
+  main{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(18rem,23%);gap:1.5rem}
+  video{display:block;width:100%;height:auto;border-radius:.875rem;box-shadow:0 10px 32px #0002}
+  @media(max-width:58rem){main{display:flex;flex-direction:column}video:nth-child(2){width:min(100%,390px)}}
+</style>
+<header>
+<h1>Monthly compute and plans</h1>
+<button id="mode">Switch themes</button>
+</header>
+<main>
+<video controls autoplay loop muted playsinline aria-label="Desktop" width="1440" height="900" src="estimate-light-1440.webm"></video>
+<video controls autoplay loop muted playsinline aria-label="Phone" width="390" height="610" src="estimate-dark-390.webm"></video>
+</main>
+<script>
+let swapped=false
+document.getElementById("mode").onclick=()=>{
+  swapped=!swapped
+  const [desktop,phone]=document.querySelectorAll('video')
+  desktop.src='estimate-'+(swapped?'dark':'light')+'-1440.webm'
+  phone.src='estimate-'+(swapped?'light':'dark')+'-390.webm'
+}
+</script>
+</html>
