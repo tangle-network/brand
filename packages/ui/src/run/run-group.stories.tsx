@@ -69,7 +69,7 @@ I should avoid guessing — grep for the actual error message pattern to find wh
     toolPart('t1', 'bash', 'completed', { command: 'pnpm test --run 2>&1 | head -40' },
       `FAIL src/run/run-group.test.ts\n  ● RunGroup › renders tool parts\n\n    TypeError: Cannot read properties of undefined (reading 'map')\n      at RunGroup (src/run/run-group.tsx:42:40)\n      at render (/node_modules/@testing-library/react/pure.js:55:22)`,
       undefined, 1240),
-    toolPart('t2', 'read', 'completed', { file_path: '/home/user/project/src/run/run-group.test.ts' },
+    toolPart('t2', 'read', 'completed', { file_path: 'src/run/run-group.test.ts' },
       `import { render } from '@testing-library/react'\nimport { RunGroup } from './run-group'\n\nconst mockRun = { id: 'run-1', messages: [{ id: 'msg-a', role: 'assistant' }], ... }\n\nit('renders tool parts', () => {\n  render(<RunGroup run={mockRun} partMap={undefined} collapsed={false} onToggle={() => {}} />)\n})`,
       undefined, 58),
   ],
@@ -78,7 +78,7 @@ I should avoid guessing — grep for the actual error message pattern to find wh
       `src/run/run-group.tsx:184:    const msgParts = partMap[msg.id] ?? []\nsrc/run/run-group.tsx:287:  }, [run.messages, partMap])`,
       undefined, 44),
     toolPart('t4', 'edit', 'completed',
-      { file_path: '/home/user/project/src/run/run-group.tsx', old_string: '{ run, partMap, collapsed', new_string: '{ run, partMap = {}, collapsed' },
+      { file_path: 'src/run/run-group.tsx', old_string: '{ run, partMap, collapsed', new_string: '{ run, partMap = {}, collapsed' },
       'Edit applied.',
       undefined, 30),
     toolPart('t5', 'bash', 'completed', { command: 'pnpm test --run src/run/run-group.test.ts' },
@@ -94,6 +94,7 @@ I should avoid guessing — grep for the actual error message pattern to find wh
 
 const debugRun: Run = {
   id: 'run-debug',
+  title: 'Fix the failing test',
   messages: [debugMsg1, debugMsg2, debugMsg3],
   isComplete: true,
   isStreaming: false,
@@ -118,16 +119,17 @@ const streamPartMap: Record<string, SessionPart[]> = {
       `The user wants me to add minute-level formatting to formatDuration. I need to:\n1. Update the implementation\n2. Update the tests\n3. Run tests to verify`,
       0, // still active — would normally have no endTime but for story we set a duration
     ),
-    toolPart('st1', 'read', 'completed', { file_path: '/home/user/project/src/utils/format.ts' },
+    toolPart('st1', 'read', 'completed', { file_path: 'src/utils/format.ts' },
       `export function formatDuration(ms: number): string {\n  if (ms < 1000) return \`\${ms}ms\`\n  return \`\${(ms / 1000).toFixed(1)}s\`\n}`,
       undefined, 42),
-    toolPart('st2', 'write', 'running', { file_path: '/home/user/project/src/utils/format.ts' },
+    toolPart('st2', 'write', 'running', { file_path: 'src/utils/format.ts' },
       undefined, undefined, undefined),
   ],
 }
 
 const streamRun: Run = {
   id: 'run-stream',
+  title: 'Format elapsed time',
   messages: [streamMsg1],
   isComplete: false,
   isStreaming: true,
@@ -153,10 +155,10 @@ const errPartMap: Record<string, SessionPart[]> = {
       `error TS2322: Type 'string | undefined' is not assignable to type 'string'.\n  src/utils/format.ts:8:5\n\nerror TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.\n  src/run/run-item-primitives.tsx:6:48\n\nFound 2 errors.`,
       3200),
     toolPart('e2', 'edit', 'completed',
-      { file_path: '/home/user/project/src/utils/format.ts', old_string: 'ms: number', new_string: 'ms: number | undefined' },
+      { file_path: 'src/utils/format.ts', old_string: 'ms: number', new_string: 'ms: number | undefined' },
       'Edit applied.', undefined, 31),
     toolPart('e3', 'edit', 'error',
-      { file_path: '/home/user/project/src/run/run-item-primitives.tsx' },
+      { file_path: 'src/run/run-item-primitives.tsx' },
       undefined,
       'Edit failed: old_string not found in file. The text may have been modified by a previous edit.',
       22),
@@ -166,6 +168,7 @@ const errPartMap: Record<string, SessionPart[]> = {
 
 const errRun: Run = {
   id: 'run-error',
+  title: 'Repair the build',
   messages: [errMsg1],
   isComplete: true,
   isStreaming: false,
@@ -194,6 +197,7 @@ const minimalPartMap: Record<string, SessionPart[]> = {
 
 const minimalRun: Run = {
   id: 'run-minimal',
+  title: 'Inspect the project',
   messages: [minimalMsg],
   isComplete: true,
   isStreaming: false,
@@ -212,12 +216,12 @@ const minimalRun: Run = {
 
 const customBranding: AgentBranding = {
   label: 'Sandbox Agent',
-  accentClass: 'text-violet-400',
-  bgClass: 'bg-violet-500/8',
+  accentClass: 'text-[var(--accent-text)]',
+  bgClass: 'bg-[var(--accent-surface-soft)]',
   containerBgClass: 'bg-muted/60',
-  borderClass: 'border-violet-500/30',
+  borderClass: 'border-[var(--border-accent)]',
   iconClass: '',
-  textClass: 'text-violet-300',
+  textClass: 'text-[var(--accent-text)]',
 }
 
 // -- Controlled wrapper --
@@ -285,16 +289,11 @@ export const Minimal: Story = {
 
 export const Collapsed: Story = {
   name: 'Collapsed state',
-  render: () => (
-    <div className="p-6 max-w-3xl">
-      <RunGroup
-        run={debugRun}
-        partMap={debugPartMap}
-        collapsed={true}
-        onToggle={() => {}}
-      />
-    </div>
-  ),
+  render: () => {
+    const [collapsed, setCollapsed] = useState(true)
+    return <div className="p-6 max-w-3xl"><RunGroup run={debugRun} partMap={debugPartMap}
+      collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} /></div>
+  },
 }
 
 export const CustomBranding: Story = {
@@ -319,4 +318,20 @@ export const MultipleRuns: Story = {
       <ControlledRunGroup run={errRun} partMap={errPartMap} />
     </div>
   ),
+}
+
+export const NeedsYou: Story = {
+  render: () => <div className="p-6 max-w-3xl"><ControlledRunGroup status="needs-you"
+    run={{ ...minimalRun, title: 'Check the packing list', summaryText: "Choose the packing list to check." }}
+    partMap={{ 'min-msg-1': [textPart('Two files have the same date. Which packing list should I check?')] }} /></div>,
+}
+
+export const Waiting: Story = {
+  render: () => <div className="p-6 max-w-3xl"><ControlledRunGroup status="waiting" run={{ ...minimalRun, title: "Check the packing list", stats: { ...minimalRun.stats, toolCount: 0 } }}
+    partMap={{ 'min-msg-1': [textPart('Waiting for the packing list to arrive.')] }} /></div>,
+}
+
+export const Stopped: Story = {
+  render: () => <div className="p-6 max-w-3xl"><ControlledRunGroup status="stopped" run={{ ...minimalRun, title: "Check the packing list", stats: { ...minimalRun.stats, toolCount: 0 } }}
+    partMap={{ 'min-msg-1': [textPart('The check stopped before the file was changed.')] }} /></div>,
 }

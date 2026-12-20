@@ -1,5 +1,5 @@
 export { ChatContainer, type ChatContainerProps } from "./chat-container";
-export { MessageList, type MessageListProps } from "./message-list";
+export { MessageList, type MessageListProps } from "./agent-timeline";
 export { UserMessage, type UserMessageProps } from "./user-message";
 export { ChatMessage, type ChatMessageProps, type MessageRole } from "./chat-message";
 export { MessageAuthor, isViewerMessage, type MessageAuthorProps } from "./message-author";

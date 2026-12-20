@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
-import { MessageList } from './message-list'
+import { MessageList } from './agent-timeline'
 import type { GroupedMessage } from '../types/run'
 import type { SessionPart } from '../types/parts'
 
 const meta: Meta<typeof MessageList> = {
-  title: 'Chat/MessageList',
+  title: 'Chat/AgentTimeline/Grouped runs',
   component: MessageList,
   parameters: {
     layout: 'fullscreen',

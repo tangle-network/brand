@@ -51,7 +51,7 @@ for (const theme of ["dark", "light"]) {
               const s = getComputedStyle(el)
               return { status: el.dataset.runStatus, color: s.color, animation: s.animationName, duration: s.animationDuration }
             }),
-            inks: { failed: probe("var(--surface-danger-text)"), done: probe("var(--surface-success-text)"), running: probe("var(--surface-info-text)") },
+            inks: { failed: probe("var(--run-fail)"), done: probe("var(--run-pass)"), running: probe("var(--chat-gold)") },
             overlay: shadow("--shadow-overlay"),
             card: shadow("--shadow-card"),
             radii: ["--radius-tag", "--radius-control", "--radius-card", "--radius-container"].map((t) => getComputedStyle(document.documentElement).getPropertyValue(t).trim()),

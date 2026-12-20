@@ -523,6 +523,17 @@
   --spring-halo: 0 0 0 4px rgb(124 110 245 / .14), 0 10px 32px light-dark(rgb(96 100 239 / .18), transparent), 0 10px 36px light-dark(transparent, rgb(96 100 239 / .22));
   --spring-panel-shadow: 0 1px 2px light-dark(rgb(24 22 48 / .06), transparent), 0 6px 24px light-dark(rgb(24 22 48 / .05), transparent), inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / .04));
   --spring-ring: linear-gradient(135deg, #9266fa, #6080ef);
+  /* Connected runs use the Spring cable and paper in either surrounding scheme. */
+  --run-cable: light-dark(#6457db, #8c83e5);
+  --run-casing: light-dark(#b9b4ea, #4f4b7e);
+  --run-pulse: light-dark(#6457db, #b1a9ff);
+  --run-pass: light-dark(#127f5a, #3ccf91);
+  --run-fail: light-dark(#c4282e, var(--terminal-red));
+  --run-paper: #fffdf8;
+  --run-paper-edge: #d9d4c6;
+  --run-paper-ink: #201e3e;
+  --run-paper-meta: #5b5866;
+  --run-ring-shadow: 0 0 0 4px rgb(124 110 245 / .14), 0 10px 36px light-dark(rgb(96 100 239 / .18), rgb(96 100 239 / .22));
   --chat-shadow: 0 16px 40px light-dark(rgb(24 22 48 / .16), rgb(0 0 0 / .5)), 0 2px 8px light-dark(rgb(24 22 48 / .08), rgb(0 0 0 / .35)), inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / .06)), 0 0 0 1px light-dark(rgb(24 22 48 / .07), transparent);
 }
 

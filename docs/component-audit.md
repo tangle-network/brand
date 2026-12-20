@@ -35,10 +35,10 @@ This document tracks what in `@tangle-network/ui` is canonical, adapter-only, or
 - Not exported; only the `ToolCallType`/`ToolCallStatus` types are public (referenced by `ToolCallData`).
 - Do not expand it into another bespoke row.
 
-`packages/ui/src/run/tool-call-feed.tsx`
+`packages/ui/src/run/tool-call-feed.ts`
 
-- Public while `tax-agent` imports it (`session-vault.tsx`).
-- When tax-agent migrates to `AgentTimeline`/`RunGroup`, delete the feed and fold `ToolCallType`/`ToolCallStatus` into it.
+- Types only. `ToolCallFeed` is now the same component as `AgentTimeline` (exported from `packages/ui/src/chat/agent-timeline.tsx`); the name stays public while `tax-agent` imports it (`session-vault.tsx`).
+- When tax-agent migrates to `AgentTimeline`/`RunGroup`, delete the name and fold `ToolCallType`/`ToolCallStatus` into the timeline's types.
 
 ## Suspect Story Patterns
 

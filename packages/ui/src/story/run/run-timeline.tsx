@@ -1,3 +1,5 @@
+import { ProductMark } from '../../primitives/product-mark';
+import { statusMeta, runStateLabel } from '../../run/status-meta';
 import type { AgentRef } from '../agent';
 import { TerminalReplay } from '../../marketing/terminal-replay';
 import { terminalTheme } from '../../lib/terminal-theme';
@@ -72,12 +74,18 @@ export function RunTimeline({ runs, clockMs, activeId, onSelect, axisMs, scoreLa
             const reached = Math.min(clockMs, run.endMs ?? clockMs);
             const label = `${agent.name}${list.length > 1 ? ` run ${index + 1}` : ''}: ${state.status}, ${runSeconds(state.elapsedMs)}${run.costUsd != null && done ? `, ${runUsd(run.costUsd)}` : ''}. Show its terminal.`;
             return <div key={run.id} className="sr-tl-grid sr-tl-row" data-active={run.id === activeId || undefined}>
-              {index === 0 ? <span className="sr-tl-who"><img src={agent.logo} alt="" /><span><b>{agent.name}</b>{agent.model && <small>{agent.model.name}</small>}</span></span> : <span />}
+              <span className="sr-tl-who">
+                {index === 0 && <span className="sr-mark"><ProductMark name={agent.id} fallbackSrc={agent.logo} size={24} decorative /></span>}
+                <span>{index === 0 && <b>{agent.name}</b>}
+                  <small><span style={{ color: `var(${statusMeta(state.status).token})` }}>{runStateLabel(state.status)}</span>
+                    {index === 0 && agent.model && <span className="sr-tl-model"> · {agent.model.name}</span>}</small>
+                </span>
+              </span>
               <div className="sr-tl-track">
                 {ticks.map((ms) => <i key={ms} className="sr-tl-tick" style={{ left: pct(ms) }} aria-hidden="true" />)}
                 {thumbs && <span className="sr-tl-thumb-at" style={{ left: pct(run.startMs) }}><Thumb run={run} clockMs={clockMs} /></span>}
                 <button type="button" className="sr-tl-bar" data-status={state.status} aria-label={label} aria-pressed={run.id === activeId}
-                  style={{ left: pct(run.startMs), width: pct((run.endMs ?? Math.max(clockMs, run.startMs)) - run.startMs) }} onClick={() => onSelect?.(run.id)}>
+                  style={{ '--sr-state': `var(${statusMeta(state.status).token})`, left: pct(run.startMs), width: pct((run.endMs ?? Math.max(clockMs, run.startMs)) - run.startMs) } as React.CSSProperties} onClick={() => onSelect?.(run.id)}>
                   <i style={{ width: run.endMs != null ? `${(Math.max(0, reached - run.startMs) / Math.max(1, run.endMs - run.startMs)) * 100}%` : '100%' }} />
                   {done && <em>{runSeconds(state.elapsedMs)}</em>}
                 </button>

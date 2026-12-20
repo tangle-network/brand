@@ -1,3 +1,9 @@
+import type { GroupedMessage } from "../types/run";
+import type { SessionPart } from "../types/parts";
+import type { SessionMessage } from "../types/message";
+import type { AgentBranding } from "../types/branding";
+import type { CustomToolRenderer } from "../types/tool-display";
+import { RunGroup } from "../run/run-group";
 import { TRANSCRIPT_TEXT } from "./transcript-text";
 import { useState, type ReactNode } from "react";
 import {
@@ -13,13 +19,32 @@ import { MessageAuthor } from "./message-author";
 import { UserMessage } from "./user-message";
 import { Markdown } from "../markdown/markdown";
 import { ThinkingIndicator } from "./thinking-indicator";
-import { type ToolCallData } from "../run/tool-call-feed";
+import { type ToolCallData, type ToolCallFeedProps } from "../run/tool-call-feed";
 import { ToolCallGroup, ToolCallStep } from "../run/tool-call-step";
 import { statusMeta } from "../run/status-meta";
 import { RunRowShell } from "../run/run-row-shell";
 import { TextShimmer } from "../primitives/text-shimmer";
 import type { ChatAuthor } from "../types/message";
 import type { ToolPart } from "../types/parts";
+
+export interface MessageListProps {
+  groups: GroupedMessage[];
+  partMap: Record<string, SessionPart[]>;
+  isCollapsed: (runId: string) => boolean;
+  onToggleCollapse: (runId: string) => void;
+  branding?: AgentBranding;
+  renderToolDetail?: CustomToolRenderer;
+  renderRunActions?: (group: Extract<GroupedMessage, { type: "run" }>["run"]) => ReactNode;
+  renderUserMessageActions?: (message: SessionMessage, parts: SessionPart[]) => ReactNode;
+  renderToolActions?: (
+    part: ToolPart,
+    options: {
+      run: Extract<GroupedMessage, { type: "run" }>["run"];
+      messageId: string;
+      partIndex: number;
+    },
+  ) => ReactNode;
+}
 
 export type AgentTimelineTone = "default" | "info" | "success" | "warning" | "error";
 
@@ -107,6 +132,7 @@ export interface AgentTimelineArtifactItem {
 export interface AgentTimelineCustomItem {
   id: string;
   kind: "custom";
+  layout?: "user" | "prose";
   /** Laid out as a run row: it takes the same horizontal bleed as tool rows,
    *  so a `RunRowShell`-based row (reasoning) aligns its glyph with the prose
    *  edge. */
@@ -186,6 +212,7 @@ type StepKind = AgentTimelineStepKind;
 
 /** What a row is, for the gap above the next one. */
 export function agentTimelineStepKind(item: AgentTimelineItem): AgentTimelineStepKind {
+  if (item.kind === "custom" && item.layout) return item.layout;
   if (item.kind === "message") return item.role === "user" ? "user" : "prose";
   if (item.kind === "status" || item.kind === "artifact") return "card";
   return "tool";
@@ -431,21 +458,41 @@ function TimelineItem({ item, headed, renderToolActions, viewerId }: Omit<AgentT
   return item.content;
 }
 
-/**
- * AgentTimeline — unified mixed-content transcript for agent-backed sandbox
- * sessions. Renders messages, tool rows, status cards, and artifact handoffs
- * as one plain column: prose at the reading size, tool calls as quiet
- * one-liners between the paragraphs, no connector chrome.
- */
-export function AgentTimeline({
-  items,
-  isThinking,
-  emptyState,
-  className,
-  renderToolActions,
-  collapseAfter,
-  viewerId,
-}: AgentTimelineProps) {
+function transcriptProps(input: AgentTimelineProps | MessageListProps | ToolCallFeedProps): AgentTimelineProps {
+  if ("items" in input) return input;
+  if ("segments" in input) {
+    return {
+      className: cn("max-w-none p-0", input.className),
+      items: input.segments.flatMap((segment, index): AgentTimelineItem[] => {
+        if (segment.kind === "text") return segment.content.trim()
+          ? [{ id: `text-${index}`, kind: "message", role: "assistant", content: segment.content }] : [];
+        if (segment.kind === "tool_call") return [{ kind: "tool", id: segment.call.id, call: segment.call }];
+        return [{ ...segment, id: `group-${index}` }];
+      }),
+    };
+  }
+  return {
+    className: "max-w-none p-0",
+    items: input.groups.map((group) => {
+      if (group.type === "user") {
+        const { message } = group;
+        const parts = input.partMap[message.id] ?? [];
+        return { id: message.id, kind: "custom", layout: "user", content:
+          <UserMessage message={message} parts={parts} actions={input.renderUserMessageActions?.(message, parts)} /> };
+      }
+      const { run } = group;
+      return { id: run.id, kind: "custom", layout: "prose", content:
+        <RunGroup run={run} partMap={input.partMap} collapsed={input.isCollapsed(run.id)}
+          onToggle={() => input.onToggleCollapse(run.id)} branding={input.branding}
+          renderToolDetail={input.renderToolDetail} renderToolActions={input.renderToolActions}
+          headerActions={input.renderRunActions?.(run)} /> };
+    }),
+  };
+}
+
+/** One transcript for timeline items, grouped messages and streamed tool segments. */
+export function AgentTimeline(input: AgentTimelineProps | MessageListProps | ToolCallFeedProps) {
+  const { items, isThinking, emptyState, className, renderToolActions, collapseAfter, viewerId } = transcriptProps(input);
   const [expanded, setExpanded] = useState(false);
 
   if (items.length === 0 && !isThinking) {
@@ -527,3 +574,7 @@ export function AgentTimeline({
     </AgentTimelineColumn>
   );
 }
+
+/** Compatibility names for the same transcript and its original inputs. */
+export const MessageList: (props: MessageListProps) => ReturnType<typeof AgentTimeline> = AgentTimeline;
+export const ToolCallFeed: (props: ToolCallFeedProps) => ReturnType<typeof AgentTimeline> = AgentTimeline;
