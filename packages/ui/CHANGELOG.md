@@ -1,3 +1,9 @@
+## 12.0.1
+
+### Patch Changes
+
+- 68232ff: GitHub, Notion and other monochrome product logos show their artwork when apps use the published package.
+
 ## 12.0.0
 
 ### Major Changes
