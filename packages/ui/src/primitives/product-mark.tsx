@@ -69,7 +69,8 @@ export function ProductMark({ name, size = 20, decorative, className }: ProductM
     verticalAlign: "middle",
   };
   if (art?.mono) {
-    const mask = `url("${art.src}") center / contain no-repeat`;
+    // The package loader can retain literal SVG attribute quotes in a data URL.
+    const mask = `url("${art.src.replaceAll('"', "%22")}") center / contain no-repeat`;
     Object.assign(style, { mask, WebkitMask: mask, backgroundColor: "currentColor" });
   } else if (!art) {
     Object.assign(style, {
