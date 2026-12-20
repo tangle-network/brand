@@ -87,6 +87,23 @@ Borders explain grouping and elevation explains overlap. Follow the [control](co
 
 Avoid green identity, default pure-black canvases, tiny heading eyebrows, taxonomy chips, traffic-light rows, fake status boards, generic agent-step cards and pages made entirely of text/chips/cards. Keep theme experiments in scratch files.
 
+## Rules from the December 20 review
+
+Each rule below comes from the owner's review of ten site directions and five shell designs. The quote is the reason.
+
+1. **Type must earn trust.** Headings and body use the standard sans; code uses the mono. No rounded or whimsical display face anywhere: site, apps, motion, stills. “Not trustworthy for AI infra.” Playfulness lives in the art, the wires and the motion, never in the letterforms.
+2. **The original painting is the standard.** New art is kept only when a careful viewer could not tell it from the original's family: same palette, line, light, detail and way of drawing people. Otherwise use a crop or extension of the original. “These almost look slightly different and worse than the original.” Inspect every generated image at full size; a wrong number of limbs or fingers is a reject.
+3. **The painted world is the foundation; toy objects are accents.** The factory and data-centre world with people working beside the wires is what only Tangle has. Sprites and toy objects sit inside it. They never replace it.
+4. **The site speaks the product's language.** The chat shell's surface ladder, gold selection, focus ring, spacing and components are the visual system for marketing pages too. Show real product on screen. The painting appears with intent, never as wallpaper behind everything.
+5. **A wire states a real connection.** Two sandboxes that run the same prompt are not connected to each other: the wire runs from the prompt to each. A painted cable hands over to a drawn wire with no visible seam. Wires stay visible on light backgrounds.
+6. **Give each idea room.** One idea on screen at a time, a real transition between sections, generous and even vertical rhythm. Cut a section before cramming one in. “It feels like instant to jump to the next idea.”
+7. **Count sandboxes, not agents.** One sandbox runs several agents. Prices are in dollars, with a realistic disk size, and the reader sets machine, disk and volume sizes. Never publish a comparison that only holds at the smallest configuration.
+8. **Nothing invented.** A design shows only what the product does, or marks a proposal as one. No counting for its own sake, no provenance labels, no sentence that restates a picture.
+9. **Replace, do not add.** A visual primitive lives in one place: this library. A change that adds a primitive names what it replaces and removes it. The distinctive ideas of competing designs become named options of the one component, each with a story and a line on when to choose it. The component count does not grow without a named removal.
+10. **Real marks.** Wherever a real product is named (a coding agent, a model maker, a connected app), show its mark from the shared logo set, with a monogram fallback.
+11. **Art is found by a climb, not a remix.** Diverge across unrelated territories with references from outside tech, kill most concepts before making an image, improve survivors by pairwise comparison over rounds, and let the owner's picks decide. Never hand an artist a list of ingredients to combine.
+12. **Run the climb on sandboxes.** Each competing attempt is an agent in its own Tangle sandbox that returns a patch and rendered proof; the laptop only sequences and applies. See [the design climb](design-climb.md).
+
 ## Theme roles
 
 Working views inherit the active product theme through the conversation, graph, chart, inspector and pending states. A chart shares its surrounding surface and text roles. Light paper supports sustained reading. Use named themes for immersive launches and editorial pages.
