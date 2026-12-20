@@ -16,7 +16,7 @@ describe("ProductMark", () => {
     const { rerender } = render(<ProductMark name="deepseek_ai" size={22} />);
     expect(screen.getByRole("img", { name: "DeepSeek" })).toHaveStyle({ width: "22px", height: "22px" });
     rerender(<ProductMark name="Local Runner" size={22} />);
-    expect(screen.getByRole("img", { name: "Local Runner" })).toHaveTextContent("LR");
+    expect(screen.getByRole("img", { name: "Local Runner" }).querySelector("svg[data-identicon]")).toBeTruthy();
     rerender(<ProductMark name="Local Runner" decorative />);
     expect(screen.queryByRole("img")).toBeNull();
   });

@@ -1,12 +1,17 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { productArtwork, type ProductArtwork } from "../product-marks/registry";
+import { Identicon } from "./identicon";
 
 export interface ProductMarkProps {
   /** A catalog id or display name, such as "claude-code" or "Google Drive". */
   name: string;
+  /** Stable identity for artwork outside the catalog. Defaults to name. */
+  seed?: string;
+  /** A catalog product can have a different id from the agent record or display name. */
+  productId?: string;
+  /** Host artwork, when available. A failed image falls through to the catalog. */
+  src?: string;
   size?: number | string;
-  /** Artwork supplied by a product when its name is outside the shared catalog. */
-  fallbackSrc?: string;
   /** Use alongside visible text that already names this product. */
   decorative?: boolean;
   className?: string;
@@ -62,31 +67,37 @@ export function modelMaker(model: string): string {
   return model;
 }
 
-/** The product's artwork, or a theme-coloured monogram for an unknown product. */
-export function ProductMark({ name, size = 20, decorative, className, fallbackSrc }: ProductMarkProps) {
-  const art = artworkByName.get(keyOf(name));
+/** The product's artwork, or a seeded creature for an unknown product. */
+export function ProductMark({ name, seed, productId, src, size = 20, decorative, className }: ProductMarkProps) {
+  const [failedSrc, setFailedSrc] = useState<string>();
+  const displayName = name.trim().replace(/^via\s+/i, "");
+  const art = artworkByName.get(keyOf(productId ?? "")) ?? artworkByName.get(keyOf(seed ?? ""))
+    ?? artworkByName.get(keyOf(displayName));
   const label = art?.label ?? (name.trim() || "Unknown product");
+  // A creature includes its own inset. A logo plate can let it fill the box
+  // while keeping the regular inset for catalog artwork.
+  const boxSize = art ? size : `var(--product-mark-picture-size, ${typeof size === "number" ? size + "px" : size})`;
   const style: CSSProperties = {
-    width: size, height: size, flex: "0 0 auto", display: "inline-grid", placeItems: "center",
+    width: boxSize, height: boxSize, flex: "0 0 auto", display: "inline-grid", placeItems: "center",
     verticalAlign: "middle",
   };
+  if (src && src !== failedSrc) {
+    return <img className={className} src={src} width={size} height={size}
+      alt={decorative ? "" : label} draggable={false} onError={() => setFailedSrc(src)}
+      ref={node => { if (node?.complete && !node.naturalWidth) setFailedSrc(src); }}
+      style={{ width: size, height: size, objectFit: "contain" }} />;
+  }
   if (art?.mono) {
     // The package loader can retain literal SVG attribute quotes in a data URL.
     const mask = `url("${art.src.replaceAll('"', "%22")}") center / contain no-repeat`;
     Object.assign(style, { mask, WebkitMask: mask, backgroundColor: "currentColor" });
-  } else if (!art && !fallbackSrc) {
-    Object.assign(style, {
-      borderRadius: "22%", backgroundColor: "color-mix(in srgb, currentColor 12%, transparent)",
-      fontSize: typeof size === "number" ? size * 0.52 : `calc(${size} * .52)`, fontWeight: 650, lineHeight: 1,
-    });
   }
-  const initials = label.split(/\s+/u).slice(0, 2).map(word => Array.from(word)[0]).join("").toUpperCase();
   return (
     <span className={className} style={style} role={decorative ? undefined : "img"}
       aria-label={decorative ? undefined : label} aria-hidden={decorative || undefined}
       data-product-mark={art?.id ?? "fallback"}>
       {art ? !art.mono && <img src={art.src} width={size} height={size} alt="" draggable={false}
-        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} /> : fallbackSrc ? <img src={fallbackSrc} width={size} height={size} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : initials}
+        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} /> : <Identicon seed={seed || displayName} size="100%" />}
     </span>
   );
 }

@@ -70,6 +70,21 @@ describe("MessageAuthor", () => {
     expect(avatar?.textContent).toBe("JD")
   })
 
+  it.each([
+    [{ id: "profile-1", name: "Via Claude Code", productId: "claude-code" }, "claude-code"],
+    [{ id: "claude-code", name: "Via local runner" }, "claude-code"],
+    [{ id: "profile-2", name: "Via Goose" }, "goose"],
+    [{ id: "profile-3", name: "Via local runner" }, "fallback"],
+    [{ id: "profile-ai", name: "Local runner", role: "AI" }, "fallback"],
+    [{ id: "profile-4", name: "Local runner", kind: "bot" as const }, "fallback"],
+  ] as const)("draws the sender of a relayed user message", (author, expected) => {
+    const { container } = render(<UserMessage author={author} content="Ready." />);
+    const mark = container.querySelector("[data-product-mark]");
+    expect(mark).toHaveAttribute("data-product-mark", expected);
+    expect(mark!.textContent).toBe("");
+    expect(Boolean(mark!.querySelector("[data-identicon]"))).toBe(expected === "fallback");
+  });
+
   it("omits the tag when the author has no role", () => {
     const { container } = render(<MessageAuthor author={{ id: "guest", name: "Guest" }} />)
     expect(container.querySelectorAll("span")).toHaveLength(2)

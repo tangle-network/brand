@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import { Check, Copy } from 'lucide-react';
 import { TerminalReplay } from '../../marketing/terminal-replay';
 import { writeClipboard } from '../../utils/copy-text';
-import type { AgentRef } from '../agent';
+import { StoryAgentMark, type AgentRef } from '../agent';
 import { changedLines, tokenize, type CodeLanguage } from './highlight';
 import { STORY_CODE_CSS } from './styles';
 import { runClock, useStoryClock, useStyleSheet } from './story-clock';
@@ -252,7 +252,7 @@ export function CodeRunPanel({ agents: given, initialId, initialLanguage = 'type
         const part = on && recorded ? Math.min(1, position / recorded) : 0;
         const time = timeOf(own, on);
         return <button key={entry.agent.id} type="button" role="radio" aria-checked={on} className="sc-agent" onClick={() => pick(entry.agent.id)}>
-          <span className="sc-mark"><img src={entry.agent.logo} alt="" /></span>
+          <span className="sc-mark"><StoryAgentMark agent={entry.agent} /></span>
           <span className="sc-agent-name"><b>{entry.agent.name}</b>{entry.agent.model && <small>{entry.agent.model.name}</small>}</span>
           {time && <span className="sc-agent-time">{time}</span>}
           {recorded ? <span className="sc-agent-bar" aria-hidden="true"><i style={{ transform: `scaleX(${part})` }} /></span> : null}

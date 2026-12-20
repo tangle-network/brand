@@ -68,6 +68,8 @@ export function ComposerAttachMenu({ actions, recent, label = "Add to chat" }: {
 export interface ComposerChoice {
   /** Maker ID for a model whose catalog key or display name is ambiguous. */
   provider?: string;
+  /** Catalog product for a separately named agent record. */
+  productId?: string;
   makerLabel?: string;
   price?: string;
   /** Host-formatted leaving date, e.g. "23 Dec". */
@@ -81,9 +83,9 @@ export interface ComposerChoice {
 
 function choiceMark(choice: ComposerChoice, kind: "agent" | "model", size = 18) {
   const name = kind === "agent"
-    ? productMarkId(choice.value) ?? choice.label
+    ? choice.label
     : choice.provider ?? productMarkId(modelMaker(choice.value)) ?? modelMaker(choice.label);
-  return <span className="tc-choice-mark" aria-hidden="true">{choice.icon ?? <ProductMark name={name} size={size} />}</span>;
+  return <span className="tc-choice-mark" aria-hidden="true">{choice.icon ?? <ProductMark name={name} seed={kind === "agent" ? choice.value : undefined} productId={choice.productId} size={size} decorative />}</span>;
 }
 
 export interface ComposerModelPickerProps {
@@ -408,18 +410,19 @@ export interface RunningWorkStripProps {
   /** Short elapsed time and spend for a phone; the complete detail remains available to assistive technology. */
   compactDetail?: ReactNode;
   team?: ReactNode;
-  agents?: readonly string[];
+  agents?: readonly (string | { id: string; name: string; productId?: string })[];
   motion?: ChatWorkMotion;
   state?: ReactNode;
   action: ReactNode;
 }
 
 export function RunningWorkStrip({ title, detail, compactDetail, team, agents, motion = "spring", state = "Working", action }: RunningWorkStripProps) {
-  const visibleAgents = agents?.slice(0, 3);
+  const teamAgents = agents?.map(agent => typeof agent === "string" ? { id: agent, name: agent } : agent);
+  const visibleAgents = teamAgents?.slice(0, 3);
   return <div className="tc-running" data-motion={motion}>
     {(team || Boolean(visibleAgents?.length)) && <div className="tc-team">{team ?? <>
-      {visibleAgents?.map((agent, index) => <ProductMark key={`${agent}-${index}`} name={agent} size={20} />)}
-      {agents && agents.length > 3 && <small aria-label={agents.slice(3).join(", ")}>+{agents.length - 3}</small>}
+      {visibleAgents?.map((agent, index) => <ProductMark key={`${agent.id}-${index}`} name={agent.name} seed={agent.id} productId={agent.productId} size={20} />)}
+      {teamAgents && teamAgents.length > 3 && <small aria-label={teamAgents.slice(3).map(agent => agent.name).join(", ")}>+{teamAgents.length - 3}</small>}
     </>}</div>}
     <div className="tc-work-info">
       <strong title={typeof title === "string" ? title : undefined}>{title}</strong>

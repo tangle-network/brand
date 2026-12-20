@@ -237,3 +237,9 @@ export function Reply({ text, pending }: { text: string; pending: boolean }) {
   return <Markdown streaming={pending}>{text}</Markdown>;
 }
 ```
+
+### Agent pictures
+
+Use `<ProductMark name={agent.name} seed={agent.id} productId={agent.productId} decorative />` next to the name. The catalog supplies known logos. An unknown agent gets the same creature anywhere its record id is used, including after a rename. Without an id, the name supplies the seed. Pass `kind: "agent"` and the optional catalog `productId` on a chat author whose messages arrive on the user channel.
+
+Use `Identicon` directly for a seeded picture, with a `label` when it stands alone. Its optional `idle` blink respects reduced motion. A host may narrow the coats by setting, for example, `--identicon-blue: var(--identicon-glass)` on its container. Keep coat and trim colours at least 3:1 against `--identicon-tile`. An `IconTile` with `person` keeps a person's photo or initials.

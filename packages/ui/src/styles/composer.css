@@ -137,6 +137,8 @@
 .tc-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; }
 .tc-tile .tc-choice-mark, .tc-new > span { width: 40px; height: 40px; border-radius: 12px; }
 .tc-agents [aria-checked="true"] .tc-choice-mark { box-shadow: 0 0 0 2px var(--chat-menu-hover), 0 0 0 4px var(--composer-ring-a); }
+/* The creature includes its own two-cell inset. Fill the existing logo plate. */
+:is(.tc-agent-name, .tc-tile) .tc-choice-mark { --product-mark-picture-size: 100%; }
 .tc-new > span { display: grid; place-items: center; background: var(--chat-menu-nested); border: 1.5px dashed var(--chat-chip); }
 .tc-model { display: flex; align-items: center; width: 100%; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 15px; text-align: start; }
 .tc-model small { color: var(--chat-muted); font-size: 15px; }

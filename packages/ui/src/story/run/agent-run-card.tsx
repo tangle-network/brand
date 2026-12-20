@@ -55,7 +55,7 @@ export function AgentRunCard({ agent, sandboxId, status: inputStatus, elapsedMs,
   const label = `${agent.name}, ${stateLabel.toLowerCase()}, ${time}${checks ? `, ${checks}` : ''}${ended && result ? `, ${result}` : ''}. Sandbox ${sandboxId}.`;
   const body = <>
     <span className="sr-card-h">
-      <span className="sr-mark"><ProductMark name={agent.id} fallbackSrc={agent.logo} size={26} decorative /></span>
+      <span className="sr-mark"><ProductMark name={agent.name} seed={agent.id} productId={agent.productId} src={agent.logo} size={26} decorative /></span>
       <strong>{agent.name}</strong>
       {corner && <time data-result={ended && result ? '' : undefined}>{corner}</time>}
     </span>
