@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import "./run.css"
-import { AgentRunCard, RunBoard, RunFanout, RunOutcomes, RunTimeline, TerminalStage, runAt, type AgentRun, type RunOutcome, type RunTask } from "./index"
+import { AgentRunCard, RunBoard, RunFanout, RunOutcomes, RunTimeline, TerminalStage, Wire, runAt, type AgentRun, type RunOutcome, type RunTask } from "./index"
 import type { AgentRef } from "../agent"
 // Real recordings. The evolve run: live Claude Code and OpenCode terminals attached from the TypeScript SDK at 80 columns,
 // each in its own sandbox on tangle-network/sandbox-demo with the evolve skill on its profile (18 Dec 2026); the tests,
@@ -27,7 +27,7 @@ import claudeLogo from "../../../fixtures/story-run/logos/claude-code.svg?url"
 import codexLogo from "../../../fixtures/story-run/logos/codex.png?url"
 import kimiLogo from "../../../fixtures/story-run/logos/kimi-code.png?url"
 import opencodeLogo from "../../../fixtures/story-run/logos/opencode.svg?url"
-import piLogo from "../../../fixtures/story-run/logos/pi.svg?url"
+import piLogo from "../../../fixtures/marketing/logos/pi.svg?url"
 import hermesLogo from "../../../fixtures/story-run/logos/hermes.png?url"
 import openclawLogo from "../../../fixtures/story-run/logos/openclaw.png?url"
 import primeLogo from "../../../fixtures/story-run/logos/prime-agent.png?url"
@@ -141,6 +141,17 @@ export const BoardOneAgent: Story = { name: "Board: one agent with a skill", ren
 export const BoardTwelve: Story = { name: "Board: eleven agents, a long name", render: () => page(<RunBoard task={longTask} runs={twelve} scoreLabel="Tests" />) }
 
 export const Fanout: Story = { name: "Fanout: the task wired to each agent", render: () => page(<RunFanout task={evolveTask} runs={evolveRuns} clockMs={63_300} activeId="claude-evolve" onSelect={() => {}} />) }
+
+export const RoundTrip: Story = { name: "Wire: traffic in both directions", render: () => page(
+  <svg viewBox="0 0 560 130" role="img" aria-label="Outgoing and returning pulses on a cable">
+    <Wire d="M20 0V42Q20 65 43 65H517Q540 65 540 88V130" flow="both"
+      style={{ "--wire-pitch": 200, "--wire-return": "#f5bd75", "--wire-duration": "2s" } as React.CSSProperties} />
+  </svg>
+) }
+
+export const TangleStage: Story = { name: "TerminalStage: Tangle sandbox and region", render: () => page(
+  <TerminalStage runs={evolveRuns} prompt={evolveTask.text} sandbox="tangle" clock={false} clockMs={63_300} />
+) }
 
 // Each card is a run at a real moment of its recording: runAt() on the run at that time, and the line its terminal shows then.
 const at = (run: AgentRun, ms: number, extra: Partial<React.ComponentProps<typeof AgentRunCard>> = {}): React.ComponentProps<typeof AgentRunCard> => {

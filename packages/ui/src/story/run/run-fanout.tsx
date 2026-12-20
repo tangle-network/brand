@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AgentRunCard } from './agent-run-card';
+import { Wire } from './wire';
 import { runAt, type AgentRun, type RunTask } from './types';
 
 export interface RunFanoutProps {
@@ -53,14 +54,14 @@ function Ticket({ task }: { task: RunTask }) {
   </div>;
 }
 
-type Wire = { id: string; d: string };
+type Route = { id: string; d: string };
 
 /** The task, wired to one card per agent. A wire carries a moving pulse while its agent works; clicking a wire or a card picks
  * the run the stage shows. Wide, the cards sit in one row (scrolling sideways when there are many); narrow, they stack and
  * the wires come down a riser on the left. */
 export function RunFanout({ task, runs, clockMs, activeId, pinnedId, onSelect, still, clock = true, sandbox = true }: RunFanoutProps) {
   const root = useRef<HTMLDivElement>(null);
-  const [wires, setWires] = useState<{ list: Wire[]; width: number; height: number; narrow: boolean }>({ list: [], width: 0, height: 0, narrow: false });
+  const [wires, setWires] = useState<{ list: Route[]; width: number; height: number; narrow: boolean }>({ list: [], width: 0, height: 0, narrow: false });
 
   const draw = useCallback(() => {
     const el = root.current;
@@ -75,7 +76,7 @@ export function RunFanout({ task, runs, clockMs, activeId, pinnedId, onSelect, s
     if (!ticket || !cards.length) return;
     const t = ticket.getBoundingClientRect();
     const rect = (card: HTMLElement) => card.getBoundingClientRect();
-    const list: Wire[] = [];
+    const list: Route[] = [];
     const yTop = t.bottom - box.top - 2;
     if (!narrow) {
       const gap = 10, R = 12, n = cards.length;
@@ -123,13 +124,9 @@ export function RunFanout({ task, runs, clockMs, activeId, pinnedId, onSelect, s
         const run = runs.find((item) => item.id === wire.id)!;
         const state = runAt(run, clockMs);
         const on = wire.id === activeId;
-        return <g key={wire.id} className="sr-wire" data-on={on || undefined} data-status={state.status} onClick={() => onSelect?.(wire.id)}>
-          <path className="sr-wire-case" d={wire.d} />
-          <path className="sr-wire-core" d={wire.d} />
-          <path className="sr-wire-pulse" d={wire.d} data-run={state.status === 'working' && !still || undefined}
-            style={still && state.status === 'working' ? { opacity: 1 } : undefined} />
-          <path className="sr-wire-hit" d={wire.d} />
-        </g>;
+        return <Wire key={wire.id} d={wire.d} data-on={on || undefined} data-status={state.status}
+          flow={state.status === 'working' ? 'forward' : 'off'} still={still}
+          onClick={onSelect && (() => onSelect(wire.id))} />;
       })}
     </svg>
     <div className="sr-fan-head"><Ticket task={task} /></div>

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import "../../styles/marketing.css"
-import { CodeRunPanel, type CodeRunAgent } from "./index"
+import { CodeRunPanel, ProgramEditor, type CodeRunAgent } from "./index"
 // Real runs on production Tangle, 18 Dec 2026. Each program is shown exactly as it ran, beside its own recording, and
 // printed the watch link shown under the terminal. Python waits for the released terminal attach in the Python SDK.
 import claudeCast from "../../../fixtures/story/code/hero-claude.cast?url"
@@ -21,7 +21,7 @@ const install = { typescript: "npm install @tangle-network/sandbox @tangle-netwo
 const claude: CodeRunAgent = {
   agent: { id: "claude-code", name: "Claude Code", logo: claudeLogo, model: { name: "Sonnet 5.5" } },
   programs: {
-    typescript: { source: claudeTs, filename: "hero-claude.ts", terminal: { kind: "cast", src: claudeCast }, durationMs: 311047,
+    typescript: { source: claudeTs, filename: "hero-claude.ts", sandboxId: "sandbox-us1-5960ee14f45d", terminal: { kind: "cast", src: claudeCast }, durationMs: 311047,
       steps: [
         { lines: [1, 23], atMs: 0 }, { lines: [24, 34], atMs: 4900 }, { lines: [35, 38], atMs: 6462 },
         { lines: [39, 50], atMs: 7400 }, { lines: [51, 55], atMs: 310600 },
@@ -42,6 +42,13 @@ const failed: CodeRunAgent = {
 
 /** Pick an agent: the program, the lines that differ and the run all change with it. */
 export const RealRuns: Story = { args: { agents: REAL, install } }
+
+export const Program: Story = {
+  name: "ProgramEditor: open at the sandbox call",
+  render: () => <ProgramEditor programs={{ typescript: {
+    source: claudeTs, filename: "hero-claude.ts", focusLine: claudeTs.split("\n").findIndex(line => line.includes("new Sandbox")) + 1,
+  } }} />,
+}
 
 /** Awkward data: one agent with nothing to pick; a long name. */
 export const OneAgent: Story = { args: { agents: [claude], install } }

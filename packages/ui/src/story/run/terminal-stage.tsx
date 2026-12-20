@@ -4,6 +4,7 @@ import { terminalTheme } from '../../lib/terminal-theme';
 import { runClock } from '../code/story-clock';
 import { runAt, runSeconds, type AgentRun } from './types';
 import { DIFF_TINTS } from '../terminal-colors';
+import { SandboxName } from '../sandbox-name';
 
 export interface TerminalStageProps {
   runs: AgentRun[];
@@ -21,8 +22,8 @@ export interface TerminalStageProps {
   prompt?: string;
   /** Draw the run's clock in the header. Default true. A page that lets the terminal and its progress carry the time turns it off. */
   clock?: boolean;
-  /** Draw the sandbox id in the header. Default true. It stays in the terminal's accessible name either way. */
-  sandbox?: boolean;
+  /** Show the id (default), hide it, or show the Tangle mark and region with the id, including on a phone. */
+  sandbox?: boolean | 'tangle';
 }
 
 /** A phone never draws terminal text under this size: the recording keeps its columns and scrolls sideways instead. */
@@ -86,7 +87,8 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
       <img src={run.agent.logo} alt="" />
       <strong>{run.agent.name}</strong>
       {run.agent.model && <span className="sr-stage-model">{run.agent.model.name}</span>}
-      {sandbox && <span className="sr-stage-id">{run.sandboxId}</span>}
+      {sandbox === 'tangle' ? <span className="sr-stage-location"><SandboxName id={run.sandboxId} /></span>
+        : sandbox && <span className="sr-stage-id">{run.sandboxId}</span>}
       <span className="sr-stage-st" data-status={state.status}><i aria-hidden="true" /><span className="sr-stage-what">{what}</span>{clock && time && <time>{time}</time>}</span>
       {pinned && onFollow && <button type="button" className="sr-stage-follow" onClick={onFollow} aria-label="Follow the run" title="Follow the run">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 8h9M8 4.5 11.5 8 8 11.5M14 3v10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>

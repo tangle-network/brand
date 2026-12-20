@@ -7,7 +7,7 @@ export * from './code';
 export * from './money';
 // The run pieces' terminal source also takes a start offset into the recording, so it has its own name.
 export {
-  AgentRunCard, RunFanout, TerminalStage, INK_THEME, terminalTheme, RunTimeline, RunOutcomes, RunBoard, useRunClock, followRun, runAt,
+  AgentRunCard, RunFanout, Wire, type WireProps, TerminalStage, INK_THEME, terminalTheme, RunTimeline, RunOutcomes, RunBoard, useRunClock, followRun, runAt,
   type AgentRunCardProps, type RunFanoutProps, type TerminalStageProps, type RunTimelineProps, type RunOutcomesProps,
   type RunOutcome, type RunBoardProps, type RunClockOptions, type AgentRun, type RunState, type AgentRunStatus, type RunTask,
   type RunTerminalSource,

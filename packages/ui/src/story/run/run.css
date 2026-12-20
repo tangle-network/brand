@@ -20,16 +20,23 @@
 .sr-fan { position: relative; container-type: inline-size; overflow: hidden; min-width: 0; padding-top: 2px; }
 .sr-wires { position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; pointer-events: none; }
 .sr-wire path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.sr-wire-case { stroke: color-mix(in srgb, var(--sr-primary) 30%, var(--bg-root)); stroke-width: 7; }
-.sr-wire-core { stroke: var(--sr-cable); stroke-width: 3.5; transition: stroke .3s; }
+.sr-wire-case { stroke: var(--wire-case, color-mix(in srgb, var(--sr-primary, #5f53cc) 30%, var(--bg-root, white))); stroke-width: var(--wire-case-width, 7); }
+.sr-wire-core { stroke: var(--wire-core, var(--sr-cable, #8c83ea)); stroke-width: var(--wire-width, 3.5); transition: stroke .3s; }
 .sr-wire[data-status="starting"] .sr-wire-core { stroke: color-mix(in srgb, var(--sr-cable) 45%, var(--bg-root)); }
 .sr-wire[data-status="passed"] .sr-wire-core { stroke: var(--sr-green-lit); }
 .sr-wire[data-status="failed"] .sr-wire-core { stroke: var(--sr-red); }
 .sr-wire[data-on] .sr-wire-case { stroke: color-mix(in srgb, var(--sr-lilac) 55%, var(--bg-root)); stroke-width: 9; }
-.sr-wire-pulse { stroke: #fff; stroke-width: 3.5; stroke-dasharray: 14 46; opacity: 0; filter: drop-shadow(0 0 4px var(--sr-lilac)); }
-.sr-wire-pulse[data-run] { opacity: 1; animation: sr-flow 1.1s linear infinite; }
+.sr-wire-pulse {
+  stroke: var(--wire-light, white); stroke-width: var(--wire-width, 3.5);
+  stroke-dasharray: var(--wire-pulse, 14) calc(var(--wire-pitch, 60) - var(--wire-pulse, 14));
+  stroke-dashoffset: var(--wire-offset, 0);
+  filter: var(--wire-glow, drop-shadow(0 0 4px var(--sr-lilac, #b1a9ff)));
+  animation: sr-flow var(--wire-duration, 1.1s) linear infinite;
+}
+.sr-wire-pulse[data-return] { animation-direction: reverse; stroke: var(--wire-return, var(--wire-light, white)); }
+.sr-wire[data-still] .sr-wire-pulse { animation: none; }
 .sr-wire-hit { stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
-@keyframes sr-flow { to { stroke-dashoffset: -60; } }
+@keyframes sr-flow { to { stroke-dashoffset: calc(var(--wire-offset, 0) - var(--wire-pitch, 60)); } }
 @keyframes sr-blink { 50% { opacity: .35; } }
 @keyframes sr-busy { to { background-position: 24px 0; } }
 
@@ -102,6 +109,11 @@
 .sr-stage-h strong { flex: none; font: 600 15px/1 var(--sr-sans); color: var(--sr-ink-bright); white-space: nowrap; }
 .sr-stage-model { flex: none; color: #a4a4b8; white-space: nowrap; }
 .sr-stage-id { min-width: 0; color: #7d7d93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-stage-location { display: inline-flex; align-items: center; gap: 8px; min-width: 0; margin-left: 6px; color: var(--sr-ink-text); }
+.sr-stage-location > svg { flex: none; }
+.sr-stage-location > span:last-child { overflow-wrap: anywhere; line-height: 1.35; }
+.sr-stage-location [data-region] { color: var(--sr-lilac); font-weight: 650; }
+.sr-stage-h:has(.sr-stage-location) { flex-wrap: wrap; height: auto; min-height: 52px; padding-block: 10px; }
 .sr-stage-st { margin-left: auto; flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 8px; color: var(--sr-ink-bright); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sr-stage-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .sr-stage-st time { flex: none; }
@@ -147,6 +159,9 @@
   .sr-stage-h { gap: 8px; padding: 0 12px; height: 48px; }
   /* The logo names the agent; the narrow header keeps what it is doing and how far it got. */
   .sr-stage-id, .sr-stage-model, .sr-stage-h strong { display: none; }
+  .sr-stage-h:has(.sr-stage-location) strong { display: block; font-size: 13px; }
+  .sr-stage-h:has(.sr-stage-location) .sr-stage-st { flex: 1; justify-content: end; font-size: 11px; }
+  .sr-stage-location { order: 1; flex-basis: 100%; margin-left: 0; font-size: 12px; }
   .sr-stage-follow { width: 28px; padding: 0; justify-content: center; }
   .sr-stage-follow span { display: none; }
   .sr-stage-prompt { padding: 10px 12px 0; font-size: 12.5px; }
@@ -282,7 +297,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sr-wire-pulse[data-run], .sr-card[data-status="working"] .sr-lamp, .sr-bar[data-busy] i { animation: none; }
+  .sr-wire-pulse, .sr-card[data-status="working"] .sr-lamp, .sr-bar[data-busy] i { animation: none; }
   .sr-card, .sr-stage-screen, .sr-wire-core, .sr-cells i { transition: none; }
   .sr-card:hover { transform: none; }
 }
