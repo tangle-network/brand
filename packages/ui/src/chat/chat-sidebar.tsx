@@ -72,11 +72,11 @@ export function ChatSidebarSection({ label, count, children, action, open, defau
   return (
     <div className="tangle-chat-section">
       <div className="tangle-chat-section-header">
-      <button type="button" className="tangle-chat-row tangle-chat-section-trigger" aria-expanded={visible} aria-controls={id} onClick={toggle}>
-        <span className="tangle-chat-section-title"><span className="tangle-chat-row-label">{label}</span><ChevronRight aria-hidden="true" size={14} /></span>
-        <span className="tangle-chat-row-status">{count}</span>
-      </button>
-      {action}
+        <button type="button" className="tangle-chat-row tangle-chat-section-trigger" aria-expanded={visible} aria-controls={id} onClick={toggle}>
+          <span className="tangle-chat-section-title"><span className="tangle-chat-row-label">{label}</span><ChevronRight aria-hidden="true" size={14} /></span>
+          <span className="tangle-chat-row-status">{count}</span>
+        </button>
+        {action}
       </div>
       <div id={id} hidden={!visible}>{children}</div>
     </div>
