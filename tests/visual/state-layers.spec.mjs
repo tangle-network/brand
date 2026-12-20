@@ -25,6 +25,35 @@ const probe = (page, property, value) => page.evaluate(([property, value]) => {
 }, [property, value])
 
 for (const theme of ["light", "dark"]) {
+  test(`pill tabs move inside a narrow reader and keep their panel associated (${theme})`, async ({ page }) => {
+    const errors = await openStory(page, "primitives-tabs--overflowing", theme)
+    await page.setViewportSize({ width: 390, height: 844 })
+    const strip = page.getByRole("tablist", { name: "Plan details" })
+    const active = strip.getByRole("tab", { selected: true })
+    const panel = page.getByRole("tabpanel")
+    await active.focus()
+    const start = await page.evaluate(() => [scrollX, scrollY])
+    for (const [key, label] of [["End", "Evidence"], ["ArrowLeft", "Usage"], ["Home", "Overview"], ["ArrowRight", "Conversation"]]) {
+      await page.keyboard.press(key)
+      await expect(active).toHaveText(label)
+      await expect(active).toBeFocused()
+      await expect(panel).toHaveAttribute("id", await active.getAttribute("aria-controls"))
+      await expect(panel).toHaveAttribute("aria-labelledby", await active.getAttribute("id"))
+      const geometry = await strip.evaluate(list => {
+        const box = list.getBoundingClientRect()
+        const tab = list.querySelector('[aria-selected="true"]').getBoundingClientRect()
+        const marker = list.querySelector('[data-tab-indicator]').getBoundingClientRect()
+        return {
+          fits: tab.left >= box.left - 1 && tab.right <= box.right + 1,
+          marked: Math.abs(marker.left - tab.left) < 1 && Math.abs(marker.width - tab.width) < 1,
+          page: [scrollX, scrollY],
+        }
+      })
+      expect(geometry).toEqual({ fits: true, marked: true, page: start })
+    }
+    expect(errors).toEqual([])
+  })
+
   test(`an underline tab is ink over a label-width bar, with no box, and hovers with the ink layer (${theme})`, async ({ page }) => {
     const errors = await openStory(page, "primitives-tabs--underline", theme)
     const active = page.getByRole("tab", { selected: true })

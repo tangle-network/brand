@@ -55,6 +55,35 @@ export const Pills: Story = {
   ),
 }
 
+const views = [
+  ['Overview', 'A 32-stop tour', 'The latest route is 180.88 km. The search is still running.'],
+  ['Conversation', 'What changed?', 'The planner reversed the section between the library and the market.'],
+  ['Activity', 'Checking the route', 'The planner compared 100 routes and kept the shortest so far.'],
+  ['Files', 'Saved files', 'The report links to a record of each improvement.'],
+  ['Usage', 'Two active workers', 'The planner has used 12 minutes and the verifier has used 6 minutes.'],
+  ['Evidence', 'Distance saved', 'The starting route was 625.35 km. The new trip is 444.47 km shorter.'],
+]
+
+/** Keep the tab in reach without scrolling the surrounding reader. */
+export const Overflowing: Story = {
+  render: () => (
+    <div className="w-[min(30rem,calc(100vw-2rem))] rounded-xl border border-border bg-card p-4 text-foreground">
+      <h2 className="mb-3 text-lg font-semibold">Delivery plan</h2>
+      <Tabs defaultValue="Overview">
+        <TabsList variant="pills" aria-label="Plan details">
+          {views.map(([name]) => <TabsTrigger key={name} value={name} variant="pills">{name}</TabsTrigger>)}
+        </TabsList>
+        {views.map(([name, title, text]) => (
+          <TabsContent key={name} value={name} className="min-h-28 border-t border-border pt-4">
+            <h3 className="font-medium">{title}</h3>
+            <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+          </TabsContent>
+        ))}
+      </Tabs>
+    </div>
+  ),
+}
+
 export const Underline: Story = {
   render: () => (
     <Tabs defaultValue="settings" className="w-96">
