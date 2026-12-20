@@ -37,7 +37,7 @@ for (const width of [1440, 390]) {
           await page.getByRole("button", { name: /^Agent OpenCode/ }).click()
           await page.waitForTimeout(600)
           await page.getByRole("radio", { name: "Codex", exact: true }).click()
-          await expect(page.getByRole("button", { name: "Model GPT-5.2" })).toBeVisible()
+          await expect(page.getByRole("button", { name: "Model GPT-5.2", exact: true })).toBeVisible()
           await page.waitForTimeout(600)
           await page.keyboard.press("Escape")
           await page.getByRole("button", { name: "Add to chat" }).click()
@@ -80,7 +80,7 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
         await expect(page.getByRole("button", { name: "Send message" })).toBeDisabled()
         await page.getByRole("button", { name: "Retry", exact: true }).press("Enter")
       }
-      const model = page.getByRole("button", { name: "Model GLM 5.3" })
+      const model = page.getByRole("button", { name: "Model GLM 5.3", exact: true })
       const older = page.getByRole("menuitem", { name: "Older models" })
       const choice = page.getByRole("menuitemradio", { name: /GPT-4.1 mini/ })
       if (phone) {
@@ -90,9 +90,11 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
         await choice.tap()
         await page.keyboard.press("Escape")
       } else {
+        await page.getByRole("button", { name: /^Agent OpenCode/ }).press("Enter")
         await model.press("Enter")
-        await older.press("ArrowRight")
+        await older.press("ArrowLeft")
         await choice.press("Enter")
+        await page.keyboard.press("Escape")
       }
       await expect(input).toHaveValue("Resume the habitat survey.")
       await input.press("Enter")

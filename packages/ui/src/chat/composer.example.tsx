@@ -1,40 +1,98 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Paperclip } from "lucide-react";
 import { TerminalInput } from "../primitives/terminal-display";
 import { SegmentedControl } from "../primitives/segmented-control";
 import { Button } from "../primitives/button";
 import {
-  ChatComposer, ChatSuggestionRow, ComposerAgentTiles, ComposerAttachMenu, ComposerControls,
+  type ChatWorkMotion, type ComposerChoice, ChatComposer, ChatSuggestionRow, ComposerAgentTiles, ComposerAttachMenu, ComposerControls,
   ComposerModelPicker, RunningWorkStrip, type ComposerEffort,
 } from "./composer";
 
-const agents = [
+// Story fixtures only. Products supply their agents, prices, dates and stops for each model and harness.
+const harnesses = [
   { value: "opencode", label: "OpenCode" },
   { value: "codex", label: "Codex" },
   { value: "claude-code", label: "Claude Code" },
 ];
-const glm = { value: "zai/glm-5.3", label: "GLM 5.3", provider: "zai" };
-const gpt = { value: "openai/gpt-5.2", label: "GPT-5.2", provider: "openai" };
-const sonnet = { value: "anthropic/claude-sonnet-4-5", label: "Claude Sonnet 4.5", provider: "anthropic" };
-const older = [{ value: "openai/gpt-4.1-mini", label: "GPT-4.1 mini", provider: "openai" }];
-const modelsByAgent: Record<string, typeof glm[]> = {
-  opencode: [glm, gpt, sonnet],
-  codex: [gpt],
-  "claude-code": [sonnet],
+const pictures = [
+  ["..oXXo..", ".XXXXXX.", "XXeXXeXX", "XXXXXXXX", ".XlXXlX.", "..XXXX..", ".X.XX.X.", "X......X"],
+  ["X.X..X.X", "XXXXXXXX", "XeXXXXeX", "XXXXXXXX", "XXllllXX", ".XXXXXX.", ".XX..XX.", ".XX..XX."],
+  ["...XX...", "..XXXX..", ".XeXXeX.", "XXXXXXXX", "XoXXXXoX", "..X..X..", ".X.XX.X.", "X.X..X.X"],
+  [".o....o.", "..X..X..", ".XXXXXX.", "XXeXXeXX", "XXXXXXXX", ".XllllX.", ".X....X.", "XX....XX"],
+];
+const pixelColors: Record<string, string> = { X: "--composer-picture", o: "--composer-picture-cool", e: "--composer-picture-ink", l: "--composer-picture-light" };
+const crew = ["Disco", "Lead", "Critic", "Scout"].map((label, index) => ({
+  label, value: label.toLowerCase(), icon: <svg aria-hidden viewBox="0 0 12 12" shapeRendering="crispEdges">
+    {pictures[index]!.flatMap((row, y) => [...row].map((pixel, x) => pixel !== "." &&
+      <rect key={y * 8 + x} x={x + 2} y={y + 2} width="1" height="1" fill={`var(${pixelColors[pixel]})`} />))}
+  </svg>,
+}));
+const glm = { value: "zai/glm-5.3", label: "GLM 5.3", provider: "zai", makerLabel: "Z.ai", price: "$0.60/M" };
+const gpt = { value: "openai/gpt-5.2", label: "GPT-5.2", provider: "openai", makerLabel: "OpenAI", price: "$10/M" };
+const sonnet = { value: "anthropic/claude-sonnet-4-5", label: "Claude Sonnet 4.5", provider: "anthropic", makerLabel: "Anthropic", price: "$3/M" };
+const kimi = { value: "moonshot/kimi-k3", label: "Kimi K3", provider: "moonshot", makerLabel: "Moonshot AI", price: "$0.90/M" };
+const deepseek = { value: "deepseek/v4", label: "DeepSeek V4", provider: "deepseek", makerLabel: "DeepSeek", price: "$0.40/M" };
+const older = [
+  { ...glm, value: "zai/glm-5.1", label: "GLM 5.1", leaving: "23 Dec" },
+  { ...kimi, value: "moonshot/kimi-k2.5", label: "Kimi K2.5" },
+  { ...sonnet, value: "anthropic/claude-opus-5", label: "Claude Opus 5", leaving: "23 Dec" },
+  { ...gpt, value: "openai/gpt-6.2-sol", label: "GPT-6.2 Sol" },
+  { ...deepseek, value: "deepseek/v3.2", label: "DeepSeek V3.2", leaving: "9 Jan" },
+  { ...gpt, value: "openai/gpt-4.1-mini", label: "GPT-4.1 mini", leaving: "9 Jan" },
+];
+const modelsByHarness: Record<string, typeof glm[]> = {
+  opencode: [glm, kimi, sonnet, gpt, deepseek], codex: [gpt], "claude-code": [sonnet],
 };
-const team = agents.map(agent => agent.value);
+const commonStops = ["off", "low", "medium", "high", "xhigh"];
+const stopsByHarness: Record<string, Record<string, string[]>> = {
+  opencode: { [glm.value]: ["off", "medium", "high"], [sonnet.value]: [...commonStops, "ultracode"], [gpt.value]: [...commonStops, "max", "persistent"] },
+  codex: { [gpt.value]: ["low", "medium", "high", "max", "persistent", "ultra"] },
+  "claude-code": { [sonnet.value]: [...commonStops, "ultracode"] },
+};
+const team = harnesses.map(agent => agent.value);
 
-export function ComposerExample({ motion = "spring", layout = "strip", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialEffort = 2, failFirstUpload = false }: {
+const proofRequest = "Ask Magnetar lead to rerun the proof on Kimi K3, then /be-ambitious the write-up";
+
+// The host's editor supplies its own mention and command chips through the existing editor slot.
+function ProofDraft({ value, onChange, onSend }: { value: string; onChange: (text: string) => void; onSend: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node || node.textContent === value) return;
+    if (value !== proofRequest) { node.textContent = value; return; }
+    const mention = node.ownerDocument.createElement("strong");
+    mention.textContent = "Magnetar lead";
+    mention.contentEditable = "false";
+    const command = node.ownerDocument.createElement("code");
+    command.textContent = "/be-ambitious";
+    command.contentEditable = "false";
+    node.replaceChildren("Ask ", mention, " to rerun the proof on Kimi K3, then ", command, " the write-up");
+    node.focus();
+    node.ownerDocument.getSelection()?.collapse(node, node.childNodes.length);
+  }, [value]);
+  return <div ref={ref} className="tc-proof-draft" contentEditable suppressContentEditableWarning role="textbox"
+    aria-multiline="true" aria-label="Message" onInput={event => onChange(event.currentTarget.textContent ?? "")}
+    onKeyDown={event => {
+      if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+      event.preventDefault();
+      if (!event.repeat) onSend();
+    }} />;
+}
+
+export function ComposerExample({ showcase = false, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialEffort = 2, failFirstUpload = false }: {
+  initialModel?: string;
+  showcase?: boolean;
+  focusDraft?: boolean;
   initialEffort?: ComposerEffort;
   failFirstUpload?: boolean;
   initialDraft?: string;
   controlState?: "default" | "none" | "custom" | "empty-recents" | "unavailable" | "no-effort" | "custom-effort" | "locked";
-  motion?: "spring" | "orbit" | "still";
+  motion?: ChatWorkMotion;
   layout?: "strip" | "grouped";
   initialFile?: string;
   initiallyWorking?: boolean;
 }) {
-  const [draft, setDraft] = useState(initialDraft);
+  const [draft, setDraft] = useState(focusDraft && showcase ? proofRequest : initialDraft);
   const [files, setFiles] = useState<{ id: string; name: string }[]>(initialFile ? [{ id: "initial", name: initialFile }] : []);
   const fileSequence = useRef(0);
   const rejectNextFile = useRef(failFirstUpload);
@@ -49,32 +107,49 @@ export function ComposerExample({ motion = "spring", layout = "strip", initialFi
   };
   const [working, setWorking] = useState(initiallyWorking);
   const [workOpen, setWorkOpen] = useState(false);
-  const [agentId, setAgent] = useState("opencode");
-  const [modelId, setModel] = useState(glm.value);
-  const [effort, setEffort] = useState<ComposerEffort>(initialEffort);
+  const [agents, setAgents] = useState<ComposerChoice[]>(showcase ? crew : harnesses);
+  const [agentId, setAgent] = useState(showcase ? "disco" : "opencode");
+  const [harnessId, setHarness] = useState("opencode");
+  const [modelId, setModel] = useState(initialModel);
   const [detail, setDetail] = useState("deep-review");
   const detailLevels = [{ value: "draft-pass", label: "Draft" }, { value: "deep-review", label: "Deep" }];
   const upload = useRef<HTMLInputElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const agent = agents.find(option => option.value === agentId)!;
-  const models = modelsByAgent[agentId]!;
-  const olderModels = agentId === "opencode" ? older : [];
+  const models = modelsByHarness[harnessId]!;
+  const olderModels = harnessId === "opencode" ? older : [];
   const model = [...models, ...olderModels].find(option => option.value === modelId)!;
   const send = () => { setWorking(true); setFiles([]); setDraft(""); };
   const suggest = (text: string) => { setDraft(text); input.current?.focus(); };
+  const changeHarness = (id: string) => {
+    setHarness(id);
+    const available = modelsByHarness[id]!;
+    if (!available.some(option => option.value === modelId)) setModel(available[0]!.value);
+  };
   const changeAgent = (id: string) => {
     setAgent(id);
-    setModel(modelsByAgent[id]![0]!.value);
+    if (!showcase && modelsByHarness[id]) {
+      setHarness(id);
+      setModel(modelsByHarness[id]![0]!.value);
+    }
+  };
+  const newAgent = () => {
+    const number = agents.length + 1;
+    const added = { label: `Agent ${number}`, value: `agent-${number}`, icon: crew[(number - 1) % crew.length]!.icon };
+    setAgents(previous => [...previous, added]);
+    setAgent(added.value);
   };
   return <div className="tc-example">
     <input type="file" multiple aria-label="Upload a file" hidden ref={upload} onChange={event => {
       attach(Array.from(event.currentTarget.files ?? [], file => file.name));
       event.currentTarget.value = "";
     }} />
-    <ChatComposer value={draft} onValueChange={setDraft} inputProps={{ ref: input }} onSend={send}
+    <ChatComposer value={draft} onValueChange={setDraft} inputProps={{ ref: input, autoFocus: focusDraft }} onSend={send}
       motion={motion} canSend={!failedFile && Boolean(draft.trim() || files.length)}
       error={failedFile ? "Upload failed. Retry or remove the file." : undefined}
-      running={working ? { status: `${agent.label} is working`, onStop: () => setWorking(false) } : undefined}
+      running={working ? { status: showcase ? <>{agent.label} is working <span className="tc-work-detail">reading proof.rs and 3 papers</span>
+        <span className="tc-work-crew" aria-hidden>{crew.slice(1).map(member => <span key={member.value}>{member.icon}</span>)}</span>
+        <span className="tc-work-elapsed">1:12</span></> : `${agent.label} is working`, onStop: () => setWorking(false) } : undefined}
       attachments={failedFile ? files.map(file => <span className="tc-file" key={file.id}>
         <span>{file.name}</span>
         {file.id === failedFile && <button type="button" onClick={() => setFailedFile(undefined)}>Retry</button>}
@@ -84,7 +159,7 @@ export function ComposerExample({ motion = "spring", layout = "strip", initialFi
         }}>×</button>
       </span>) : undefined}
       files={files.map(file => ({ ...file, onRemove: () => setFiles(current => current.filter(item => item.id !== file.id)) }))}
-      editor={controlState === "custom" ? <textarea aria-label="Custom editor" value={draft} onChange={event => setDraft(event.target.value)} /> : undefined}
+      editor={showcase && focusDraft && !working ? <ProofDraft value={draft} onChange={setDraft} onSend={() => { if (draft.trim() || files.length) send(); }} /> : controlState === "custom" ? <textarea aria-label="Custom editor" value={draft} onChange={event => setDraft(event.target.value)} /> : undefined}
       actions={controlState === "custom" ? <Button disabled={!draft.trim() || working} onClick={send}>Publish note</Button> : undefined}
       attachMenu={controlState !== "none" && <ComposerAttachMenu actions={[
         { id: "upload", icon: <Paperclip size={18} />, label: "Files and photos", description: "From your computer", onSelect: () => upload.current?.click() },
@@ -93,10 +168,13 @@ export function ComposerExample({ motion = "spring", layout = "strip", initialFi
         effortPicker={controlState === "no-effort" ? null : controlState === "locked" ? <span>Survey policy locks reasoning at Deep</span> :
           controlState === "custom-effort" ? <SegmentedControl aria-label="Review depth" value={detail}
             options={detailLevels} onValueChange={setDetail} /> : undefined}
-        effortLabel={controlState === "locked" ? "Deep" : controlState === "custom-effort" ? detailLevels.find(level => level.value === detail)?.label : undefined} layout={layout} agent={agent} modelLabel={controlState === "unavailable" ? "Archived coastal observation model · unavailable" : model.label} modelProvider={model.provider} effort={effort} onEffortChange={setEffort}
-        agentPicker={<ComposerAgentTiles agents={agents} value={agentId} onChange={changeAgent} />}
+        effortLabel={controlState === "locked" ? "Deep" : controlState === "custom-effort" ? detailLevels.find(level => level.value === detail)?.label : undefined} layout={layout} agent={agent} modelLabel={controlState === "unavailable" ? "Archived coastal observation model · unavailable" : model.label} modelProvider={model.provider}
+        thinking={{ defaultWish: commonStops[initialEffort], stops: stopsByHarness[harnessId]?.[modelId] ?? commonStops }}
+        estimate={<>About <span>40s</span> and <span>$0.04</span> a reply</>}
+        harness={{ value: harnessId, options: harnesses, onChange: changeHarness }}
+        agentPicker={<ComposerAgentTiles agents={agents} value={agentId} onChange={changeAgent} onNew={newAgent} />}
         modelPicker={<ComposerModelPicker options={controlState === "unavailable" ? [...models, { value: "archived", label: "Archived coastal observation model", disabled: true, description: "Unavailable for this workspace" }] : models} olderModels={olderModels} value={controlState === "unavailable" ? "archived" : modelId} onChange={setModel} />} />} />
-    <div className="tc-suggestions">
+    {!showcase && <><div className="tc-suggestions">
       <ChatSuggestionRow app="github" time="≈ 20 min" cost="$0.12" onClick={() => suggest("Review the latest changes to the field report on GitHub.")}>
         Review the changes to <b>the field report</b> on GitHub
       </ChatSuggestionRow>
@@ -112,7 +190,7 @@ export function ComposerExample({ motion = "spring", layout = "strip", initialFi
       action={<Button size="sm" variant="secondary" aria-expanded={workOpen} aria-label={workOpen ? "Close play" : "Open the play"} onClick={() => setWorkOpen(open => !open)}>
         <span className="sm:hidden">{workOpen ? "Close" : "Open"}</span><span className="hidden sm:inline">{workOpen ? "Close play" : "Open the play"}</span>
       </Button>} />
-    {workOpen && <p role="status">OpenCode, Codex and Claude Code are comparing the latest samples with yesterday’s field report.</p>}
+    {workOpen && <p role="status">OpenCode, Codex and Claude Code are comparing the latest samples with yesterday’s field report.</p>}</>}
   </div>;
 }
 

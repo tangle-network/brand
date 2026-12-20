@@ -1,8 +1,8 @@
 "use client";
 
-import { useId } from "react";
-import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
-import { ArrowUp, ChevronDown, Clock, FileText, Plus, Square, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { ButtonHTMLAttributes, ComponentProps, CSSProperties, MouseEvent, ReactNode } from "react";
+import { ArrowUp, Check, ChevronDown, ChevronRight, Clock, FileText, Plus, Search, X } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuDetail, DropdownMenuItem, DropdownMenuPortal,
   DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuShortcut, DropdownMenuSub,
@@ -17,6 +17,18 @@ import { SegmentedControl } from "../primitives/segmented-control";
 import { Slider } from "../primitives/slider";
 import { Wire } from "../story/run/wire";
 import { inertAttribute } from "./inert-attribute";
+
+// The pointer press is CSS-driven. Start the release at activation, including keyboard activation.
+function popControl(event: MouseEvent<HTMLElement>) {
+  const button = (event.target as Element).closest<HTMLElement>('button, [role^="menuitem"], [role="slider"]');
+  if (!button || !event.currentTarget.contains(button) || !button.animate ||
+      button.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const previous = button.getAnimations().find(animation => animation.id === "composer-release");
+  previous?.cancel();
+  const spring = getComputedStyle(button).getPropertyValue("--composer-spring").trim();
+  button.animate([{ scale: ".96", easing: "ease-out" }, { scale: "1.06", offset: 180 / 420, easing: spring }, { scale: "1" }],
+    { duration: 420, id: "composer-release" });
+}
 
 export interface ComposerAttachAction {
   id: string;
@@ -38,7 +50,7 @@ export function ComposerAttachMenu({ actions, recent, label = "Add to chat" }: {
     <DropdownMenuTrigger asChild>
       <button type="button" className="tc-plus" aria-label={label}><Plus size={20} /></button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="start" collisionPadding={8} aria-label={label} className="tc-attach-menu">
+    <DropdownMenuContent align="start" collisionPadding={8} aria-label={label} className="tc-attach-menu" onClickCapture={popControl}>
       {actions.map(action => <DropdownMenuItem key={action.id} disabled={action.disabled} onSelect={action.onSelect}>
         {action.icon}{action.label}
         {action.description && <DropdownMenuDetail>{action.description}</DropdownMenuDetail>}
@@ -56,6 +68,10 @@ export function ComposerAttachMenu({ actions, recent, label = "Add to chat" }: {
 export interface ComposerChoice {
   /** Maker ID for a model whose catalog key or display name is ambiguous. */
   provider?: string;
+  makerLabel?: string;
+  price?: string;
+  /** Host-formatted leaving date, e.g. "23 Dec". */
+  leaving?: string;
   value: string;
   label: string;
   icon?: ReactNode;
@@ -77,25 +93,58 @@ export interface ComposerModelPickerProps {
   onChange: (id: string) => void;
 }
 
-export function ComposerModelPicker({ value, options, olderModels, onChange }: ComposerModelPickerProps) {
-  const selected = [...options, ...(olderModels ?? [])].find(option => option.value === value);
+export function ComposerModelPicker(props: ComposerModelPickerProps) {
+  return <ChoiceMenu {...props} kind="model" />;
+}
+
+function ChoiceMenu({ value, options, olderModels = [], onChange, kind }: ComposerModelPickerProps & { kind: "model" | "harness" }) {
+  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const olderTrigger = useRef<HTMLDivElement>(null);
+  const [olderOffset, setOlderOffset] = useState(0);
+  const model = kind === "model";
+  const selected = [...options, ...olderModels].find(option => option.value === value);
+  const match = (option: ComposerChoice) => [option.label, option.provider, option.makerLabel].join(" ").toLowerCase().includes(query.trim().toLowerCase());
+  const current = options.filter(match);
+  const older = olderModels.filter(match);
   const choices = (items: readonly ComposerChoice[]) => <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
-    {items.map(option => <DropdownMenuRadioItem key={option.value} value={option.value} disabled={option.disabled} textValue={option.label}>
-      {choiceMark(option, "model")}{option.label}{option.description && <DropdownMenuDetail>{option.description}</DropdownMenuDetail>}
+    {items.map(option => <DropdownMenuRadioItem key={option.value} className="tc-option" value={option.value} disabled={option.disabled}
+      showIndicator={false} textValue={option.label}>
+      {choiceMark(option, model ? "model" : "agent", 20)}
+      <span className="tc-option-title">{option.label}{(option.leaving || option.description) &&
+        <small>{option.leaving ? `Leaving ${option.leaving}` : option.description}</small>}</span>
+      <span className="tc-price">{option.price}</span>
+      <span className="tc-check">{value === option.value && <Check size={16} aria-hidden />}</span>
     </DropdownMenuRadioItem>)}
   </DropdownMenuRadioGroup>;
-  return <DropdownMenu modal={false}>
+  return <DropdownMenu modal={false} dir="rtl" onOpenChange={open => { if (!open) setQuery(""); }}>
     <DropdownMenuTrigger asChild>
-      <button type="button" className="tc-model" aria-label={`Model ${selected?.label ?? "selection"}`}>
-        {selected && choiceMark(selected, "model")}<span>{selected?.label ?? "Choose a model"}</span><ChevronDown size={14} aria-hidden />
+      <button type="button" className="tc-model" aria-label={model ? `Model ${selected?.label ?? "selection"}` : `Runs on ${selected?.label ?? "choose harness"}`}>
+        {selected && choiceMark(selected, model ? "model" : "agent", 20)}
+        <span>{model ? selected?.label ?? "Choose a model" : "Runs on"}</span>
+        <small>{model ? selected?.makerLabel ?? selected?.provider : selected?.label}</small><ChevronRight size={16} aria-hidden />
       </button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent aria-label="Models" collisionPadding={8} className="tc-model-menu">
-      {choices(options)}
-      {olderModels && olderModels.length > 0 && <DropdownMenuSub>
-        <DropdownMenuSubTrigger><Clock size={16} />Older models</DropdownMenuSubTrigger>
-        <DropdownMenuPortal><DropdownMenuSubContent collisionPadding={8} className="tc-model-menu" aria-label="Older models">
-          {choices(olderModels)}
+    <DropdownMenuContent align="start" aria-label={model ? "Models" : "Harnesses"} collisionPadding={8} className="tc-model-menu" onClickCapture={popControl}
+      onFocus={event => { if (model && event.target === event.currentTarget) input.current?.focus(); }}>
+      {model && <label className="tc-model-search"><Search size={16} aria-hidden /><input autoFocus ref={input} aria-label="Find a model"
+        placeholder="Find a model" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => {
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            event.currentTarget.closest('[role="menu"]')?.querySelector<HTMLElement>('[role^="menuitem"]:not([data-disabled])')?.focus();
+          }
+          if (event.key !== "Escape" && event.key !== "Tab") event.stopPropagation();
+        }} /></label>}
+      {choices(current)}
+      {!current.length && !older.length && <div className="tc-no-choices">No matches</div>}
+      {older.length > 0 && <DropdownMenuSub onOpenChange={open => {
+        const trigger = olderTrigger.current;
+        const menu = trigger?.closest<HTMLElement>('[role="menu"]');
+        if (open && trigger && menu) setOlderOffset(menu.scrollTop - trigger.offsetTop);
+      }}>
+        <DropdownMenuSubTrigger ref={olderTrigger} className="tc-older-trigger"><Clock size={16} />Older models</DropdownMenuSubTrigger>
+        <DropdownMenuPortal><DropdownMenuSubContent collisionPadding={8} sideOffset={8} alignOffset={olderOffset} onClickCapture={popControl} className="tc-model-menu tc-older-menu" aria-label="Older models">
+          {choices(older)}
         </DropdownMenuSubContent></DropdownMenuPortal>
       </DropdownMenuSub>}
     </DropdownMenuContent>
@@ -104,105 +153,146 @@ export function ComposerModelPicker({ value, options, olderModels, onChange }: C
 
 export const composerEffortLabels = ["Off", "Quick", "Standard", "Extended", "Extra"] as const;
 export type ComposerEffort = 0 | 1 | 2 | 3 | 4;
+const legacyStops = ["off", "low", "medium", "high", "xhigh"] as const;
+const thinkingNames = new Map<string, string>([...legacyStops.map((id, i) => [id, composerEffortLabels[i]!] as const), ["ultracode", "Ultra"]]);
+const defaultOrder = [...legacyStops, "max", "persistent", "ultra", "ultracode"];
+
+export function thinkingStopLabel(id: string) {
+  return thinkingNames.get(id) ?? id.replace(/[-_]+/g, " ").replace(/^./u, letter => letter.toUpperCase());
+}
+
+/** Stops are in the host's display order. Supply a shared order when ranking additional IDs across models. */
+export function resolveThinkingStop(wish: string, stops: readonly string[], order: readonly string[] = defaultOrder): string | undefined {
+  if (stops.includes(wish)) return wish;
+  for (let i = order.indexOf(wish) - 1; i >= 0; i--) {
+    if (stops.includes(order[i]!)) return order[i];
+  }
+  return stops[0];
+}
+
+export interface ComposerThinking {
+  /** Accepted IDs for the selected (model, harness) pair, in display order. */
+  stops: readonly string[];
+  order?: readonly string[];
+  wish?: string;
+  defaultWish?: string;
+  onWishChange?: (wish: string) => void;
+  /** Reports the effective ID, including automatic changes and a model without thinking. */
+  onChange?: (stop: string | undefined) => void;
+}
 
 export interface ComposerControlsProps {
   agent?: ComposerChoice | null;
   modelLabel: string;
   modelProvider?: string;
-  /** Show separate desktop switches or gather settings behind one trigger. Phones use the sheet. */
+  /** Retained for existing callers. Both layouts use the shared settings control. */
   layout?: "strip" | "grouped";
-  /** Application-owned trigger content, such as the current workspace profile. */
   settingsSummary?: ReactNode;
-  /** Supply a model-specific picker, or null when the model has no reasoning control. */
   effortPicker?: ReactNode;
-  /** Current application-defined effort, including a selection outside the offered levels. */
   effortLabel?: string;
   effort?: ComposerEffort;
   onEffortChange?: (value: ComposerEffort) => void;
-  /** Supply the application's existing ChoicePicker when it owns agent search or availability. */
+  thinking?: ComposerThinking;
   agentPicker?: ReactNode;
-  /** Use ComposerModelPicker for a catalog with a second level, or pass a catalog-owned picker. */
   modelPicker: ReactNode;
-  /** Application-owned harness ChoicePicker. */
+  harness?: ComposerModelPickerProps;
   runsOnPicker?: ReactNode;
   estimate?: ReactNode;
 }
 
-export function ComposerAgentTiles({ agents, value, onChange }: {
+export function ComposerAgentTiles({ agents, value, onChange, onNew }: {
   agents: readonly Omit<ComposerChoice, "disabled">[];
   value: string;
   onChange: (value: string) => void;
+  onNew?: () => void;
 }) {
-  return <SegmentedControl aria-label="Agent" size="lg" className="tc-agents" value={value} onValueChange={onChange}
-    options={agents.map(agent => ({ value: agent.value, label: <span className="tc-tile">{choiceMark(agent, "agent", 28)}{agent.label}</span> }))} />;
+  return <div className="tc-tile-row"><SegmentedControl aria-label="Agent" size="lg" className="tc-agents" value={value} onValueChange={onChange}
+    options={agents.map(agent => ({ value: agent.value, label: <span className="tc-tile">{choiceMark(agent, "agent", 28)}{agent.label}</span> }))} />
+    {onNew && <button type="button" className="tc-tile tc-new" onClick={onNew}><span><Plus size={18} aria-hidden /></span>New</button>}
+  </div>;
 }
 
 export function ComposerControls({
-  agent, modelLabel, modelProvider, layout = "strip", settingsSummary, effortPicker, effortLabel, effort,
-  agentPicker, modelPicker, runsOnPicker, estimate, onEffortChange,
+  agent, modelLabel, modelProvider, settingsSummary, effortPicker, effortLabel, effort, thinking,
+  agentPicker, modelPicker, harness, runsOnPicker, estimate, onEffortChange,
 }: ComposerControlsProps) {
   const phone = usePhone("(max-width: 560px)");
-  const useSlider = effortPicker === undefined && effort !== undefined;
-  const currentEffort = effortPicker === null ? undefined : effortLabel ?? (useSlider ? composerEffortLabels[effort] : undefined);
+  const [savedWish, setSavedWish] = useState(thinking?.defaultWish ?? "medium");
+  const wish = thinking?.wish ?? savedWish;
+  const stops = thinking?.stops ?? legacyStops;
+  const effective = thinking ? resolveThinkingStop(wish, stops, thinking.order) : effort === undefined ? undefined : legacyStops[effort];
+  const report = thinking?.onChange;
+  const lastReport = useRef<{ stop?: string } | null>(null);
+  useEffect(() => {
+    if (!report) { lastReport.current = null; return; }
+    if (lastReport.current && lastReport.current.stop === effective) return;
+    lastReport.current = { stop: effective };
+    report(effective);
+  }, [effective, report]);
+  const useSlider = effortPicker === undefined && effective !== undefined;
+  const level = effective === undefined ? 0 : stops.indexOf(effective);
+  const currentEffort = effortPicker === null ? undefined : effortLabel ?? (useSlider ? thinkingStopLabel(effective) : undefined);
   const panelLabel = agent && currentEffort ? "Agent, model and thinking" : "Session settings";
   const summaryId = useId();
   const effortId = useId();
-  const summaryLabel = !useSlider && currentEffort ? `${summaryId} ${effortId}` : summaryId;
   const triggerName = [agent && `Agent ${agent.label}`, `model ${modelLabel}`, currentEffort && `thinking ${currentEffort}`].filter(Boolean).join(", ");
-  const meter = useSlider && <span className="tc-meter" aria-hidden>{composerEffortLabels.map((label, index) =>
-    <i key={label} data-lit={index <= effort} style={{ height: 4 + index * 2 }} />)}</span>;
-  const trigger = (
-    <button type="button" className="tc-control" aria-label={settingsSummary == null ? triggerName : undefined}
-      aria-labelledby={settingsSummary != null ? summaryLabel : undefined}>
-      {settingsSummary != null ? <span id={summaryId}>{settingsSummary}</span> : <>
-        {agent && <span className="tc-agent-name">{choiceMark(agent, "agent")}<strong>{agent.label}</strong></span>}
-        <span className="tc-model-name"><span aria-hidden><ProductMark name={modelProvider ?? modelMaker(modelLabel)} size={16} /></span><span>{modelLabel}</span></span>
-      </>}
-      {meter || (currentEffort && <span id={effortId}>{currentEffort}</span>)}
-      <ChevronDown size={14} aria-hidden />
-    </button>
-  );
+  const trigger = <button type="button" className="tc-control" aria-label={settingsSummary == null ? triggerName : undefined}
+    aria-labelledby={settingsSummary != null ? [summaryId, currentEffort && effortId].filter(Boolean).join(" ") : undefined}>
+    {settingsSummary != null ? <span id={summaryId}>{settingsSummary}</span> : <>
+      {agent && <span className="tc-agent-name">{choiceMark(agent, "agent", 22)}<strong>{agent.label}</strong></span>}
+      {!agent && <ProductMark name={modelProvider ?? modelMaker(modelLabel)} size={20} decorative />}
+      <span className="tc-model-name">{modelLabel}</span>
+    </>}
+    {useSlider ? <><span className="tc-meter" aria-hidden>{stops.map((id, index) =>
+      <i key={id} data-lit={index <= level} style={{ height: 6 + 8 * index / Math.max(1, stops.length - 1) }} />)}</span>
+      <span className="sr-only" id={effortId}>{currentEffort}</span></> : currentEffort && <span id={effortId}>{currentEffort}</span>}
+    <ChevronDown size={16} aria-hidden />
+  </button>;
+  const choose = (index: number) => {
+    const next = stops[index];
+    if (next === undefined) return;
+    if (thinking) { setSavedWish(next); thinking.onWishChange?.(next); }
+    else onEffortChange?.(index as ComposerEffort);
+  };
+  const position = (index: number) => `calc(22px + (100% - 44px) * ${index / Math.max(1, stops.length - 1)})`;
   const reasoning = useSlider ? <div className="tc-fader">
     <div className="tc-fader-title">Thinking<strong>{currentEffort}</strong></div>
-    <Slider aria-label="Thinking" min={0} max={4} step={1} value={[effort]}
-      marks={[0, 1, 2, 3, 4]} formatValue={value => composerEffortLabels[value]!}
-      disabled={!onEffortChange} onValueChange={([next]) => onEffortChange?.(next as ComposerEffort)} />
+    <div className="tc-fader-scale" data-many={stops.length > 5} style={{ "--tc-fill": position(level) } as CSSProperties}>
+      {stops.length === 1 ? <div className="tc-single-stop"><span data-slot="slider-track" />
+        <span role="slider" aria-label="Thinking" aria-disabled="true" tabIndex={0} aria-valuemin={0} aria-valuemax={0}
+          aria-valuenow={0} aria-valuetext={currentEffort} /></div> : <Slider aria-label="Thinking" min={0} max={stops.length - 1} step={1} value={[level]}
+        formatValue={index => thinkingStopLabel(stops[index]!)} disabled={!thinking && !onEffortChange}
+        onValueChange={([next]) => choose(next!)} />}
+      <div className="tc-stops" aria-hidden>{stops.map((id, i) =>
+        <span key={id} style={{ left: position(i) }} data-filled={i < level} />)}</div>
+      <div className="tc-stop-labels">{stops.map((id, i) =>
+        <button key={id} type="button" tabIndex={-1} style={{ left: position(i) }} disabled={stops.length === 1 || (!thinking && !onEffortChange)}
+          data-chosen={i === level} onClick={() => choose(i)}>{thinkingStopLabel(id)}</button>)}</div>
+    </div>
     {estimate && <small>{estimate}</small>}
+    {thinking && <small role="status">{wish !== effective && `${thinkingStopLabel(wish)} is not available on ${modelLabel}. Using ${currentEffort}.`}</small>}
   </div> : effortPicker;
-  const content = <>{agentPicker}{modelPicker}{runsOnPicker}{reasoning}</>;
+  const content = <>{agentPicker}{modelPicker}{runsOnPicker ?? (harness && <ChoiceMenu {...harness} kind="harness" />)}{reasoning}</>;
   if (phone) return <Sheet><SheetTrigger asChild>{trigger}</SheetTrigger>
-    <SheetContent side="bottom" aria-describedby={undefined} className="tc-settings tc-settings-sheet">
-      <SheetTitle className="mb-3 px-2">{panelLabel}</SheetTitle>{content}
+    <SheetContent side="bottom" aria-describedby={undefined} className="tc-settings tc-settings-sheet" onClickCapture={popControl}>
+      <SheetTitle className="sr-only">{panelLabel}</SheetTitle>{content}
     </SheetContent>
   </Sheet>;
-  if (layout === "strip" && agent && settingsSummary == null && runsOnPicker == null) {
-    const agentLabel = <>{choiceMark(agent, "agent")}<strong>{agent.label}</strong></>;
-    return <div className="tc-strip" role="group" aria-label="Session settings">
-      {agentPicker ? <Popover>
-        <PopoverTrigger asChild><button type="button" className="tc-control" aria-label={`Agent ${agent.label}`}>
-          {agentLabel}<ChevronDown size={14} aria-hidden />
-        </button></PopoverTrigger>
-        <PopoverContent align="start" collisionPadding={8} className="tc-settings" aria-label="Agent">{agentPicker}</PopoverContent>
-      </Popover> : <span className="tc-control tc-readonly">{agentLabel}</span>}
-      {modelPicker}
-      {useSlider ? <Popover>
-        <PopoverTrigger asChild><button type="button" className="tc-control" aria-label={`Thinking ${currentEffort}`}>
-          {meter}<span>{currentEffort}</span><ChevronDown size={14} aria-hidden />
-        </button></PopoverTrigger>
-        <PopoverContent align="start" collisionPadding={8} className="tc-settings" aria-label="Thinking">{reasoning}</PopoverContent>
-      </Popover> : effortPicker}
-    </div>;
-  }
   return <Popover><PopoverTrigger asChild>{trigger}</PopoverTrigger>
-    <PopoverContent align="end" collisionPadding={8} className="tc-settings" aria-label={panelLabel}>{content}</PopoverContent>
+    <PopoverContent align="end" sideOffset={8} collisionPadding={8} className="tc-settings" onClickCapture={popControl} aria-label={panelLabel}>{content}</PopoverContent>
   </Popover>;
 }
 
-/** Spring pulses during work, orbit traces a ring, and still keeps status stationary. */
-export type ChatWorkMotion = "spring" | "orbit" | "still";
+/** Spring, Desk and Lamp light the edge. Orbit traces the Ink arc. Still keeps both rings stationary. */
+export type ChatWorkMotion = "spring" | "orbit" | "desk" | "lamp" | "still";
 
-function WorkOrbit() {
-  return <svg aria-hidden="true" className="tc-orbit"><rect pathLength={100} /></svg>;
+function WorkOrbit({ stop = false }: { stop?: boolean }) {
+  const gradient = useId();
+  return <svg aria-hidden className={stop ? "tc-stop-orbit" : "tc-orbit"}>
+    <defs><linearGradient id={gradient} x2="1" y2="1"><stop stopColor="var(--composer-ring-a)" />
+      <stop offset="1" stopColor="var(--composer-ring-b)" /></linearGradient></defs>
+    <rect pathLength={stop ? 176 : 100} stroke={`url(#${gradient})`} />
+  </svg>;
 }
 
 export interface ComposerFile {
@@ -266,10 +356,13 @@ export function ChatComposer({
   const buttonLabel = running ? stopLabel : actionLabel ?? labels.action;
   const primary = <button type="button" className="tc-send" data-send-tone={actionTone}
     disabled={running ? disabled : !ready} aria-label={buttonLabel} title={buttonLabel} onClick={running?.onStop ?? onSend}>
-    {running ? <Square size={14} fill="currentColor" /> : <ArrowUp size={20} />}
+    {running ? <><span className="tc-stop-square" /><WorkOrbit stop /></> : <ArrowUp size={20} strokeWidth={2.2} />}
     {showActionLabel && <span>{buttonLabel}</span>}
   </button>;
-  return <div {...rootProps} className={["tc-composer", rootProps?.className].filter(Boolean).join(" ")}
+  return <div {...rootProps} onClickCapture={event => {
+    rootProps?.onClickCapture?.(event);
+    if (!event.defaultPrevented) popControl(event);
+  }} className={["tc-composer", rootProps?.className].filter(Boolean).join(" ")}
     data-variant={variant} data-expanded={Boolean(value || attachments || files?.length)} data-motion={motion} data-working={Boolean(running)}>
     {running && motion === "orbit" && <WorkOrbit />}
     {context && <div className="tc-context">{context}</div>}

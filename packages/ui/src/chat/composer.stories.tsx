@@ -3,21 +3,21 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { ComposerExample, DraftExample, draftStates, TerminalExample } from "./composer.example";
 
 type Props = React.ComponentProps<typeof ComposerExample> & Partial<React.ComponentProps<typeof DraftExample>> & {
-  panel?: "closed" | "attach" | "settings" | "older" | "effort";
+  panel?: "closed" | "attach" | "settings" | "models" | "older" | "harness" | "effort";
 };
 const meta = {
   title: "Chat/Composer",
   component: ComposerExample,
   parameters: {
     layout: "fullscreen",
-    docs: { description: { component: "Use the strip for direct access to agent, model and effort on a wide canvas. Spring motion signals an active turn. Choose an orbit for ongoing background work, or still for a quiet monitoring surface." } },
+    docs: { description: { component: "Open the agent beside Send to choose a model, harness and thinking level. Spring motion signals an active turn. Choose an orbit for ongoing background work, or still for a quiet monitoring surface." } },
     viewport: { options: {
       desktop: { name: "Desktop 1440", styles: { width: "1440px", height: "900px" } },
       phone: { name: "Phone 390", styles: { width: "390px", height: "844px" } },
     } },
   },
   render: (args: Props) => <main className="min-h-dvh bg-[var(--chat-panel)] px-4 pt-[18vh] text-[color:var(--chat-ink)]">
-    <div className="mx-auto max-w-[760px]" data-draft-state={args.state} data-control-state={args.controlState}>{args.variant ? <DraftExample key={args.variant + args.state} variant={args.variant} state={args.state ?? "empty"} /> : <ComposerExample key={`${args.controlState}-${args.initialEffort}`} {...args} />}</div>
+    <div className="mx-auto max-w-[760px]" data-draft-state={args.state} data-control-state={args.controlState}>{args.variant ? <DraftExample key={args.variant + args.state} variant={args.variant} state={args.state ?? "empty"} /> : <ComposerExample key={`${args.controlState}-${args.initialEffort}-${args.initialModel}`} {...args} />}</div>
   </main>,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -25,17 +25,21 @@ const meta = {
     await expect(field).toBeVisible();
     const body = within(canvasElement.ownerDocument.body);
     if (args.panel === "attach") await userEvent.click(canvas.getByRole("button", { name: "Add to chat" }));
-    if (args.panel && ["settings", "older", "effort"].includes(args.panel)) {
-      const grouped = canvas.queryByRole("button", { name: /^Agent OpenCode, model/ });
-      if (grouped) await userEvent.click(grouped);
-      if (args.panel === "settings" && !grouped) await userEvent.click(canvas.getByRole("button", { name: "Agent OpenCode" }));
+    if (args.panel && !["closed", "attach"].includes(args.panel)) {
+      await userEvent.click(canvas.getByRole("button", { name: /^Agent .+, model/ }));
+      if (args.panel === "models" || args.panel === "older")
+        await userEvent.click(body.getByRole("button", { name: /^Model / }));
       if (args.panel === "older") {
-        await userEvent.click(body.getByRole("button", { name: /^Model GLM/ }));
         (await body.findByRole("menuitem", { name: "Older models" })).focus();
-        await userEvent.keyboard("{ArrowRight}");
+        await userEvent.keyboard("{ArrowLeft}");
         await expect(await body.findByRole("menuitemradio", { name: /GPT-4.1 mini/ })).toBeVisible();
       }
-      if (args.panel === "effort" && !grouped) await userEvent.click(canvas.getByRole("button", { name: /^Thinking / }));
+      if (args.panel === "harness") await userEvent.click(body.getByRole("button", { name: /^Runs on / }));
+      if (args.panel === "effort") {
+        body.getByRole("button", { name: /^Runs on / }).focus();
+        await userEvent.tab();
+        await expect(body.getByRole("slider")).toHaveFocus();
+      }
     }
     if (args.variant && args.state === "empty") {
       const action = { chat: "Send message", command: "Run", reply: "Reply", post: "Post" }[args.variant];
@@ -45,7 +49,7 @@ const meta = {
   argTypes: {
     state: { control: "select", options: draftStates },
     initialEffort: { control: "select", options: [0, 1, 2, 3, 4] },
-    panel: { control: "select", options: ["closed", "attach", "settings", "older", "effort"] },
+    panel: { control: "select", options: ["closed", "attach", "settings", "models", "older", "harness", "effort"] },
   },
 } satisfies Meta<Props>;
 export default meta;
@@ -58,7 +62,7 @@ export const LightPhone: Story = { globals: { theme: "light", viewport: { value:
 // A resumed turn keeps its attached file available while the next message is drafted.
 const resumed = {
   args: { motion: "orbit", layout: "grouped", initialFile: "survey-notes.md", initiallyWorking: true },
-  parameters: { docs: { description: { story: "Choose grouped settings for a compact toolbar. The orbit identifies background work while the file ticket keeps the draft attachment within reach." } } },
+  parameters: { docs: { description: { story: "The orbit follows the edge while the agent works. The file stays attached to the next draft." } } },
 } as const;
 export const ResumedDarkDesktop: Story = { ...DarkDesktop, ...resumed };
 export const ResumedLightDesktop: Story = { ...LightDesktop, ...resumed };
@@ -79,4 +83,35 @@ export const Terminal: Story = {
   render: () => <main className="min-h-dvh bg-[var(--chat-panel)] px-4 pt-[18vh]">
     <div className="mx-auto max-w-[760px]"><TerminalExample /></div>
   </main>,
+};
+
+export const Rest: Story = { args: { showcase: true } };
+export const FocusedWithText: Story = { args: { showcase: true, focusDraft: true, initialFile: "proof.rs" } };
+export const Working: Story = { args: { showcase: true, initiallyWorking: true } };
+export const InkOrbit: Story = { args: { ...Working.args, motion: "orbit" } };
+export const DeskLight: Story = { args: { ...Working.args, motion: "desk" } };
+export const LampLight: Story = { args: { ...FocusedWithText.args, motion: "lamp" } };
+export const Still: Story = { args: { ...Working.args, motion: "still" } };
+export const AgentSettings: Story = { args: { showcase: true, panel: "effort", initialModel: "moonshot/kimi-k3" } };
+export const Models: Story = { args: { showcase: true, panel: "models" } };
+export const OlderModels: Story = { args: { showcase: true, panel: "older" } };
+export const RunsOn: Story = { args: { showcase: true, panel: "harness" } };
+export const ThinkingFollowsTheModel: Story = {
+  args: { showcase: true, initialModel: "anthropic/claude-sonnet-4-5" },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole("button", { name: /^Agent Disco/ }));
+    const slider = body.getByRole("slider");
+    slider.focus();
+    await userEvent.keyboard("{End}");
+    await expect(slider).toHaveAttribute("aria-valuetext", "Ultra");
+    for (const [model, stop] of [["GLM 5.3", "Extended"], ["GPT-5.2", "Persistent"], ["Claude Sonnet 4.5", "Ultra"]] as const) {
+      await userEvent.click(body.getByRole("button", { name: /^Model / }));
+      await userEvent.click(await body.findByRole("menuitemradio", { name: new RegExp(model) }));
+      await expect(slider).toHaveAttribute("aria-valuetext", stop);
+      if (model === "GLM 5.3") await expect(body.getByText("Ultra is not available on GLM 5.3. Using Extended.")).toBeVisible();
+    }
+    await expect(body.queryByText(/is not available/)).toBeNull();
+    slider.focus();
+  },
 };
