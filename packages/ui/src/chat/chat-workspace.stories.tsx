@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { TangleKnot } from "@tangle-network/brand";
-import { BookOpen, Bot, Calendar, Layers, Menu, Pencil, Pin } from "lucide-react";
+import { BookOpen, Calendar, Layers, Menu, Pencil, Pin } from "lucide-react";
 import { useState } from "react";
 import { DropdownMenuItem } from "../primitives/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
@@ -19,7 +19,10 @@ function WorkspaceExample() {
       <nav className="flex min-h-0 grow flex-col gap-0.5 overflow-y-auto" aria-label="Chats and plays">
         <ChatSidebarRow {...row("New chat")} icon={<Pencil />} />
         <ChatSidebarRow {...row("Plays")} icon={<Layers />} />
-        <ChatSidebarRow {...row("Agents")} icon={<Bot />} />
+        <ChatSidebarSection label="Agents" count={2}>
+          <ChatSidebarRow {...row("OpenCode")} agent="opencode" />
+          <ChatSidebarRow {...row("Claude Code")} agent="claude-code" />
+        </ChatSidebarSection>
         <div className="mt-[18px]">
           <ChatSidebarSection label="Pinned" count={2}>
             <ChatSidebarRow {...row("Field report")} icon={<Pin />} />

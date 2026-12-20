@@ -6,11 +6,11 @@ import { AgentProductsGrid, type ProductRun } from "./index"
 import record from "../../../fixtures/story/code/midnight-broth.json"
 // A real run that failed (OpenCode, with a model name its provider did not have). Storybook only, never a site fixture.
 import failedRecord from "../../../fixtures/story/code/failed-broth.json"
-import claudeLogo from "../../../fixtures/marketing/logos/claude-code.svg?url"
-import opencodeLogo from "../../../fixtures/marketing/logos/opencode.svg?url"
-import hermesLogo from "../../../fixtures/marketing/logos/hermes.png?url"
-import kimiLogo from "../../../fixtures/marketing/logos/kimi-code.png?url"
-import codexLogo from "../../../fixtures/marketing/logos/codex.png?url"
+import claudeLogo from "../../product-marks/claude-code.svg?url"
+import opencodeLogo from "../../product-marks/opencode.svg?url"
+import hermesLogo from "../../product-marks/hermes.png?url"
+import kimiLogo from "../../product-marks/kimi-code.png?url"
+import codexLogo from "../../product-marks/codex.png?url"
 
 const meta: Meta<typeof AgentProductsGrid> = { title: "Story/Agent products grid", component: AgentProductsGrid, parameters: { layout: "padded" } }
 export default meta

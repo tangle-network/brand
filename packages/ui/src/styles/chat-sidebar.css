@@ -19,6 +19,13 @@
 }
 .tangle-chat-row:hover { background: var(--chat-row-hover); }
 .tangle-chat-row[aria-current="page"] { background: var(--chat-row-selected); color: var(--chat-gold); font-weight: 500; }
+.tangle-chat-row[data-selection-tone="warm"][aria-current="page"] {
+  color: var(--chat-ink);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--chat-gold) 13%, var(--chat-row-selected)), var(--chat-row-selected) 80%);
+}
+.tangle-chat-row[data-selection-tone="warm"][aria-current="page"] .tangle-chat-row-icon { color: var(--chat-gold); }
+.tangle-chat-row[data-selection-tone="neutral"][aria-current="page"] { color: var(--chat-ink); }
+.tangle-chat-row[data-selection-tone="warm"]:focus-visible { outline-color: var(--chat-gold); }
 .tangle-chat-row:focus-visible { outline: 2px solid var(--chat-focus); outline-offset: 2px; }
 .tangle-chat-row:disabled { cursor: default; opacity: .55; }
 .tangle-chat-row-icon { display: grid; place-items: center; flex: 0 0 18px; color: var(--chat-muted); }

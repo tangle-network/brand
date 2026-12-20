@@ -2,12 +2,13 @@
 
 import { useId } from "react";
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
-import { ArrowUp, ChevronDown, ChevronRight, Clock, Plus, Square } from "lucide-react";
+import { ArrowUp, ChevronDown, Clock, FileText, Plus, Square, X } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuDetail, DropdownMenuItem, DropdownMenuPortal,
   DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuShortcut, DropdownMenuSub,
   DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
 } from "../primitives/dropdown-menu";
+import { ProductMark, modelMaker, productMarkId } from "../primitives/product-mark";
 import { Textarea } from "../primitives/input";
 import { usePhone } from "../hooks/use-phone";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
@@ -51,11 +52,20 @@ export function ComposerAttachMenu({ actions, recent }: {
 }
 
 export interface ComposerChoice {
+  /** Maker ID for a model whose catalog key or display name is ambiguous. */
+  provider?: string;
   value: string;
   label: string;
   icon?: ReactNode;
   description?: string;
   disabled?: boolean;
+}
+
+function choiceMark(choice: ComposerChoice, kind: "agent" | "model", size = 18) {
+  const name = kind === "agent"
+    ? productMarkId(choice.value) ?? choice.label
+    : choice.provider ?? productMarkId(modelMaker(choice.value)) ?? modelMaker(choice.label);
+  return <span className="tc-choice-mark" aria-hidden="true">{choice.icon ?? <ProductMark name={name} size={size} />}</span>;
 }
 
 export interface ComposerModelPickerProps {
@@ -69,13 +79,13 @@ export function ComposerModelPicker({ value, options, olderModels, onChange }: C
   const selected = [...options, ...(olderModels ?? [])].find(option => option.value === value);
   const choices = (items: readonly ComposerChoice[]) => <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
     {items.map(option => <DropdownMenuRadioItem key={option.value} value={option.value} disabled={option.disabled} textValue={option.label}>
-      {option.icon}{option.label}{option.description && <DropdownMenuDetail>{option.description}</DropdownMenuDetail>}
+      {choiceMark(option, "model")}{option.label}{option.description && <DropdownMenuDetail>{option.description}</DropdownMenuDetail>}
     </DropdownMenuRadioItem>)}
   </DropdownMenuRadioGroup>;
   return <DropdownMenu modal={false}>
     <DropdownMenuTrigger asChild>
       <button type="button" className="tc-model" aria-label={`Model ${selected?.label ?? "selection"}`}>
-        {selected?.icon}{selected?.label ?? "Choose a model"}<ChevronRight size={16} />
+        {selected && choiceMark(selected, "model")}<span>{selected?.label ?? "Choose a model"}</span><ChevronDown size={14} aria-hidden />
       </button>
     </DropdownMenuTrigger>
     <DropdownMenuContent aria-label="Models" collisionPadding={8} className="tc-model-menu">
@@ -96,6 +106,9 @@ export type ComposerEffort = 0 | 1 | 2 | 3 | 4;
 export interface ComposerControlsProps {
   agent?: ComposerChoice | null;
   modelLabel: string;
+  modelProvider?: string;
+  /** Show separate desktop switches or gather settings behind one trigger. Phones use the sheet. */
+  layout?: "strip" | "grouped";
   /** Application-owned trigger content, such as the current workspace profile. */
   settingsSummary?: ReactNode;
   /** Supply a model-specific picker, or null when the model has no reasoning control. */
@@ -119,11 +132,11 @@ export function ComposerAgentTiles({ agents, value, onChange }: {
   onChange: (value: string) => void;
 }) {
   return <SegmentedControl aria-label="Agent" size="lg" className="tc-agents" value={value} onValueChange={onChange}
-    options={agents.map(agent => ({ value: agent.value, label: <span className="tc-tile">{agent.icon}{agent.label}</span> }))} />;
+    options={agents.map(agent => ({ value: agent.value, label: <span className="tc-tile">{choiceMark(agent, "agent", 28)}{agent.label}</span> }))} />;
 }
 
 export function ComposerControls({
-  agent, modelLabel, settingsSummary, effortPicker, effortLabel, effort,
+  agent, modelLabel, modelProvider, layout = "strip", settingsSummary, effortPicker, effortLabel, effort,
   agentPicker, modelPicker, runsOnPicker, estimate, onEffortChange,
 }: ComposerControlsProps) {
   const phone = usePhone("(max-width: 560px)");
@@ -134,37 +147,66 @@ export function ComposerControls({
   const effortId = useId();
   const summaryLabel = !useSlider && currentEffort ? `${summaryId} ${effortId}` : summaryId;
   const triggerName = [agent && `Agent ${agent.label}`, `model ${modelLabel}`, currentEffort && `thinking ${currentEffort}`].filter(Boolean).join(", ");
+  const meter = useSlider && <span className="tc-meter" aria-hidden>{composerEffortLabels.map((label, index) =>
+    <i key={label} data-lit={index <= effort} style={{ height: 4 + index * 2 }} />)}</span>;
   const trigger = (
     <button type="button" className="tc-control" aria-label={settingsSummary == null ? triggerName : undefined}
       aria-labelledby={settingsSummary != null ? summaryLabel : undefined}>
       {settingsSummary != null ? <span id={summaryId}>{settingsSummary}</span> : <>
-        {agent?.icon}<strong>{agent?.label ?? modelLabel}</strong>
-        {agent && <span className="tc-model-name">{modelLabel}</span>}
+        {agent && <span className="tc-agent-name">{choiceMark(agent, "agent")}<strong>{agent.label}</strong></span>}
+        <span className="tc-model-name"><span aria-hidden><ProductMark name={modelProvider ?? modelMaker(modelLabel)} size={16} /></span><span>{modelLabel}</span></span>
       </>}
-      {useSlider ? <span className="tc-meter" aria-hidden>{composerEffortLabels.map((label, index) =>
-        <i key={label} data-lit={index <= effort} style={{ height: 4 + index * 2 }} />)}</span>
-        : currentEffort && <span id={effortId}>{currentEffort}</span>}
-      <ChevronDown size={16} aria-hidden />
+      {meter || (currentEffort && <span id={effortId}>{currentEffort}</span>)}
+      <ChevronDown size={14} aria-hidden />
     </button>
   );
-  const content = <>
-    {agentPicker}{modelPicker}{runsOnPicker}
-    {useSlider ? <div className="tc-fader">
-      <div className="tc-fader-title">Thinking<strong>{currentEffort}</strong></div>
-      <Slider aria-label="Thinking" min={0} max={4} step={1} value={[effort]}
-        marks={[0, 1, 2, 3, 4]} formatValue={value => composerEffortLabels[value]!}
-        disabled={!onEffortChange} onValueChange={([next]) => onEffortChange?.(next as ComposerEffort)} />
-      {estimate && <small>{estimate}</small>}
-    </div> : effortPicker}
-  </>;
+  const reasoning = useSlider ? <div className="tc-fader">
+    <div className="tc-fader-title">Thinking<strong>{currentEffort}</strong></div>
+    <Slider aria-label="Thinking" min={0} max={4} step={1} value={[effort]}
+      marks={[0, 1, 2, 3, 4]} formatValue={value => composerEffortLabels[value]!}
+      disabled={!onEffortChange} onValueChange={([next]) => onEffortChange?.(next as ComposerEffort)} />
+    {estimate && <small>{estimate}</small>}
+  </div> : effortPicker;
+  const content = <>{agentPicker}{modelPicker}{runsOnPicker}{reasoning}</>;
   if (phone) return <Sheet><SheetTrigger asChild>{trigger}</SheetTrigger>
     <SheetContent side="bottom" aria-describedby={undefined} className="tc-settings tc-settings-sheet">
       <SheetTitle className="mb-3 px-2">{panelLabel}</SheetTitle>{content}
     </SheetContent>
   </Sheet>;
+  if (layout === "strip" && agent && settingsSummary == null && runsOnPicker == null) {
+    const agentLabel = <>{choiceMark(agent, "agent")}<strong>{agent.label}</strong></>;
+    return <div className="tc-strip" role="group" aria-label="Session settings">
+      {agentPicker ? <Popover>
+        <PopoverTrigger asChild><button type="button" className="tc-control" aria-label={`Agent ${agent.label}`}>
+          {agentLabel}<ChevronDown size={14} aria-hidden />
+        </button></PopoverTrigger>
+        <PopoverContent align="start" collisionPadding={8} className="tc-settings" aria-label="Agent">{agentPicker}</PopoverContent>
+      </Popover> : <span className="tc-control tc-readonly">{agentLabel}</span>}
+      {modelPicker}
+      {useSlider ? <Popover>
+        <PopoverTrigger asChild><button type="button" className="tc-control" aria-label={`Thinking ${currentEffort}`}>
+          {meter}<span>{currentEffort}</span><ChevronDown size={14} aria-hidden />
+        </button></PopoverTrigger>
+        <PopoverContent align="start" collisionPadding={8} className="tc-settings" aria-label="Thinking">{reasoning}</PopoverContent>
+      </Popover> : effortPicker}
+    </div>;
+  }
   return <Popover><PopoverTrigger asChild>{trigger}</PopoverTrigger>
     <PopoverContent align="end" collisionPadding={8} className="tc-settings" aria-label={panelLabel}>{content}</PopoverContent>
   </Popover>;
+}
+
+/** Spring pulses during work, orbit traces a ring, and still keeps status stationary. */
+export type ChatWorkMotion = "spring" | "orbit" | "still";
+
+function WorkOrbit() {
+  return <svg aria-hidden="true" className="tc-orbit"><rect pathLength={100} /></svg>;
+}
+
+export interface ComposerFile {
+  id: string;
+  name: string;
+  onRemove: () => void;
 }
 
 export interface ChatComposerProps {
@@ -179,6 +221,9 @@ export interface ChatComposerProps {
   attachMenu?: ReactNode;
   controls?: ReactNode;
   attachments?: ReactNode;
+  /** Draft files shown as removable tickets; the application keeps ownership of each file. */
+  files?: readonly ComposerFile[];
+  motion?: ChatWorkMotion;
   /** Also enables send for an attachment-only message. */
   canSend?: boolean;
   /** A running turn accepts a draft while its send button becomes Stop. */
@@ -187,11 +232,16 @@ export interface ChatComposerProps {
   inputProps?: Omit<ComponentProps<"textarea">, "value" | "defaultValue" | "onChange" | "placeholder" | "children">;
 }
 
-export function ChatComposer({ value, onValueChange, onSend, editor, actions, rootProps, attachMenu, controls, canSend = Boolean(value.trim()), attachments, running, placeholder, inputProps }: ChatComposerProps) {
-  return <div {...rootProps} className={["tc-composer", rootProps?.className].filter(Boolean).join(" ")} data-expanded={Boolean(value || attachments)} data-working={Boolean(running)}>
+export function ChatComposer({ value, onValueChange, onSend, editor, actions, rootProps, attachMenu, controls, files, motion = "spring", canSend = Boolean(value.trim() || files?.length), attachments, running, placeholder, inputProps }: ChatComposerProps) {
+  return <div {...rootProps} className={["tc-composer", rootProps?.className].filter(Boolean).join(" ")} data-expanded={Boolean(value || attachments || files?.length)} data-motion={motion} data-working={Boolean(running)}>
+    {running && motion === "orbit" && <WorkOrbit />}
     {running && <div className="tc-status" role="status">{running.status}</div>}
-    {attachments && <div className="tc-attachments">{attachments}</div>}
-    {attachMenu && <div className="tc-attach">{attachMenu}</div>}
+    {(attachments || Boolean(files?.length)) && <div className="tc-attachments">{attachments}
+      {files?.map(file => <span className="tc-file" key={file.id}>
+        <FileText size={16} aria-hidden /><span title={file.name}>{file.name}</span>
+        <button type="button" aria-label={`Remove ${file.name}`} onClick={file.onRemove}><X aria-hidden size={14} /></button>
+      </span>)}
+    </div>}
     {editor ? <div className="tc-editor">{editor}</div> : <Textarea rows={1} aria-label="Message" {...inputProps} placeholder={placeholder ?? (running ? "Draft your next message…" : "Ask a question or describe a project…")}
       value={value} onChange={event => onValueChange(event.currentTarget.value)}
       onKeyDown={event => {
@@ -200,6 +250,7 @@ export function ChatComposer({ value, onValueChange, onSend, editor, actions, ro
         event.preventDefault();
         if (canSend && !running) onSend();
       }} />}
+    {attachMenu && <div className="tc-attach">{attachMenu}</div>}
     <div className="tc-toolbar">{controls}
       {actions ?? <button type="button" className="tc-send" disabled={!running && !canSend}
         aria-label={running ? "Stop" : "Send message"} onClick={running?.onStop ?? onSend}>
@@ -210,27 +261,48 @@ export function ChatComposer({ value, onValueChange, onSend, editor, actions, ro
 }
 
 export interface ChatSuggestionRowProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Connected application this suggestion concerns. */
+  app?: string;
   icon?: ReactNode;
   time: string;
   cost: string;
 }
 
-export function ChatSuggestionRow({ icon, time, cost, children, className = "", ...props }: ChatSuggestionRowProps) {
+export function ChatSuggestionRow({ app, icon, time, cost, children, className = "", ...props }: ChatSuggestionRowProps) {
   return <button type="button" className={`tc-suggestion ${className}`} {...props}>
-    {icon && <span aria-hidden>{icon}</span>}<span>{children}</span>
+    {(icon || app) && <span aria-hidden>{icon ?? (app && <ProductMark name={app} size={20} />)}</span>}<span>{children}</span>
     <small>{time} · {cost}</small>
   </button>;
 }
 
-export function RunningWorkStrip({ title, detail, team, state = "Working", action }: {
-  title: ReactNode; detail: ReactNode; team?: ReactNode; state?: ReactNode; action: ReactNode;
-}) {
-  return <div className="tc-running">
-    {team && <div className="tc-team">{team}</div>}
-    <div className="tc-work-info"><strong>{title}</strong><small>{detail}</small></div>
+export interface RunningWorkStripProps {
+  title: ReactNode;
+  detail: ReactNode;
+  /** Short elapsed time and spend for a phone; the complete detail remains available to assistive technology. */
+  compactDetail?: ReactNode;
+  team?: ReactNode;
+  agents?: readonly string[];
+  motion?: ChatWorkMotion;
+  state?: ReactNode;
+  action: ReactNode;
+}
+
+export function RunningWorkStrip({ title, detail, compactDetail, team, agents, motion = "spring", state = "Working", action }: RunningWorkStripProps) {
+  const visibleAgents = agents?.slice(0, 3);
+  return <div className="tc-running" data-motion={motion}>
+    {(team || Boolean(visibleAgents?.length)) && <div className="tc-team">{team ?? <>
+      {visibleAgents?.map((agent, index) => <ProductMark key={`${agent}-${index}`} name={agent} size={20} />)}
+      {agents && agents.length > 3 && <small aria-label={agents.slice(3).join(", ")}>+{agents.length - 3}</small>}
+    </>}</div>}
+    <div className="tc-work-info">
+      <strong title={typeof title === "string" ? title : undefined}>{title}</strong>
+      <small title={typeof detail === "string" ? detail : undefined}>
+        {compactDetail != null ? <><span className="tc-full-detail">{detail}</span><span className="tc-compact-detail" aria-hidden>{compactDetail}</span></> : detail}
+      </small>
+    </div>
     <span className="tc-work-state">{state}</span><div className="tc-work-action">{action}</div>
-    <svg className="tc-wire" aria-hidden viewBox="0 0 760 4" preserveAspectRatio="none">
-      <Wire d="M0 2H760" />
-    </svg>
+    {motion === "orbit" ? <WorkOrbit /> : <svg className="tc-wire" aria-hidden viewBox="0 0 760 4" preserveAspectRatio="none">
+      <Wire d="M0 2H760" still={motion === "still"} />
+    </svg>}
   </div>;
 }

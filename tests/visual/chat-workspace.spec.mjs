@@ -24,6 +24,8 @@ for (const width of [1440, 390]) {
         }
         if (record) await page.waitForTimeout(700)
         if (phone) await page.getByRole("button", { name: "Open sidebar" }).click()
+        const agentRow = page.getByRole("button", { name: "Claude Code", exact: true })
+        await expect(agentRow.locator('[data-product-mark="claude-code"]')).toBeVisible()
         const account = page.getByRole("button", { name: /Rowan Vale/ })
         await account.click()
         await expect(page.getByRole("menu", { name: "Account for Rowan Vale" })).toBeVisible()
@@ -31,9 +33,20 @@ for (const width of [1440, 390]) {
         await page.keyboard.press("Escape")
         await expect(account).toBeFocused()
         if (phone) await page.keyboard.press("Escape")
-        await page.getByRole("button", { name: /Continue the field report/ }).click()
+        if (record) {
+          await page.getByRole("button", { name: /^Agent OpenCode/ }).click()
+          await page.waitForTimeout(600)
+          await page.getByRole("radio", { name: "Codex", exact: true }).click()
+          await expect(page.getByRole("button", { name: "Model GPT-5.2" })).toBeVisible()
+          await page.waitForTimeout(600)
+          await page.keyboard.press("Escape")
+          await page.getByRole("button", { name: "Add to chat" }).click()
+          await page.getByRole("menuitem", { name: /notes.md/ }).click()
+          await page.waitForTimeout(600)
+        }
+        await page.getByRole("button", { name: /Review the changes/ }).click()
         await expect(message).toBeFocused()
-        await expect(message).toHaveValue(/compare the latest samples/)
+        await expect(message).toHaveValue(/field report on GitHub/)
         await page.getByRole("button", { name: "Send message" }).click()
         await expect(page.getByRole("button", { name: "Stop", exact: true })).toBeVisible()
         if (record) {

@@ -8,14 +8,6 @@ import opencodeCast from "../../fixtures/marketing/opencode.cast?url"
 import piCast from "../../fixtures/marketing/pi.cast?url"
 import commandRecord from "../../fixtures/marketing/run-code.json"
 import fixRecord from "../../fixtures/marketing/fix-and-commit.json"
-import claudeLogo from "../../fixtures/marketing/logos/claude-code.svg?url"
-import codexLogo from "../../fixtures/marketing/logos/codex.png?url"
-import hermesLogo from "../../fixtures/marketing/logos/hermes.png?url"
-import kimiLogo from "../../fixtures/marketing/logos/kimi-code.png?url"
-import openclawLogo from "../../fixtures/marketing/logos/openclaw.png?url"
-import opencodeLogo from "../../fixtures/marketing/logos/opencode.svg?url"
-import piLogo from "../../fixtures/marketing/logos/pi.svg?url"
-import primeLogo from "../../fixtures/marketing/logos/prime-agent.png?url"
 
 const meta: Meta = { title: "Marketing/Harness showcase", parameters: { layout: "fullscreen" } }
 export default meta
@@ -28,15 +20,15 @@ const capture = (url: string, recordedAt: string, harnessVersion: string, durati
 const launch = (id: string) => `https://sandbox.tangle.tools/dashboard/new?harness=${id}`
 
 const harnesses: Harness[] = [
-  { id: "claude-code", name: "Claude Code", logo: claudeLogo, capture: null, launchHref: launch("claude-code") },
-  { id: "codex", name: "Codex", logo: codexLogo, capture: capture(codexCast, "2026-11-14T09:08:10Z", "0.164.0", 132650), inputs: [task, followUp], launchHref: launch("codex") },
-  { id: "opencode", name: "OpenCode", logo: opencodeLogo, capture: capture(opencodeCast, "2026-11-14T09:19:16Z", "1.19.4", 157881), inputs: [task], launchHref: launch("opencode") },
-  { id: "pi", name: "Pi", logo: piLogo, capture: capture(piCast, "2026-11-14T09:19:24Z", "1.5.0", 149659), inputs: [task], launchHref: launch("pi") },
-  { id: "kimi-code", name: "Kimi Code", logo: kimiLogo, capture: null, launchHref: launch("kimi-code") },
-  { id: "hermes", name: "Hermes", logo: hermesLogo, capture: null, launchHref: launch("hermes") },
-  { id: "openclaw", name: "OpenClaw", logo: openclawLogo, capture: null, launchHref: null },
-  { id: "prime", name: "Prime Agent", logo: primeLogo, capture: null, launchHref: null },
-  ...Object.entries({ amp: "Amp", "factory-droids": "Factory Droids", nanoclaw: "NanoClaw", nanocode: "Nanocode", exo: "Exo", acp: "ACP", cursor: "Cursor", grok: "Grok" })
+  { id: "claude-code", name: "Claude Code", capture: null, launchHref: launch("claude-code") },
+  { id: "codex", name: "Codex", capture: capture(codexCast, "2026-11-14T09:08:10Z", "0.164.0", 132650), inputs: [task, followUp], launchHref: launch("codex") },
+  { id: "opencode", name: "OpenCode", capture: capture(opencodeCast, "2026-11-14T09:19:16Z", "1.19.4", 157881), inputs: [task], launchHref: launch("opencode") },
+  { id: "pi", name: "Pi", capture: capture(piCast, "2026-11-14T09:19:24Z", "1.5.0", 149659), inputs: [task], launchHref: launch("pi") },
+  { id: "kimi-code", name: "Kimi Code", capture: null, launchHref: launch("kimi-code") },
+  { id: "hermes", name: "Hermes", capture: null, launchHref: launch("hermes") },
+  { id: "openclaw", name: "OpenClaw", capture: null, launchHref: null },
+  { id: "prime", name: "Prime Agent", capture: null, launchHref: null },
+  ...Object.entries({ amp: "Amp", "factory-droids": "Factory Droid", nanocode: "NanoCode", exo: "Exo", acp: "ACP", cursor: "Cursor", grok: "Grok" })
     .map(([id, name]) => ({ id, name, capture: null, launchHref: null })),
 ]
 
@@ -75,6 +67,6 @@ export const Showcase: Story = {
 
 export const LegacyLinks: Story = {
   render: () => <Section id="legacy" heading="Every coding agent, installed.">
-    <HarnessStrip harnesses={harnesses.slice(0, 8).map(({ id, name, logo }) => ({ id, name, logo }))} hrefTemplate="https://sandbox.tangle.tools/dashboard/new?harness={id}" liveLabel="Run Pi now" />
+    <HarnessStrip harnesses={harnesses.slice(0, 8).map(({ id, name }) => ({ id, name }))} hrefTemplate="https://sandbox.tangle.tools/dashboard/new?harness={id}" liveLabel="Run Pi now" />
   </Section>,
 }
