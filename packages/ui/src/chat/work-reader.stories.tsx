@@ -25,7 +25,7 @@ function LaunchBrief({ workspace = false }: { workspace?: boolean }) {
     </section>
     <WorkReader kind={selected === "brief" ? "document" : "conversation"} open={selected !== undefined} onOpenChange={open => { if (!open) select(undefined); }}
       layout={inspect ? "workspace" : "reading"}
-      meta={inspect ? "Done" : undefined}
+      meta={inspect ? "Done" : "Researcher · Completed"}
       actions={inspect && <Button variant="ghost" size="icon" aria-label="Read launch brief" onClick={() => select("brief")}>
         <FileText aria-hidden />
       </Button>}

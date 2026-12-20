@@ -1,4 +1,4 @@
-import { useRef, type ReactNode, type Ref } from "react";
+import { useCallback, useRef, type ReactNode, type Ref } from "react";
 import { ArrowLeft, ChevronDown } from "lucide-react";
 import { Button } from "../primitives/button";
 import {
@@ -31,7 +31,7 @@ export interface WorkReaderProps {
 function ReaderTitle({ title, navigation }: Pick<WorkReaderProps, "title" | "navigation">) {
   const current = navigation?.items.find(item => item.value === navigation.value);
   if (!navigation || !current || navigation.items.length < 2) {
-    return <SheetTitle data-reader-title title={title} className="break-words text-sm [overflow-wrap:anywhere]">{title}</SheetTitle>;
+    return <SheetTitle data-reader-title title={title} className="truncate text-sm">{title}</SheetTitle>;
   }
   // Keep the sheet title independent of the button's accessible action name.
   // Using the same modal stack makes Escape dismiss just the innermost layer.
@@ -65,14 +65,21 @@ function ReaderTitle({ title, navigation }: Pick<WorkReaderProps, "title" | "nav
 /** One reading plane for a selected conversation or artifact. The originating workspace stays mounted. */
 export function WorkReader({ title, kind = "conversation", layout = "reading", navigation, meta, actions, children, open, onOpenChange, scrollRef }: WorkReaderProps) {
   const opener = useRef<HTMLElement | null>(null);
-  const back = useRef<HTMLButtonElement>(null);
+  const scroll = useRef<HTMLDivElement | null>(null);
+  // Keep the caller's scroll ref and the reader's own on the same element.
+  const scrollTarget = useCallback((node: HTMLDivElement | null) => {
+    scroll.current = node;
+    if (typeof scrollRef === "function") scrollRef(node);
+    else if (scrollRef) (scrollRef as { current: HTMLDivElement | null }).current = node;
+  }, [scrollRef]);
   return <Sheet open={open} onOpenChange={onOpenChange}>
     <SheetContent hideCloseButton aria-describedby={undefined} data-work-reader={kind} data-reader-layout={layout}
-      className="w-full gap-0 bg-card sm:w-[min(76vw,56rem)] sm:max-w-none"
+      className="w-full gap-0 border-l-0 bg-card sm:w-[min(76vw,56rem)] sm:max-w-none sm:border-l"
       onOpenAutoFocus={event => {
         event.preventDefault();
         opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        back.current?.focus({ preventScroll: true });
+        // Focus the reading surface, not Back: a programmatic focus on Back drew a ring on every deep-link open.
+        scroll.current?.focus({ preventScroll: true });
       }}
       onCloseAutoFocus={event => {
         if (opener.current?.isConnected) {
@@ -80,19 +87,19 @@ export function WorkReader({ title, kind = "conversation", layout = "reading", n
           opener.current.focus({ preventScroll: true });
         }
       }}>
-      <header data-reader-header className="flex min-w-0 shrink-0 items-center gap-3 border-b border-border bg-background px-3 py-2 sm:px-5">
+      <header data-reader-header className="flex min-w-0 shrink-0 items-center gap-3 border-b border-border bg-card px-3 sm:px-5">
         <SheetClose asChild>
-          <Button data-reader-back ref={back} type="button" variant="ghost" size="sm" aria-label="Back">
+          <Button data-reader-back type="button" variant="ghost" size="sm" aria-label="Back">
             <ArrowLeft aria-hidden="true" className="size-4" /><span>Back</span>
           </Button>
         </SheetClose>
         <div data-reader-identity className="min-w-0 flex-1 border-l border-border pl-3">
           <ReaderTitle title={title} navigation={navigation} />
-          {meta && <div data-reader-meta className="mt-0.5 break-words text-xs text-muted-foreground">{meta}</div>}
+          {meta && <div data-reader-meta className="truncate text-sm text-muted-foreground">{meta}</div>}
         </div>
         {actions}
       </header>
-      <div ref={scrollRef} data-reader-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div ref={scrollTarget} data-reader-scroll tabIndex={-1} aria-label={title} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div data-reader-page data-kind={kind} className="mx-auto w-full max-w-[72ch] px-5 py-6 sm:px-8 sm:py-9
           data-[kind=document]:font-reading data-[kind=document]:text-lg data-[kind=document]:leading-relaxed
           data-[kind=document]:[&_h1]:mb-6 data-[kind=document]:[&_h1]:text-3xl data-[kind=document]:[&_h1]:leading-tight
