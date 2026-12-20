@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { ComposerControls } from "./composer";
+import { ChatComposer, ComposerControls } from "./composer";
 
 vi.mock("../hooks/use-phone", () => ({ usePhone: () => false }));
 
@@ -16,4 +16,15 @@ it("preserves app-defined effort and hides reasoning for a model without it", ()
   expect(screen.getByRole("button", { name: "Choose model" })).toBeVisible();
   expect(screen.queryByText("Legacy high")).toBeNull();
   expect(screen.queryByRole("slider")).toBeNull();
+});
+
+it("makes a disabled composer's custom editor, attach menu and actions inert", () => {
+  const props = { value: "", onValueChange: () => {}, onSend: () => {},
+    editor: <div contentEditable>Draft</div>, attachMenu: <button>Attach</button>, actions: <button>Custom send</button> };
+  const { container, rerender } = render(<ChatComposer {...props} disabled />);
+  for (const name of ["tc-editor", "tc-attach", "tc-toolbar"])
+    expect(container.querySelector(`.${name}`)).toHaveAttribute("inert");
+  rerender(<ChatComposer {...props} />);
+  for (const name of ["tc-editor", "tc-attach", "tc-toolbar"])
+    expect(container.querySelector(`.${name}`)).not.toHaveAttribute("inert");
 });
