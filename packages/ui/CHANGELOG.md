@@ -1,3 +1,10 @@
+## 12.0.8
+
+### Patch Changes
+
+- aa46836: Choose from 21 coding agents, including Goose, and see each agent’s logo and terminal command.
+  Daily prices and spending caps now open on a plain card, with a softly tinted painting available as an option.
+
 ## 12.0.7
 
 ### Patch Changes
