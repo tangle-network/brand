@@ -214,6 +214,25 @@ Use `TableCheck` with an `included` boolean for a yes or no cell. Set `label` to
 
 Create a `createThemeController({ storageKey, defaultTheme, storageValues, attribute })` once outside React components when a product has established persisted names or a mode attribute. Its `useTheme` shares state across components and tabs; `setTheme` persists the preference, while `applyTheme` applies a temporary page mode without replacing it. The parameterless `useTheme` keeps the default `theme` key and named Brand themes.
 
+For a personal workspace, create one controller per signed-in account. Emit its script in the document head **before stylesheets and first paint**. Use the same account ID for hydration. Mount the hook in the workspace so it follows system changes when the menu is closed.
+
+```tsx
+import { createAccountAppearance } from "@tangle-network/ui/primitives";
+import { ChatAccountMenu } from "@tangle-network/ui/chat";
+
+const appearance = createAccountAppearance("rowan-vale");
+// Server document head, with the application's CSP nonce if required
+const headScript = <script dangerouslySetInnerHTML={{ __html: appearance.initialScript }} />;
+
+function WorkspaceAccount() {
+  const choices = appearance.useAppearance();
+  return <ChatAccountMenu name="Rowan Vale" initials="RV" appearance={choices} />;
+}
+```
+
+Pass `choices.look` to `ChatSidebar` when using its activity marks. For `ChatComposer`, pass `motion={choices.look === "ink" ? "orbit" : choices.look}`. Spring uses a soft purple rim, Ink an orbit, Desk a raised console and Lamp a warm working light.
+
+
 `TableHead` accepts `sort={{ direction, onSort, label, buttonClassName }}`. It owns the native button, keyboard activation, indicator and column `aria-sort`; the consumer owns row ordering, comparator, URL state and sort cycle. `direction` is `asc`, `desc` or omitted. Supply `label` when the header is not plain text.
 
 ### Searchable command menus

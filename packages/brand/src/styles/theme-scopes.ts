@@ -33,7 +33,7 @@ const LIGHT_INK = blocksIn(themes, '[data-theme="agents-light"]').find(
 );
 if (!LIGHT_INK) throw new Error("missing the shared named-light ink group");
 
-const named = (selector: string) => spine(themes, selector);
+const named = (selector: string) => spine(themes, selector.replace('"desk', '"arena').replace('"lamp', '"super'));
 
 /**
  * Each scope lists its sources from the most specific to the baseline it
@@ -59,11 +59,11 @@ const baseScopes: Array<{ name: string; sources: string[] }> = [
       blockIn(ladders, ".dark"),
     ],
   },
-  ...["aubergine", "arena", "super", "tangle-dark", "agents"].map((name) => ({
+  ...["ink", "desk", "lamp", "aubergine", "arena", "super", "tangle-dark", "agents"].map((name) => ({
     name,
     sources: [named(`[data-theme="${name}"]`), DARK],
   })),
-  ...["aubergine-light", "arena-light", "super-light", "tangle-light", "agents-light"].map(
+  ...["ink-light", "desk-light", "lamp-light", "aubergine-light", "arena-light", "super-light", "tangle-light", "agents-light"].map(
     (name) => ({
       name,
       sources: [named(`[data-theme="${name}"]`), LIGHT_INK, LIGHT, DARK],

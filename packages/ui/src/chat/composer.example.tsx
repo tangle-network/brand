@@ -68,9 +68,10 @@ function ProofDraft({ value, onChange, onSend }: { value: string; onChange: (tex
     }} />;
 }
 
-export function ComposerExample({ showcase = false, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialEffort = 2, failFirstUpload = false }: {
+export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialEffort = 2, failFirstUpload = false }: {
   initialModel?: string;
   showcase?: boolean;
+  openingWork?: boolean;
   focusDraft?: boolean;
   initialEffort?: ComposerEffort;
   failFirstUpload?: boolean;
@@ -163,7 +164,7 @@ export function ComposerExample({ showcase = false, focusDraft = false, initialM
         harness={{ value: harnessId, options: harnesses, onChange: changeHarness }}
         agentPicker={<ComposerAgentTiles agents={agents} value={agentId} onChange={changeAgent} onNew={newAgent} />}
         modelPicker={<ComposerModelPicker options={controlState === "unavailable" ? [...models, { value: "archived", label: "Archived coastal observation model", disabled: true, description: "Unavailable for this workspace" }] : models} olderModels={olderModels} value={controlState === "unavailable" ? "archived" : modelId} onChange={setModel} />} />} />
-    {!showcase && <><div className="tc-suggestions">
+    {openingWork && <><div className="tc-suggestions">
       <ChatSuggestionRow app="github" time="≈ 20 min" cost="$0.12" onClick={() => suggest("Review the latest changes to the field report on GitHub.")}>
         Review the changes to <b>the field report</b> on GitHub
       </ChatSuggestionRow>

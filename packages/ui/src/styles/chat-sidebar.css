@@ -145,7 +145,7 @@
   color: var(--chat-ink);
   box-shadow: var(--chat-lift);
 }
-[data-focus-tone=warm] { --rail-focus: var(--chat-gold); }
+[data-focus-tone=warm] { --rail-focus: var(--chat-focus); }
 :is(.tangle-chat-row,.tangle-rail-button,.tangle-account-trigger):focus-visible,
 .tangle-sidebar-menu [role^=menuitem]:focus-visible {
   outline: 2px solid var(--rail-focus, var(--chat-focus));

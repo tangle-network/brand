@@ -1,5 +1,6 @@
 "use client";
 
+import { defaultLook } from "@tangle-network/brand";
 import { ChevronRight, CircleCheck, CircleX, Clock3, Folder, MessageCircle, PanelLeft, X } from "lucide-react";
 import { cloneElement, useRef, useCallback, useSyncExternalStore, useId, useState, useContext, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../primitives/dropdown-menu";
@@ -180,7 +181,7 @@ export interface ChatSidebarProps {
 }
 
 export function ChatSidebar({ label, header, account, sections, children, collapsed, onCollapsedChange,
-  phoneOpen, onPhoneOpenChange, look = "spring", focusTone = "brand", statusStyle = "spring", phoneActions,
+  phoneOpen, onPhoneOpenChange, look = defaultLook, focusTone = "brand", statusStyle = "spring", phoneActions,
   navigation, drawerPanel, collapsible = true, railClassName, phoneQuery = "(max-width: 639px)" }: ChatSidebarProps) {
   const subscribe = useCallback((notify: () => void) => {
     const media = window.matchMedia?.(phoneQuery);

@@ -1,3 +1,4 @@
+import { defaultLook, workspaceAppearanceSettings, workspaceLooks, type WorkspaceLook } from "@tangle-network/brand";
 import { useEffect, useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark" | "system";
@@ -13,6 +14,7 @@ const namedModes = [
   { dark: "super", light: "super-light" },
   { dark: "tangle-dark", light: "tangle-light" },
   { dark: "agents", light: "agents-light" },
+  ...workspaceLooks.map(look => ({ dark: look, light: look + "-light" })),
 ] as const;
 
 export interface ThemeControllerOptions {
@@ -140,6 +142,61 @@ export function createThemeController({ storageKey = "theme", defaultTheme = "sy
   }
   return { useTheme, getTheme, setTheme, applyTheme };
 }
+
+/** Create one controller for the signed-in person. Mount useAppearance in the app
+ * shell so system changes also apply while the account menu is closed. */
+export function createAccountAppearance(accountId: string, initialMode: Theme = "system", initialLook: WorkspaceLook = defaultLook) {
+  const { modeKey, lookKey, initialScript } = workspaceAppearanceSettings(accountId, initialMode, initialLook);
+  const modes = createThemeController({ storageKey: modeKey, defaultTheme: initialMode,
+    storageValues: { system: "system" }, attribute: { name: "data-theme", dark: "dark", light: "light" } });
+  let memoryLook: WorkspaceLook = initialLook;
+  let storedLook: string | null | undefined;
+  const valid = (value: unknown): value is WorkspaceLook => workspaceLooks.some(look => look === value);
+  function getLook() {
+    try {
+      const value = window.localStorage.getItem(lookKey);
+      if (value !== storedLook) memoryLook = valid(value) ? value : initialLook;
+      storedLook = value;
+    } catch { /* Keep the choice for this visit if storage is unavailable. */ }
+    return memoryLook;
+  }
+  function apply(look: WorkspaceLook, mode: Mode) {
+    const root = document.documentElement;
+    root.dataset.theme = look === defaultLook ? mode : look + (mode === "light" ? "-light" : "");
+    root.dataset.chatLook = look;
+    root.classList.toggle("dark", mode === "dark");
+    root.classList.toggle("light", mode === "light");
+  }
+  function subscribe(notify: () => void) {
+    const storage = (event: StorageEvent) => { if (!event.key || event.key === lookKey) notify(); };
+    window.addEventListener(lookKey, notify);
+    window.addEventListener("storage", storage);
+    return () => { window.removeEventListener(lookKey, notify); window.removeEventListener("storage", storage); };
+  }
+  function useAppearance() {
+    const { theme, setTheme, resolvedTheme } = modes.useTheme();
+    const look = useSyncExternalStore(subscribe, getLook, () => initialLook);
+    const setLook = (next: WorkspaceLook) => {
+      if (!valid(next)) return;
+      memoryLook = next;
+      try { window.localStorage.setItem(lookKey, next); storedLook = next; } catch { /* Storage is optional. */ }
+      apply(next, resolvedTheme);
+      window.dispatchEvent(new Event(lookKey));
+    };
+    useEffect(() => {
+      // Hydration starts with the server snapshot. Preserve the head script's
+      // saved choice until React subscribes to the browser's current values.
+      const current = modes.getTheme();
+      apply(getLook(), current === "system" ? getSystemTheme() : current);
+    }, [look, resolvedTheme, theme]);
+    return { look, setLook, mode: theme, resolvedMode: resolvedTheme, setMode(next: Theme) {
+      setTheme(next);
+      apply(look, next === "system" ? getSystemTheme() : next);
+    } };
+  }
+  return { useAppearance, initialScript };
+}
+export type AccountAppearance = ReturnType<ReturnType<typeof createAccountAppearance>["useAppearance"]>;
 
 export const { useTheme } = createThemeController();
 

@@ -170,7 +170,7 @@
 .tc-fader small:empty { margin: 0; }
 .tc-fader small, .tc-work-info small, .tc-suggestion small { color: var(--chat-muted); font-size: 13px; }
 .tc-suggestion { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 760px; min-height: 48px; padding: 6px 14px; border-radius: 14px; color: var(--chat-secondary); text-align: start; font-size: 16px; }
-.tc-suggestion:hover { background: var(--chat-row-selected); }
+.tc-suggestion:hover { background: light-dark(var(--chat-menu-hover), var(--chat-row-selected)); }
 .tc-suggestion > [aria-hidden] { flex: none; width: 38px; display: grid; place-items: center; color: var(--chat-secondary); }
 .tc-suggestion small { margin-inline-start: auto; flex: none; font-family: var(--font-mono); }
 .tc-running { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; max-width: 760px; padding: 12px 12px 14px 16px; border-radius: 18px; background: var(--chat-field); color: var(--chat-ink); }
@@ -180,7 +180,7 @@
 .tc-work-state { color: var(--chat-gold); font-size: 14px; font-weight: 600; }
 .tc-status::before, .tc-work-state::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; color: var(--chat-gold); }
 .tc-work-state::before { margin-inline-end: 6px; }
-.tc-wire { position: absolute; inset: auto 16px 0; width: calc(100% - 32px); height: 2px; --wire-core: var(--chat-gold); --wire-case: transparent; }
+.tc-wire { position: absolute; inset: auto 16px 0; width: calc(100% - 32px); height: 2px; --wire-core: var(--chat-progress-track); --wire-light: var(--chat-progress-pulse); --wire-case: transparent; }
 .tc-compact-detail { display: none; }
 @container chat-composer (max-width: 540px) {
   .tc-composer > textarea, .tc-editor > [contenteditable="true"] { font-size: 18px; }
@@ -271,7 +271,6 @@
 .tc-editor > [contenteditable="true"] { min-height: 28px; max-height: 30dvh; overflow-y: auto; outline: none; font-size: var(--type-composer, 20px); line-height: 28px; }
 .tc-editor [contenteditable="false"] { padding-inline: 4px; background: var(--chat-control-hover); border-radius: 6px; }
 
-.tc-status::before { color: var(--composer-accent-ink); }
 .tc-choice-mark > svg { width: 100%; height: 100%; }
 .tc-fader small > span { font-family: var(--font-mono); color: var(--chat-secondary); }
 @container chat-composer (max-width: 540px) {

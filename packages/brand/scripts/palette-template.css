@@ -7,7 +7,15 @@
 [data-theme="light"],
 [data-theme="aubergine"],
 [data-theme="aubergine-light"],
+[data-theme="ink"],
+[data-theme="desk"],
+[data-theme="lamp"],
+[data-theme="spring"],
 [data-theme="arena"],
+[data-theme="ink-light"],
+[data-theme="desk-light"],
+[data-theme="lamp-light"],
+[data-theme="spring-light"],
 [data-theme="arena-light"],
 [data-theme="super"],
 [data-theme="super-light"],
@@ -21,8 +29,8 @@
 .dark {
   color-scheme: dark;
   --hsl-background: @palette-hsl-background@;
-  --hsl-input: @palette-hsl-input@;
-  --hsl-card: @palette-hsl-card@;
+  --hsl-input: @palette-hsl-input@; --field-border: @palette-field-border@;
+  --hsl-card: @palette-hsl-card@; --chat-progress-pulse: @palette-chat-progress-pulse@; --chat-progress-track: @palette-chat-progress-track@;
   --hsl-secondary: @palette-hsl-secondary@;
   --hsl-popover: @palette-hsl-popover@;
   --hsl-muted: @palette-hsl-muted@; --hsl-accent: @palette-hsl-accent@;
@@ -123,9 +131,9 @@
   --code-function: var(--syntax-function); --code-number: var(--syntax-number);
   --code-success: var(--surface-success-text); --code-comment: var(--syntax-comment);
   --code-error: var(--syntax-error);
-  --shadow-color: 0 0% 0%; --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.3);
-  --shadow-dropdown: 0 8px 30px hsl(var(--shadow-color) / 0.45); --shadow-glow: none;
-  --shadow-accent: var(--shadow-card); --shadow-overlay: 0 2px 6px hsl(var(--shadow-color) / 0.3), 0 16px 40px hsl(var(--shadow-color) / 0.5);
+  --shadow-color: 0 0% 0%; --shadow-card: @palette-shadow-card@;
+  --shadow-dropdown: var(--shadow-overlay); --shadow-glow: none;
+  --shadow-accent: var(--shadow-card); --shadow-overlay: @palette-shadow-overlay@;
   --scrim: rgb(0 0 0 / 0.4); --scrim-strong: rgb(0 0 0 / 0.72);
   --on-media: @palette-on-media@; --shadow-status-running: none;
   --shadow-status-creating: none; --shadow-status-error: none;
@@ -213,6 +221,10 @@
 [data-theme="website"]:where(:not(.dark)),
 [data-theme="light"],
 [data-theme="aubergine-light"],
+[data-theme="ink-light"],
+[data-theme="desk-light"],
+[data-theme="lamp-light"],
+[data-theme="spring-light"],
 [data-theme="arena-light"],
 [data-theme="super-light"],
 [data-theme="tangle-light"],
@@ -220,13 +232,13 @@
 .light {
   color-scheme: light;
   --hsl-background: @palette-hsl-background@;
-  --hsl-input: @palette-hsl-input@;
-  --hsl-card: @palette-hsl-card@;
+  --hsl-input: @palette-hsl-input@; --field-border: @palette-field-border@;
+  --hsl-card: @palette-hsl-card@; --chat-progress-pulse: @palette-chat-progress-pulse@; --chat-progress-track: @palette-chat-progress-track@;
   --hsl-secondary: @palette-hsl-secondary@;
   --hsl-popover: @palette-hsl-popover@;
   --md3-surface-dim: @palette-md3-surface-dim@;
   --md3-surface-container-lowest: @palette-md3-surface-container-lowest@;
-  --md3-surface-bright: @palette-md3-surface-bright@; --sidebar-background: @palette-sidebar-background@;
+  --md3-surface-bright: @palette-md3-surface-bright@; --sidebar-background: @palette-sidebar-background@; --sidebar-accent: @palette-sidebar-accent@;
   --md3-inverse-surface: @palette-md3-inverse-surface@; --md3-inverse-on-surface: @palette-md3-inverse-on-surface@;
   --hsl-foreground: @palette-hsl-foreground@;
   --hsl-muted-foreground: @palette-hsl-muted-foreground@;
@@ -234,7 +246,7 @@
   --text-dim: @palette-text-dim@; --md3-outline: @palette-md3-outline@;
   --hsl-border: @palette-hsl-border@;
   --border-hover: @palette-border-hover@;
-  --hsl-ring: @palette-hsl-ring@; --brand-primary: @palette-brand-primary@;
+  --hsl-ring: @palette-hsl-ring@; --brand-primary: @palette-brand-primary@; --brand-cool: @palette-brand-cool@;
   --brand-purple: @palette-brand-purple@; --accent-text: @palette-accent-text@;
   --md3-primary: @palette-md3-primary@; --md3-primary-dim: @palette-md3-primary-dim@;
   --md3-on-primary-container: @palette-md3-on-primary-container@; --md3-primary-fixed: @palette-md3-primary-fixed@;
@@ -250,6 +262,10 @@
   --hsl-warning: @palette-hsl-warning@;
   --hsl-destructive: @palette-hsl-destructive@;
   --hsl-destructive-foreground: @palette-hsl-destructive-foreground@; --hsl-info: @palette-hsl-info@;
+  --surface-success-text: @palette-surface-success-text@;
+  --surface-warning-text: @palette-surface-warning-text@;
+  --surface-danger-text: @palette-surface-danger-text@;
+  --surface-info-text: @palette-surface-info-text@;
   --surface-success-bg: @palette-surface-success-bg@; --surface-success-border: @palette-surface-success-border@;
   --surface-warning-bg: @palette-surface-warning-bg@; --surface-warning-border: @palette-surface-warning-border@;
   --surface-danger-bg: @palette-surface-danger-bg@; --surface-danger-border: @palette-surface-danger-border@;
@@ -259,8 +275,8 @@
   --run-mix-failed: @palette-run-mix-failed@; --run-mix-in-flight: @palette-run-mix-in-flight@;
   --run-mix-cancelled: @palette-run-mix-cancelled@;
   --glass-bg-strong: var(--depth-1); --code-header-bg: color-mix(in srgb, hsl(var(--hsl-muted)) 50%, transparent);
-  --shadow-color: 220 40% 8%; --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.06);
-  --shadow-dropdown: 0 8px 30px hsl(var(--shadow-color) / 0.1); --shadow-overlay: 0 2px 6px hsl(var(--shadow-color) / 0.1), 0 16px 40px hsl(var(--shadow-color) / 0.16);
+  --shadow-color: 220 40% 8%; --shadow-card: @palette-shadow-card@;
+  --shadow-dropdown: var(--shadow-overlay); --shadow-overlay: @palette-shadow-overlay@;
 }
 :root,
 .dark,
@@ -284,11 +300,11 @@
      Every well is a plane the ink solver proves text on. surfaces-and-states.md. */
   --well-page: hsl(var(--hsl-card)); --well-card: hsl(var(--hsl-raised));
   --well-raised: hsl(var(--hsl-popover)); --well-raised-2: hsl(var(--hsl-raised));
-  --well-overlay: hsl(var(--hsl-raised)); --well: var(--well-page); --field-border: color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 38%);
+  --well-overlay: hsl(var(--hsl-raised)); --well: var(--well-page);
   /* A field sits on the actual panel, including panels outside Card. The border paints over this
      wash. Muted ink keeps placeholders readable even on a field inside a dark popover. */
-  --field-fill: light-dark(hsl(var(--hsl-foreground) / 0.06), hsl(var(--hsl-foreground) / 0.07));
-  --field-edge: light-dark(hsl(var(--hsl-foreground) / 0.47), hsl(var(--hsl-foreground) / 0.37));
+  --field-fill: var(--bg-input);
+  --field-edge: var(--field-border);
   --field-placeholder: var(--text-muted);
   --shadow-raised: var(--shadow-card); --shadow-well: 0 0 0 0 transparent;
   --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -298,7 +314,7 @@
   --state-pressed: hsl(var(--hsl-foreground) / 0.1);
   /* Surface roles: chrome (rail, backdrop), content (the working panel), sunken (fields, composer, chips), overlay (menus, popovers, sheets; with --shadow-overlay). */
   --surface-chrome: hsl(var(--hsl-background)); --surface-content: hsl(var(--hsl-card));
-  --surface-sunken: var(--well-card); --surface-overlay: hsl(var(--hsl-popover));
+  --surface-sunken: var(--bg-input); --surface-overlay: hsl(var(--hsl-popover));
   --ix-hover-border: color-mix(in oklab, var(--field-border), hsl(var(--hsl-foreground)) 35%); --ix-sel-ring: hsl(var(--hsl-ring) / 0.85);
   --ix-sel-bg: hsl(var(--hsl-ring) / 0.18); --ix-hover-bg: var(--state-hover);
 }
@@ -336,21 +352,10 @@
 [data-sandbox-theme],
 [data-theme] {
   /* Code surfaces read these roles, each one light (paper) and one dark (ink) value. A surface follows its section's color-scheme; a command row or terminal sets color-scheme: dark on its own root. --syntax-* stays as served until its owners move. */
-  --code-surface: light-dark(#ffffff, #06070d); --code-edge: light-dark(#d0d0d9, #403d72);
-  --code-edge-active: light-dark(#5f53cc, #b1a9ff); --code-rule: light-dark(#d0d0d9, #1a1b20);
-  --code-text: light-dark(#3f3f3f, #eeeef0); --code-output: light-dark(#3f3f3f, #c8c8c8);
-  --code-dim: light-dark(#6b6b6b, #a4a4a4); --code-prompt: light-dark(#5f53cc, #b1a9ff);
-  --code-done: light-dark(#166745, #a6eccf); --code-selection: light-dark(#efeefa, #211e46);
-  --code-token-keyword: light-dark(#8a20e6, #dcbcf8); --code-token-string: light-dark(#166745, #a6eccf);
-  --code-token-function: light-dark(#1c6085, #c4e2f3); --code-token-number: light-dark(#775519, #f0dcb8);
-  --code-token-comment: light-dark(#6b6b6b, #a4a4a4);
-  --code-copy-fill: light-dark(#eeeef7, #1a1b20); --code-copy-fill-active: light-dark(#eeeef7, #2e2f34);
-  --code-copy-edge: light-dark(#d0d0d9, #1a1b20); --code-copy-edge-active: light-dark(#5f53cc, #2e2f34);
-  --code-copy-text: light-dark(#3f3f3f, #eeeef0); --code-copy-icon: light-dark(#5d5d5d, #eeeef0);
-  --code-inline-fill: light-dark(#eeeef7, #1a1b20); --code-inline-edge: light-dark(#d0d0d9, #1a1b20);
+/* code:auto */
   /* The terminal is ink on every page: one value per role. xterm paints a canvas, so it reads these resolved through palette.generated.ts (terminalPalette) and ui's terminalTheme. The cursor takes the ground, so a replay shows no cursor block. */
-  --terminal-background: #06070d; --terminal-foreground: #c8c8d0;
-  --terminal-cursor: #06070d; --terminal-cursor-accent: #06070d; --terminal-selection: #211e46;
+  --terminal-background: #0b0a13; --terminal-foreground: #c8c8d0;
+  --terminal-cursor: #0b0a13; --terminal-cursor-accent: #0b0a13; --terminal-selection: #211e46;
   --terminal-black: #1a1b20; --terminal-red: #ff8a8a; --terminal-green: #7ee2b8; --terminal-yellow: #f0dcb8;
   --terminal-blue: #9ab8ff; --terminal-magenta: #dcbcf8; --terminal-cyan: #9fe0f0; --terminal-white: #c8c8d0;
   --terminal-bright-black: #6b6b7a; --terminal-bright-red: #ffb0b0; --terminal-bright-green: #a6eccf; --terminal-bright-yellow: #f7e6c4;
@@ -359,33 +364,11 @@
 /* The same pairs, pinned: data-code-scheme sets a subtree to ink or paper even where a build rewrites light-dark() at the root. */
 [data-code-scheme="dark"] {
   color-scheme: dark;
-  --code-surface: #06070d; --code-edge: #403d72;
-  --code-edge-active: #b1a9ff; --code-rule: #1a1b20;
-  --code-text: #eeeef0; --code-output: #c8c8c8;
-  --code-dim: #a4a4a4; --code-prompt: #b1a9ff;
-  --code-done: #a6eccf; --code-selection: #211e46;
-  --code-token-keyword: #dcbcf8; --code-token-string: #a6eccf;
-  --code-token-function: #c4e2f3; --code-token-number: #f0dcb8;
-  --code-token-comment: #a4a4a4; --code-copy-fill: #1a1b20;
-  --code-copy-fill-active: #2e2f34; --code-copy-edge: #1a1b20;
-  --code-copy-edge-active: #2e2f34; --code-copy-text: #eeeef0;
-  --code-copy-icon: #eeeef0; --code-inline-fill: #1a1b20;
-  --code-inline-edge: #1a1b20;
+/* code:dark */
 }
 [data-code-scheme="light"] {
   color-scheme: light;
-  --code-surface: #ffffff; --code-edge: #d0d0d9;
-  --code-edge-active: #5f53cc; --code-rule: #d0d0d9;
-  --code-text: #3f3f3f; --code-output: #3f3f3f;
-  --code-dim: #6b6b6b; --code-prompt: #5f53cc;
-  --code-done: #166745; --code-selection: #efeefa;
-  --code-token-keyword: #8a20e6; --code-token-string: #166745;
-  --code-token-function: #1c6085; --code-token-number: #775519;
-  --code-token-comment: #6b6b6b; --code-copy-fill: #eeeef7;
-  --code-copy-fill-active: #eeeef7; --code-copy-edge: #d0d0d9;
-  --code-copy-edge-active: #5f53cc; --code-copy-text: #3f3f3f;
-  --code-copy-icon: #5d5d5d; --code-inline-fill: #eeeef7;
-  --code-inline-edge: #d0d0d9;
+/* code:light */
 }
 :root,
 .dark,
@@ -400,9 +383,9 @@
   --chart-series-7: light-dark(#45507a, #c0c4dc); --chart-series-8: var(--text-muted);
   --chart-category-1: light-dark(#2a78d6, #3987e5); --chart-category-2: light-dark(#eb6834, #d95926);
   --chart-category-3: light-dark(#1baf7a, #199e70); --chart-category-other: var(--text-muted);
-  --chart-focus: light-dark(#5f53cc, #8073f4); --chart-focus-tint: light-dark(#a9a1ee, #ccc7fd);
-  --chart-pass: light-dark(#00897b, #20a898); --chart-caution: light-dark(#b7791f, #c08512);
-  --chart-fail: light-dark(#c93b64, #dc5878);
+  --chart-focus: light-dark(#6457db, #8c83e5); --chart-focus-tint: light-dark(#b9b4ea, #ccc7fd);
+  --chart-pass: light-dark(#12805a, #3ccf91); --chart-caution: light-dark(#a35a00, #f29a2e);
+  --chart-fail: light-dark(#c4282e, #e5484d);
   --chart-muted: var(--md3-outline); --chart-grid: var(--md3-surface-container-high);
   --chart-rule: var(--md3-outline-variant); --chart-shade: var(--bg-hover);
   --chart-accent: var(--brand-cool); --chart-tier-c: @palette-chart-tier-c@;
@@ -463,25 +446,25 @@
   --identicon-glint: light-dark(#8076ad, #ccc7fd);
   --identicon-eye: light-dark(#1a1930, #0b0a13);
   --identicon-shadow: var(--edge-highlight), 0 1px 3px light-dark(rgb(24 22 48 / .13), rgb(0 0 0 / .24));
-  --chat-page: light-dark(#eceef4, #0b0a13);
-  --chat-rail: light-dark(#eceef4, #0b0a13);
-  --chat-panel: light-dark(#ffffff, #191826);
+  --chat-page: var(--bg-root);
+  --chat-rail: hsl(var(--sidebar-background));
+  --chat-panel: var(--bg-card);
   --chat-row-hover: light-dark(#e2e4ec, #191826);
-  --chat-row-selected: light-dark(#d7d9e4, #242335);
-  --chat-field: light-dark(#f4f4f8, #242335);
-  --chat-popover: light-dark(#ffffff, #302f45);
+  --chat-row-selected: hsl(var(--sidebar-accent));
+  --chat-field: var(--bg-input);
+  --chat-popover: var(--depth-4);
   --chat-control-hover: light-dark(#e9eaf1, #302f45);
   --chat-menu-hover: light-dark(#eceef4, #3d3c51);
   --chat-menu-nested: light-dark(#f4f4f8, #3d3c51);
   --chat-chip: light-dark(#e2e4ec, #4a4960);
-  --chat-ink: light-dark(#212227, #e7e6ee);
-  --chat-secondary: light-dark(#3f4147, #c7c7ce);
-  --chat-muted: light-dark(#5c5d64, #aaaab1);
-  --chat-dim: light-dark(#696b71, #99999f);
+  --chat-ink: var(--text-primary);
+  --chat-secondary: var(--text-secondary);
+  --chat-muted: var(--text-muted);
+  --chat-dim: var(--text-dim);
   --chat-gold: light-dark(#8f5f2c, #d5ac7a);
-  --chat-focus: light-dark(#5f53cc, #ccc7fd);
-  --composer-primary: #5f53cc;
-  --composer-accent-ink: light-dark(#3822f6, #ccc7fd);
+  --chat-focus: hsl(var(--hsl-ring));
+  --composer-primary: var(--btn-primary-bg);
+  --composer-accent-ink: var(--accent-text);
   --composer-ring-a: #9266fa;
   --composer-ring-b: #6080ef;
   --composer-ring: linear-gradient(135deg, var(--composer-ring-a), var(--composer-ring-b));
@@ -514,27 +497,25 @@
   --composer-picture-light: light-dark(#b9b4ea, #ccc7fd);
   --composer-picture-ink: light-dark(#1a1930, #0b0a13);
   --composer-picture-base: light-dark(#eceef4, #302f45);
-  --composer-paper: #fffdf8;
-  --composer-paper-edge: #d9d4c6;
-  --composer-paper-ink: #201e3e;
-  --composer-paper-meta: #5b5866;
-  --composer-paper-hover: #ebe8e0;
+  --composer-paper: var(--chat-menu-nested);
+  --composer-paper-edge: var(--border-subtle);
+  --composer-paper-ink: var(--chat-ink);
+  --composer-paper-meta: var(--chat-muted);
+  --composer-paper-hover: var(--chat-menu-hover);
   --composer-spring: cubic-bezier(.34, 1.56, .64, 1);
   --composer-ease: cubic-bezier(.2, .8, .2, 1);
-  --chat-activity: light-dark(#6457db, #8c83e5);
-  --chat-activity-ink: light-dark(#3822f6, #ccc7fd);
-  --chat-progress-track: light-dark(#b9b4ea, #4f4b7e);
-  --chat-progress-pulse: light-dark(#8c83e5, #b1a9ff);
-  --chat-attention: light-dark(#a35a00, #f29a2e);
-  --chat-complete: light-dark(#12805a, #3ccf91);
+  --chat-activity: var(--brand-primary);
+  --chat-activity-ink: var(--accent-text);
+  --chat-attention: hsl(var(--hsl-warning));
+  --chat-complete: hsl(var(--hsl-success));
   --chat-avatar-fill: linear-gradient(135deg, #6a4fe0, #4f63d6);
   --chat-rail-edge: light-dark(rgb(24 22 48 / .16), rgb(231 230 238 / .13));
   --chat-lift: inset 0 1px 0 light-dark(rgb(255 255 255 / .75), rgb(255 255 255 / .06)), var(--shadow-card);
   --chat-drawer-shadow: 12px 0 40px light-dark(rgb(24 22 48 / .18), rgb(0 0 0 / .35));
   --chat-checked-fill: light-dark(#ffffff, #4a4960);
   --chat-spring: cubic-bezier(.34, 1.56, .64, 1);
-  --spring-halo: 0 0 0 4px rgb(124 110 245 / .14), 0 10px 32px light-dark(rgb(96 100 239 / .18), transparent), 0 10px 36px light-dark(transparent, rgb(96 100 239 / .22));
-  --spring-panel-shadow: 0 1px 2px light-dark(rgb(24 22 48 / .06), transparent), 0 6px 24px light-dark(rgb(24 22 48 / .05), transparent), inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / .04));
+  --spring-halo: var(--composer-focus-shadow);
+  --spring-panel-shadow: var(--shadow-card);
   --spring-ring: linear-gradient(135deg, #9266fa, #6080ef);
   /* Connected runs use the Spring cable and paper in either surrounding scheme. */
   --run-cable: light-dark(#6457db, #8c83e5);
@@ -547,7 +528,7 @@
   --run-paper-ink: #201e3e;
   --run-paper-meta: #5b5866;
   --run-ring-shadow: 0 0 0 4px rgb(124 110 245 / .14), 0 10px 36px light-dark(rgb(96 100 239 / .18), rgb(96 100 239 / .22));
-  --chat-shadow: 0 16px 40px light-dark(rgb(24 22 48 / .16), rgb(0 0 0 / .5)), 0 2px 8px light-dark(rgb(24 22 48 / .08), rgb(0 0 0 / .35)), inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / .06)), 0 0 0 1px light-dark(rgb(24 22 48 / .07), transparent);
+  --chat-shadow: var(--shadow-overlay);
   --file-ink-panel: light-dark(#f4f4fa, #1e1d2d);
   --file-desk-panel: light-dark(#ffffff, #242335);
   --file-lamp-panel: light-dark(#ffffff, #1b1a23);
@@ -555,7 +536,10 @@
 }
 
 /* Optional chat rail finishes. Menus carry the same scope through their portal. */
+[data-theme="ink"],
+[data-theme="ink-light"],
 [data-chat-look="ink"] {
+  --chat-panel: var(--chat-page);
   --chat-rail: light-dark(#f4f4fa, #141320);
   --chat-row-hover: light-dark(#eaeaf1, #1e1d2d);
   --chat-row-selected: light-dark(#e0e0e9, #29283b);
@@ -564,6 +548,8 @@
   --chat-menu-nested: light-dark(#f4f4fa, #3f3e59);
   --chat-checked-fill: light-dark(#ffffff, #4b4968);
 }
+[data-theme="desk"],
+[data-theme="desk-light"],
 [data-chat-look="desk"] {
   --chat-row-hover: light-dark(#dfdfe7, #12111d);
   --chat-row-selected: var(--chat-panel);
@@ -574,6 +560,8 @@
   --chat-progress-track: light-dark(#c9c5ef, #3a3668);
   --chat-progress-pulse: light-dark(#9d94f0, #c9c3ff);
 }
+[data-theme="lamp"],
+[data-theme="lamp-light"],
 [data-chat-look="lamp"] {
   --chat-row-hover: light-dark(#dcdee4, #16151e);
   --chat-row-selected: light-dark(#ffffff, #1b1a23);
@@ -663,76 +651,7 @@
   --well-raised: @palette-well-raised@; --well-raised-2: @palette-well-raised-2@;
   --sidebar-background: @palette-sidebar-background@;
 }
-[data-theme="arena"] {
-  --hsl-background: @palette-hsl-background@;   --hsl-foreground: @palette-hsl-foreground@; --hsl-card: @palette-hsl-card@;        --hsl-card-foreground: @palette-hsl-card-foreground@;
-  --hsl-popover: @palette-hsl-popover@;     --hsl-popover-foreground: @palette-hsl-popover-foreground@; --hsl-primary: @palette-hsl-primary@;     --hsl-primary-foreground: @palette-hsl-primary-foreground@;
-  --hsl-secondary: @palette-hsl-secondary@;   --hsl-muted: @palette-hsl-muted@; --hsl-muted-foreground: @palette-hsl-muted-foreground@;
-  --hsl-accent: @palette-hsl-accent@;      --hsl-border: @palette-hsl-border@; --hsl-input: @palette-hsl-input@;       --hsl-ring: @palette-hsl-ring@;
-  --depth-1: @palette-depth-1@; --depth-2: @palette-depth-2@; --depth-3: @palette-depth-3@; --depth-4: @palette-depth-4@; --bg-root: @palette-bg-root@; --bg-card: @palette-bg-card@; --bg-input: @palette-bg-input@;
-  --md3-surface-container-lowest: @palette-md3-surface-container-lowest@; --md3-surface-container-low: @palette-md3-surface-container-low@; --md3-surface-container: @palette-md3-surface-container@; --md3-surface-container-high: @palette-md3-surface-container-high@;
-  --md3-surface-container-highest: @palette-md3-surface-container-highest@; --md3-outline-variant: @palette-md3-outline-variant@; --border-subtle: @palette-border-subtle@; --border-default: @palette-border-default@;
-  --border-hover: @palette-border-hover@; --accent-text: @palette-accent-text@; --brand-primary: @palette-brand-primary@; --brand-glow: @palette-brand-glow@;
-  --text-primary: @palette-text-primary@; --text-secondary: @palette-text-secondary@; --text-muted: @palette-text-muted@; --text-dim: @palette-text-dim@; --md3-surface: @palette-md3-surface@; --md3-surface-dim: @palette-md3-surface-dim@;
-  --md3-surface-bright: @palette-md3-surface-bright@; --md3-surface-variant: @palette-md3-surface-variant@; --md3-on-surface: @palette-md3-on-surface@; --md3-on-surface-variant: @palette-md3-on-surface-variant@;
-  --hsl-raised: @palette-hsl-raised@; --hsl-raised-2: @palette-hsl-raised-2@;
-  --well-page: @palette-well-page@; --well-card: @palette-well-card@;
-  --well-raised: @palette-well-raised@; --well-raised-2: @palette-well-raised-2@;
-  --sidebar-background: @palette-sidebar-background@;
-}
-[data-theme="arena-light"] {
-  --hsl-background: @palette-hsl-background@;  --hsl-foreground: @palette-hsl-foreground@; --hsl-card: @palette-hsl-card@;          --hsl-card-foreground: @palette-hsl-card-foreground@;
-  --hsl-popover: @palette-hsl-popover@;       --hsl-popover-foreground: @palette-hsl-popover-foreground@; --hsl-primary: @palette-hsl-primary@;     --hsl-primary-foreground: @palette-hsl-primary-foreground@;
-  --hsl-secondary: @palette-hsl-secondary@;   --hsl-muted: @palette-hsl-muted@; --hsl-muted-foreground: @palette-hsl-muted-foreground@;
-  --hsl-accent: @palette-hsl-accent@;      --hsl-border: @palette-hsl-border@; --hsl-input: @palette-hsl-input@;       --hsl-ring: @palette-hsl-ring@;
-  --depth-1: @palette-depth-1@; --depth-2: @palette-depth-2@; --depth-3: @palette-depth-3@; --depth-4: @palette-depth-4@; --bg-root: @palette-bg-root@; --bg-card: @palette-bg-card@; --bg-input: @palette-bg-input@;
-  --md3-surface-container-lowest: @palette-md3-surface-container-lowest@; --md3-surface-container-low: @palette-md3-surface-container-low@; --md3-surface-container: @palette-md3-surface-container@; --md3-surface-container-high: @palette-md3-surface-container-high@;
-  --md3-surface-container-highest: @palette-md3-surface-container-highest@; --md3-outline-variant: @palette-md3-outline-variant@; --border-subtle: @palette-border-subtle@; --border-default: @palette-border-default@;
-  --border-hover: @palette-border-hover@; --accent-text: @palette-accent-text@; --brand-primary: @palette-brand-primary@; --brand-glow: @palette-brand-glow@;
-  --text-primary: @palette-text-primary@; --text-secondary: @palette-text-secondary@; --text-muted: @palette-text-muted@; --text-dim: @palette-text-dim@; --md3-surface: @palette-md3-surface@; --md3-surface-dim: @palette-md3-surface-dim@;
-  --md3-surface-bright: @palette-md3-surface-bright@; --md3-surface-variant: @palette-md3-surface-variant@; --md3-on-surface: @palette-md3-on-surface@; --md3-on-surface-variant: @palette-md3-on-surface-variant@;
-  --hsl-raised: @palette-hsl-raised@; --hsl-raised-2: @palette-hsl-raised-2@;
-  --well-page: @palette-well-page@; --well-card: @palette-well-card@;
-  --well-raised: @palette-well-raised@; --well-raised-2: @palette-well-raised-2@;
-  --sidebar-background: @palette-sidebar-background@;
-}
-[data-theme="super"] {
-  --hsl-background: @palette-hsl-background@;   --hsl-foreground: @palette-hsl-foreground@; --hsl-card: @palette-hsl-card@;        --hsl-card-foreground: @palette-hsl-card-foreground@;
-  --hsl-popover: @palette-hsl-popover@;     --hsl-popover-foreground: @palette-hsl-popover-foreground@; --hsl-primary: @palette-hsl-primary@;     --hsl-primary-foreground: @palette-hsl-primary-foreground@;
-  --hsl-secondary: @palette-hsl-secondary@;    --hsl-secondary-foreground: @palette-hsl-secondary-foreground@; --hsl-muted: @palette-hsl-muted@;        --hsl-muted-foreground: @palette-hsl-muted-foreground@;
-  --hsl-accent: @palette-hsl-accent@;      --hsl-accent-foreground: @palette-hsl-accent-foreground@; --hsl-border: @palette-hsl-border@;       --hsl-input: @palette-hsl-input@;
-  --hsl-ring: @palette-hsl-ring@; --depth-1: @palette-depth-1@; --depth-2: @palette-depth-2@; --depth-3: @palette-depth-3@; --depth-4: @palette-depth-4@;
-  --bg-root: @palette-bg-root@; --bg-card: @palette-bg-card@; --bg-input: @palette-bg-input@; --md3-surface-container-lowest: @palette-md3-surface-container-lowest@; --md3-surface-container-low: @palette-md3-surface-container-low@;
-  --md3-surface-container: @palette-md3-surface-container@; --md3-surface-container-high: @palette-md3-surface-container-high@; --md3-surface-container-highest: @palette-md3-surface-container-highest@; --md3-outline-variant: @palette-md3-outline-variant@;
-  --border-subtle: @palette-border-subtle@; --border-default: @palette-border-default@; --border-hover: @palette-border-hover@; --accent-text: @palette-accent-text@;
-  --brand-primary: @palette-brand-primary@; --brand-glow: @palette-brand-glow@; --text-primary: @palette-text-primary@; --text-secondary: @palette-text-secondary@; --text-muted: @palette-text-muted@; --text-dim: @palette-text-dim@;
-  --md3-primary: @palette-md3-primary@; --bg-hover: @palette-bg-hover@; --bg-selection: @palette-bg-selection@; --accent-surface-soft: @palette-accent-surface-soft@; --accent-surface-strong: @palette-accent-surface-strong@;
-  --border-accent: @palette-border-accent@; --border-accent-hover: @palette-border-accent-hover@; --btn-primary-bg: @palette-btn-primary-bg@; --btn-primary-hover: @palette-btn-primary-hover@; --btn-primary-text: @palette-btn-primary-text@;
-  --btn-cta-bg: @palette-btn-cta-bg@; --btn-cta-text: @palette-btn-cta-text@; --md3-surface: @palette-md3-surface@; --md3-surface-dim: @palette-md3-surface-dim@;
-  --md3-surface-bright: @palette-md3-surface-bright@; --md3-surface-variant: @palette-md3-surface-variant@; --md3-on-surface: @palette-md3-on-surface@; --md3-on-surface-variant: @palette-md3-on-surface-variant@;
-  --hsl-raised: @palette-hsl-raised@; --hsl-raised-2: @palette-hsl-raised-2@;
-  --well-page: @palette-well-page@; --well-card: @palette-well-card@;
-  --well-raised: @palette-well-raised@; --well-raised-2: @palette-well-raised-2@;
-  --sidebar-background: @palette-sidebar-background@;
-}
-[data-theme="super-light"] {
-  --hsl-background: @palette-hsl-background@;   --hsl-foreground: @palette-hsl-foreground@; --hsl-card: @palette-hsl-card@;          --hsl-card-foreground: @palette-hsl-card-foreground@;
-  --hsl-popover: @palette-hsl-popover@;       --hsl-popover-foreground: @palette-hsl-popover-foreground@; --hsl-primary: @palette-hsl-primary@;     --hsl-primary-foreground: @palette-hsl-primary-foreground@;
-  --hsl-secondary: @palette-hsl-secondary@;    --hsl-muted: @palette-hsl-muted@; --hsl-muted-foreground: @palette-hsl-muted-foreground@;
-  --hsl-accent: @palette-hsl-accent@;       --hsl-border: @palette-hsl-border@; --hsl-input: @palette-hsl-input@;        --hsl-ring: @palette-hsl-ring@;
-  --depth-1: @palette-depth-1@; --depth-2: @palette-depth-2@; --depth-3: @palette-depth-3@; --depth-4: @palette-depth-4@; --bg-root: @palette-bg-root@; --bg-card: @palette-bg-card@; --bg-input: @palette-bg-input@;
-  --md3-surface-container-lowest: @palette-md3-surface-container-lowest@; --md3-surface-container-low: @palette-md3-surface-container-low@; --md3-surface-container: @palette-md3-surface-container@; --md3-surface-container-high: @palette-md3-surface-container-high@;
-  --md3-surface-container-highest: @palette-md3-surface-container-highest@; --md3-outline-variant: @palette-md3-outline-variant@; --border-subtle: @palette-border-subtle@; --border-default: @palette-border-default@;
-  --border-hover: @palette-border-hover@; --accent-text: @palette-accent-text@; --brand-primary: @palette-brand-primary@; --brand-glow: @palette-brand-glow@;
-  --text-primary: @palette-text-primary@; --text-secondary: @palette-text-secondary@; --text-muted: @palette-text-muted@; --text-dim: @palette-text-dim@; --md3-primary: @palette-md3-primary@; --bg-hover: @palette-bg-hover@; --bg-selection: @palette-bg-selection@;
-  --accent-surface-soft: @palette-accent-surface-soft@; --accent-surface-strong: @palette-accent-surface-strong@; --border-accent: @palette-border-accent@; --border-accent-hover: @palette-border-accent-hover@;
-  --btn-primary-bg: @palette-btn-primary-bg@; --btn-primary-hover: @palette-btn-primary-hover@; --btn-primary-text: @palette-btn-primary-text@; --btn-cta-bg: @palette-btn-cta-bg@; --btn-cta-text: @palette-btn-cta-text@;
-  --md3-surface: @palette-md3-surface@; --md3-surface-dim: @palette-md3-surface-dim@; --md3-surface-bright: @palette-md3-surface-bright@; --md3-surface-variant: @palette-md3-surface-variant@;
-  --md3-on-surface: @palette-md3-on-surface@; --md3-on-surface-variant: @palette-md3-on-surface-variant@;
-  --hsl-raised: @palette-hsl-raised@; --hsl-raised-2: @palette-hsl-raised-2@;
-  --well-page: @palette-well-page@; --well-card: @palette-well-card@;
-  --well-raised: @palette-well-raised@; --well-raised-2: @palette-well-raised-2@;
-  --sidebar-background: @palette-sidebar-background@;
-}
+/* shell-presets:placeholder */
 [data-theme="tangle-dark"] {
 }
 [data-theme="tangle-light"] {
