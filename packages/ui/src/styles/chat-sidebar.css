@@ -36,3 +36,14 @@
 .tangle-chat-section-header { display: flex; align-items: center; }
 .tangle-chat-section-trigger { flex: 1; }
 a.tangle-chat-row { text-decoration: none; }
+.tangle-chat-row-status[data-kind="time"] { font-family: var(--font-mono, monospace); }
+.tangle-chat-row-status progress {
+  appearance: none;
+  overflow: hidden;
+  border: none;
+  border-radius: 3px;
+  background: var(--chat-chip);
+}
+.tangle-chat-row-status progress::-webkit-progress-bar { background: var(--chat-chip); }
+.tangle-chat-row-status progress::-webkit-progress-value { background: var(--chat-gold); }
+.tangle-chat-row-status progress::-moz-progress-bar { background: var(--chat-gold); }
