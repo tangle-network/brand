@@ -1,15 +1,14 @@
 /* Money story components: PriceDay, CapBill and PaintingStage. Every colour comes from the Brand theme in scope. */
 .tg-money {
-  --mn-card: var(--bg-card, #fff);
-  --mn-edge: var(--border-default, #d0d0d9);
-  --mn-text: var(--text-primary, #201e3e);
-  /* The big figures: near-black navy on a light card, near-white on a dark one. */
-  --mn-ink: var(--text-heading, light-dark(#201e3e, #f4f4fb));
-  --tg-mark-bg: light-dark(#fff, rgb(244 244 248 / .9));
-  --mn-soft: var(--text-secondary, #4d4a6b);
-  --mn-dim: var(--text-dim, #6f6c88);
-  --mn-primary: hsl(var(--hsl-primary, 246 54% 56%));
-  --mn-primary-text: var(--accent-text, var(--mn-primary));
+  --mn-card: var(--chat-panel);
+  --mn-edge: var(--border-default);
+  --mn-text: var(--chat-ink);
+  --mn-ink: var(--chat-ink);
+  --tg-mark-bg: var(--on-media);
+  --mn-soft: var(--chat-secondary);
+  --mn-dim: var(--chat-muted);
+  --mn-primary: hsl(var(--hsl-primary));
+  --mn-primary-text: var(--accent-text);
   --mn-lilac: color-mix(in srgb, var(--accent-text, var(--mn-primary)) 50%, var(--mn-card));
   --mn-wash: color-mix(in srgb, var(--mn-primary) 9%, var(--mn-card));
   --mn-rival: color-mix(in srgb, var(--mn-dim) 62%, var(--mn-card));
@@ -17,19 +16,19 @@
   --mn-sans: var(--font-sans, Inter, system-ui, sans-serif);
   --mn-mono: var(--font-mono, "Geist Mono", ui-monospace, monospace);
   margin: 0; min-width: 0; color: var(--mn-text); background: var(--mn-card);
-  border: 1px solid var(--mn-edge); border-radius: 20px; overflow: hidden;
+  border: 1px solid var(--mn-edge); border-radius: 16px; overflow: hidden;
   font-family: var(--mn-sans); -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 40px 80px -24px rgb(6 7 13 / .45), 0 12px 24px -12px rgb(6 7 13 / .3);
+  box-shadow: var(--chat-shadow);
 }
-.tg-money:focus-visible { outline: 2px solid var(--mn-primary); outline-offset: 3px; }
+.tg-money:focus-visible { outline: 2px solid var(--mn-primary); outline-offset: 2px; box-shadow: var(--spring-halo); }
 
 /* A logo on a light tile (the --tg-mark-bg token), so a black mark stays visible on a dark theme. */
-.tg-mark { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--tg-mark-bg, #fff); border: 1px solid color-mix(in srgb, var(--mn-edge, #d0d0d9) 80%, transparent); overflow: hidden; }
+.tg-mark { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--terminal-background); background: var(--tg-mark-bg); border: 1px solid color-mix(in srgb, var(--mn-edge) 80%, transparent); overflow: hidden; }
 .tg-mark[data-size="sm"] { width: 26px; height: 26px; border-radius: 7px; }
 .tg-mark img { width: 80%; height: 80%; object-fit: contain; }
-.tg-mark b { font: 700 15px/1 var(--mn-sans, sans-serif); color: #3f3d5c; }
-.tg-mark[data-size="sm"] b { font-size: 11px; }
+.tg-mark b { font: 700 15px/1 var(--mn-sans, sans-serif); color: var(--terminal-background); }
+.tg-mark[data-size="sm"] b { font-size: 13px; }
 
 /* PriceDay */
 .tg-pd { padding: 28px 32px 30px; }
@@ -48,7 +47,7 @@
 .tg-pd-hours i { position: relative; border-radius: 3px; background: var(--mn-track); overflow: hidden; }
 .tg-pd-hours i::after { content: ""; position: absolute; inset: 0; background: var(--mn-lilac); transform-origin: left; transform: scaleX(var(--f, 0)); }
 .tg-pd-hours i:nth-child(6n)::before { content: ""; position: absolute; right: -2px; top: -5px; bottom: -5px; width: 1px; background: var(--mn-edge); }
-.tg-pd-ticks { position: relative; height: 22px; margin-top: 6px; font: 500 12px/1 var(--mn-mono); color: var(--mn-dim); }
+.tg-pd-ticks { position: relative; height: 22px; margin-top: 6px; font: 500 13px/1 var(--mn-mono); color: var(--mn-dim); }
 .tg-pd-ticks span { position: absolute; top: 4px; transform: translateX(-50%); white-space: nowrap; }
 .tg-pd-ticks span:first-child { transform: none; }
 .tg-pd-ticks span:last-child { transform: translateX(-100%); color: var(--mn-text); font-weight: 600; }
@@ -57,7 +56,7 @@
 .tg-pd-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--mn-edge); }
 .tg-pd-name { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .tg-pd-name b { font: 500 15px/1.2 var(--mn-sans); color: var(--mn-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tg-pd-name small { font: 500 12px/1 var(--mn-mono); color: var(--mn-dim); white-space: nowrap; }
+.tg-pd-name small { font: 500 13px/1 var(--mn-mono); color: var(--mn-dim); white-space: nowrap; }
 .tg-pd-track { position: relative; height: 10px; border-radius: 5px; background: var(--mn-track); overflow: hidden; }
 .tg-pd-track i { position: absolute; inset: 0; border-radius: 5px; background: var(--mn-rival); transform-origin: left; transform: scaleX(0); }
 .tg-pd-total { text-align: right; font: 600 17px/1 var(--mn-mono); color: var(--mn-soft); }
@@ -74,6 +73,7 @@
   .tg-pd-head { margin-bottom: 18px; }
   .tg-pd-machine { height: 34px; font-size: 14px; }
   .tg-pd-hours { gap: 2px; height: 12px; }
+  .tg-pd-ticks span:nth-child(even):not(:last-child) { display: none; }
   .tg-pd-hero .tg-mark { width: 36px; height: 36px; }
   .tg-pd-hours i { border-radius: 3px; }
   .tg-pd-rows { grid-template-columns: 28px minmax(0, 1fr) 7ch; column-gap: 10px; }
@@ -108,20 +108,20 @@
 .tg-cb-lane[data-thumb] { grid-template-columns: 32px minmax(0, 1fr) 132px; }
 .tg-cb-lane[data-idle] { opacity: .45; }
 .tg-cb-who { position: relative; display: inline-grid; }
-.tg-cb-who em { position: absolute; right: -9px; bottom: -7px; padding: 2px 5px; border-radius: 999px; background: var(--mn-primary); color: #fff; font: 700 11px/1 var(--mn-mono); font-style: normal; box-shadow: 0 0 0 2px var(--mn-card); }
+.tg-cb-who em { position: absolute; right: -9px; bottom: -7px; padding: 2px 5px; border-radius: 999px; background: var(--mn-primary); color: var(--btn-primary-text); font: 700 13px/1 var(--mn-mono); font-style: normal; box-shadow: 0 0 0 2px var(--mn-card); }
 .tg-cb-box svg { width: 62%; height: 62%; }
-.tg-cb-box rect { fill: none; stroke: #3f3d5c; stroke-width: 1.8; }
-.tg-cb-box path { stroke: #3f3d5c; stroke-width: 1.8; }
+.tg-cb-box rect { fill: none; stroke: var(--terminal-background); stroke-width: 1.8; }
+.tg-cb-box path { stroke: var(--terminal-background); stroke-width: 1.8; }
 .tg-cb-lane-body { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 /* The name keeps its width; the run time and cost drop under it when both do not fit. */
 .tg-cb-lane-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font: 500 13px/1.2 var(--mn-sans); color: var(--mn-soft); }
 .tg-cb-lane-head > span { flex: 1 0 auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tg-cb-lane-head b { flex: none; font: 500 12px/1.2 var(--mn-mono); color: var(--mn-text); }
+.tg-cb-lane-head b { flex: none; font: 500 13px/1.2 var(--mn-mono); color: var(--mn-text); }
 .tg-cb-run { position: relative; height: 8px; border-radius: 4px; background: var(--mn-track); overflow: hidden; }
 .tg-cb-run i { position: absolute; top: 0; bottom: 0; background: var(--mn-lilac); border-radius: 4px; }
 .tg-cb-lane[data-off] .tg-cb-run i { background: var(--mn-rival); }
 .tg-cb-lane[data-off] .tg-cb-run i::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 2px; background: var(--mn-text); }
-.tg-cb-thumb { position: relative; height: 72px; border-radius: 8px; overflow: hidden; background: #0b0c14; color: #e6e6ee; border: 1px solid color-mix(in srgb, var(--mn-edge) 60%, transparent); font-size: 6px; }
+.tg-cb-thumb { position: relative; height: 72px; border-radius: 8px; overflow: hidden; background: var(--terminal-background); color: var(--terminal-foreground); border: 1px solid color-mix(in srgb, var(--mn-edge) 60%, transparent); font-size: 13px; }
 .tg-cb-thumb > * { pointer-events: none; }
 .tg-cb-legend { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px 18px; font: 500 13px/1.2 var(--mn-sans); color: var(--mn-dim); }
 .tg-cb-legend span { display: inline-flex; align-items: center; gap: 8px; }
@@ -138,7 +138,7 @@
 .tg-cb-fc { flex: 1; height: 100%; background: var(--mn-lilac); }
 .tg-cb-held { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--mn-lilac) 0 3px, transparent 3px 6px); }
 .tg-cb-wall { position: absolute; right: -1px; top: -10px; bottom: -10px; width: 2px; background: var(--mn-text); }
-.tg-cb-wall b { position: absolute; right: 0; bottom: calc(100% + 6px); font: 600 12px/1 var(--mn-mono); color: var(--mn-text); white-space: nowrap; }
+.tg-cb-wall b { position: absolute; right: 0; bottom: calc(100% + 6px); font: 600 13px/1 var(--mn-mono); color: var(--mn-text); white-space: nowrap; }
 .tg-cb-rows { margin-top: 16px; border-top: 1px solid var(--mn-edge); }
 .tg-cb-rows > div { display: flex; align-items: center; gap: 10px; padding: 13px 0; border-bottom: 1px solid var(--mn-edge); font: 500 15px/1.2 var(--mn-sans); color: var(--mn-soft); }
 .tg-cb-rows b { margin-left: auto; font: 500 15px/1 var(--mn-mono); color: var(--mn-text); }
@@ -175,30 +175,31 @@
   .tg-cb-thumb { height: 54px; }
 }
 
-/* PaintingStage. The blur and the darkening are tokens; a page can retune every stage at once. */
-.tg-stage {
+/* Keep the reading surface opaque. Only an explicitly painted stage needs a frame. */
+.tg-stage { position: relative; min-width: 0; }
+.tg-stage[data-painted] {
   --tg-stage-blur: 2.5px;
-  --tg-stage-saturate: 1.15;
-  --tg-stage-shade-top: rgb(18 20 58 / .16);
-  --tg-stage-shade-bottom: rgb(18 20 58 / .44);
-  --tg-stage-radius: 28px;
-  --tg-stage-pad: 44px 56px;
-  position: relative; isolation: isolate; overflow: hidden; border-radius: var(--tg-stage-radius); padding: var(--tg-stage-pad);
-  background: #1d1f44;
+  --tg-stage-base: var(--chat-field);
+  --tg-stage-pad: clamp(16px, 3.5vw, 48px);
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: var(--tg-stage-pad); border-radius: 20px; background: var(--tg-stage-base);
 }
-.tg-stage[data-tone="day"] { --tg-stage-shade-top: rgb(249 249 255 / .10); --tg-stage-shade-bottom: rgb(249 249 255 / .34); background: #e9e8f6; }
-.tg-stage[data-bleed="full"] { --tg-stage-radius: 0; }
+.tg-stage[data-tone="night"] { --tg-stage-base: var(--terminal-background); }
+.tg-stage[data-tone="day"] { --tg-stage-base: var(--on-media); }
+.tg-stage[data-bleed="full"] { border-radius: 0; }
 .tg-stage-art {
-  position: absolute; z-index: -2; inset: calc(var(--tg-stage-blur) * -6); width: calc(100% + var(--tg-stage-blur) * 12); height: calc(100% + var(--tg-stage-blur) * 12);
-  object-fit: cover; object-position: var(--tg-stage-x, 50%) var(--tg-stage-y, 50%);
-  transform: scale(var(--tg-stage-zoom, 1)); transform-origin: var(--tg-stage-x, 50%) var(--tg-stage-y, 50%);
-  filter: blur(var(--tg-stage-blur)) saturate(var(--tg-stage-saturate));
+  position: absolute; z-index: -2; inset: calc(var(--tg-stage-blur) * -6);
+  width: calc(100% + var(--tg-stage-blur) * 12); height: calc(100% + var(--tg-stage-blur) * 12);
+  object-fit: cover; object-position: var(--tg-stage-x) var(--tg-stage-y);
+  transform: scale(var(--tg-stage-zoom)); transform-origin: var(--tg-stage-x) var(--tg-stage-y);
+  filter: blur(var(--tg-stage-blur)) grayscale(1); mix-blend-mode: luminosity;
 }
-.tg-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--tg-stage-shade-top), var(--tg-stage-shade-bottom)); pointer-events: none; }
+.tg-stage[data-painted]::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tg-stage-base) 58%, transparent),
+    color-mix(in srgb, var(--brand-primary) 38%, transparent));
+}
 .tg-stage-content { position: relative; min-width: 0; }
-@media (max-width: 1099px) { .tg-stage { --tg-stage-pad: 32px; } }
-/* On a phone a band of painting shows above the card, and a 16 px rim on each side. */
-@media (max-width: 719px) { .tg-stage { --tg-stage-pad: 96px 16px 16px; --tg-stage-radius: 22px; } .tg-stage[data-bleed="full"] { --tg-stage-radius: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   .tg-cb-calls i[data-state="fly"] { animation: none; }

@@ -30,13 +30,16 @@ import falArt from "./fal.svg";
 import featherlessArt from "./featherless.svg";
 import figmaArt from "./figma.svg";
 import fireworksArt from "./fireworks.svg";
+import geminiArt from "./gemini.svg";
 import githubArt from "./github.svg";
+import copilotArt from "./github-copilot.svg";
 import gitlabArt from "./gitlab.svg";
 import gmailArt from "./gmail.svg";
 import googleArt from "./google.svg";
 import googleCalendarArt from "./google-calendar.svg";
 import googleDriveArt from "./google-drive.svg";
 import googleSheetsArt from "./google-sheets.svg";
+import gooseArt from "./goose.svg";
 import grokArt from "./grok.svg";
 import groqArt from "./groq.svg";
 import hermesArt from "./hermes.png";
@@ -56,6 +59,7 @@ import microsoftArt from "./microsoft.svg";
 import minimaxArt from "./minimax.svg";
 import mistralArt from "./mistral.svg";
 import moonshotArt from "./moonshot.svg";
+import nanoclawArt from "./nanoclaw.png";
 import nanocodeArt from "./nanocode.svg";
 import nebiusArt from "./nebius.svg";
 import notionArt from "./notion.svg";
@@ -129,6 +133,7 @@ export const productArtwork: readonly ProductArtwork[] = [
   { id: "datadog", label: "Datadog", category: "app", src: datadogArt },
   { id: "deepinfra", label: "DeepInfra", category: "maker", src: deepinfraArt },
   { id: "deepseek", label: "DeepSeek", category: "maker", src: deepseekArt },
+  { id: "deepseek-harness", label: "DeepSeek Harness", category: "agent", src: deepseekArt },
   { id: "dropbox", label: "Dropbox", category: "app", src: dropboxArt },
   { id: "elevenlabs", label: "ElevenLabs", category: "maker", src: elevenlabsArt, mono: true },
   { id: "exo", label: "Exo", category: "agent", src: exoArt },
@@ -137,13 +142,16 @@ export const productArtwork: readonly ProductArtwork[] = [
   { id: "featherless", label: "Featherless", category: "maker", src: featherlessArt },
   { id: "figma", label: "Figma", category: "app", src: figmaArt },
   { id: "fireworks", label: "Fireworks", category: "maker", src: fireworksArt },
+  { id: "gemini", label: "Gemini CLI", category: "agent", src: geminiArt },
   { id: "github", label: "GitHub", category: "app", src: githubArt, mono: true },
+  { id: "github-copilot", label: "GitHub Copilot", category: "agent", src: copilotArt, mono: true },
   { id: "gitlab", label: "GitLab", category: "app", src: gitlabArt },
   { id: "gmail", label: "Gmail", category: "app", src: gmailArt },
   { id: "google", label: "Google", category: "maker", src: googleArt },
   { id: "google-calendar", label: "Google Calendar", category: "app", src: googleCalendarArt },
   { id: "google-drive", label: "Google Drive", category: "app", src: googleDriveArt },
   { id: "google-sheets", label: "Google Sheets", category: "app", src: googleSheetsArt },
+  { id: "goose", label: "Goose", category: "agent", src: gooseArt, mono: true },
   { id: "grok", label: "Grok", category: "agent", src: grokArt, mono: true },
   { id: "groq", label: "Groq", category: "maker", src: groqArt, mono: true },
   { id: "hermes", label: "Hermes", category: "agent", src: hermesArt },
@@ -163,6 +171,7 @@ export const productArtwork: readonly ProductArtwork[] = [
   { id: "minimax", label: "Minimax", category: "maker", src: minimaxArt },
   { id: "mistral", label: "Mistral", category: "maker", src: mistralArt },
   { id: "moonshot", label: "Moonshot", category: "maker", src: moonshotArt, mono: true },
+  { id: "nanoclaw", label: "NanoClaw", category: "agent", src: nanoclawArt },
   { id: "nanocode", label: "NanoCode", category: "agent", src: nanocodeArt },
   { id: "nebius", label: "Nebius", category: "maker", src: nebiusArt, mono: true },
   { id: "notion", label: "Notion", category: "app", src: notionArt, mono: true },
@@ -178,6 +187,7 @@ export const productArtwork: readonly ProductArtwork[] = [
   { id: "pika", label: "Pika", category: "maker", src: pikaArt, mono: true },
   { id: "prime-agent", label: "Prime Agent", category: "agent", src: primeAgentArt },
   { id: "qwen", label: "Qwen", category: "maker", src: qwenArt },
+  { id: "qwen-code", label: "Qwen Code", category: "agent", src: qwenArt },
   { id: "replicate", label: "Replicate", category: "maker", src: replicateArt, mono: true },
   { id: "runway", label: "Runway", category: "maker", src: runwayArt, mono: true },
   { id: "sambanova", label: "SambaNova", category: "maker", src: sambanovaArt },

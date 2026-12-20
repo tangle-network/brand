@@ -27,6 +27,7 @@ Use these marks to identify the named product. Product names and trademarks belo
 | Cursor | [cursor.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/cursor.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Datadog | [datadog.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | DeepInfra | [deepinfra.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/deepinfra-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| DeepSeek Harness | Uses the DeepSeek mark listed below. | [MIT](./LobeHub-LICENSE.txt) |
 | DeepSeek | [deepseek.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/deepseek-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Dropbox | [dropbox.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | ElevenLabs | [elevenlabs.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/elevenlabs.svg) | [MIT](./LobeHub-LICENSE.txt) |
@@ -36,13 +37,16 @@ Use these marks to identify the named product. Product names and trademarks belo
 | Featherless | [featherless.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/featherless-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Figma | [figma.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | Fireworks | [fireworks.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/fireworks-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Gemini CLI | [Gemini mark](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/gemini-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | GitHub | [github.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| GitHub Copilot | [Copilot Octicon](https://github.com/primer/octicons/blob/main/icons/copilot-24.svg) | [MIT](https://github.com/primer/octicons/blob/main/LICENSE) |
 | GitLab | [gitlab.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | Gmail | [gmail.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | Google | [google.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/google-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Google Calendar | [google-calendar.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | Google Drive | [google-drive.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | Google Sheets | [google-sheets.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Goose | [Goose documentation mark](https://github.com/aaif-goose/goose/blob/main/documentation/static/img/goose.svg) | Owner mark¹ |
 | Grok | [grok.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/grok.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Groq | [groq.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/groq.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Hermes | [hermes.png](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/hermes.png) | Owner mark¹ |
@@ -62,6 +66,7 @@ Use these marks to identify the named product. Product names and trademarks belo
 | Minimax | [minimax.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/minimax-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Mistral | [mistral.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/mistral-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Moonshot | [moonshot.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/moonshot.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| NanoClaw | [NanoClaw icon](https://github.com/qwibitai/nanoclaw/blob/main/assets/nanoclaw-icon.png) | Owner mark¹ |
 | NanoCode | [nanocode.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/nanocode.svg) | Owner mark¹ |
 | Nebius | [nebius.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/nebius.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Notion | [notion.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
@@ -76,6 +81,7 @@ Use these marks to identify the named product. Product names and trademarks belo
 | Pi | [pi.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/pi.svg) | Owner mark¹ |
 | Pika | [pika.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/pika.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Prime Agent | [prime-agent.png](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/prime-agent.png) | Owner mark¹ |
+| Qwen Code | Uses the Qwen mark listed below. | [MIT](./LobeHub-LICENSE.txt) |
 | Qwen | [qwen.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/qwen-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Replicate | [replicate.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/replicate.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Runway | [runway.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/runway.svg) | [MIT](./LobeHub-LICENSE.txt) |
