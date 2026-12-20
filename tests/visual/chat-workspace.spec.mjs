@@ -73,6 +73,9 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
       if (phone) await attach.tap()
       else await attach.press("Enter")
       await page.getByRole("menuitem", { name: /notes.md/ }).press("Enter")
+      // The attach menu hands focus back to its button a moment after it closes.
+      // A menu opened before that loses focus and closes again.
+      if (!phone) await expect(attach).toBeFocused()
       if (failUpload) {
         await expect(page.getByRole("button", { name: "Send message" })).toBeDisabled()
         await page.getByRole("button", { name: "Retry", exact: true }).press("Enter")

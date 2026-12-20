@@ -266,7 +266,7 @@ export function ChatComposer({
   const primary = <button type="button" className="tc-send" data-send-tone={actionTone}
     disabled={running ? disabled : !ready} aria-label={buttonLabel} title={buttonLabel} onClick={running?.onStop ?? onSend}>
     {running ? <Square size={14} fill="currentColor" /> : <ArrowUp size={20} />}
-    {showActionLabel && <span>{running ? "Stop" : buttonLabel}</span>}
+    {showActionLabel && <span>{buttonLabel}</span>}
   </button>;
   return <div {...rootProps} className={["tc-composer", rootProps?.className].filter(Boolean).join(" ")}
     data-variant={variant} data-expanded={Boolean(value || attachments || files?.length)} data-motion={motion} data-working={Boolean(running)}>
