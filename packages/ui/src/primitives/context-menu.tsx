@@ -1,8 +1,9 @@
 "use client";
 
 import * as ContextMenuPrimitive from "@radix-ui/react-context-menu";
-import { Check, ChevronRight, Circle } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import * as React from "react";
+import { menuIndicator, menuRow, menuShortcut, menuSurface, subMenuPosition } from "../lib/interaction";
 import { cn } from "../lib/utils";
 
 /**
@@ -22,28 +23,17 @@ const ContextMenuSub = ContextMenuPrimitive.Sub;
 
 const ContextMenuRadioGroup = ContextMenuPrimitive.RadioGroup;
 
-const menuSurface = cn(
-  "z-50 min-w-[8rem] overflow-hidden rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-[var(--shadow-overlay)]",
-  "data-[state=closed]:animate-out data-[state=open]:animate-in",
-  "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-  "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-  "motion-reduce:animate-none",
-);
-
-const menuItem =
-  "relative flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none transition-colors focus:bg-muted/50 focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
-
 const ContextMenuSubTrigger = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.SubTrigger>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubTrigger> & { inset?: boolean }
 >(({ className, inset, children, ...props }, ref) => (
   <ContextMenuPrimitive.SubTrigger
     ref={ref}
-    className={cn(menuItem, "data-[state=open]:bg-muted/50", inset && "pl-8", className)}
+    className={cn(menuRow, inset && "pl-8", className)}
     {...props}
   >
     {children}
-    <ChevronRight className="ml-auto" />
+    <ChevronRight className="ml-auto size-4 shrink-0" />
   </ContextMenuPrimitive.SubTrigger>
 ));
 ContextMenuSubTrigger.displayName = ContextMenuPrimitive.SubTrigger.displayName;
@@ -53,7 +43,7 @@ const ContextMenuSubContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent>
 >(({ className, ...props }, ref) => (
   <ContextMenuPrimitive.Portal>
-    <ContextMenuPrimitive.SubContent ref={ref} className={cn(menuSurface, className)} {...props} />
+    <ContextMenuPrimitive.SubContent ref={ref} className={cn(menuSurface, subMenuPosition, className)} {...props} />
   </ContextMenuPrimitive.Portal>
 ));
 ContextMenuSubContent.displayName = ContextMenuPrimitive.SubContent.displayName;
@@ -79,7 +69,7 @@ const ContextMenuItem = React.forwardRef<
   <ContextMenuPrimitive.Item
     ref={ref}
     className={cn(
-      menuItem,
+      menuRow, "[&_svg]:size-4 [&_svg]:shrink-0",
       tone === "destructive" && "text-destructive focus:bg-destructive/10 focus:text-destructive",
       inset && "pl-8",
       className,
@@ -95,16 +85,14 @@ const ContextMenuCheckboxItem = React.forwardRef<
 >(({ className, children, checked, ...props }, ref) => (
   <ContextMenuPrimitive.CheckboxItem
     ref={ref}
-    className={cn(menuItem, "pl-8", className)}
+    className={cn(menuRow, className)}
     checked={checked}
     {...props}
   >
-    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-      <ContextMenuPrimitive.ItemIndicator>
-        <Check />
-      </ContextMenuPrimitive.ItemIndicator>
-    </span>
     {children}
+    <ContextMenuPrimitive.ItemIndicator className={menuIndicator}>
+      <Check aria-hidden="true" />
+    </ContextMenuPrimitive.ItemIndicator>
   </ContextMenuPrimitive.CheckboxItem>
 ));
 ContextMenuCheckboxItem.displayName = ContextMenuPrimitive.CheckboxItem.displayName;
@@ -113,13 +101,11 @@ const ContextMenuRadioItem = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.RadioItem>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.RadioItem>
 >(({ className, children, ...props }, ref) => (
-  <ContextMenuPrimitive.RadioItem ref={ref} className={cn(menuItem, "pl-8", className)} {...props}>
-    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-      <ContextMenuPrimitive.ItemIndicator>
-        <Circle className="!size-2 fill-current" />
-      </ContextMenuPrimitive.ItemIndicator>
-    </span>
+  <ContextMenuPrimitive.RadioItem ref={ref} className={cn(menuRow, className)} {...props}>
     {children}
+    <ContextMenuPrimitive.ItemIndicator className={menuIndicator}>
+      <Check aria-hidden="true" />
+    </ContextMenuPrimitive.ItemIndicator>
   </ContextMenuPrimitive.RadioItem>
 ));
 ContextMenuRadioItem.displayName = ContextMenuPrimitive.RadioItem.displayName;
@@ -130,7 +116,7 @@ const ContextMenuLabel = React.forwardRef<
 >(({ className, inset, ...props }, ref) => (
   <ContextMenuPrimitive.Label
     ref={ref}
-    className={cn("px-2 py-1.5 font-semibold text-sm", inset && "pl-8", className)}
+    className={cn("px-3 py-1.5 font-semibold text-sm", inset && "pl-8", className)}
     {...props}
   />
 ));
@@ -145,7 +131,7 @@ const ContextMenuSeparator = React.forwardRef<
 ContextMenuSeparator.displayName = ContextMenuPrimitive.Separator.displayName;
 
 const ContextMenuShortcut = ({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) => (
-  <span className={cn("ml-auto text-muted-foreground text-xs tracking-widest", className)} {...props} />
+  <span className={cn(menuShortcut, className)} {...props} />
 );
 ContextMenuShortcut.displayName = "ContextMenuShortcut";
 

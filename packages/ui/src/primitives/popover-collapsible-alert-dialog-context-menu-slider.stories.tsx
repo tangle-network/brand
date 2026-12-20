@@ -16,6 +16,7 @@ import { Button } from './button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible'
 import {
   ContextMenu,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
@@ -84,8 +85,9 @@ export const DestructiveConfirm: Story = {
   ),
 }
 
-export const FileContextMenu: Story = {
-  render: () => (
+function FileActions() {
+  const [showHidden, setShowHidden] = useState(true)
+  return (
     <ContextMenu>
       <ContextMenuTrigger className="flex h-24 w-72 items-center justify-center rounded-lg border border-border border-dashed text-muted-foreground text-sm">
         Right-click this file
@@ -95,12 +97,15 @@ export const FileContextMenu: Story = {
           Rename <ContextMenuShortcut>F2</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuItem>Copy path</ContextMenuItem>
+        <ContextMenuCheckboxItem checked={showHidden} onCheckedChange={value => setShowHidden(value === true)}>Show hidden files</ContextMenuCheckboxItem>
         <ContextMenuSeparator />
         <ContextMenuItem tone="destructive">Delete</ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
-  ),
+  )
 }
+
+export const FileContextMenu: Story = { render: () => <FileActions /> }
 
 function RangeDemo() {
   const [value, setValue] = useState([20, 80])

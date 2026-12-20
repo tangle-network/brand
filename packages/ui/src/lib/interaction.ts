@@ -1,3 +1,5 @@
+import { cn } from "./utils";
+
 /**
  * The interaction states every control shares, read from
  * `@tangle-network/brand`'s tokens (tokens.css):
@@ -89,3 +91,31 @@ export const ixRow =
 /** The same elevation and radius from the first menu to its last submenu. */
 export const chatMenuSurface =
   "rounded-[16px] bg-[var(--chat-popover)] font-sans text-[color:var(--chat-ink)] shadow-[var(--chat-shadow)] forced-colors:border";
+
+// One surface for a menu and its submenus, one row for its items.
+export const menuRow = cn(
+  "relative flex min-h-10 min-w-0 cursor-pointer select-none items-center gap-3 rounded-[10px] px-3 py-1.5 text-[15px] wrap-anywhere outline-none transition-colors",
+  "hover:bg-[var(--chat-menu-hover)] data-[highlighted]:bg-[var(--chat-menu-hover)] data-[state=open]:bg-[var(--chat-menu-hover)]",
+  "data-[state=checked]:font-semibold data-[state=checked]:text-[color:var(--chat-gold)]",
+  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[var(--chat-focus)] focus-visible:-outline-offset-2",
+  "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+);
+export const menuSurface = cn(
+  "z-50 min-w-32 max-w-[calc(100vw-1rem)] max-h-[var(--radix-popper-available-height)] overflow-auto p-1.5",
+  chatMenuSurface,
+  "motion-reduce:animate-none",
+  "data-[state=closed]:animate-out data-[state=open]:animate-in",
+  "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+  "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+  "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2",
+  "data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+);
+
+// Overlap the parent on narrow screens just enough to fit the second level.
+export const subMenuPosition =
+  "data-[side=right]:translate-x-[min(0px,calc(var(--radix-popper-available-width)-100%))] " +
+  "data-[side=left]:translate-x-[max(0px,calc(100%-var(--radix-popper-available-width)))]";
+
+export const menuIndicator = "ml-auto inline-flex shrink-0 [&>svg]:size-4";
+export const menuShortcut =
+  "ml-auto shrink-0 rounded-[7px] bg-[var(--chat-chip)] px-[7px] py-[3px] font-mono text-xs text-[color:var(--chat-ink)]";
