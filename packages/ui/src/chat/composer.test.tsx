@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
-import { ChatComposer, ComposerControls } from "./composer";
+import { describe, expect, it, vi } from "vitest";
+import { ChatComposer, ComposerControls, resolveThinkingStop, thinkingStopLabel } from "./composer";
 
 vi.mock("../hooks/use-phone", () => ({ usePhone: () => false }));
 
@@ -27,4 +27,23 @@ it("makes a disabled composer's custom editor, attach menu and actions inert", (
   rerender(<ChatComposer {...props} />);
   for (const name of ["tc-editor", "tc-attach", "tc-toolbar"])
     expect(container.querySelector(`.${name}`)).not.toHaveAttribute("inert");
+});
+
+describe("resolveThinkingStop", () => {
+  it.each([
+    ["medium", ["off", "medium", "high"], "medium"],
+    ["ultracode", ["off", "medium", "high"], "high"],
+    ["low", ["medium", "high"], "medium"],
+    ["persistent", ["high", "max"], "max"],
+    ["ultra", ["low", "persistent", "ultra"], "ultra"],
+    ["bespoke", ["bespoke", "low"], "bespoke"],
+    ["unknown", ["low", "bespoke"], "low"],
+    ["high", [], undefined],
+  ] as const)("resolves %s against %j", (wish, stops, expected) => {
+    expect(resolveThinkingStop(wish, stops)).toBe(expected);
+  });
+  it("uses the host's shared order for new stops", () => {
+    expect(resolveThinkingStop("deep-review", ["low", "review"], ["low", "review", "deep-review"])).toBe("review");
+    expect(thinkingStopLabel("deep-review")).toBe("Deep review");
+  });
 });
