@@ -138,7 +138,7 @@ export function ComposerControls({
       </>}
       {useSlider ? <span className="tc-meter" aria-hidden>{composerEffortLabels.map((label, index) =>
         <i key={label} data-lit={index <= effort} style={{ height: 4 + index * 2 }} />)}</span>
-        : currentEffort && <span>{currentEffort}</span>}
+        : currentEffort && <span>{" "}{currentEffort}</span>}
       <ChevronDown size={16} aria-hidden />
     </button>
   );
