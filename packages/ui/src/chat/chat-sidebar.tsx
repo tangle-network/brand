@@ -6,8 +6,8 @@ import { Popover, PopoverTrigger, PopoverContent } from "../primitives/popover";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
 import { ChatAccountCompactContext } from "./chat-account-menu";
 import { ProductMark } from "../primitives/product-mark";
-import { inertAttribute } from "../lib/inert-attribute";
 import { cn } from "../lib/utils";
+import { inertAttribute } from "./inert-attribute";
 
 export type ChatSidebarStatus =
   | { kind: "running" | "reply" }

@@ -1,6 +1,6 @@
 import { AgentTimeline, type AgentTimelineItem } from '../chat/agent-timeline';
 import { useFollowTail } from '../hooks/use-follow-tail';
-import { inertAttribute } from '../lib/inert-attribute';
+import { inertAttribute } from '../chat/inert-attribute';
 import { CodeBlock, CopyButton } from '../markdown/code-block';
 import { InlineThinkingItem } from '../run/inline-thinking-item';
 import { Button } from '../primitives/button';
