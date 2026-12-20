@@ -34,7 +34,7 @@ export async function verify() {
       h(Button, { size, loading: true }, "Save changes"),
       h(Select, null, h(SelectTrigger, { size, "aria-label": "Packed select" }, h(SelectValue, { placeholder: "Choose" }))),
     ));
-    assert.ok(html.includes("bg-[var(--field-surface,var(--well))]"), "fields use the scoped field well");
+    assert.ok(html.includes("var(--field-surface,var(--field-fill,var(--well)))"), "fields use the Brand fill and keep the scoped well fallback");
     // #388: controls consume Brand motion roles as complete duration-and-easing shorthands.
     assert.ok(html.includes("var(--motion-control)"), "controls use the Brand motion role");
     assert.ok(!html.includes("duration-[var(--transition-fast)]"));

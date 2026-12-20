@@ -53,7 +53,7 @@ export const buttonVariants = cva(
 
 export const inputVariants = cva(
   cn(
-    "flex w-full border py-1 placeholder:text-[var(--text-dim)] disabled:cursor-not-allowed disabled:opacity-50 file:border-0 file:bg-transparent file:font-medium",
+    "flex w-full border py-1 placeholder:text-[var(--field-placeholder,var(--text-dim))] disabled:cursor-not-allowed disabled:opacity-50 file:border-0 file:bg-transparent file:font-medium",
     fieldPresentation,
     fieldTouchText,
   ),

@@ -29,13 +29,13 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     aria-describedby={describedByIds}
     className={cn(
-      "font-sans flex w-full items-center justify-between gap-2 whitespace-nowrap border py-1 placeholder:text-[var(--text-dim)] disabled:cursor-not-allowed disabled:opacity-50",
+      "font-sans flex w-full items-center justify-between gap-2 whitespace-nowrap border py-1 placeholder:text-[var(--field-placeholder,var(--text-dim))] disabled:cursor-not-allowed disabled:opacity-50",
       // A field (ixField, via fieldPresentation); only keyboard focus draws a ring.
       fieldPresentation,
       fieldTouchText,
       // A long value ends in an ellipsis before the chevron: line-clamp cannot
       // ellipsize a nowrap line, so it clipped mid-glyph under the icon.
-      "data-[placeholder]:text-[var(--text-dim)] [&>span]:min-w-0 [&>span]:truncate [&>span]:text-left",
+      "data-[placeholder]:text-[var(--field-placeholder,var(--text-dim))] [&>span]:min-w-0 [&>span]:truncate [&>span]:text-left",
       // The chevron and edge anchor the open menu. Focus moves into its list.
       "data-[state=open]:border-[var(--ix-hover-border)] data-[state=open]:shadow-none [&[data-state=open]>svg]:rotate-180 [&>svg]:transition-transform",
       size === "compact" || size === "touch" ? cn(fieldSizes.md, controlSizes[size]) : fieldSizes[size === "default" ? "md" : size],

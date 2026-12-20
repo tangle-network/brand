@@ -99,7 +99,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         id={textareaId}
         className={cn(
           "flex min-h-[120px] w-full resize-y border px-3 py-2",
-          "placeholder:text-[var(--text-dim)]",
+          "placeholder:text-[var(--field-placeholder,var(--text-dim))]",
           "disabled:cursor-not-allowed disabled:opacity-50",
           fieldPresentation,
           fieldTouchText,

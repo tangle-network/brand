@@ -208,7 +208,7 @@
   --field-border: #7b837a; --border-accent: color-mix(in srgb, var(--brand-cool) 20%, transparent); --border-accent-hover: color-mix(in srgb, var(--brand-cool) 36%, transparent);
   --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.07), 0 4px 14px -4px hsl(var(--shadow-color) / 0.1); --shadow-raised: 0 1px 1px hsl(var(--shadow-color) / 0.05), 0 2px 6px -2px hsl(var(--shadow-color) / 0.07);
   --shadow-well: inset 0 1px 2px hsl(var(--shadow-color) / 0.06); --edge-highlight: 0 0 0 0 transparent;
-  --field-fill: initial; --field-edge: var(--field-border); /* Hospitality keeps its tuned wells: an unset fill falls back to --well. */
+  --field-fill: initial; --field-edge: var(--field-border); --field-placeholder: var(--text-dim); /* Use the Hospitality wells. */
   --accent-text: hsl(153.2609 92% 19.6078%); --accent-surface-soft: color-mix(in srgb, var(--accent-text) 5%, transparent); --accent-surface-strong: color-mix(in srgb, var(--btn-primary-bg) 13%, transparent);
   --accent-gradient-strong: linear-gradient(135deg, var(--btn-primary-bg), var(--btn-primary-hover)); --brand-primary: hsl(153.3333 65.2174% 27.0588%); --brand-cool: hsl(153.12 85.034% 28.8235%); --brand-glow: var(--accent-text); --brand-vibrant: var(--brand-primary);
   --btn-primary-bg: hsl(var(--hsl-primary)); --btn-primary-hover: hsl(153.3333 39.1304% 36.0784%); --btn-primary-text: hsl(0 0% 100%); --text-primary: hsl(var(--hsl-foreground)); --text-secondary: hsl(120 3.2787% 23.9216%); --text-muted: hsl(108 2.8902% 33.9216%); --text-dim: hsl(108 2.8902% 33.9216%);
@@ -234,7 +234,7 @@
   --field-border: #919d93; --border-accent: color-mix(in srgb, var(--brand-cool) 35%, transparent); --border-accent-hover: color-mix(in srgb, var(--brand-cool) 50%, transparent);
   --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.45), 0 10px 24px -14px hsl(var(--shadow-color) / 0.6); --shadow-raised: 0 1px 2px hsl(var(--shadow-color) / 0.35);
   --shadow-well: inset 0 1px 2px hsl(var(--shadow-color) / 0.5); --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --field-fill: initial; --field-edge: var(--field-border); /* Hospitality keeps its tuned wells: an unset fill falls back to --well. */
+  --field-fill: initial; --field-edge: var(--field-border); --field-placeholder: var(--text-dim); /* Use the Hospitality wells. */
   --accent-text: hsl(152.9464 91.8033% 47.8431%); --accent-surface-soft: color-mix(in srgb, var(--accent-text) 7%, transparent); --accent-surface-strong: color-mix(in srgb, var(--btn-primary-bg) 30%, transparent);
   --accent-gradient-strong: linear-gradient(135deg, var(--btn-primary-bg), var(--btn-primary-hover)); --brand-primary: hsl(152.7273 65.2174% 50.3922%); --brand-cool: hsl(152.7869 85.1163% 42.1569%); --brand-glow: var(--accent-text); --brand-vibrant: var(--brand-primary);
   --btn-primary-bg: hsl(var(--hsl-primary)); --btn-primary-hover: hsl(153.3333 39.1304% 36.0784%); --btn-primary-text: hsl(0 0% 100%); --text-primary: hsl(var(--hsl-foreground)); --text-secondary: hsl(130 18.75% 93.7255%); --text-muted: hsl(128.5714 9.3333% 85.2941%); --text-dim: hsl(128.5714 9.3333% 85.2941%);

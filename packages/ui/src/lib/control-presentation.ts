@@ -67,16 +67,9 @@ export const controlSizes = {
   touch: "h-11 min-h-11 min-w-11 px-4 py-2 text-base",
 } as const;
 
-// --input is the shadcn border/track role, NOT a field background. The fill is
-// `ixField`'s `--well`, the brand's surface-context variable: the page well at
-// the top level, re-declared by each card level so a field is never the colour
-// of the plane it sits on. `ixField` also replaces focusField's resting
-// `border-border` and neutral hover with `--field-border` and the green hover
-// edge; focusField's `:focus` border and halo are kept exactly.
-// An autofill inset shadow coexists with the Tailwind focus ring; never hide
-// autofill with a seconds-long background transition or clear the focus halo.
-// --field-surface lets a context raise its fields: Toolbar sets it to the card
-// surface so filters on the page canvas read as controls, not as holes in it.
+// ixField owns the resting fill, edge and hover. Keep the opaque well under
+// autofilled text so the browser's autofill colour cannot bleed through the wash.
+// The inset shadow coexists with the focus ring.
 export const fieldPresentation = cn(
   focusField,
   ixField,

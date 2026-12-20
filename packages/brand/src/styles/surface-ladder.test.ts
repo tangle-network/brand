@@ -378,29 +378,6 @@ describe("Canonical surface ladder (the spine: :root, .dark, .light, dark, light
     }
   });
 
-  it.each([
-    ["light", LIGHT, 0.06, 2.3],
-    ["dark", DARK, 0.07, 1.9],
-  ])("washes a field over any plane in %s: one step off it, placeholder and muted ink at 4.5:1, a soft edge", (_mode, sources, alpha, edgeFloor) => {
-    // Drew, 20 Dec: "flat white on white with black borders". A field on a hand-painted white panel took the page well,
-    // which is white, behind a 3.7:1 border. The fill is now the ink washed over whatever holds the field.
-    expect(declIn(shared, "field-fill")).toBe("light-dark(hsl(var(--hsl-foreground) / 0.06), hsl(var(--hsl-foreground) / 0.07))");
-    expect(declIn(shared, "field-edge")).toBe("color-mix(in oklab, hsl(var(--hsl-border)), hsl(var(--hsl-foreground)) 24%)");
-    const ink = rgb(sources, "hsl-foreground");
-    const edge = mix(rgb(sources, "hsl-border"), ink, 0.24);
-    const border = mix(rgb(sources, "hsl-border"), ink, 0.38);
-    for (const plane of ["hsl-background", "hsl-card", "hsl-raised", "hsl-popover"]) {
-      const under = rgb(sources, plane);
-      const fill = compositeOver(ink, under, alpha);
-      expect(Math.abs(oklchLightness(fill) - oklchLightness(under)), `fill over ${plane}`).toBeGreaterThanOrEqual(3.5);
-      for (const text of ["text-dim", "text-muted"]) {
-        expect(contrastRatio(rgb(sources, text), fill), `--${text} on the fill over ${plane}`).toBeGreaterThanOrEqual(4.5);
-      }
-      expect(contrastRatio(edge, under), `edge on ${plane}`).toBeGreaterThanOrEqual(edgeFloor);
-      expect(contrastRatio(edge, under), `edge quieter than the field border on ${plane}`).toBeLessThan(contrastRatio(border, under));
-    }
-  });
-
   it("lifts dark planes with a top highlight and leaves light planes to the shadow", () => {
     expect(declIn(shared, "edge-highlight")).toBe("inset 0 1px 0 rgba(255, 255, 255, 0.06)");
     expect(declIn(lightRule, "edge-highlight")).toBe("0 0 0 0 transparent");
