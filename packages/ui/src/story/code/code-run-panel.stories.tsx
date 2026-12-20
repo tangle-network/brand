@@ -7,8 +7,8 @@ import claudeCast from "../../../fixtures/story/code/hero-claude.cast?url"
 import failedCast from "../../../fixtures/story/code/failed-opencode.cast?url"
 import claudeTs from "../../../fixtures/story/code/hero-claude.ts.txt?raw"
 import failedTs from "../../../fixtures/story/code/failed-opencode.ts.txt?raw"
-import claudeLogo from "../../../fixtures/marketing/logos/claude-code.svg?url"
-import opencodeLogo from "../../../fixtures/marketing/logos/opencode.svg?url"
+import claudeLogo from "../../product-marks/claude-code.svg?url"
+import opencodeLogo from "../../product-marks/opencode.svg?url"
 
 const meta: Meta<typeof CodeRunPanel> = { title: "Story/Code run panel", component: CodeRunPanel, parameters: { layout: "padded" } }
 export default meta

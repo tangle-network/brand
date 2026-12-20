@@ -328,3 +328,4 @@ export { Command, defaultFilter } from "cmdk";
 
 export { VirtualList, collectionTarget, type VirtualListProps } from "./virtual-list";
 export { VirtualCommand, type VirtualCommandItem, type VirtualCommandProps } from "./virtual-command";
+export { ProductMark, modelMaker, type ProductMarkProps } from "./product-mark";

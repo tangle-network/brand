@@ -19,7 +19,7 @@ This is the one table of which package owns which piece. Other documents link he
 | Marketing shell, 404 page and story components | `@tangle-network/ui` (`/marketing`, `/story`) | |
 | Picker catalogs, harness capabilities, composer commands and chat shell integration | `@tangle-network/agent-app` (`web-react`) | [Picker canon](https://github.com/tangle-network/agent-app/blob/main/docs/ui-picker-canon.md). Sandbox UI's older pickers are deleted at its next major |
 | Settings sections: members, invites, workspace switcher, typed confirmation | `@tangle-network/agent-app` (`settings-react`, `web-react`) | [Product surfaces](https://github.com/tangle-network/agent-app/blob/main/docs/product-surfaces.md) |
-| Provider, model, harness and integration logos | `@tangle-network/sandbox-ui` (`ProviderMark`, `HarnessLogo`, integrations `provider-logo`) | Other logo tables are deleted as their products adopt these |
+| Provider, model, harness and integration logos | `ProductMark` from `@tangle-network/ui/chat` | Pass the product name or catalog ID. Agent App and Sandbox UI can retire their local logo tables when they adopt this export |
 | Sandbox dashboard pieces (resource snapshot, activity feed, sandbox status), the live terminal, the workspace layout and the run viewers (`LiveRun`, `TraceWorkspace`, `AgentRecord`) | `@tangle-network/sandbox-ui` | [Sandbox UI direction](https://github.com/tangle-network/sandbox-ui/blob/main/UI-DIRECTION.md) |
 | Composition, page copy, navigation, positioning, screenshots and demos with real data | Each product | Positioning lives in the [gtm product hubs](https://github.com/tangle-network/gtm/tree/master/products) |
 

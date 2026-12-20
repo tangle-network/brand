@@ -4,7 +4,7 @@ import { Calendar, Check, Folder, Layers, MessageCircle, Orbit, Pencil } from "l
 import { useState } from "react";
 import { ChatSidebarRow, ChatSidebarSection } from "./chat-sidebar";
 
-function SidebarExample() {
+function SidebarExample({ selectionTone = "warm" }: { selectionTone?: "warm" | "neutral" }) {
   const [selected, select] = useState("Field observations");
   const entries = [
     { label: "Field observations", text: "Group the observations by habitat and flag any records that need another visit.", icon: <Folder /> },
@@ -22,15 +22,19 @@ function SidebarExample() {
         </header>
         <nav aria-label="Workspace">
           {([["New chat", Pencil], ["Universe", Orbit], ["Plays", Layers]] as const).map(([label, Icon]) => {
-            return <ChatSidebarRow key={label} label={label} icon={<Icon />} selected={selected === label} onClick={() => select(label)} />;
+            return <ChatSidebarRow key={label} label={label} icon={<Icon />} selectionTone={selectionTone} selected={selected === label} onClick={() => select(label)} />;
           })}
         </nav>
         <ChatSidebarSection label="Recents" count={entries.length} defaultOpen action={
           <a className="px-2 text-sm" href="#history">History</a>
         }>
           {entries.map(({ text, ...entry }) => (
-            <ChatSidebarRow key={entry.label} {...entry} selected={selected === entry.label} onClick={() => select(entry.label)} />
+            <ChatSidebarRow key={entry.label} {...entry} selectionTone={selectionTone} selected={selected === entry.label} onClick={() => select(entry.label)} />
           ))}
+        </ChatSidebarSection>
+        <ChatSidebarSection label="Agents" count={2}>
+          {["Codex", "Claude Code"].map(name => <ChatSidebarRow key={name} label={name} agent={name} selectionTone={selectionTone}
+            selected={selected === name} onClick={() => select(name)} />)}
         </ChatSidebarSection>
         <ChatSidebarRow label="All chats" link={<a href="#history" />} />
       </aside>
@@ -49,6 +53,7 @@ const meta = {
   component: SidebarExample,
   parameters: {
     layout: "fullscreen",
+    docs: { description: { component: "Warm selection helps the current destination stand out in a busy sidebar. Choose neutral selection when another status already carries the accent." } },
     viewport: { options: {
       desktop: { name: "Desktop 1440", styles: { width: "1440px", height: "900px" } },
       phone: { name: "Phone 390", styles: { width: "390px", height: "844px" } },
@@ -62,3 +67,8 @@ export const DarkDesktop: Story = { globals: { theme: "dark", viewport: { value:
 export const LightDesktop: Story = { globals: { theme: "light", viewport: { value: "desktop" } } };
 export const DarkPhone: Story = { globals: { theme: "dark", viewport: { value: "phone" } } };
 export const LightPhone: Story = { globals: { theme: "light", viewport: { value: "phone" } } };
+
+export const NeutralDarkDesktop: Story = { ...DarkDesktop, args: { selectionTone: "neutral" } };
+export const NeutralLightDesktop: Story = { ...LightDesktop, args: { selectionTone: "neutral" } };
+export const NeutralDarkPhone: Story = { ...DarkPhone, args: { selectionTone: "neutral" } };
+export const NeutralLightPhone: Story = { ...LightPhone, args: { selectionTone: "neutral" } };

@@ -1,0 +1,107 @@
+# Product mark sources
+
+Use these marks to identify the named product. Product names and trademarks belong to their owners.
+
+| Product | Artwork source | Artwork licence |
+| --- | --- | --- |
+| ACP | [acp.png](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/acp.png) | Owner mark¹ |
+| AI21 | [ai21.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/ai21.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Airtable | [airtable.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Alibaba | [alibaba.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/alibaba-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Amazon | [amazon.svg](https://github.com/tangle-network/tangle-router/blob/19f39f0b0742f86f1870e76b90469d9d6f7b0174/public/assets/providers/amazon.svg) | Owner mark¹ |
+| Amp | [amp.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/amp-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Anthropic | [anthropic.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/anthropic.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Asana | [asana.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Azure | [azure.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/azure-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Baseten | [baseten.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/baseten.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Bedrock | [bedrock.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/bedrock-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Black Forest Labs | [black-forest-labs.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/bfl.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| ByteDance | [bytedance.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/bytedance-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Calendly | [calendly.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Cerebras | [cerebras.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/cerebras-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Claude Code | [claude-code.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/claude-code.svg) | Owner mark¹ |
+| ClickUp | [clickup.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Cloudflare | [cloudflare.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Codex | [codex.png](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/codex.png) | Owner mark¹ |
+| Cohere | [cohere.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/cohere-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Cursor | [cursor.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/cursor.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Datadog | [datadog.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| DeepInfra | [deepinfra.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/deepinfra-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| DeepSeek | [deepseek.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/deepseek-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Dropbox | [dropbox.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| ElevenLabs | [elevenlabs.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/elevenlabs.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Exo | [exo.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/exo.svg) | Owner mark¹ |
+| Factory Droid | [factory-droids.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/factory-droids.svg) | Owner mark¹ |
+| fal | [fal.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/fal-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Featherless | [featherless.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/featherless-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Figma | [figma.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Fireworks | [fireworks.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/fireworks-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| GitHub | [github.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| GitLab | [gitlab.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Gmail | [gmail.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Google | [google.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/google-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Google Calendar | [google-calendar.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Google Drive | [google-drive.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Google Sheets | [google-sheets.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Grok | [grok.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/grok.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Groq | [groq.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/groq.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Hermes | [hermes.png](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/hermes.png) | Owner mark¹ |
+| HubSpot | [hubspot.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Hugging Face | [huggingface.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/huggingface-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Intercom | [intercom.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Jira | [jira.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Kimi Code | [kimi-code.png](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/kimi-code.png) | Owner mark¹ |
+| Kling | [kling.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/kling-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Lambda | [lambda.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/lambda.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Lightricks | [lightricks.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/lightricks.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Linear | [linear.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Luma | [luma.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/luma-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| MailChimp | [mailchimp.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Meta | [meta.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/meta-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Microsoft | [microsoft.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/microsoft-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Minimax | [minimax.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/minimax-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Mistral | [mistral.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/mistral-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Moonshot | [moonshot.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/moonshot.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| NanoCode | [nanocode.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/nanocode.svg) | Owner mark¹ |
+| Nebius | [nebius.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/nebius.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Notion | [notion.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| NVIDIA | [nvidia.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/nvidia-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| OpenAI | [openai.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/openai.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| OpenClaw | [openclaw.png](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/openclaw.png) | Owner mark¹ |
+| OpenCode | [opencode.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/opencode.svg) | Owner mark¹ |
+| OpenRouter | [openrouter.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/openrouter-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Parasail | [parasail.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/parasail.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Perplexity | [perplexity.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/perplexity-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Phony | [phony.svg](https://github.com/tangle-network/tangle-router/blob/19f39f0b0742f86f1870e76b90469d9d6f7b0174/public/assets/providers/phony.svg) | Owner mark¹ |
+| Pi | [pi.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/pi.svg) | Owner mark¹ |
+| Pika | [pika.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/pika.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Prime Agent | [prime-agent.png](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/prime-agent.png) | Owner mark¹ |
+| Qwen | [qwen.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/qwen-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Replicate | [replicate.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/replicate.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Runway | [runway.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/runway.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| SambaNova | [sambanova.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/sambanova-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Sentry | [sentry.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Slack | [slack.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Stability AI | [stability.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/stability-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Stripe | [stripe.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Supabase | [supabase.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Telegram | [telegram.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Together AI | [together.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/together-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Trello | [trello.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Twilio | [twilio.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Typeform | [typeform.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Venice | [venice.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/venice-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Vercel | [vercel.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Vertex AI | [vertex.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/vertexai-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| WhatsApp | [whatsapp.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| X | [x.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| xAI | [xai.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/xai.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| YouTube | [youtube.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Z.ai | [zai.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/zai.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Zapier | [zapier.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Zendesk | [zendesk.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Zoom | [zoom.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+
+¹ The source distributes this product mark without a separate artwork licence. No additional trademark or artwork rights are granted here.
+
+² The [website renderer](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/components/home/HubMark.astro) identifies its path collections as SVG Logos (Iconify 1.2.15) and Simple Icons 16.34.0. See the [SVG Logos licence](https://github.com/gilbarbara/logos/blob/main/LICENSE.txt) and [Simple Icons licence](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md).

@@ -20,6 +20,7 @@ for (const width of [1440, 390]) {
         const recent = page.getByRole("button", { name: /Field observations/ })
         const running = page.getByRole("button", { name: /Trail survey/ })
         await expect(recent).toBeVisible()
+        await expect(recent).toHaveAttribute("data-selection-tone", "warm")
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme)
         await page.evaluate(() => document.fonts.ready)
         const bounds = await Promise.all(["Recents", "Field observations", "Sort the archive", "New chat"].map(
@@ -32,6 +33,10 @@ for (const width of [1440, 390]) {
           await mkdir(media, { recursive: true })
           await page.screenshot({ path: path.join(media, `sidebar-${theme}-${width}.png`) })
         }
+        const agent = page.getByRole("button", { name: "Claude Code", exact: true })
+        await expect(agent.locator('[data-product-mark="claude-code"]')).toBeVisible()
+        await agent.click()
+        await expect(agent).toHaveAttribute("aria-current", "page")
         if (record) await page.waitForTimeout(900)
         await section.focus()
         await page.keyboard.press("Enter")
@@ -50,6 +55,15 @@ for (const width of [1440, 390]) {
           await context.close()
           await video.saveAs(path.join(media, "sidebar.webm"))
         }
+      })
+
+      test("selects an agent in a neutral rail", async ({ page }) => {
+        await page.goto(`/iframe.html?id=chat-sidebar--neutral-${theme}-${phone ? "phone" : "desktop"}&viewMode=story`)
+        const agent = page.getByRole("button", { name: "Codex", exact: true })
+        await agent.focus()
+        await page.keyboard.press("Enter")
+        await expect(agent).toHaveAttribute("aria-current", "page")
+        await expect(agent).toHaveAttribute("data-selection-tone", "neutral")
       })
     })
   }

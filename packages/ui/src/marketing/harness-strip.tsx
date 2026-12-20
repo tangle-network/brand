@@ -1,4 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { ProductMark, productMarkId } from '../primitives/product-mark';
 import { InstallRow } from './install-row';
 import { TerminalReplay } from './terminal-replay';
 
@@ -7,7 +8,7 @@ export interface HarnessCapture { url: string; ok: boolean; recordedAt: string; 
 export interface Harness {
   id: string;
   name: string;
-  /** Logo URL; without one the tile shows the name's first letter. */
+  /** Optional artwork override. The shared product catalog supplies marks by id or name. */
   logo?: string;
   version?: string;
   /** The create flow with this harness chosen. `null` shows the CLI command instead; omitted, it fills `hrefTemplate`. */
@@ -32,7 +33,7 @@ const fill = (template: string, id: string) => template.replace('{id}', encodeUR
 const date = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
 
 function Logo({ harness }: { harness: Harness }) {
-  return harness.logo ? <img src={harness.logo} alt="" width={44} height={44} loading="lazy" /> : <span className="mk-harness-mono" aria-hidden="true">{harness.name.slice(0, 1)}</span>;
+  return harness.logo ? <img src={harness.logo} alt="" width={44} height={44} loading="lazy" /> : <ProductMark name={productMarkId(harness.id) ?? harness.name} size="var(--harness-mark-size)" decorative />;
 }
 
 function Panel({ harness, id, href, command }: { harness: Harness; id: string; href: string | null; command: string }) {
@@ -92,20 +93,23 @@ export function HarnessStrip({ harnesses, hrefTemplate, liveLabel, children, com
       <div className="mk-harness-grid" ref={grid} data-selectable={selectable || undefined} onKeyDown={selectable ? keys : undefined}>
         {harnesses.map((item, index) => {
           const tile = selectable
-            ? <button key={item.id} type="button" className="mk-harness" tabIndex={index === focus ? 0 : -1} aria-expanded={index === picked} aria-controls={index === picked ? panelId : undefined}
+            ? <button type="button" className="mk-harness" tabIndex={index === focus ? 0 : -1} aria-expanded={index === picked} aria-controls={index === picked ? panelId : undefined}
               data-track="harness-select" data-harness={item.id} onFocus={() => setFocus(index)} onClick={() => setPicked(index === picked ? null : index)}>
               <Logo harness={item} />
               <b>{item.name}</b>
               <code>"{item.id}"</code>
             </button>
-            : <a key={item.id} className="mk-harness" href={fill(hrefTemplate ?? '', item.id)} aria-label={`Create a sandbox with ${item.name}`}>
+            : <a className="mk-harness" href={fill(hrefTemplate ?? '', item.id)} aria-label={`Create a sandbox with ${item.name}`}>
               <Logo harness={item} />
               <b>{item.name}</b>
               <code>"{item.id}"</code>
             </a>;
-          if (index !== after || !harness) return tile;
-          const href = harness.launchHref === undefined ? (hrefTemplate ? fill(hrefTemplate, harness.id) : null) : harness.launchHref;
-          return [tile, <Panel key={`${harness.id}-panel`} harness={harness} id={panelId} href={href} command={commandTemplate.replace('{id}', harness.id)} />];
+          return <Fragment key={item.id}>
+            {tile}
+            {index === after && harness && <Panel key={harness.id} harness={harness} id={panelId}
+              href={harness.launchHref === undefined ? (hrefTemplate ? fill(hrefTemplate, harness.id) : null) : harness.launchHref}
+              command={commandTemplate.replace('{id}', harness.id)} />}
+          </Fragment>;
         })}
       </div>
     </div>

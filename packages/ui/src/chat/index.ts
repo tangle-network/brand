@@ -50,3 +50,4 @@ export {
 export * from "./chat-sidebar";
 export { ChatAccountMenu, type ChatAccountMenuProps } from "./chat-account-menu";
 export * from "./composer";
+export { ProductMark, modelMaker, type ProductMarkProps } from "../primitives/product-mark";
