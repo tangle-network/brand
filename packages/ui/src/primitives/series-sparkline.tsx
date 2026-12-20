@@ -2,16 +2,15 @@ import * as React from "react";
 import { chartPresentation } from "../presentation";
 import { cn } from "../lib/utils";
 import {
-  normalizeSeries,
+  chartSeries,
   seriesAreaPath,
-  seriesExtent,
   seriesLinePath,
   seriesScale,
-  type SeriesPointInput,
+  type ChartSample,
 } from "../lib/series";
 
 export type SeriesSparklineProps = Omit<React.SVGAttributes<SVGSVGElement>, "points"> & {
-  points: SeriesPointInput[];
+  points: ChartSample[];
   /** Accessible name; also rendered as the svg title. */
   label: string;
 };
@@ -19,47 +18,46 @@ export type SeriesSparklineProps = Omit<React.SVGAttributes<SVGSVGElement>, "poi
 /** Inline trend glyph: viewBox-scaled, currentColor against `text-primary`. */
 const SeriesSparkline = React.forwardRef<SVGSVGElement, SeriesSparklineProps>(
   ({ points, label, className, ...props }, ref) => {
-    const series = normalizeSeries(points);
+    const { primary, samples, extent } = chartSeries(points);
     const width = 120;
     const height = 36;
     const pad = 3;
-    const scale = seriesScale(seriesExtent(series), width, height, pad);
-    const placed = series.map((point) => ({
-      x: scale.x(point.at),
-      y: scale.y(point.value),
-    }));
-    const last = placed[placed.length - 1];
+    const scale = seriesScale(extent, width, height, pad);
+    const values = primary.flat();
     return (
       <svg
         ref={ref}
         viewBox={`0 0 ${width} ${height}`}
-        preserveAspectRatio="none"
+        preserveAspectRatio={values.length ? "none" : "xMinYMid meet"}
         role="img"
         aria-label={label}
         className={cn(chartPresentation.sparkline, className)}
         {...props}
       >
         <title>{label}</title>
-        {placed.length > 1 && (
-          <>
-            <path
-              d={seriesAreaPath(placed, height - pad)}
-              fill="currentColor"
-              className={chartPresentation.area}
-              stroke="none"
-            />
-            <path
-              d={seriesLinePath(placed)}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          </>
+        <desc>{primary.length ? `${values.length} readings, latest ${values[values.length - 1]!.value}.` : "No readings available."}
+          {samples.length > values.length && ` ${samples.length - values.length} unavailable.`}
+        </desc>
+        {!values.length && (
+          <text x="3" y="22" fontSize="12" fill="currentColor" className={chartPresentation.axis}>
+            {samples.length ? "Readings unavailable" : "No readings yet"}
+          </text>
         )}
-        {last && <circle cx={last.x} cy={last.y} r="2" fill="currentColor" />}
+        {primary.map((segment, index) => {
+          const placed = segment.map(({ at, value }) => ({ x: scale.x(at), y: scale.y(value) }));
+          const last = placed[placed.length - 1]!;
+          return (
+            <g key={index}>
+              {placed.length > 1 && <>
+                <path d={seriesAreaPath(placed, height - pad)} fill="currentColor" className={chartPresentation.area} stroke="none" />
+                <path d={seriesLinePath(placed)} fill="none" stroke="currentColor" strokeWidth="1.5"
+                  strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              </>}
+              {(placed.length === 1 || index === primary.length - 1) &&
+                <circle cx={last.x} cy={last.y} r="2" fill="currentColor" />}
+            </g>
+          );
+        })}
       </svg>
     );
   },

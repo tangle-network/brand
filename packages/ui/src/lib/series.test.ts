@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  chartSeries,
   normalizeSeries,
   periodDelta,
   seriesAreaPath,
@@ -168,5 +169,20 @@ describe("seriesLinePath / seriesAreaPath", () => {
 
   it("draws no area for fewer than two points", () => {
     expect(seriesAreaPath([{ x: 0, y: 0 }], 12)).toBe("");
+  });
+});
+
+describe("chartSeries", () => {
+  it("keeps the original time domain and breaks each channel independently", () => {
+    const { extent, primary, secondary } = chartSeries([
+      { at: 110, value: null },
+      { at: 10, value: 0, value2: null },
+      { at: 0, value: null },
+      { at: 25, value: null, value2: 3 },
+      { at: 100, value: -1, value2: 5 },
+    ]);
+    expect([extent.tLo, extent.tHi]).toEqual([0, 110]);
+    expect(primary.map(run => run.map(point => point.value))).toEqual([[0], [-1]]);
+    expect(secondary).toEqual([[{ at: 25, value: 3 }, { at: 100, value: 5 }]]);
   });
 });
