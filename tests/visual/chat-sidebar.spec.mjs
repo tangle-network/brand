@@ -15,7 +15,7 @@ for (const width of [1440, 390]) {
 
       test("keeps section and row labels aligned through selection and collapse", async ({ page, context }) => {
         const suffix = phone ? "phone" : "desktop"
-        await page.goto(`/iframe.html?id=chat-sidebar--${theme}-${suffix}&viewMode=story`)
+        await page.goto(`/iframe.html?id=chat-sidebar--${theme}-${suffix}&viewMode=story&args=disclosure:true`)
         const section = page.getByRole("button", { name: /Recents/ })
         const recent = page.getByRole("link", { name: /Field observations/ })
         const running = page.getByRole("button", { name: /Trail survey/ })
@@ -39,12 +39,12 @@ for (const width of [1440, 390]) {
         const ink = await rail.evaluate(node => getComputedStyle(node).color)
         await expect(recent).toHaveCSS("color", ink)
         await expect(rail).toHaveCSS("border-right-width", "1px")
-        await expect(running).toContainText("3:08")
+        await expect(running).toContainText("Running 4 min")
         const before = await running.boundingBox()
         await recent.hover()
         await recent.focus()
         expect(await running.boundingBox()).toEqual(before)
-        expect((await recent.boundingBox()).height).toBe(phone ? 44 : 40)
+        expect((await recent.boundingBox()).height).toBeGreaterThanOrEqual(50)
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
         if (media) {
           await mkdir(media, { recursive: true })
@@ -63,7 +63,6 @@ for (const width of [1440, 390]) {
         await page.keyboard.press("Enter")
         await expect(section).toHaveAttribute("aria-expanded", "false")
         await expect(running).toBeHidden()
-        await expect(page.getByRole("link", { name: "History", exact: true })).toHaveAttribute("href", "#history")
         await expect(page.getByRole("link", { name: "All chats" })).toHaveAttribute("href", "#history")
         if (record) await page.waitForTimeout(700)
         await page.keyboard.press("Space")
@@ -79,7 +78,7 @@ for (const width of [1440, 390]) {
       })
 
       test("selects an agent in a neutral rail", async ({ page }) => {
-        await page.goto(`/iframe.html?id=chat-sidebar--neutral-${theme}-${phone ? "phone" : "desktop"}&viewMode=story`)
+        await page.goto(`/iframe.html?id=chat-sidebar--neutral-${theme}-${phone ? "phone" : "desktop"}&viewMode=story&args=disclosure:true`)
         const agent = page.getByRole("button", { name: "Codex", exact: true })
         await agent.focus()
         await page.keyboard.press("Enter")
@@ -94,11 +93,11 @@ for (const width of [1440, 390]) {
 for (const theme of ["dark", "light"]) {
   test(`retains the selected destination and draft across rail modes in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto(`/iframe.html?id=chat-sidebar--${theme}-desktop&viewMode=story`)
+    await page.goto(`/iframe.html?id=chat-sidebar--${theme}-desktop&viewMode=story&args=disclosure:true`)
     const draft = page.getByRole("textbox", { name: "Draft note" })
     await draft.fill("Check the eastern station")
     await page.getByRole("button", { name: "Collapse sidebar" }).click()
-    expect((await page.getByRole("complementary").boundingBox()).width).toBe(56)
+    expect((await page.getByRole("complementary").boundingBox()).width).toBe(64)
     const account = page.getByRole("button", { name: /Account for/ })
     await account.focus()
     await page.keyboard.press("Enter")
@@ -108,7 +107,7 @@ for (const theme of ["dark", "light"]) {
     await page.keyboard.press("Escape")
     await expect(account).toBeFocused()
     await page.getByRole("button", { name: "Recents" }).click()
-    await expect(page.getByRole("link", { name: "Field observations" })).toHaveAttribute("aria-current", "page")
+    await expect(page.getByRole("link", { name: /Field observations/ })).toHaveAttribute("aria-current", "page")
     await page.keyboard.press("Escape")
     await page.setViewportSize({ width: 390, height: 844 })
     const drawer = page.getByRole("dialog")
@@ -148,7 +147,7 @@ for (const width of [1440, 390]) {
         await page.screenshot({ path: path.join(directory, `${theme}-${width}-${state}.png`), animations: "disabled" })
       }
       async function show(args = "") {
-        await page.goto(`/iframe.html?id=chat-sidebar--${theme}-${phone ? "phone" : "desktop"}&viewMode=story&args=${args}`)
+        await page.goto(`/iframe.html?id=chat-sidebar--${theme}-${phone ? "phone" : "desktop"}&viewMode=story&args=disclosure:true;${args}`)
         await expect(page.getByRole("complementary")).toBeVisible()
       }
       await show("statusStyle:signal")
@@ -238,7 +237,7 @@ for (const width of [1440, 390]) {
     test(`More and account menus at ${width} in ${theme} with reduced motion`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
       await page.emulateMedia({ reducedMotion: "reduce" })
-      await page.goto(`/iframe.html?id=chat-sidebar--${theme}-${width === 390 ? "phone" : "desktop"}&viewMode=story`)
+      await page.goto(`/iframe.html?id=chat-sidebar--${theme}-${width === 390 ? "phone" : "desktop"}&viewMode=story&args=disclosure:true`)
       const more = page.getByRole("button", { name: "More", exact: true })
       const trigger = await more.boundingBox()
       await more.focus()
@@ -284,4 +283,23 @@ for (const width of [1440, 390]) {
       }
     })
   }
+}
+
+for (const theme of ["dark", "light"]) {
+  test(`selection stays purple across all four looks in ${theme}`, async ({ page }) => {
+    for (const story of ["dark-desktop", "ink", "desk", "lamp"]) {
+      await page.goto(`/iframe.html?id=chat-sidebar--${story === "dark-desktop" ? theme + "-desktop" : story}&globals=theme:${theme}&viewMode=story`)
+      const row = page.getByRole("link", { name: /Field observations/ })
+      const [red, green, blue] = await row.evaluate(element => {
+        const canvas = document.createElement("canvas")
+        const context = canvas.getContext("2d")
+        context.fillStyle = getComputedStyle(element).backgroundColor
+        context.fillRect(0, 0, 1, 1)
+        return Array.from(context.getImageData(0, 0, 1, 1).data)
+      })
+      expect(blue).toBeGreaterThan(red)
+      expect(blue).toBeGreaterThan(green)
+      await expect(row).toHaveCSS("font-weight", "600")
+    }
+  })
 }

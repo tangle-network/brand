@@ -14,17 +14,18 @@ type Fixture = {
   statusStyle?: "spring" | "signal";
   initialCollapsed?: boolean;
   drawerOpen?: boolean;
-  collection?: "standard" | "empty" | "overflow";
+  collection?: "standard" | "empty" | "overflow" | "loading" | "error";
   accountOpen?: boolean;
   moreOpen?: boolean;
   balance?: "positive" | "zero" | "omitted";
+  disclosure?: boolean;
   rowState?: "rest" | "hover" | "focus" | "disclosure";
   focusTone?: "brand" | "warm";
   initialTheme?: "dark" | "light";
 };
 const themes = createThemeController();
 function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle = "spring", initialCollapsed = false,
-  focusTone = "brand", accountOpen = false, moreOpen = false, rowState = "rest", drawerOpen = true, collection = "standard", balance = "positive", initialTheme = "dark" }: Fixture) {
+  focusTone = "brand", disclosure = false, accountOpen = false, moreOpen = false, rowState = "rest", drawerOpen = true, collection = "standard", balance = "positive", initialTheme = "dark" }: Fixture) {
   const [selected, select] = useState("Field observations");
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [phoneOpen, setPhoneOpen] = useState(drawerOpen);
@@ -32,37 +33,50 @@ function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle =
   const [theme, setTheme] = useState<"dark" | "light" | "system">(initialTheme);
   function section(label: string, rows: ChatSidebarEntry[], count = rows.length, action?: React.ReactNode) {
     return { id: label, label, rows: rows.map(row => ({ ...row, selectionTone,
-      selected: selected === row.label, onClick: row.menu ? undefined : () => select(row.label) })),
+      selected: selected === (row.label || "Untitled chat"), onClick: row.menu ? undefined : () => select(row.label || "Untitled chat") })),
       count, action, open: !closed.includes(label), onOpenChange: (open: boolean) =>
         setClosed(previous => open ? previous.filter(id => id !== label) : [...previous, label]) };
   }
+  const [recovered, recover] = useState(false);
   const recents: ChatSidebarEntry[] = [
-    { id: "field", label: "Field observations", unread: true,
+    { id: "field", label: "Field observations", detail: "Two stations need another visit", time: "2h", unread: true,
       link: <a href="#field" onClick={() => select("Field observations")}/> },
-    { id: "trail", parentId: "field", label: "Trail survey", status: { kind: "running", elapsed: "3:08" } },
-    { id: "review", label: "Review samples",
+    { id: "trail", parentId: "field", label: "Trail survey", time: "Now", status: { kind: "running", elapsed: "4 min" } },
+    { id: "review", label: "Review samples", time: "1h",
       style: rowState === "hover" ? { backgroundColor: "var(--chat-row-hover)" } : undefined, status: { kind: "reply" } },
     { id: "report", label: "Morning report", status: { kind: "scheduled", text: "9:00" } },
     { id: "archive", label: "Sort the archive", status: { kind: "progress", value: 50 } },
-    { id: "plan", label: "Survey the eastern ridge after rainfall", status: { kind: "time", text: "Fri" } },
+    { id: "plan", label: "Survey the eastern ridge after rainfall and compare all eleven stations", status: { kind: "time", text: "Fri" } },
     { id: "log", label: "Station log", status: { kind: "finished", text: "Finished" } },
+    { id: "untitled", label: "", time: "Tue" },
+    { id: "flood", label: "Floodplain readings", time: "Mon", detail: "Water levels are falling." },
+    { id: "map", label: "Map corrections", pinned: true, time: "Mon" },
     { id: "sync", label: "Sync readings", status: { kind: "failed", text: "Failed" } },
   ];
   if (collection === "overflow") {
-    for (let i = 0; i < 32; i++) recents.push({ id: String(i), label: `Station ${i + 1}`, status: { kind: "progress", value: i ? 100 : 0 } });
+    for (let i = 0; i < 189; i++) recents.push({ id: String(i), label: `Station ${i + 1}`, status: { kind: "progress", value: i ? 100 : 0 } });
   }
   return <ChatSidebar look={look} label="Workspace sidebar" collapsed={collapsed} onCollapsedChange={setCollapsed}
     phoneOpen={phoneOpen} onPhoneOpenChange={setPhoneOpen} statusStyle={statusStyle} focusTone={focusTone}
     header={<span className="flex items-center gap-2 pl-3 text-[18px] font-[650] tracking-[-.01em]"><TangleKnot size={24} label=""/>Workspace</span>}
     sections={[
-      { ...section("Workspace", [{ id: "new", label: "New chat", icon: <Pencil/> },
-        { id: "all", label: "All chats", icon: <Layers/>, link: <a href="#history" onClick={() => select("All chats")}/> },
+      { ...section("Workspace", [{ id: "new", label: "New chat", primary: true, icon: <Pencil/> },
+        { id: "fieldbook", label: "Field notebook", icon: <Layers/> },
+        { id: "inbox", label: "Inbox", icon: <Inbox/> },
+        { id: "explore", label: "Explore", icon: <Compass/> },
         { id: "more", label: "More", icon: <Ellipsis/>, menuDefaultOpen: moreOpen, menu: <>
           {([[History, "Replays"], [Compass, "Explore"], [Inbox, "Inbox"], [Hash, "Topics"], [FlaskConical, "Lab records"], [SlidersHorizontal, "Customize sidebar"]] as const).map(([Icon, name]) =>
             <DropdownMenuItem key={name} className={name === "Customize sidebar" ? "mt-2" : undefined} onSelect={() => select(name)}><Icon size={18}/>{name}</DropdownMenuItem>)}
         </> }]), standalone: true },
-      section("Recents", collection === "empty" ? [] : recents, collection === "empty" ? 0 : recents.length,
-        <a className="px-2 text-sm text-[var(--chat-muted)]" href="#history" onClick={() => select("History")}>History</a>),
+      { ...section(disclosure || rowState === "disclosure" ? "Recents" : "Today", collection === "standard" || recovered ? recents.slice(0, 3) : collection === "overflow" ? recents : []),
+        presentation: disclosure || rowState === "disclosure" ? "disclosure" : "group",
+        empty: <div className="px-[15px] py-2 text-sm text-[var(--chat-muted)]">
+          {collection === "error" ? <><p>Chats couldn’t load.</p><button className="underline" onClick={() => recover(true)}>Try again</button></>
+            : <span role="status">{collection === "loading" ? "Loading chats…" : "No chats yet"}</span>}
+        </div> },
+      ...(collection === "standard" || recovered ? [{ ...section("Earlier", recents.slice(3)), presentation: "group" as const }] : []),
+      { ...section("History", [{ id: "all", kind: "chat", label: "All chats", icon: undefined,
+        link: <a href="#history" onClick={() => select("All chats")}/> }]), standalone: true },
       { ...section("Agents", ["Codex", "Claude Code"].map(name => ({ id: name, label: name, agent: name }))), icon: <Layers/> },
       section("Archive", [{ id: "export", label: "Export archive", icon: <Folder/>, disabled: true }]),
     ]}
@@ -89,11 +103,11 @@ function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle =
 const meta = {
   title: "Chat/Sidebar",
   component: SidebarExample,
-  args: { selectionTone: "warm", statusStyle: "spring", initialCollapsed: false, rowState: "rest", focusTone: "brand", drawerOpen: true, accountOpen: false, collection: "standard", balance: "positive" },
+  args: { disclosure: false, selectionTone: "warm", statusStyle: "spring", initialCollapsed: false, rowState: "rest", focusTone: "brand", drawerOpen: true, accountOpen: false, collection: "standard", balance: "positive" },
   render: (args, context) => <SidebarExample key={JSON.stringify(args)} {...args} initialTheme={context.globals.theme === "light" ? "light" : "dark"}/>,
   parameters: {
     layout: "fullscreen",
-    docs: { description: { component: "Chats and section labels share the navigation icon edge. A filled row marks the current chat. Activity, reply requests and times sit on the right." } },
+    docs: { description: { component: "Chats and section labels share the navigation icon edge. A filled row marks the current chat. The second line holds activity and a right-aligned time." } },
     viewport: { options: {
       desktop: { name: "Desktop 1440", styles: { width: "1440px", height: "900px" } },
       phone: { name: "Phone 390", styles: { width: "390px", height: "844px" } },
@@ -141,3 +155,6 @@ export const More: Story = { args: { moreOpen: true } };
 export const Ink: Story = { args: { look: "ink" } };
 export const Desk: Story = { args: { look: "desk" } };
 export const Lamp: Story = { args: { look: "lamp" } };
+
+export const Loading: Story = { args: { collection: "loading" } };
+export const ErrorState: Story = { name: "Error", args: { collection: "error" } };
