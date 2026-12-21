@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.31.28
+
+### Patch Changes
+
+- 6153794: Change a look with one design sheet and try it live on the workspace, feed, settings and spending screens. Compare the same work across looks in dark and light, with a warning when a surface blends into its neighbour.
+
 ## 1.31.27
 
 ### Patch Changes
