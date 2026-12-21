@@ -4,7 +4,7 @@ import { Compass, Ellipsis, FlaskConical, Folder, Hash, History, Inbox, Layers, 
 import { useState } from "react";
 import { accountActions } from "./chat-account-menu.stories";
 import { ChatAccountMenu } from "./chat-account-menu";
-import { DropdownMenuItem } from "../primitives/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../primitives/dropdown-menu";
 import { createThemeController } from "../primitives/theme-toggle";
 import { ChatSidebar, type ChatSidebarEntry } from "./chat-sidebar";
 
@@ -36,8 +36,11 @@ function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle =
   function section(label: string, rows: ChatSidebarEntry[], count = rows.length, action?: React.ReactNode) {
     return { id: label, label, presentation: disclosure ? "disclosure" as const : "group" as const, rows: rows.map(row => ({ ...row, selectionTone,
       selected: selected === (row.label || "Untitled chat"), onClick: row.menu ? undefined : () => select(row.label || "Untitled chat"),
-      action: rowActions && recents.includes(row) ? <button type="button" className="tangle-rail-button"
-        aria-label={`Actions for ${row.label || "Untitled chat"}`}><Ellipsis size={16}/></button> : undefined })),
+      action: rowActions && recents.includes(row) ? <DropdownMenu><DropdownMenuTrigger asChild>
+        <button type="button" className="tangle-rail-button" aria-label={`Actions for ${row.label || "Untitled chat"}`}><Ellipsis size={16}/></button>
+      </DropdownMenuTrigger><DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => select(row.label || "Untitled chat")}><Pencil size={16}/>Rename</DropdownMenuItem>
+      </DropdownMenuContent></DropdownMenu> : undefined })),
       count, action, open: !closed.includes(label), onOpenChange: (open: boolean) =>
         setClosed(previous => open ? previous.filter(id => id !== label) : [...previous, label]) };
   }

@@ -331,6 +331,11 @@ for (const presentation of ["group", "disclosure"]) {
       expect(button.x).toBeGreaterThanOrEqual(row.x + row.width - 1)
       expect(button.x + button.width).toBeLessThanOrEqual(390)
       expect(row.width).toBeGreaterThan(200)
+      // The button opens the chat's menu, whose items are as easy to press.
+      await actions.tap()
+      const rename = page.getByRole("menuitem", { name: "Rename" })
+      await expect(rename).toBeVisible()
+      expect((await rename.boundingBox()).height).toBeGreaterThanOrEqual(44)
     })
   })
 }
