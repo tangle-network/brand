@@ -121,6 +121,25 @@ function known(value: number | undefined): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
+const turns = (count: number) => `${count} ${count === 1 ? "turn" : "turns"}`;
+const were = (count: number) => (count === 1 ? "was" : "were");
+
+/** The carried-over line: what moved as text, and whether this provider's cache was read. */
+function handoffSentence({ handoff, runner, cache }: ContextWindowReading): string {
+  if (!handoff) return "";
+  const { from, carriedTurns, carriedTokens, returning, leftOut } = handoff;
+  const size = known(carriedTokens) ? ` (≈${formatTokens(carriedTokens)} tokens)` : "";
+  const moved = returning
+    ? `Back in ${runner ?? "this runner"} after ${from}. Its own session still held the earlier turns`
+      + (carriedTurns > 0 ? `, and ${turns(carriedTurns)} from ${from} ${were(carriedTurns)} carried over.` : ".")
+    : `Moved from ${from}. ${carriedTurns} earlier ${carriedTurns === 1 ? "turn was" : "turns were"} carried over as text${size}.`;
+  const dropped = leftOut ? ` ${leftOut} older ${leftOut === 1 ? "turn was" : "turns were"} left out to fit.` : "";
+  const read = cache?.read && cache.read > 0 ? cache.read : 0;
+  const cached = read ? ` ${formatTokens(read)} tokens were read from this provider's cache.`
+    : returning ? "" : ` The cache started cold: ${from}'s provider keeps its own cache.`;
+  return moved + dropped + cached;
+}
+
 /** The meter's reading as one plain sentence, for its accessible name and the panel's heading. */
 export function contextSummary(reading: ContextWindowReading): string {
   const { used, window } = reading;
@@ -181,7 +200,6 @@ export function ContextMeter({ reading, defaultOpen, container, className }: Con
   const estimated = shown.some(part => !part.exact) || (reported && !reading.usedExact);
   const segments = shown.map(part => ({ value: part.tokens, tone: KINDS[part.kind].tone, label: part.label ?? KINDS[part.kind].name }));
   const scale = known(window) && window > 0 ? window : Math.max(1, used ?? 0, shown.reduce((sum, part) => sum + part.tokens, 0));
-  const cold = handoff && !handoff.returning && !(cache?.read && cache.read > 0);
   const where = [reading.model, reading.runner && `in ${reading.runner}`].filter(Boolean).join(" ");
 
   return (
@@ -267,17 +285,7 @@ export function ContextMeter({ reading, defaultOpen, container, className }: Con
           </div>
         )}
 
-        {handoff && (
-          <Line>
-            {handoff.returning
-              ? <>Back in {reading.runner ?? "this runner"} after {handoff.from}. Its own session still held the earlier turns{handoff.carriedTurns > 0 ? `, and ${handoff.carriedTurns} ${handoff.carriedTurns === 1 ? "turn" : "turns"} from ${handoff.from} ${handoff.carriedTurns === 1 ? "was" : "were"} carried over` : ""}.</>
-              : <>Moved from {handoff.from}. {handoff.carriedTurns} earlier {handoff.carriedTurns === 1 ? "turn was" : "turns were"} carried over as text{known(handoff.carriedTokens) ? ` (≈${formatTokens(handoff.carriedTokens)} tokens)` : ""}.</>}
-            {handoff.leftOut ? ` ${handoff.leftOut} older ${handoff.leftOut === 1 ? "turn was" : "turns were"} left out to fit.` : ""}
-            {" "}{cold
-              ? `The cache started cold: ${handoff.from}'s provider keeps its own cache.`
-              : cache?.read && cache.read > 0 ? `${formatTokens(cache.read)} tokens were read from this provider's cache.` : ""}
-          </Line>
-        )}
+        {handoff && <Line>{handoffSentence(reading)}</Line>}
 
         {compaction && (
           <Line>
