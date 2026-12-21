@@ -1,3 +1,9 @@
+## 12.0.18
+
+### Patch Changes
+
+- dae2062: Long filenames in the WorkReader menu wrap so you can see the extension and the selected item without scrolling sideways. Short status labels keep their space when the title is long.
+
 ## 12.0.17
 
 ### Patch Changes
