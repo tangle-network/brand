@@ -15,12 +15,29 @@ const harnesses = [
   { value: "codex", label: "Codex" },
   { value: "claude-code", label: "Claude Code" },
 ];
+// Every runner a product can offer, each drawn with its own mark. Two cannot run here, and say why.
+const allRunners: ComposerChoice[] = [
+  { value: "opencode", label: "OpenCode", description: "Any model" },
+  { value: "claude-code", label: "Claude Code", description: "Anthropic models" },
+  { value: "codex", label: "Codex", description: "OpenAI models" },
+  { value: "kimi-code", label: "Kimi", description: "Moonshot models" },
+  { value: "amp", label: "Amp" },
+  { value: "factory-droids", label: "Factory Droid" },
+  { value: "cursor", label: "Cursor", disabled: true, description: "Connect a Cursor account first" },
+  { value: "hermes", label: "Hermes" },
+  { value: "pi", label: "Pi" },
+  { value: "openclaw", label: "OpenClaw" },
+  { value: "acp", label: "ACP", description: "Agent Client Protocol" },
+  { value: "prime-agent", label: "Prime Agent", disabled: true, description: "Not offered on this plan" },
+];
 const crew = ["Disco", "Lead", "Critic", "Scout"].map(label => ({ label, value: label.toLowerCase() }));
+const longCrew = [{ label: "Survey coordinator for the northern shore", value: "survey-coordinator" }, ...crew];
 const glm = { value: "zai/glm-5.3", label: "GLM 5.3", provider: "zai", makerLabel: "Z.ai", price: "$0.60/M" };
 const gpt = { value: "openai/gpt-5.2", label: "GPT-5.2", provider: "openai", makerLabel: "OpenAI", price: "$10/M" };
 const sonnet = { value: "anthropic/claude-sonnet-4-5", label: "Claude Sonnet 4.5", provider: "anthropic", makerLabel: "Anthropic", price: "$3/M" };
 const kimi = { value: "moonshot/kimi-k3", label: "Kimi K3", provider: "moonshot", makerLabel: "Moonshot AI", price: "$0.90/M" };
 const deepseek = { value: "deepseek/v4", label: "DeepSeek V4", provider: "deepseek", makerLabel: "DeepSeek", price: "$0.40/M" };
+const fable = { value: "anthropic/claude-fable-5-2", label: "Claude Fable 5.2", provider: "anthropic", makerLabel: "Anthropic", price: "$15/M" };
 const older = [
   { ...glm, value: "zai/glm-5.1", label: "GLM 5.1", leaving: "23 Dec" },
   { ...kimi, value: "moonshot/kimi-k2.5", label: "Kimi K2.5" },
@@ -30,7 +47,7 @@ const older = [
   { ...gpt, value: "openai/gpt-4.1-mini", label: "GPT-4.1 mini", leaving: "9 Jan" },
 ];
 const modelsByHarness: Record<string, typeof glm[]> = {
-  opencode: [glm, kimi, sonnet, gpt, deepseek], codex: [gpt], "claude-code": [sonnet],
+  opencode: [fable, glm, kimi, sonnet, gpt, deepseek], codex: [gpt], "claude-code": [fable, sonnet],
 };
 const commonStops = ["off", "low", "medium", "high", "xhigh"];
 const stopsByHarness: Record<string, Record<string, string[]>> = {
@@ -68,8 +85,12 @@ function ProofDraft({ value, onChange, onSend }: { value: string; onChange: (tex
     }} />;
 }
 
-export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialEffort = 2, failFirstUpload = false }: {
+export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialEffort = 2, failFirstUpload = false, agentless = false, allRunnersShown = false, longNames = false }: {
   initialModel?: string;
+  /** Only a model: no agent picture in the control and no agent row in the menu. */
+  agentless?: boolean;
+  allRunnersShown?: boolean;
+  longNames?: boolean;
   showcase?: boolean;
   openingWork?: boolean;
   focusDraft?: boolean;
@@ -97,8 +118,8 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
   };
   const [working, setWorking] = useState(initiallyWorking);
   const [workOpen, setWorkOpen] = useState(false);
-  const [agents, setAgents] = useState<ComposerChoice[]>(showcase ? crew : harnesses);
-  const [agentId, setAgent] = useState(showcase ? "disco" : "opencode");
+  const [agents, setAgents] = useState<ComposerChoice[]>(longNames ? longCrew : showcase ? crew : harnesses);
+  const [agentId, setAgent] = useState(longNames ? "survey-coordinator" : showcase ? "disco" : "opencode");
   const [harnessId, setHarness] = useState("opencode");
   const [modelId, setModel] = useState(initialModel);
   const [detail, setDetail] = useState("deep-review");
@@ -106,14 +127,16 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
   const upload = useRef<HTMLInputElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const agent = agents.find(option => option.value === agentId)!;
-  const models = modelsByHarness[harnessId]!;
-  const olderModels = harnessId === "opencode" ? older : [];
-  const model = [...models, ...olderModels].find(option => option.value === modelId)!;
+  const runners = allRunnersShown ? allRunners : harnesses;
+  const runnerLabel = runners.find(option => option.value === harnessId)?.label;
+  const models = (modelsByHarness[harnessId] ?? modelsByHarness.opencode!).map(option => ({ ...option, runner: runnerLabel }));
+  const olderModels = harnessId === "opencode" ? older.map(option => ({ ...option, runner: runnerLabel })) : [];
+  const model = [...models, ...olderModels].find(option => option.value === modelId) ?? models[0]!;
   const send = () => { setWorking(true); setFiles([]); setDraft(""); };
   const suggest = (text: string) => { setDraft(text); input.current?.focus(); };
   const changeHarness = (id: string) => {
     setHarness(id);
-    const available = modelsByHarness[id]!;
+    const available = modelsByHarness[id] ?? modelsByHarness.opencode!;
     if (!available.some(option => option.value === modelId)) setModel(available[0]!.value);
   };
   const changeAgent = (id: string) => {
@@ -158,11 +181,11 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
         effortPicker={controlState === "no-effort" ? null : controlState === "locked" ? <span>Survey policy locks reasoning at Deep</span> :
           controlState === "custom-effort" ? <SegmentedControl aria-label="Review depth" value={detail}
             options={detailLevels} onValueChange={setDetail} /> : undefined}
-        effortLabel={controlState === "locked" ? "Deep" : controlState === "custom-effort" ? detailLevels.find(level => level.value === detail)?.label : undefined} layout={layout} agent={agent} modelLabel={controlState === "unavailable" ? "Archived coastal observation model · unavailable" : model.label} modelProvider={model.provider}
-        thinking={{ defaultWish: commonStops[initialEffort], stops: stopsByHarness[harnessId]?.[modelId] ?? commonStops }}
+        effortLabel={controlState === "locked" ? "Deep" : controlState === "custom-effort" ? detailLevels.find(level => level.value === detail)?.label : undefined} layout={layout} agent={agentless ? undefined : agent} modelLabel={controlState === "unavailable" ? "Archived coastal observation model · unavailable" : model.label} modelProvider={model.provider}
+        thinking={{ defaultWish: commonStops[initialEffort], stops: stopsByHarness[harnessId]?.[model.value] ?? commonStops }}
         estimate={<>About <span>40s</span> and <span>$0.04</span> a reply</>}
-        harness={{ value: harnessId, options: harnesses, onChange: changeHarness }}
-        agentPicker={<ComposerAgentTiles agents={agents} value={agentId} onChange={changeAgent} onNew={newAgent} />}
+        harness={{ value: harnessId, options: runners, onChange: changeHarness }}
+        agentPicker={agentless ? undefined : <ComposerAgentTiles agents={agents} value={agentId} onChange={changeAgent} onNew={newAgent} />}
         modelPicker={<ComposerModelPicker options={controlState === "unavailable" ? [...models, { value: "archived", label: "Archived coastal observation model", disabled: true, description: "Unavailable for this workspace" }] : models} olderModels={olderModels} value={controlState === "unavailable" ? "archived" : modelId} onChange={setModel} />} />} />
     {openingWork && <><div className="tc-suggestions">
       <ChatSuggestionRow app="github" time="≈ 20 min" cost="$0.12" onClick={() => suggest("Review the latest changes to the field report on GitHub.")}>

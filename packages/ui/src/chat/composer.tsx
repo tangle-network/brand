@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { ButtonHTMLAttributes, ComponentProps, CSSProperties, MouseEvent, ReactNode } from "react";
-import { ArrowUp, Check, ChevronDown, ChevronRight, Clock, FileText, Plus, Search, X } from "lucide-react";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ButtonHTMLAttributes, ComponentProps, CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from "react";
+import { ArrowLeft, ArrowUp, Check, ChevronRight, ChevronsUpDown, Clock, FileText, Plus, Search, X } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuDetail, DropdownMenuItem, DropdownMenuPortal,
   DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuShortcut, DropdownMenuSub,
@@ -11,7 +11,7 @@ import {
 import { ProductMark, modelMaker, productMarkId } from "../primitives/product-mark";
 import { Textarea } from "../primitives/input";
 import { usePhone } from "../hooks/use-phone";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
 import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
 import { SegmentedControl } from "../primitives/segmented-control";
 import { Slider } from "../primitives/slider";
@@ -79,6 +79,8 @@ export interface ComposerChoice {
   icon?: ReactNode;
   description?: string;
   disabled?: boolean;
+  /** The runner this model runs on when chosen, such as "Claude Code". Shown in the model's row. */
+  runner?: string;
 }
 
 function choiceMark(choice: ComposerChoice, kind: "agent" | "model", size = 18) {
@@ -95,8 +97,130 @@ export interface ComposerModelPickerProps {
   onChange: (id: string) => void;
 }
 
+// Inside ComposerControls the model list is part of the one settings menu rather than a second menu.
+const InlineMenu = createContext<{ runner?: string; autoFocus: boolean } | null>(null);
+
 export function ComposerModelPicker(props: ComposerModelPickerProps) {
-  return <ChoiceMenu {...props} kind="model" />;
+  const inline = useContext(InlineMenu);
+  return inline ? <ModelList {...props} {...inline} /> : <ChoiceMenu {...props} kind="model" />;
+}
+
+const makerOf = (option: ComposerChoice) => option.makerLabel ?? option.provider ?? modelMaker(option.value);
+
+/** Arrow keys move between a list's enabled rows; ArrowUp from the first row returns to its search field. */
+function moveInList(event: KeyboardEvent<HTMLElement>, search?: HTMLInputElement | null) {
+  const { key } = event;
+  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) return;
+  const rows = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:enabled'));
+  if (!rows.length) return;
+  event.preventDefault();
+  const index = rows.indexOf(event.target as HTMLButtonElement);
+  if (key === "ArrowUp" && index <= 0 && search) { search.focus(); return; }
+  const next = key === "Home" ? 0 : key === "End" ? rows.length - 1 : key === "ArrowDown" ? Math.min(rows.length - 1, index + 1) : index - 1;
+  rows[next]?.focus();
+}
+
+function enterList(event: KeyboardEvent<HTMLInputElement>, list: HTMLElement | null) {
+  if (event.key === "ArrowDown") {
+    event.preventDefault();
+    const rows = Array.from(list?.querySelectorAll<HTMLButtonElement>('[role="radio"]:enabled') ?? []);
+    (rows.find(row => row.getAttribute("aria-checked") === "true") ?? rows[0])?.focus();
+  }
+  if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+    const rows = list?.querySelectorAll<HTMLButtonElement>('[role="radio"]:enabled');
+    if (rows?.length === 1) { event.preventDefault(); rows[0]!.click(); }
+  }
+}
+
+function ChoiceRow({ option, checked, tabbable, kind, detail, onChoose }: {
+  option: ComposerChoice; checked: boolean; tabbable: boolean; kind: "model" | "agent"; detail?: ReactNode; onChoose: () => void;
+}) {
+  const id = useId();
+  return <button type="button" role="radio" aria-checked={checked} disabled={option.disabled} className="tc-option"
+    tabIndex={tabbable ? 0 : -1} aria-label={option.label} aria-describedby={detail || option.price ? id : undefined}
+    title={option.description} onClick={onChoose}>
+    {choiceMark(option, kind, 20)}
+    <span className="tc-option-title" aria-hidden>{option.label}{detail && <small>{detail}</small>}</span>
+    <span className="tc-price" aria-hidden>{option.price}</span>
+    <span className="tc-check">{checked && <Check size={16} aria-hidden />}</span>
+    <span id={id} className="sr-only">{[typeof detail === "string" ? detail : option.runner && `Runs on ${option.runner}`, option.price].filter(Boolean).join(", ")}</span>
+  </button>;
+}
+
+/** The model list of the settings menu: one search field, models grouped by maker in the host's order (newest first), older models last. */
+function ModelList({ value, options, olderModels = [], onChange, runner, autoFocus }: ComposerModelPickerProps & { runner?: string; autoFocus: boolean }) {
+  const [query, setQuery] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const needle = query.trim().toLowerCase();
+  const match = (option: ComposerChoice) => !needle ||
+    [option.label, option.provider, option.makerLabel, option.runner].join(" ").toLowerCase().includes(needle);
+  const groups: [string, ComposerChoice[]][] = [];
+  for (const option of options.filter(match)) {
+    const name = makerOf(option);
+    const group = groups.find(([key]) => key === name);
+    if (group) group[1].push(option); else groups.push([name, [option]]);
+  }
+  const older = olderModels.filter(match);
+  if (older.length) groups.push(["Older models", older]);
+  // One row takes Tab: the chosen model, or the first one that can be chosen.
+  const shown = groups.flatMap(([, items]) => items).filter(option => !option.disabled);
+  const tabStop = (shown.find(option => option.value === value) ?? shown[0])?.value;
+  const detail = (option: ComposerChoice) => {
+    const on = option.runner ?? (option.value === value ? runner : undefined);
+    const note = option.leaving ? `Leaving ${option.leaving}` : option.description;
+    if (!on && !note) return undefined;
+    return <>{on && <span className="tc-runner">{<ProductMark name={on} size={14} decorative />}{on}</span>}{on && note && " · "}{note}</>;
+  };
+  return <div className="tc-model-picker">
+    <label className="tc-model-search"><Search size={16} aria-hidden /><input ref={search} autoFocus={autoFocus} aria-label="Find a model"
+      placeholder="Find a model" value={query} onChange={event => setQuery(event.target.value)}
+      onKeyDown={event => enterList(event, list.current)} /></label>
+    <div ref={list} className="tc-model-list" role="radiogroup" aria-label="Model" onKeyDown={event => moveInList(event, search.current)}>
+      {groups.map(([name, items]) => <div key={name} role="group" aria-label={name} className="tc-model-group">
+        <div className="tc-group-label" aria-hidden>{name}</div>
+        {items.map(option => <ChoiceRow key={option.value} option={option} kind="model" detail={detail(option)}
+          checked={option.value === value} tabbable={option.value === tabStop} onChoose={() => onChange(option.value)} />)}
+      </div>)}
+      {!groups.length && <div className="tc-no-choices" role="status">No matches</div>}
+    </div>
+  </div>;
+}
+
+function RunnerList({ value, options, onChange, onBack }: ComposerModelPickerProps & { onBack: () => void }) {
+  const [query, setQuery] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  const needle = query.trim().toLowerCase();
+  const shown = options.filter(option => !needle || [option.label, option.description].join(" ").toLowerCase().includes(needle));
+  const available = options.filter(option => !option.disabled).length;
+  const enabled = shown.filter(option => !option.disabled);
+  const tabStop = (enabled.find(option => option.value === value) ?? enabled[0])?.value;
+  useEffect(() => { (search.current ?? back.current)?.focus({ preventScroll: true }); }, []);
+  return <div className="tc-runner-view">
+    <div className="tc-view-head">
+      <button ref={back} type="button" className="tc-back" aria-label="Back to models" onClick={onBack}><ArrowLeft size={18} aria-hidden /></button>
+      <strong>Runs on</strong>
+      <small>{available === options.length ? `${available} runners` : `${available} of ${options.length} available`}</small>
+    </div>
+    {options.length > 6 && <label className="tc-model-search"><Search size={16} aria-hidden /><input ref={search} aria-label="Find a runner"
+      placeholder="Find a runner" value={query} onChange={event => setQuery(event.target.value)}
+      onKeyDown={event => enterList(event, list.current)} /></label>}
+    <div ref={list} className="tc-model-list" role="radiogroup" aria-label="Runs on" onKeyDown={event => moveInList(event, search.current)}>
+      {shown.map(option => <ChoiceRow key={option.value} option={option} kind="agent" detail={option.description}
+        checked={option.value === value} tabbable={option.value === tabStop} onChoose={() => { onChange(option.value); onBack(); }} />)}
+      {!shown.length && <div className="tc-no-choices" role="status">No matches</div>}
+    </div>
+  </div>;
+}
+
+/** The model's name without its maker's prefix, such as "Fable 5.2" for "Claude Fable 5.2", when the rest is still a name. */
+export function shortModelName(label: string, maker?: string) {
+  const [first = "", ...rest] = label.trim().split(/\s+/);
+  const prefix = first.toLowerCase();
+  const family = prefix === "claude" || (maker && [maker.toLowerCase(), productMarkId(maker)].includes(prefix));
+  return family && rest.length && /^\p{L}{3}/u.test(rest[0]!) ? rest.join(" ") : label;
 }
 
 function ChoiceMenu({ value, options, olderModels = [], onChange, kind }: ComposerModelPickerProps & { kind: "model" | "harness" }) {
@@ -219,6 +343,10 @@ export function ComposerControls({
   agentPicker, modelPicker, harness, runsOnPicker, estimate, onEffortChange,
 }: ComposerControlsProps) {
   const phone = usePhone("(max-width: 560px)");
+  const [open, setOpen] = useState(false);
+  // The runner list replaces the menu's body in place; it is never a second menu.
+  const [view, setView] = useState<"main" | "runner">("main");
+  const runsOnRow = useRef<HTMLButtonElement>(null);
   const [savedWish, setSavedWish] = useState(thinking?.defaultWish ?? "medium");
   const wish = thinking?.wish ?? savedWish;
   const stops = thinking?.stops ?? legacyStops;
@@ -234,21 +362,26 @@ export function ComposerControls({
   const useSlider = effortPicker === undefined && effective !== undefined;
   const level = effective === undefined ? 0 : stops.indexOf(effective);
   const currentEffort = effortPicker === null ? undefined : effortLabel ?? (useSlider ? thinkingStopLabel(effective) : undefined);
-  const panelLabel = agent && currentEffort ? "Agent, model and thinking" : "Session settings";
+  const panelLabel = agent ? "Agent, model and thinking" : currentEffort ? "Model and thinking" : "Session settings";
   const summaryId = useId();
   const effortId = useId();
   const triggerName = [agent && `Agent ${agent.label}`, `model ${modelLabel}`, currentEffort && `thinking ${currentEffort}`].filter(Boolean).join(", ");
-  const trigger = <button type="button" className="tc-control" aria-label={settingsSummary == null ? triggerName : undefined}
+  const short = shortModelName(modelLabel, modelProvider);
+  const meter = useSlider && <span className="tc-meter" aria-hidden>{stops.map((id, index) =>
+    <i key={id} data-lit={index <= level} style={{ height: 6 + 8 * index / Math.max(1, stops.length - 1) }} />)}</span>;
+  // The closed control: the agent's picture, the model's name, the thinking level in a quiet colour and one chevron.
+  // A narrow composer drops the maker's prefix and draws the level as a small meter instead of cutting the name.
+  const trigger = <button type="button" className="tc-control" title={settingsSummary == null ? triggerName : undefined}
+    aria-label={settingsSummary == null ? triggerName : undefined}
     aria-labelledby={settingsSummary != null ? [summaryId, currentEffort && effortId].filter(Boolean).join(" ") : undefined}>
-    {settingsSummary != null ? <span id={summaryId}>{settingsSummary}</span> : <>
-      {agent && <span className="tc-agent-name">{choiceMark(agent, "agent", 22)}<strong>{agent.label}</strong></span>}
-      {!agent && <ProductMark name={modelProvider ?? modelMaker(modelLabel)} size={20} decorative />}
-      <span className="tc-model-name">{modelLabel}</span>
+    {settingsSummary != null ? <span id={summaryId} className="tc-model-name">{settingsSummary}</span> : <>
+      {agent ? <span className="tc-agent-pic">{choiceMark(agent, "agent", 24)}</span>
+        : <ProductMark name={modelProvider ?? modelMaker(modelLabel)} size={20} decorative />}
+      <span className="tc-model-name">{short !== modelLabel && <span className="tc-maker">{modelLabel.slice(0, modelLabel.length - short.length)}</span>}{short}</span>
     </>}
-    {useSlider ? <><span className="tc-meter" aria-hidden>{stops.map((id, index) =>
-      <i key={id} data-lit={index <= level} style={{ height: 6 + 8 * index / Math.max(1, stops.length - 1) }} />)}</span>
-      <span className="sr-only" id={effortId}>{currentEffort}</span></> : currentEffort && <span id={effortId}>{currentEffort}</span>}
-    <ChevronDown size={16} aria-hidden />
+    {currentEffort && <span className="tc-level" id={effortId}>{currentEffort}</span>}
+    {meter}
+    <ChevronsUpDown size={16} aria-hidden />
   </button>;
   const choose = (index: number) => {
     const next = stops[index];
@@ -267,20 +400,33 @@ export function ComposerControls({
         onValueChange={([next]) => choose(next!)} />}
       <div className="tc-stops" aria-hidden>{stops.map((id, i) =>
         <span key={id} style={{ left: position(i) }} data-filled={i < level} />)}</div>
-      <div className="tc-stop-labels">{stops.map((id, i) =>
+      <div className="tc-stop-labels" aria-hidden>{stops.map((id, i) =>
         <button key={id} type="button" tabIndex={-1} style={{ left: position(i) }} disabled={stops.length === 1 || (!thinking && !onEffortChange)}
           data-chosen={i === level} onClick={() => choose(i)}>{thinkingStopLabel(id)}</button>)}</div>
     </div>
     {estimate && <small>{estimate}</small>}
     {thinking && <small role="status">{wish !== effective && `${thinkingStopLabel(wish)} is not available on ${modelLabel}. Using ${currentEffort}.`}</small>}
   </div> : effortPicker;
-  const content = <>{agentPicker}{modelPicker}{runsOnPicker ?? (harness && <ChoiceMenu {...harness} kind="harness" />)}{reasoning}</>;
-  if (phone) return <Sheet><SheetTrigger asChild>{trigger}</SheetTrigger>
-    <SheetContent side="bottom" aria-describedby={undefined} className="tc-settings tc-settings-sheet" onClickCapture={popControl}>
-      <SheetTitle className="sr-only">{panelLabel}</SheetTitle>{content}
+  const runner = harness?.options.find(option => option.value === harness.value);
+  const available = harness?.options.filter(option => !option.disabled).length ?? 0;
+  const runsOn = runsOnPicker ?? (harness && <button ref={runsOnRow} type="button" className="tc-row" aria-label={`Runs on ${runner?.label ?? "choose a runner"}`}
+    onClick={() => setView("runner")}>
+    <span>Runs on</span>
+    <span className="tc-row-value">{runner && choiceMark(runner, "agent", 20)}{runner?.label ?? "Choose"}</span>
+    {harness.options.length > 1 && <small>{available === harness.options.length ? `${available} runners` : `${available} of ${harness.options.length}`}</small>}
+  </button>);
+  const back = () => { setView("main"); requestAnimationFrame(() => runsOnRow.current?.focus({ preventScroll: true })); };
+  const content = view === "runner" && harness ? <RunnerList {...harness} onBack={back} /> : <InlineMenu.Provider value={{ runner: runner?.label, autoFocus: !phone }}>
+    {agentPicker}{modelPicker}{(runsOn || reasoning) && <div className="tc-menu-foot">{runsOn}{reasoning}</div>}
+  </InlineMenu.Provider>;
+  const changeOpen = (next: boolean) => { setOpen(next); if (!next) setView("main"); };
+  if (phone) return <Sheet open={open} onOpenChange={changeOpen}><SheetTrigger asChild>{trigger}</SheetTrigger>
+    <SheetContent side="bottom" hideCloseButton aria-describedby={undefined} className="tc-settings tc-settings-sheet" onClickCapture={popControl}>
+      <div className="tc-sheet-head"><SheetTitle className="tc-sheet-title">{panelLabel}</SheetTitle>
+        <SheetClose asChild><button type="button" className="tc-back" aria-label="Close"><X size={18} aria-hidden /></button></SheetClose></div>{content}
     </SheetContent>
   </Sheet>;
-  return <Popover><PopoverTrigger asChild>{trigger}</PopoverTrigger>
+  return <Popover open={open} onOpenChange={changeOpen}><PopoverTrigger asChild>{trigger}</PopoverTrigger>
     <PopoverContent align="end" sideOffset={8} collisionPadding={8} className="tc-settings" onClickCapture={popControl} aria-label={panelLabel}>{content}</PopoverContent>
   </Popover>;
 }

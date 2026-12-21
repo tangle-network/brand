@@ -26,15 +26,17 @@ const meta = {
     const body = within(canvasElement.ownerDocument.body);
     if (args.panel === "attach") await userEvent.click(canvas.getByRole("button", { name: "Add to chat" }));
     if (args.panel && !["closed", "attach"].includes(args.panel)) {
-      await userEvent.click(canvas.getByRole("button", { name: /^Agent .+, model/ }));
-      if (args.panel === "models" || args.panel === "older")
-        await userEvent.click(body.getByRole("button", { name: /^Model / }));
+      await userEvent.click(canvas.getByRole("button", { name: /^(Agent .+, )?model / }));
+      await expect(await body.findByRole("radiogroup", { name: "Model" })).toBeVisible();
       if (args.panel === "older") {
-        (await body.findByRole("menuitem", { name: "Older models" })).focus();
-        await userEvent.keyboard("{ArrowLeft}");
-        await expect(await body.findByRole("menuitemradio", { name: /GPT-4.1 mini/ })).toBeVisible();
+        const older = await body.findByRole("radio", { name: "GPT-4.1 mini" });
+        older.scrollIntoView({ block: "center" });
+        await expect(older).toBeVisible();
       }
-      if (args.panel === "harness") await userEvent.click(body.getByRole("button", { name: /^Runs on / }));
+      if (args.panel === "harness") {
+        await userEvent.click(body.getByRole("button", { name: /^Runs on / }));
+        await expect(await body.findByRole("radiogroup", { name: "Runs on" })).toBeVisible();
+      }
       if (args.panel === "effort") {
         body.getByRole("button", { name: /^Runs on / }).focus();
         await userEvent.tab();
@@ -114,8 +116,7 @@ export const ThinkingFollowsTheModel: Story = {
     await userEvent.keyboard("{End}");
     await expect(slider).toHaveAttribute("aria-valuetext", "Ultra");
     for (const [model, stop] of [["GLM 5.3", "Extended"], ["GPT-5.2", "Persistent"], ["Claude Sonnet 4.5", "Ultra"]] as const) {
-      await userEvent.click(body.getByRole("button", { name: /^Model / }));
-      await userEvent.click(await body.findByRole("menuitemradio", { name: new RegExp(model) }));
+      await userEvent.click(await body.findByRole("radio", { name: model }));
       await expect(slider).toHaveAttribute("aria-valuetext", stop);
       if (model === "GLM 5.3") await expect(body.getByText("Ultra is not available on GLM 5.3. Using Extended.")).toBeVisible();
     }
@@ -123,3 +124,31 @@ export const ThinkingFollowsTheModel: Story = {
     slider.focus();
   },
 };
+
+// The model control, closed and open, at both widths and in both themes.
+// The menu is one surface: agents, a model list grouped by maker with the runner in each row, then Runs on and Thinking.
+const open = { args: { panel: "models", initialModel: "anthropic/claude-fable-5-2" } } as const;
+export const ModelMenuDarkDesktop: Story = { ...DarkDesktop, ...open };
+export const ModelMenuLightDesktop: Story = { ...LightDesktop, ...open };
+export const ModelMenuDarkPhone: Story = { ...DarkPhone, ...open };
+export const ModelMenuLightPhone: Story = { ...LightPhone, ...open };
+
+// A long agent name and a long model name. The control shows the agent's picture, never its initials.
+// On a phone the maker's prefix goes first ("Fable 5.2") and the level becomes a small meter.
+const long = { args: { longNames: true, initialModel: "anthropic/claude-fable-5-2", initialEffort: 3 } } as const;
+export const LongNamesDarkDesktop: Story = { ...DarkDesktop, ...long };
+export const LongNamesLightDesktop: Story = { ...LightDesktop, ...long };
+export const LongNamesDarkPhone: Story = { ...DarkPhone, ...long };
+export const LongNamesLightPhone: Story = { ...LightPhone, ...long };
+
+// Only a model, no agent: the control stays as wide as its words, its chevron beside the label.
+const modelOnly = { args: { agentless: true, initialModel: "anthropic/claude-fable-5-2" } } as const;
+export const ModelOnlyDarkDesktop: Story = { ...DarkDesktop, ...modelOnly };
+export const ModelOnlyLightPhone: Story = { ...LightPhone, ...modelOnly };
+
+// Twelve runners, each with its own mark, searchable, with the count of those that can run here.
+const runners = { args: { allRunnersShown: true, panel: "harness" } } as const;
+export const RunnersDarkDesktop: Story = { ...DarkDesktop, ...runners };
+export const RunnersLightDesktop: Story = { ...LightDesktop, ...runners };
+export const RunnersDarkPhone: Story = { ...DarkPhone, ...runners };
+export const RunnersLightPhone: Story = { ...LightPhone, ...runners };

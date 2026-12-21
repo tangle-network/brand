@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ChatComposer, ComposerControls, resolveThinkingStop, thinkingStopLabel } from "./composer";
+import { ChatComposer, ComposerControls, resolveThinkingStop, shortModelName, thinkingStopLabel } from "./composer";
 
 vi.mock("../hooks/use-phone", () => ({ usePhone: () => false }));
 
@@ -45,5 +45,20 @@ describe("resolveThinkingStop", () => {
   it("uses the host's shared order for new stops", () => {
     expect(resolveThinkingStop("deep-review", ["low", "review"], ["low", "review", "deep-review"])).toBe("review");
     expect(thinkingStopLabel("deep-review")).toBe("Deep review");
+  });
+});
+
+describe("shortModelName", () => {
+  it.each([
+    ["Claude Fable 5.2", "anthropic", "Fable 5.2"],
+    ["Claude Sonnet 4.5", undefined, "Sonnet 4.5"],
+    ["GPT-5.2", "openai", "GPT-5.2"],
+    ["GPT-4.1 mini", "openai", "GPT-4.1 mini"],
+    ["Gemini 3 Pro", "google", "Gemini 3 Pro"],
+    ["Kimi K3", "moonshot", "Kimi K3"],
+    ["DeepSeek V4", "deepseek", "DeepSeek V4"],
+    ["Google Gemini Flash", "google", "Gemini Flash"],
+  ] as const)("shortens %s to a whole name", (label, maker, expected) => {
+    expect(shortModelName(label, maker)).toBe(expected);
   });
 });
