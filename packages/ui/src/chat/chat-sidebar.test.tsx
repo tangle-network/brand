@@ -1,9 +1,26 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { ChatSidebarRow, ChatSidebarSection } from "./chat-sidebar";
+import { ChatSidebar, ChatSidebarRow, ChatSidebarSection } from "./chat-sidebar";
 
 describe("Chat history", () => {
+  it("describes hidden requests and running work without renaming a folded section", () => {
+    const sidebar = (open: boolean) => <ChatSidebar label="Workspace" header="Notebook" account="Account"
+      collapsed={false} onCollapsedChange={() => {}} phoneOpen={false} onPhoneOpenChange={() => {}}
+      sections={[{ id: "recent", label: "Recent", count: 4, open, onOpenChange: () => {}, rows: [
+        { id: "survey", label: "Trail survey", status: { kind: "running" } },
+        { id: "east", label: "East ridge", status: { kind: "reply" } },
+        { id: "west", label: "West ridge", status: { kind: "reply" } },
+        { id: "archive", label: "Archive", status: { kind: "finished", text: "Finished" } },
+      ] }]}>Notes</ChatSidebar>;
+    const { rerender } = render(sidebar(false));
+    const toggle = screen.getByRole("button", { name: "Recent" });
+    expect(toggle).toHaveAccessibleDescription("2 need you 1 working");
+    rerender(sidebar(true));
+    expect(toggle).not.toHaveAccessibleDescription();
+    expect(screen.getByRole("button", { name: "East ridge" })).toHaveAccessibleDescription("Needs you");
+  });
+
   it("keeps dates and running work together below the complete title", () => {
     render(<ChatSidebarRow label="Eastern ridge after rainfall" status={{ kind: "running", elapsed: "4 min" }} time="Tue"/>);
     const row = screen.getByRole("button", { name: /Eastern ridge after rainfall/ });

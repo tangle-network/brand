@@ -60,6 +60,8 @@ export type ChatSidebarRowProps = {
   agentId?: string;
   /** Chat titles start at the text edge. Navigation and agent destinations may lead with a mark. */
   kind?: "chat" | "navigation";
+  /** Truncate just the chat title, keeping the date and any status visible. Titles wrap by default. */
+  singleLine?: boolean;
   unread?: boolean;
   /** Both legacy tone choices use normal text for the current destination. */
   selectionTone?: "warm" | "neutral";
@@ -71,7 +73,7 @@ export type ChatSidebarRowProps = {
   | { menu?: never; menuDefaultOpen?: never; link: ReactElement<{ className?: string; children?: ReactNode; "aria-current"?: "page" }> }
 );
 
-export function ChatSidebarRow({ label, icon, agent, agentId, kind, unread, detail, trailing, time, pinned, primary, compact, menu, menuDefaultOpen, selectionTone = "warm", selected, status, className, link, ...props }: ChatSidebarRowProps) {
+export function ChatSidebarRow({ label, icon, agent, agentId, kind, singleLine = false, unread, detail, trailing, time, pinned, primary, compact, menu, menuDefaultOpen, selectionTone = "warm", selected, status, className, link, ...props }: ChatSidebarRowProps) {
   const name = label.trim() || "Untitled chat";
   const mark = icon ?? (agent && <ProductMark name={agent} seed={agentId} size={22} decorative/>);
   const showMark = compact || (mark && (kind === "navigation" || (kind !== "chat" && !status)));
@@ -79,13 +81,15 @@ export function ChatSidebarRow({ label, icon, agent, agentId, kind, unread, deta
   const state = status && status.kind !== "progress" && status.kind !== "time" ? status : undefined;
   const progress = status?.kind === "progress" && Number.isFinite(status.value) ? Math.min(100, Math.max(0, status.value)) : undefined;
   const hasMeta = Boolean(detail || state || progress !== undefined);
-  // Keep the final word and short date in one inline box. Earlier lines use the full row.
-  const lastWord = !hasMeta && date ? name.match(/\S+$/)?.[0] : undefined;
+  const truncate = singleLine && kind !== "navigation";
   // The row is named by its title alone. Pin, state, last words, time and trailing marks describe it.
   const id = useId();
   const ids = { label: `${id}-label`, pin: `${id}-pin`, date: `${id}-date`, state: `${id}-state`, progress: `${id}-progress`, detail: `${id}-detail`, end: `${id}-end` };
   const trailingAlone = Boolean(!hasMeta && trailing && !compact);
-  const described = [pinned && ids.pin, lastWord && ids.date, state && ids.state, progress !== undefined && ids.progress,
+  const titleDate = !hasMeta && date && <span className="tangle-chat-row-date" id={ids.date} aria-hidden="true">{date}</span>;
+  // Only wrapping titles bind the final word and date together.
+  const lastWord = titleDate && !truncate ? name.match(/\S+$/)?.[0] : undefined;
+  const described = [pinned && ids.pin, titleDate && ids.date, state && ids.state, progress !== undefined && ids.progress,
     hasMeta && detail && ids.detail, (hasMeta ? date || trailing : trailingAlone) && ids.end].filter(Boolean).join(" ");
   const host = (link?.props ?? props) as { "aria-label"?: string; "aria-labelledby"?: string; "aria-describedby"?: string };
   const content = (
@@ -93,8 +97,9 @@ export function ChatSidebarRow({ label, icon, agent, agentId, kind, unread, deta
       {showMark && <span className="tangle-chat-row-icon" aria-hidden="true">{mark || <MessageCircle/>}</span>}
       <span className="tangle-chat-row-copy">
         <span className="tangle-chat-row-label" id={ids.label}>{pinned && <><Pin size={13} aria-hidden="true"/><span id={ids.pin} hidden>Pinned</span></>}{lastWord
-          ? <>{name.slice(0, -lastWord.length)}<span className="whitespace-nowrap">{lastWord} <span className="tangle-chat-row-date" id={ids.date} aria-hidden="true">{date}</span></span></>
+          ? <>{name.slice(0, -lastWord.length)}<span className="whitespace-nowrap">{lastWord} {titleDate}</span></>
           : name}</span>{" "}
+        {truncate && titleDate}
         {hasMeta && <span className="tangle-chat-row-meta">
           {state && <span className="tangle-chat-row-status" id={ids.state} data-kind={state.kind}><RowStatus status={state}/></span>}
           {progress !== undefined && <span className="tangle-chat-row-progress" id={ids.progress}>
@@ -112,6 +117,7 @@ export function ChatSidebarRow({ label, icon, agent, agentId, kind, unread, deta
     className: cn("tangle-chat-row", link?.props.className, className),
     "data-selection-tone": selectionTone,
     "data-compact-row": compact,
+    "data-single-line": truncate || undefined,
     "data-emphasized": unread || status?.kind === "running" || undefined,
     "data-detail": hasMeta || undefined,
     "data-place": kind === "navigation" || Boolean(showMark) || undefined,
@@ -147,6 +153,7 @@ export interface ChatSidebarSectionProps {
   label: string;
   count: number;
   workingCount?: number;
+  replyCount?: number;
   presentation?: "group" | "disclosure";
   children: ReactNode;
   /** Independent full-history link or action beside the disclosure. */
@@ -156,10 +163,11 @@ export interface ChatSidebarSectionProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-export function ChatSidebarSection({ label, workingCount = 0, children, action, presentation = "disclosure", open, defaultOpen = true, onOpenChange }: ChatSidebarSectionProps) {
+export function ChatSidebarSection({ label, workingCount = 0, replyCount = 0, children, action, presentation = "disclosure", open, defaultOpen = true, onOpenChange }: ChatSidebarSectionProps) {
   const id = useId();
   const [expanded, setExpanded] = useState(defaultOpen);
   const visible = open ?? expanded;
+  const summarize = !visible && (replyCount > 0 || workingCount > 0);
   function toggle() {
     if (open === undefined) setExpanded(!visible);
     onOpenChange?.(!visible);
@@ -167,11 +175,14 @@ export function ChatSidebarSection({ label, workingCount = 0, children, action, 
   return (
     <section className="tangle-chat-section" aria-label={label}>
       <div className="tangle-chat-section-header">
-        {presentation === "group" ? <h2 className="tangle-chat-group-heading">{label}</h2> : <button type="button" className="tangle-chat-row tangle-chat-section-trigger" aria-expanded={visible} aria-controls={id} onClick={toggle}>
-          <span className="tangle-chat-row-label">{label}</span>
-          {!visible && (workingCount > 0
-            ? <span className="tangle-chat-row-status" data-kind="working"><WorkingSignal/>{workingCount} working</span>
-            : <span aria-hidden="true" className="tangle-chat-row-status">Show</span>)}
+        {presentation === "group" ? <h2 className="tangle-chat-group-heading">{label}</h2> : <button type="button" className="tangle-chat-row tangle-chat-section-trigger"
+          aria-expanded={visible} aria-controls={id} aria-labelledby={`${id}-label`} aria-describedby={summarize ? `${id}-summary` : undefined} onClick={toggle}>
+          <span className="tangle-chat-row-label" id={`${id}-label`}>{label}</span>
+          {summarize && <span className="tangle-chat-section-summary" id={`${id}-summary`}>
+            {replyCount > 0 && <span className="tangle-chat-row-status" data-kind="reply">{replyCount} {replyCount === 1 ? "needs" : "need"} you</span>}{" "}
+            {workingCount > 0 && <span className="tangle-chat-row-status" data-kind="working"><WorkingSignal/>{workingCount} working</span>}
+          </span>}
+          {!visible && !summarize && <span aria-hidden="true" className="tangle-chat-row-status">Show</span>}
         </button>}
         {action}
       </div>
@@ -266,7 +277,10 @@ export function ChatSidebar({ label, header, account, sections, children, collap
           <PopoverContent data-chat-look={look} side="right" align="start" sideOffset={20} className="tangle-chat-flyout" data-status-style={statusStyle} data-focus-tone={focusTone}>
             <div className="tangle-chat-section-header"><h2 className="tangle-chat-group-heading">{section.label}</h2>{section.action}</div>{items.length ? items : empty}
           </PopoverContent>
-        </Popover> : <ChatSidebarSection key={id} presentation={presentation} workingCount={rows.filter(row => row.status?.kind === "running").length} {...section}>{items.length ? items : empty}</ChatSidebarSection>;
+        </Popover> : <ChatSidebarSection key={id} presentation={presentation}
+          workingCount={rows.filter(row => row.status?.kind === "running").length}
+          replyCount={rows.filter(row => row.status?.kind === "reply").length}
+          {...section}>{items.length ? items : empty}</ChatSidebarSection>;
       })}
       {phone && drawerPanel}
     </nav>

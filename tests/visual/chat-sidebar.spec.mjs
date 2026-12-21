@@ -13,6 +13,31 @@ for (const width of [1440, 390]) {
       const record = media && !phone && theme === "dark"
       test.use({ viewport, isMobile: phone, hasTouch: phone, colorScheme: theme })
 
+      test("the date takes only its own width beside a single-line title", async ({ page }) => {
+        await page.goto(`/iframe.html?id=chat-sidebar--single-line&viewMode=story&globals=theme:${theme}`)
+        const rail = page.getByRole("complementary")
+        await expect(rail).toBeVisible()
+        if (phone) await expect.poll(async () => (await page.getByRole("dialog").boundingBox())?.x).toBe(0)
+        await page.evaluate(() => document.fonts.ready)
+        const widths = []
+        for (const [direction, time] of [["eastern", "1m"], ["western", "28 Sept"]]) {
+          const name = `Review ${direction} ridge counts after the storm`
+          const row = rail.getByRole("button", { name, exact: true })
+          await expect(row).toHaveAccessibleDescription(time)
+          const label = row.locator(".tangle-chat-row-label")
+          await expect(label).toHaveCSS("text-overflow", "ellipsis")
+          const title = await label.boundingBox()
+          const date = await row.getByText(time, { exact: true }).boundingBox()
+          const actions = await rail.getByRole("button", { name: `Actions for ${name}` }).boundingBox()
+          expect(await label.evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true)
+          expect(date.x - title.x - title.width).toBeCloseTo(8, 1)
+          expect(actions.x - date.x - date.width).toBeCloseTo(12, 1)
+          widths.push(title.width)
+        }
+        expect(widths[0]).toBeGreaterThan(widths[1])
+        if (phone) expect(await smallTargets(rail)).toEqual([])
+      })
+
       test("keeps section and row labels aligned through selection and collapse", async ({ page, context }) => {
         const suffix = phone ? "phone" : "desktop"
         await page.goto(`/iframe.html?id=chat-sidebar--${theme}-${suffix}&viewMode=story&args=disclosure:true`)
@@ -162,7 +187,10 @@ for (const width of [1440, 390]) {
       await aside.getByRole("button", { name: /Review samples/ }).focus()
       await capture("focus")
       await aside.getByRole("button", { name: /Recents/ }).click()
-      await expect(aside.getByRole("button", { name: /Recents/ })).toHaveText("Recents1 working")
+      const folded = aside.getByRole("button", { name: "Recents", exact: true })
+      await expect(folded).toHaveAccessibleDescription("1 needs you 1 working")
+      await expect(folded.getByText("1 needs you")).toBeVisible()
+      await expect(folded.getByText("1 working")).toBeVisible()
       await capture("disclosure")
       await show("collection:empty")
       await expect(aside.getByRole("button", { name: /Recents/ })).toHaveText("Recents")
