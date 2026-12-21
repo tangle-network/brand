@@ -1,3 +1,11 @@
+## 12.0.12
+
+### Patch Changes
+
+- 55f6ebb: A one-line draft in the chat composer now sits on the same row as the plus and Send buttons, level with their centre, at every width. A draft that wraps, has a line break or carries a file moves above the buttons and the composer grows upward. The placeholder follows the same rule and keeps to one line.
+- 7650898: Chat times stay beside the last words, progress shows a percentage, and New chat uses the primary button colour. Small labels and controls now grow with your design sheet.
+- 7650898: On a touch screen, every button and link in the chat menu is at least 44 by 44 px, including a chat's actions button in the phone drawer.
+
 ## 12.0.11
 
 ### Patch Changes
