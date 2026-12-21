@@ -1,3 +1,9 @@
+## 12.0.15
+
+### Patch Changes
+
+- 59a2e1f: Keep the loading placeholder flat while opening a conversation or file. The finished handoff keeps its background and shadow.
+
 ## 12.0.14
 
 ### Patch Changes
