@@ -1,3 +1,10 @@
+## 12.0.10
+
+### Patch Changes
+
+- 6153794: Change a look with one design sheet and try it live on the workspace, feed, settings and spending screens. Compare the same work across looks in dark and light, with a warning when a surface blends into its neighbour.
+- 812f0fa: Chat titles have room to wrap, with the last words and time together underneath. A raised purple row shows your place, and a gold light marks running work.
+
 ## 12.0.9
 
 ### Patch Changes
