@@ -81,24 +81,31 @@ export function ChatSidebarRow({ label, icon, agent, agentId, kind, unread, deta
   const hasMeta = Boolean(detail || state || progress !== undefined);
   // Keep the final word and short date in one inline box. Earlier lines use the full row.
   const lastWord = !hasMeta && date ? name.match(/\S+$/)?.[0] : undefined;
+  // The row is named by its title alone. Pin, state, last words, time and trailing marks describe it.
+  const id = useId();
+  const ids = { label: `${id}-label`, pin: `${id}-pin`, date: `${id}-date`, state: `${id}-state`, progress: `${id}-progress`, detail: `${id}-detail`, end: `${id}-end` };
+  const trailingAlone = Boolean(!hasMeta && trailing && !compact);
+  const described = [pinned && ids.pin, lastWord && ids.date, state && ids.state, progress !== undefined && ids.progress,
+    hasMeta && detail && ids.detail, (hasMeta ? date || trailing : trailingAlone) && ids.end].filter(Boolean).join(" ");
+  const host = (link?.props ?? props) as { "aria-label"?: string; "aria-labelledby"?: string; "aria-describedby"?: string };
   const content = (
     <>
       {showMark && <span className="tangle-chat-row-icon" aria-hidden="true">{mark || <MessageCircle/>}</span>}
       <span className="tangle-chat-row-copy">
-        <span className="tangle-chat-row-label">{pinned && <Pin size={13} aria-label="Pinned"/>}{lastWord
-          ? <>{name.slice(0, -lastWord.length)}<span className="whitespace-nowrap">{lastWord} <span className="tangle-chat-row-date">{date}</span></span></>
+        <span className="tangle-chat-row-label" id={ids.label}>{pinned && <><Pin size={13} aria-hidden="true"/><span id={ids.pin} hidden>Pinned</span></>}{lastWord
+          ? <>{name.slice(0, -lastWord.length)}<span className="whitespace-nowrap">{lastWord} <span className="tangle-chat-row-date" id={ids.date} aria-hidden="true">{date}</span></span></>
           : name}</span>{" "}
         {hasMeta && <span className="tangle-chat-row-meta">
-          {state && <span className="tangle-chat-row-status" data-kind={state.kind}><RowStatus status={state}/></span>}
-          {progress !== undefined && <span className="tangle-chat-row-progress">
+          {state && <span className="tangle-chat-row-status" id={ids.state} data-kind={state.kind}><RowStatus status={state}/></span>}
+          {progress !== undefined && <span className="tangle-chat-row-progress" id={ids.progress}>
             <progress className="tangle-row-meter" aria-label="Progress" max={100} value={progress}/>
             {progress}%
           </span>}
-          {detail && <span className="tangle-chat-row-detail">{detail}</span>}
-          {(date || trailing) && <span className="tangle-chat-row-end">{date}{trailing}</span>}
+          {detail && <span className="tangle-chat-row-detail" id={ids.detail}>{detail}</span>}
+          {(date || trailing) && <span className="tangle-chat-row-end" id={ids.end}>{date}{trailing}</span>}
         </span>}
       </span>
-      {!hasMeta && trailing && !compact && <span className="tangle-chat-row-end">{trailing}</span>}
+      {trailingAlone && <span className="tangle-chat-row-end" id={ids.end}>{trailing}</span>}
     </>
   );
   const rowProps = {
@@ -110,6 +117,8 @@ export function ChatSidebarRow({ label, icon, agent, agentId, kind, unread, deta
     "data-place": kind === "navigation" || Boolean(showMark) || undefined,
     "data-primary": primary || undefined,
     "aria-current": selected ? "page" as const : link?.props["aria-current"],
+    "aria-labelledby": host["aria-label"] || host["aria-labelledby"] ? host["aria-labelledby"] : ids.label,
+    "aria-describedby": [host["aria-describedby"], described].filter(Boolean).join(" ") || undefined,
   };
   let trigger = link ? cloneElement(link, rowProps, content) : <button type="button" {...rowProps} {...props}>{content}</button>;
   if (compact) trigger = <TooltipTrigger asChild>{trigger}</TooltipTrigger>;

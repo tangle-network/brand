@@ -32,8 +32,27 @@ describe("Chat history", () => {
     render(<><ChatSidebarRow label="" status={{ kind: "time", text: "2h" }} selected/>
       <ChatSidebarRow label="Sample review" status={{ kind: "reply" }} link={<a href="#review"/>}/></>);
     await user.tab();
-    expect(screen.getByRole("button", { name: "Untitled chat 2h" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Untitled chat" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Untitled chat" })).toHaveAccessibleDescription("2h");
     await user.tab();
-    expect(screen.getByRole("link", { name: "Sample review Needs you" })).toHaveFocus();
+    expect(screen.getByRole("link", { name: "Sample review" })).toHaveFocus();
+    expect(screen.getByRole("link", { name: "Sample review" })).toHaveAccessibleDescription("Needs you");
+  });
+
+  it("names a chat by its title alone and describes its pin, state, last words and time", () => {
+    render(<>
+      <ChatSidebarRow label="Saved workspace proof" time="now" link={<a href="#saved"/>}/>
+      <ChatSidebarRow label="Field notes" pinned time="5m" detail="Checked every station" status={{ kind: "finished", text: "Finished" }} link={<a href="#notes"/>}/>
+      <ChatSidebarRow label="Inbox" kind="navigation" trailing="3" link={<a href="#inbox"/>}/>
+      <ChatSidebarRow label="Shown title" time="1h" link={<a href="#named" aria-label="Host name"/>}/>
+    </>);
+    const saved = screen.getByRole("link", { name: "Saved workspace proof" });
+    expect(saved).toHaveAccessibleName("Saved workspace proof");
+    expect(saved).toHaveAccessibleDescription("now");
+    expect(within(saved).getByText("now")).toBeVisible();
+    const notes = screen.getByRole("link", { name: "Field notes" });
+    expect(notes).toHaveAccessibleDescription("Pinned Finished Checked every station 5m");
+    expect(screen.getByRole("link", { name: "Inbox" })).toHaveAccessibleDescription("3");
+    expect(screen.getByRole("link", { name: "Host name" })).toHaveAccessibleDescription("1h");
   });
 });
