@@ -194,10 +194,10 @@ type Variant = NonNullable<import("./composer").ChatComposerProps["variant"]>;
 const contexts = { chat: "Field survey", post: "Audience · Survey team", command: "~/field-survey", reply: "Reply to · Habitat report" };
 const savedDraft = "Review the shoreline observations.";
 
-export function DraftExample({ variant, state }: { variant: Variant; state: DraftState }) {
+export function DraftExample({ variant, state, draft }: { variant: Variant; state: DraftState; draft?: string }) {
   const initialText: Partial<Record<DraftState, string>> = { empty: "", whitespace: "   ", focus: "", attachment: "", acknowledged: "", running: "",
     stopping: "", multiline: Array(24).fill(savedDraft).join("\n"), mention: "@Survey-team ", ime: "海", completion: "/sur" };
-  const [text, setText] = useState(initialText[state] ?? savedDraft);
+  const [text, setText] = useState(draft ?? initialText[state] ?? savedDraft);
   const [file, setFile] = useState(["attachment", "uploading", "failed", "removal", "rejected"].includes(state));
   const [upload, setUpload] = useState(state === "failed" ? "failed" : state === "uploading" ? "uploading" : "ready");
   const [phase, setPhase] = useState<string>(["running", "queued"].includes(state) ? "running" : state);

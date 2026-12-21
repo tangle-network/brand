@@ -29,15 +29,14 @@
 .tc-composer[data-working="true"][data-motion="orbit"] {
   background: linear-gradient(var(--chat-field), var(--chat-field)) padding-box, var(--composer-rest-ring) border-box;
 }
-@media (min-width: 561px) {
-  .tc-composer[data-expanded="false"][data-variant="chat"]:has(> textarea):has(.tc-attach) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .tc-composer[data-expanded="false"][data-variant="chat"]:has(.tc-attach) > textarea { grid-column: 2; grid-row: auto; padding: 0 6px; }
-  .tc-composer[data-expanded="false"][data-variant="chat"]:has(> textarea):has(.tc-attach) > .tc-toolbar { grid-column: 3; }
-  .tc-composer[data-expanded="false"][data-variant="chat"]:has(> textarea) > .tc-attach { order: -1; }
-  .tc-composer[data-expanded="false"][data-variant="chat"] > :is(.tc-context, .tc-error, .tc-status) { order: -2; }
-}
+/* A draft that fits on one line shares one row with the buttons, its line box on their centre line.
+   The composer measures the fit and marks the other drafts data-expanded="true": text above, buttons below. */
+.tc-composer[data-expanded="false"]:has(> textarea) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.tc-composer[data-expanded="false"]:has(> textarea):not(:has(> .tc-attach)) { grid-template-columns: minmax(0, 1fr) auto; }
+.tc-composer[data-expanded="false"] > textarea { grid-column: -3; grid-row: auto; padding: 0 6px; white-space: pre; overflow: hidden; }
+.tc-composer[data-expanded="false"]:has(> textarea) > .tc-toolbar { grid-column: -2; }
+.tc-composer[data-expanded="false"]:has(> textarea) > .tc-attach { order: -1; }
+.tc-composer[data-expanded="false"] > :is(.tc-context, .tc-error, .tc-status) { order: -2; }
 .tc-editor, .tc-composer > textarea { grid-column: 1 / -1; min-width: 0; padding: 6px 10px; }
 .tc-composer > textarea {
   width: 100%;
@@ -57,8 +56,9 @@
   font-size: var(--type-composer, 20px);
   line-height: 28px;
 }
-.tc-composer[data-expanded="false"] > textarea { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tc-composer textarea::placeholder { color: var(--chat-muted); }
+/* A placeholder too long for the buttons' row keeps one line above them. */
+.tc-composer > textarea:placeholder-shown { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .tc-context, .tc-error, .tc-status, .tc-attachments { grid-column: 1 / -1; }
 .tc-context, .tc-error { padding: 4px 10px; overflow-wrap: anywhere; font-size: calc(14px * var(--sheet-type, 1)); line-height: 20px; }
 .tc-context { color: var(--chat-secondary); }
@@ -273,12 +273,6 @@
 
 .tc-choice-mark > svg { width: 100%; height: 100%; }
 .tc-fader small > span { font-family: var(--font-mono); color: var(--chat-secondary); }
-@container chat-composer (max-width: 540px) {
-  .tc-composer[data-expanded="false"] > :is(.tc-context, .tc-error, .tc-status) { order: -2; }
-  .tc-composer[data-expanded="false"][data-variant="chat"]:has(.tc-attach) > textarea { grid-column: 1 / -1; order: -1; padding: 6px 10px; }
-  .tc-composer[data-expanded="false"][data-variant="chat"]:has(> textarea):has(.tc-attach) > .tc-toolbar { grid-column: 2 / -1; }
-  .tc-composer[data-expanded="false"][data-variant="chat"]:has(> textarea) > .tc-attach { order: 0; }
-}
 .tc-status { font-size: calc(15px * var(--sheet-type, 1)); color: var(--chat-ink); }
 .tc-work-detail { color: var(--chat-muted); }
 .tc-work-elapsed { margin-inline-start: auto; font: 13px var(--font-mono); color: var(--composer-accent-ink); }

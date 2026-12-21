@@ -17,7 +17,7 @@ const meta = {
     } },
   },
   render: (args: Props) => <main className="min-h-dvh bg-[var(--chat-panel)] px-4 pt-[18vh] text-[color:var(--chat-ink)]">
-    <div className="mx-auto max-w-[760px]" data-draft-state={args.state} data-control-state={args.controlState}>{args.variant ? <DraftExample key={args.variant + args.state} variant={args.variant} state={args.state ?? "empty"} /> : <ComposerExample key={`${args.controlState}-${args.initialEffort}-${args.initialModel}`} {...args} />}</div>
+    <div className="mx-auto max-w-[760px]" data-draft-state={args.state} data-control-state={args.controlState}>{args.variant ? <DraftExample key={args.variant + args.state} variant={args.variant} state={args.state ?? "empty"} draft={args.draft} /> : <ComposerExample key={`${args.controlState}-${args.initialEffort}-${args.initialModel}`} {...args} />}</div>
   </main>,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -70,6 +70,14 @@ export const ResumedDarkPhone: Story = { ...DarkPhone, ...resumed };
 export const ResumedLightPhone: Story = { ...LightPhone, ...resumed };
 
 export const ChatDraft: Story = { args: { variant: "chat", state: "empty" } };
+
+// The centre line: a draft that fits on one line shares the row with the buttons and sits on their centre line.
+// A wrapped draft or a file takes the full width above them, and the composer grows upward.
+export const OneLineDraft: Story = { args: { variant: "chat", state: "typed", draft: "Map the tide pools" } };
+export const WrappedDraft: Story = {
+  args: { variant: "chat", state: "typed", draft: "Compare this week's shoreline observations with last spring's survey and mark every site where the count moved" },
+};
+export const DraftWithFile: Story = { args: { variant: "chat", state: "attachment", draft: "Map the tide pools" } };
 
 export const PostDraft: Story = { args: { variant: "post", state: "empty" } };
 
