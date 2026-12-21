@@ -134,9 +134,10 @@ function handoffSentence({ handoff, runner, cache }: ContextWindowReading): stri
       + (carriedTurns > 0 ? `, and ${turns(carriedTurns)} from ${from} ${were(carriedTurns)} carried over.` : ".")
     : `Moved from ${from}. ${carriedTurns} earlier ${carriedTurns === 1 ? "turn was" : "turns were"} carried over as text${size}.`;
   const dropped = leftOut ? ` ${leftOut} older ${leftOut === 1 ? "turn was" : "turns were"} left out to fit.` : "";
-  const read = cache?.read && cache.read > 0 ? cache.read : 0;
-  const cached = read ? ` ${formatTokens(read)} tokens were read from this provider's cache.`
-    : returning ? "" : ` The cache started cold: ${from}'s provider keeps its own cache.`;
+  const read = cache?.read;
+  const cached = known(read) && read > 0 ? ` ${formatTokens(read)} tokens were read from this provider's cache.`
+    : returning ? "" : known(read) ? ` The cache started cold: ${from}'s provider keeps its own cache.`
+    : ` ${from}'s provider cache does not move with the chat.`;
   return moved + dropped + cached;
 }
 

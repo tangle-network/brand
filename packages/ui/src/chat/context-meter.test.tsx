@@ -45,6 +45,12 @@ describe("ContextMeter", () => {
     expect(screen.queryByText(/started cold/)).toBeNull();
   });
 
+  it("never claims a cold or warm cache the runner did not report", () => {
+    render(<ContextMeter reading={{ runner: "Hermes", handoff: { from: "Codex", carriedTurns: 2 } }} />);
+    open(/Context window/);
+    expect(screen.getByText(/Moved from Codex\. 2 earlier turns were carried over as text\. Codex's provider cache does not move with the chat\./)).toBeInTheDocument();
+  });
+
   it("warns near a full window and marks the trigger", () => {
     render(<ContextMeter reading={{ window: 100_000, used: 90_000, usedExact: true }} />);
     const trigger = screen.getByRole("button", { name: /90k of 100k tokens, 90%/ });
