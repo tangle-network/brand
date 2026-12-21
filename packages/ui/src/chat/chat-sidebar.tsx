@@ -1,10 +1,11 @@
 "use client";
 
 import { defaultLook } from "@tangle-network/brand";
-import { ChevronRight, CircleCheck, CircleX, Clock3, Folder, MessageCircle, PanelLeft, X } from "lucide-react";
+import { ChevronRight, CircleCheck, CircleX, Clock3, Folder, MessageCircle, PanelLeft, Pin, X } from "lucide-react";
 import { cloneElement, useRef, useCallback, useSyncExternalStore, useId, useState, useContext, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../primitives/dropdown-menu";
 import { Popover, PopoverTrigger, PopoverContent } from "../primitives/popover";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives/tooltip";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
 import { ChatAccountCompactContext, ChatSidebarLookContext, type ChatSidebarLook } from "./chat-account-menu";
 import { ProductMark } from "../primitives/product-mark";
@@ -30,9 +31,9 @@ function WorkingSignal() {
 function RowStatus({ status }: { status: Exclude<ChatSidebarStatus, { kind: "progress" }> }) {
   switch (status.kind) {
     case "running":
-      return <><WorkingSignal/><span className="tangle-running-label sr-only">Running</span>{status.elapsed}</>;
+      return <><WorkingSignal/><span>Running{status.elapsed && ` ${status.elapsed}`}</span></>;
     case "reply":
-      return "Reply";
+      return "Needs you";
     case "scheduled":
       return <><Clock3 size={15} aria-hidden="true"/>{status.text}</>;
     case "finished":
@@ -50,6 +51,9 @@ export type ChatSidebarRowProps = {
   compact?: boolean;
   detail?: ReactNode;
   trailing?: ReactNode;
+  time?: string;
+  pinned?: boolean;
+  primary?: boolean;
   /** Agent ID for a destination belonging to a coding agent. */
   agent?: string;
   /** Stable record id when agent is a display name. */
@@ -67,16 +71,24 @@ export type ChatSidebarRowProps = {
   | { menu?: never; menuDefaultOpen?: never; link: ReactElement<{ className?: string; children?: ReactNode; "aria-current"?: "page" }> }
 );
 
-export function ChatSidebarRow({ label, icon, agent, agentId, kind, unread, detail, trailing, compact, menu, menuDefaultOpen, selectionTone = "warm", selected, status, className, link, ...props }: ChatSidebarRowProps) {
-  const mark = icon ?? (agent && <ProductMark name={agent} seed={agentId} size={18} decorative/>);
+export function ChatSidebarRow({ label, icon, agent, agentId, kind, unread, detail, trailing, time, pinned, primary, compact, menu, menuDefaultOpen, selectionTone = "warm", selected, status, className, link, ...props }: ChatSidebarRowProps) {
+  const name = label.trim() || "Untitled chat";
+  const mark = icon ?? (agent && <ProductMark name={agent} seed={agentId} size={22} decorative/>);
   const showMark = compact || (mark && (kind === "navigation" || (kind !== "chat" && !status)));
+  const date = time ?? (status?.kind === "time" ? status.text : undefined);
+  const state = status && status.kind !== "progress" && status.kind !== "time" ? status : undefined;
+  const hasMeta = Boolean(detail || trailing || date || state);
   const content = (
     <>
-      {showMark && <span className="tangle-chat-row-icon" aria-hidden="true">{mark || <MessageCircle size={18}/>}</span>}
-      <span className="tangle-chat-row-label">{label}{detail && <small className="tangle-chat-row-detail">{detail}</small>}</span>
-      {trailing && <span className="tangle-chat-row-status">{trailing}</span>}
-      {status && status.kind !== "progress" && <span className="tangle-chat-row-status" data-kind={status.kind}><RowStatus status={status} /></span>}
-      {status?.kind === "running" && <span aria-hidden="true" className="tangle-row-flow"/>}
+      {showMark && <span className="tangle-chat-row-icon" aria-hidden="true">{mark || <MessageCircle/>}</span>}
+      <span className="tangle-chat-row-copy">
+        <span className="tangle-chat-row-label">{pinned && <Pin size={13} aria-label="Pinned"/>}{name}</span>{" "}
+        {hasMeta && <span className="tangle-chat-row-meta">
+          {state && <span className="tangle-chat-row-status" data-kind={state.kind}><RowStatus status={state}/></span>}
+          {detail && <span className="tangle-chat-row-detail">{detail}</span>}
+          {(date || trailing) && <span className="tangle-chat-row-end">{date}{trailing}</span>}
+        </span>}
+      </span>
       {status?.kind === "progress" && <progress className="tangle-row-meter" aria-label="Progress" max={100} value={status.value}/>}
     </>
   );
@@ -85,13 +97,15 @@ export function ChatSidebarRow({ label, icon, agent, agentId, kind, unread, deta
     "data-selection-tone": selectionTone,
     "data-compact-row": compact,
     "data-emphasized": unread || status?.kind === "running" || undefined,
-    "data-detail": detail ? true : undefined,
+    "data-detail": hasMeta || undefined,
+    "data-place": kind === "navigation" || Boolean(showMark) || undefined,
+    "data-primary": primary || undefined,
     "aria-current": selected ? "page" as const : link?.props["aria-current"],
   };
-  if (link) return cloneElement(link, rowProps, content);
-  const button = <button type="button" {...rowProps} {...props}>{content}</button>;
-  if (!menu) return button;
-  return <RowMenu label={label} trigger={button} defaultOpen={menuDefaultOpen}>{menu}</RowMenu>;
+  let trigger = link ? cloneElement(link, rowProps, content) : <button type="button" {...rowProps} {...props}>{content}</button>;
+  if (compact) trigger = <TooltipTrigger asChild>{trigger}</TooltipTrigger>;
+  if (menu) trigger = <RowMenu label={name} trigger={trigger} defaultOpen={menuDefaultOpen}>{menu}</RowMenu>;
+  return compact ? <TooltipProvider><Tooltip>{trigger}<TooltipContent side="right">{name}</TooltipContent></Tooltip></TooltipProvider> : trigger;
 }
 
 function RowMenu({ label, trigger, defaultOpen = false, children }: {
@@ -158,6 +172,7 @@ export interface ChatSidebarProps {
     count: number;
     icon?: ReactNode;
     standalone?: boolean;
+    presentation?: "group" | "disclosure";
     empty?: ReactNode;
     rows: readonly ChatSidebarEntry[];
     open: boolean;
@@ -217,7 +232,7 @@ export function ChatSidebar({ label, header, account, sections, children, collap
       aria-label={compact ? "Expand sidebar" : "Collapse sidebar"} onClick={() => onCollapsedChange(!collapsed)}><PanelLeft size={18}/></button>}</header>
     <nav ref={restoreScroll} onScroll={event => { scroll.current[scrollMode] = event.currentTarget.scrollTop; }} aria-label={label}>
       {navigation?.(compact)}
-      {sections.map(({ id, rows, standalone, empty, icon, ...section }) => {
+      {sections.map(({ id, rows, standalone, empty, icon, presentation, ...section }) => {
         const items = rows.map(({ id: rowId, parentId, action, ...row }) => (
           <div key={rowId} className="tangle-sidebar-entry" data-parent={parentId}>
             <ChatSidebarRow kind={standalone || row.agent ? "navigation" : "chat"} compact={standalone && compact} {...row}/>
@@ -225,8 +240,12 @@ export function ChatSidebar({ label, header, account, sections, children, collap
           </div>
         ));
         if (standalone) return <div key={id}>{items}</div>;
+        if (!compact && presentation === "group") return <section key={id} className="tangle-chat-section" aria-label={section.label}>
+          <div className="tangle-chat-section-header"><h2 className="tangle-chat-group-heading">{section.label}</h2>{section.action}</div>
+          {items.length ? items : empty}
+        </section>;
         return compact ? <Popover key={id} open={flyout === id} onOpenChange={open => setFlyout(open ? id : null)}>
-          <PopoverTrigger asChild><button type="button" className="tangle-rail-button" aria-label={section.label} title={section.label}>{icon ?? rows[0]?.icon ?? <Folder size={18}/>}</button></PopoverTrigger>
+          <TooltipProvider><Tooltip><TooltipTrigger asChild><PopoverTrigger asChild><button type="button" className="tangle-rail-button" aria-label={section.label}>{icon ?? rows[0]?.icon ?? <Folder size={18}/>}</button></PopoverTrigger></TooltipTrigger><TooltipContent side="right">{section.label}</TooltipContent></Tooltip></TooltipProvider>
           <PopoverContent data-chat-look={look} side="right" align="start" data-status-style={statusStyle} data-focus-tone={focusTone}>
             <div className="tangle-chat-section-header"><strong>{section.label}</strong>{section.action}</div>{items.length ? items : empty}
           </PopoverContent>
