@@ -261,8 +261,9 @@ export function ChatSidebar({ label, header, account, sections, children, collap
         if (standalone) return <div key={id}>{items}</div>;
         return compact ? <Popover key={id} open={flyout === id} onOpenChange={open => setFlyout(open ? id : null)}>
           <TooltipProvider><Tooltip><TooltipTrigger asChild><PopoverTrigger asChild><button type="button" className="tangle-rail-button" aria-label={section.label}>{icon ?? rows[0]?.icon ?? <Folder size={18}/>}</button></PopoverTrigger></TooltipTrigger><TooltipContent side="right">{section.label}</TooltipContent></Tooltip></TooltipProvider>
-          <PopoverContent data-chat-look={look} side="right" align="start" data-status-style={statusStyle} data-focus-tone={focusTone}>
-            <div className="tangle-chat-section-header"><strong>{section.label}</strong>{section.action}</div>{items.length ? items : empty}
+          {/* Open clear of the rail's edge, not over it: 12 px of rail beside the button, then an 8 px gap. */}
+          <PopoverContent data-chat-look={look} side="right" align="start" sideOffset={20} className="tangle-chat-flyout" data-status-style={statusStyle} data-focus-tone={focusTone}>
+            <div className="tangle-chat-section-header"><h2 className="tangle-chat-group-heading">{section.label}</h2>{section.action}</div>{items.length ? items : empty}
           </PopoverContent>
         </Popover> : <ChatSidebarSection key={id} presentation={presentation} workingCount={rows.filter(row => row.status?.kind === "running").length} {...section}>{items.length ? items : empty}</ChatSidebarSection>;
       })}

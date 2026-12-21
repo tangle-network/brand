@@ -51,7 +51,7 @@
 .tangle-chat-row[data-emphasized=true] .tangle-chat-row-label { font-weight: 600; color: var(--chat-ink); }
 .tangle-chat-row:is([aria-current=page], [aria-haspopup=menu][aria-expanded=true]),
 .tangle-chat-row[aria-current=page]:hover {
-  background: color-mix(in srgb, var(--brand-primary) 19%, var(--chat-row-selected));
+  background: var(--chat-row-selected);
   box-shadow: var(--chat-lift);
   color: var(--chat-ink);
   font-weight: 600;
@@ -92,7 +92,6 @@
   font-variant-numeric: tabular-nums;
   color: var(--chat-muted);
 }
-.tangle-chat-row-status:is([data-kind=time], [data-kind=scheduled], [data-kind=running]) { font-family: var(--font-mono, monospace); }
 .tangle-chat-row-status:is([data-kind=running], [data-kind=working]) { color: var(--chat-working-text, var(--chat-gold)); gap: 8px; }
 .tangle-chat-row-status[data-kind=reply] { color: var(--chat-ink); font-weight: 600; }
 .tangle-chat-row-status[data-kind=finished] { color: var(--chat-complete); }
@@ -122,6 +121,11 @@
 .tangle-chat-row[data-compact-row=true] .tangle-chat-row-copy { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .tangle-chat-section:not(:first-child) { margin-top: 18px; }
 .tangle-chat-section-header { display: flex; align-items: center; }
+/* The folded rail's flyout: the title takes the free width, so its open-all link sits at the far edge. */
+.tangle-chat-flyout .tangle-chat-section-header { gap: 8px; margin-block: -8px 4px; }
+.tangle-chat-flyout .tangle-chat-group-heading { flex: 1; min-width: 0; }
+.tangle-chat-flyout .tangle-chat-section-header > :is(a, button) { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--chat-muted); }
+.tangle-chat-flyout .tangle-chat-section-header > :is(a, button):hover { background: var(--chat-menu-hover); color: var(--chat-ink); }
 .tangle-chat-section-trigger { flex: 1; color: var(--chat-muted); font-size: calc(14px * var(--sheet-type, 1)); font-weight: 600; }
 .tangle-chat-section-trigger[aria-expanded=false] { background: var(--chat-field); box-shadow: var(--chat-lift); }
 
