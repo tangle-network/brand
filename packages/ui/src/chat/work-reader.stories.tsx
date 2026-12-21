@@ -61,7 +61,14 @@ export const ConversationAndArtifact: StoryObj = { render: () => <LaunchBrief />
 export const AgentWorkspace: StoryObj = { render: () => <LaunchBrief workspace /> };
 /** A shared link that opens straight into the reader, before any pointer or key input. */
 export const OpenedFromLink: StoryObj = { render: () => <LaunchBrief initial="brief" /> };
-export const Loading: StoryObj = { render: () => <div className="max-w-xl p-5"><WorkHandoffSkeleton label="Reading the assignment" /></div> };
+export const Loading: StoryObj = {
+  render: () => <main className="min-h-screen bg-background p-5 text-foreground">
+    <div className="mx-auto max-w-3xl space-y-5">
+      <AgentTimeline items={[{ id: "goal", kind: "message", role: "user", content: "Find the strongest evidence for the launch." }]} />
+      <WorkHandoffSkeleton label="Reading the assignment" />
+    </div>
+  </main>,
+};
 
 const notes = "The launch brief should link directly to the interview notes.\n";
 export const DownloadEvidence: StoryObj = {
