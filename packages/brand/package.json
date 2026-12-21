@@ -22,6 +22,7 @@
   "files": [
     "dist",
     "src",
+    "looks",
     "bin/tangle-drift.mjs",
     "bin/drift-baseline.json",
     "README.md",
@@ -56,6 +57,10 @@
       "types": "./dist/knot.d.ts",
       "import": "./dist/knot.js",
       "default": "./dist/knot.js"
+    },
+    "./design-sheet": {
+      "types": "./src/design-sheet.d.mts",
+      "import": "./src/design-sheet.mjs"
     },
     "./social": {
       "types": "./dist/social.d.ts",

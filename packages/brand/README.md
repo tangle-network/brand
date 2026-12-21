@@ -114,7 +114,7 @@ Choose this **instead of** `styles`, `tokens.css` and `named-themes.css`; do not
 
 This export is the shared migration boundary, **not a claim that Agent App has already migrated** and not a replacement for that package's entire stylesheet. Its component-specific variables, neutral-ramp API, keyframes and structural rules remain consumer-owned until a separate, explicit migration reconciles them. Remove duplicate shared palette declarations in that migration rather than placing competing global token systems on the same page.
 
-The palette inputs live in `scripts/palette.mjs`; `scripts/palette-template.css` owns selectors, public names, aliases and non-colour styling. `gen-ladders.mjs` generates both canonical stylesheets, every named theme and all accent scopes. Never edit generated CSS by hand. Regenerate the palette before its compatibility projection:
+The palette inputs live in `looks/`. Each [design sheet](../../docs/design-sheet.md) feeds the same compiler in Storybook and the generator. `scripts/palette-template.css` owns selectors, public names and shared aliases. `gen-ladders.mjs` generates both canonical stylesheets, every named theme and all accent scopes. Never edit generated CSS by hand. Regenerate the palette before its compatibility projection:
 
 ```sh
 pnpm --filter @tangle-network/brand gen:ladders

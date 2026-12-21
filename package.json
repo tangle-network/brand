@@ -10,6 +10,8 @@
   },
   "type": "module",
   "scripts": {
+    "looks:css": "node packages/brand/scripts/build-sheet.mjs",
+    "looks:wall": "node scripts/looks-wall.mjs",
     "build": "pnpm -r run --if-present build",
     "dev": "pnpm -r --parallel run --if-present dev",
     "test": "pnpm --filter @tangle-network/brand build && vitest run --passWithNoTests",

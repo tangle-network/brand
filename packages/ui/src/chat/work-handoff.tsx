@@ -3,6 +3,7 @@ import { ArrowDownToLine, ArrowUpRight } from "lucide-react";
 import { Button } from "../primitives/button";
 import { Sprite, spriteFor, type SpriteName } from "../primitives/sprite";
 import { Skeleton } from "../primitives/skeleton";
+import { tokenMilliseconds } from "../utils/token-milliseconds";
 import { cn } from "../lib/utils";
 
 export interface WorkHandoffProps {
@@ -23,9 +24,12 @@ function release(event: MouseEvent<HTMLElement>) {
   if (!button || !button.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const easing = getComputedStyle(button).getPropertyValue("--work-settle").trim();
   const face = button.querySelector("[data-work-face]") ?? button;
+  const duration = tokenMilliseconds("--duration-settle", button) ?? 600;
+  const peak = tokenMilliseconds("--duration-pop", button) ?? 180;
+  if (!duration) return;
   face.animate([
-    { scale: ".96", easing }, { scale: "1.06", offset: .3, easing }, { scale: "1" },
-  ], { duration: 600 });
+    { scale: ".96", easing }, { scale: "1.06", offset: Math.min(1, peak / duration), easing }, { scale: "1" },
+  ], { duration });
 }
 
 /** The visible primary control also covers the title. Secondary actions stay independent. */

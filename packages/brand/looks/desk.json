@@ -1,0 +1,18 @@
+{
+  "extends": "desk",
+  "color": {
+    "raised": ["#242335", "#efeff4"],
+    "overlay": ["#3d3c51", "#ffffff"],
+    "edge": ["#494763", "#d3d3df"],
+    "current": ["#191826", "#ffffff"],
+    "accent": ["#ccc7fd", "#5246c8"],
+    "success": ["#3ccf91", "#0f7046"],
+    "warning": ["#f29a2e", "#8f4c00"],
+    "cable": ["#3a3668", "#c9c5ef"],
+    "pulse": ["#c9c3ff", "#9d94f0"],
+    "dim": ["#a8a8ad", "#696b71"]
+  },
+  "finish": {
+    "shadow": ["0 18px 44px -14px rgb(0 0 0/.75), 0 4px 14px -6px rgb(0 0 0/.55), inset 0 1px 0 rgb(255 255 255/.07)", "0 18px 44px -14px rgb(28 24 64/.26), 0 4px 14px -6px rgb(28 24 64/.14)"]
+  }
+}

@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { block, decls } from './css-resolve.mjs'
-import { CATEGORY, hsl, renderTemplates, tones } from './palette.mjs'
+import { CATEGORY, LOOKS, palette, hsl, renderTemplates, tones } from './palette.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
@@ -484,7 +484,23 @@ const ACCENT_REGION = /\/\* accent-scopes:begin[\s\S]*?\/\* accent-scopes:end \*
 if (!namedSource.includes('/* accent-scopes:placeholder */')) throw new Error('named-themes.css: the accent-scopes region is missing')
 const named = generated(namedSource.replace('/* accent-scopes:placeholder */', accentRegion))
 
+// A browser has no stylesheet reader at build time. Project the declarations
+// inherited by an unmodified look once. Nested components, tone scopes and
+// media queries remain owned by CSS. Generated colour roles come from the engine.
+const inherited = {}
+const rules = [...topRules(tokensOut), ...topRules(named)]
+const difference = (roles, base) => Object.fromEntries(Object.entries(roles).filter(([key, value]) => base[key] !== value))
+for (const look of LOOKS) for (const mode of ['dark', 'light']) {
+  const name = look === 'spring' ? mode : look + (mode === 'light' ? '-light' : '')
+  const matches = new Set([':root', '.' + mode, '[data-theme]', '[data-theme="' + name + '"]', '[data-chat-look="' + look + '"]'])
+  if (mode === 'light') matches.add('[data-theme$="-light"]')
+  const roles = Object.assign({}, ...rules.filter(([selectors]) => selectors.some(s => matches.has(s))).map(([, body]) => decls(body)))
+  for (const key of Object.keys(palette(name))) delete roles[key]
+  inherited[name] = difference(roles, { ...inherited.dark, ...(mode === 'light' ? inherited.light : {}) })
+}
+
 const outputs = [
+  ['sheet-inheritance.generated.json', JSON.stringify(inherited, null, 2) + '\n'],
   ['ladders.css', ladders],
   ['system.css', system],
   ['tokens.css', tokensOut],

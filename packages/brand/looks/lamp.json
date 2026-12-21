@@ -1,0 +1,17 @@
+{
+  "extends": "lamp",
+  "color": {
+    "panel": ["#16132a", "#ffffff"],
+    "raised": ["#242335", "#ececf3"],
+    "current": ["#1b1a23", "#ffffff"],
+    "dim": ["#99999f", "#5c5d64"],
+    "mark": ["#8c83ea", "#6457db"],
+    "success": ["#3ccf91", "#136c47"],
+    "warning": ["#f5a54a", "#8f4c00"],
+    "danger": ["#e5484d", "#b4232a"]
+  },
+  "finish": {
+    "shadow": ["0 22px 50px -14px rgba(0,0,0,.7), 0 3px 10px rgba(0,0,0,.35)", "0 18px 44px -14px rgba(28,24,64,.26), 0 2px 8px rgba(28,24,64,.08)"],
+    "lift": ["inset 0 1px 0 rgba(255,255,255,.035)", "0 1px 2px rgba(28,24,64,.05), 0 8px 30px -20px rgba(28,24,64,.18)"]
+  }
+}

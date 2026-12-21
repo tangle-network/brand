@@ -9,7 +9,7 @@
   gap: 4px 6px;
   width: 100%;
   max-width: 760px;
-  padding: 10px;
+  padding: calc(10px * var(--sheet-density, 1));
   color: var(--chat-ink);
   border: 1.5px solid transparent;
   border-radius: var(--radius-composer, 26px);
@@ -77,10 +77,10 @@
 }
 .tc-plus, .tc-send, .tc-control {
   display: inline-flex; align-items: center; justify-content: center;
-  height: 44px; min-width: 44px; border: 0; border-radius: 16px;
+  height: 44px; min-width: 44px; border: 0; border-radius: var(--radius-container, 16px);
   color: var(--chat-secondary); background: transparent; cursor: pointer;
 }
-.tc-plus svg { transition: transform .42s var(--composer-spring); }
+.tc-plus svg { transition: transform var(--duration-settle, 420ms) var(--composer-spring); }
 .tc-plus[data-state="open"] svg { transform: rotate(45deg); }
 .tc-plus:hover, .tc-control:hover, .tc-plus[data-state="open"] { background: var(--chat-control-hover); }
 .tc-control[data-state="open"] { background: var(--chat-menu-hover); }
@@ -101,7 +101,7 @@
   outline: 2px solid var(--chat-focus); outline-offset: 2px;
 }
 .tc-settings { width: 368px; max-height: min(80dvh, var(--radix-popover-content-available-height, 80dvh)); overflow-y: auto; padding: 8px; }
-.tc-settings, .tc-attach-menu, .tc-model-menu { background: var(--chat-popover); color: var(--chat-ink); box-shadow: var(--chat-shadow); border-radius: 16px; }
+.tc-settings, .tc-attach-menu, .tc-model-menu { background: var(--chat-popover); color: var(--chat-ink); box-shadow: var(--chat-shadow); border-radius: var(--radius-container, 16px); }
 .tc-attach-menu, .tc-model-menu { max-width: calc(100vw - 16px); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; }
 .tc-attach-menu { width: 420px; }
 .tc-model-menu { position: relative; direction: ltr; width: 380px; padding: 6px; transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
@@ -237,22 +237,22 @@
 .tc-stop-orbit rect { rx: 16px; stroke-width: 2px; stroke-dasharray: 58 118; }
 .tc-running .tc-orbit rect { rx: 18px; }
 @media (prefers-reduced-motion: no-preference) {
-  .tc-composer { transition: box-shadow .24s var(--composer-ease); }
-  .tc-composer[data-working="true"][data-motion="spring"] { animation: tc-light 2.6s linear infinite; }
-  .tc-orbit rect { animation: tc-orbit 3.2s linear -1.25s infinite; }
-  .tc-composer:not([data-motion="still"]) .tc-stop-orbit rect { animation: tc-stop-lap 1.6s linear infinite; }
+  .tc-composer { transition: box-shadow var(--duration-base, 240ms) var(--composer-ease); }
+  .tc-composer[data-working="true"][data-motion="spring"] { animation: tc-light calc(2.6s / var(--sheet-speed, 1)) linear infinite; }
+  .tc-orbit rect { animation: tc-orbit calc(3.2s / var(--sheet-speed, 1)) linear -1.25s infinite; }
+  .tc-composer:not([data-motion="still"]) .tc-stop-orbit rect { animation: tc-stop-lap calc(1.6s / var(--sheet-speed, 1)) linear infinite; }
   :is(.tc-composer, .tc-settings, .tc-model-menu) :is(button, [role^="menuitem"], [role="slider"]) {
-    transition: scale .42s var(--composer-spring), background-color .15s var(--composer-ease);
+    transition: scale var(--duration-settle, 420ms) var(--composer-spring), background-color var(--duration-fast, 150ms) var(--composer-ease);
   }
   :is(.tc-composer, .tc-settings, .tc-model-menu) :is(button:enabled, [role^="menuitem"], [role="slider"]):active {
-    scale: .96; transition-duration: .14s;
+    scale: .96; transition-duration: var(--duration-press, 140ms);
   }
-  .tc-composer[data-working="false"] .tc-send:enabled { animation: tc-pop .42s var(--composer-spring); }
+  .tc-composer[data-working="false"] .tc-send:enabled { animation: tc-pop var(--duration-settle, 420ms) var(--composer-spring); }
   .tc-settings:not(.tc-settings-sheet)[data-state="open"], .tc-model-menu[data-state="open"] {
-    animation: tc-grow .42s var(--composer-spring);
+    animation: tc-grow var(--duration-settle, 420ms) var(--composer-spring);
   }
-  .tc-fader-scale span:has(> [role="slider"]) { transition: left .42s var(--composer-spring); }
-  .tc-fader [data-slot="slider-range"] { transition: width .42s var(--composer-spring); }
+  .tc-fader-scale span:has(> [role="slider"]) { transition: left var(--duration-settle, 420ms) var(--composer-spring); }
+  .tc-fader [data-slot="slider-range"] { transition: width var(--duration-settle, 420ms) var(--composer-spring); }
 }
 @keyframes tc-light { to { --tc-orbit-angle: 560deg; } }
 @keyframes tc-orbit { to { stroke-dashoffset: -100; } }
@@ -322,8 +322,8 @@
   box-shadow: 0 18px 48px -26px var(--composer-lamp-down), var(--composer-lamp-edge);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .tc-composer[data-motion="desk"][data-working="true"] { animation: tc-desk-lap 2.4s linear infinite; }
-  .tc-composer[data-motion="lamp"][data-working="true"] { animation: tc-lamp-lap 3s linear -.6s infinite; }
+  .tc-composer[data-motion="desk"][data-working="true"] { animation: tc-desk-lap calc(2.4s / var(--sheet-speed, 1)) linear infinite; }
+  .tc-composer[data-motion="lamp"][data-working="true"] { animation: tc-lamp-lap calc(3s / var(--sheet-speed, 1)) linear -.6s infinite; }
 }
 @keyframes tc-desk-lap { to { --tc-orbit-angle: 400deg; } }
 @keyframes tc-lamp-lap { to { --tc-orbit-angle: 360deg; } }

@@ -8,6 +8,9 @@ import "@fontsource/geist-mono/600.css";
 import "@fontsource/geist-mono/700.css";
 import "./storybook.css";
 
+import { createElement, Fragment } from "react";
+import { DesignPanel } from "../packages/ui/src/design-panel";
+
 const THEMES = [
   { value: "dark", title: "Spring · dark" },
   { value: "light", title: "Spring · light" },
@@ -51,7 +54,12 @@ const preview: Preview = {
           document.documentElement.setAttribute("data-theme", theme);
         document.body.style.background = "var(--bg-root)";
       }
-      return Story();
+      const bench = context.id.startsWith("design-bench--");
+      const manager = typeof window !== "undefined" && window.parent !== window && !location.search.includes("embeddedControl");
+      if ((!manager && !bench) || context.viewMode !== "story") return Story();
+      return createElement(Fragment, null, createElement(Story), createElement(DesignPanel, {
+        storageKey: "tangle.storybook.design-sheet", initiallyOpen: context.id === "design-bench--inspector" || context.parameters.designPanelOpen === true,
+      }));
     },
   ],
 };

@@ -1,0 +1,19 @@
+{
+  "extends": "ink",
+  "color": {
+    "page": ["#0b0a13", "#ffffff"],
+    "rail": ["#141320", "#f4f4fa"],
+    "panel": ["#141320", "#ffffff"],
+    "raised": ["#1e1d2d", "#f4f4fa"],
+    "overlay": ["#34324a", "#ffffff"],
+    "edge": ["#3f3e59", "#d6d6e0"],
+    "current": ["#29283b", "#e0e0e9"],
+    "muted": ["#b0b0b7", "#5c5d64"],
+    "dim": ["#b0b0b7", "#5c5d64"],
+    "accent": ["#ccc7fd", "#4b3fbf"],
+    "cable": ["#34324a", "#e0e0e9"]
+  },
+  "finish": {
+    "shadow": ["0 2px 6px rgb(0 0 0/.3), 0 16px 40px rgb(0 0 0/.5)", "0 1px 2px rgb(30 24 70/.06), 0 4px 12px rgb(30 24 70/.06), 0 18px 40px rgb(30 24 70/.12)"]
+  }
+}

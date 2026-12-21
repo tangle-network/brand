@@ -1,0 +1,28 @@
+{
+  "color": {
+    "page": ["#0b0a13", "#eceef4"],
+    "rail": ["#0b0a13", "#eceef4"],
+    "panel": ["#191826", "#ffffff"],
+    "raised": ["#242335", "#f4f4f8"],
+    "overlay": ["#302f45", "#ffffff"],
+    "edge": ["#3d3c51", "#d7d9e4"],
+    "current": ["#242335", "#d7d9e4"],
+    "text": ["#e7e6ee", "#212227"],
+    "secondary": ["#c7c7ce", "#3f4147"],
+    "muted": ["#aaaab1", "#5c5d64"],
+    "dim": ["#99999f", "#5e5f65"],
+    "brand": "#5f53cc",
+    "mark": ["#8c83e5", "#6457db"],
+    "accent": ["#ccc7fd", "#3822f6"],
+    "focus": ["#ccc7fd", "#5f53cc"],
+    "success": ["#3ccf91", "#12805a"],
+    "warning": ["#f29a2e", "#a35a00"],
+    "danger": ["#e5484d", "#c4282e"],
+    "cable": ["#4f4b7e", "#b9b4ea"],
+    "pulse": ["#b1a9ff", "#8c83e5"]
+  },
+  "finish": {
+    "shadow": ["0 16px 40px rgb(0 0 0 / .5), 0 2px 8px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .06)", "0 16px 40px rgb(24 22 48 / .16), 0 2px 8px rgb(24 22 48 / .08), 0 0 0 1px rgb(24 22 48 / .07)"],
+    "lift": ["inset 0 1px 0 rgb(255 255 255 / .04)", "0 1px 2px rgb(24 22 48 / .06), 0 6px 24px rgb(24 22 48 / .05)"]
+  }
+}
