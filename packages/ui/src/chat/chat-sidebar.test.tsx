@@ -55,4 +55,11 @@ describe("Chat history", () => {
     expect(screen.getByRole("link", { name: "Inbox" })).toHaveAccessibleDescription("3");
     expect(screen.getByRole("link", { name: "Host name" })).toHaveAccessibleDescription("1h");
   });
+
+  it("keeps a button row's state in its description beside the host's own description", () => {
+    render(<><span id="host-note">Shared with you</span>
+      <ChatSidebarRow label="Sample review" status={{ kind: "reply" }} aria-describedby="host-note"/></>);
+    const row = screen.getByRole("button", { name: "Sample review" });
+    expect(row).toHaveAccessibleDescription("Shared with you Needs you");
+  });
 });

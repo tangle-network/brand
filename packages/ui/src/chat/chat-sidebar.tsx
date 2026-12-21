@@ -120,7 +120,8 @@ export function ChatSidebarRow({ label, icon, agent, agentId, kind, unread, deta
     "aria-labelledby": host["aria-label"] || host["aria-labelledby"] ? host["aria-labelledby"] : ids.label,
     "aria-describedby": [host["aria-describedby"], described].filter(Boolean).join(" ") || undefined,
   };
-  let trigger = link ? cloneElement(link, rowProps, content) : <button type="button" {...rowProps} {...props}>{content}</button>;
+  let trigger = link ? cloneElement(link, rowProps, content) : <button type="button" {...rowProps} {...props}
+    aria-labelledby={rowProps["aria-labelledby"]} aria-describedby={rowProps["aria-describedby"]}>{content}</button>;
   if (compact) trigger = <TooltipTrigger asChild>{trigger}</TooltipTrigger>;
   if (menu) trigger = <RowMenu label={name} trigger={trigger} defaultOpen={menuDefaultOpen}>{menu}</RowMenu>;
   return compact ? <TooltipProvider><Tooltip>{trigger}<TooltipContent side="right">{name}</TooltipContent></Tooltip></TooltipProvider> : trigger;
