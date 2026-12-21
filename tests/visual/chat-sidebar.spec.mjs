@@ -30,12 +30,20 @@ for (const width of [1440, 390]) {
           const date = await row.getByText(time, { exact: true }).boundingBox()
           const actions = await rail.getByRole("button", { name: `Actions for ${name}` }).boundingBox()
           expect(await label.evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true)
+          expect(title.height).toBeCloseTo(20, 1)
+          expect(date.y).toBeGreaterThanOrEqual(title.y - 1)
+          expect(date.y + date.height).toBeLessThanOrEqual(title.y + title.height + 1)
           expect(date.x - title.x - title.width).toBeCloseTo(8, 1)
           expect(actions.x - date.x - date.width).toBeCloseTo(12, 1)
           widths.push(title.width)
         }
         expect(widths[0]).toBeGreaterThan(widths[1])
         if (phone) expect(await smallTargets(rail)).toEqual([])
+        const section = rail.getByRole("button", { name: "Recents", exact: true })
+        if (phone) await section.tap()
+        else await section.press("Enter")
+        await expect(section).toHaveAccessibleDescription("1 needs you 1 working")
+        if (phone) await expect.poll(() => smallTargets(rail)).toEqual([])
       })
 
       test("keeps section and row labels aligned through selection and collapse", async ({ page, context }) => {
@@ -314,19 +322,23 @@ for (const width of [1440, 390]) {
 }
 
 for (const theme of ["dark", "light"]) {
-  test(`selection stays purple across all four looks in ${theme}`, async ({ page }) => {
+  test(`selection uses each look's raised row color in ${theme}`, async ({ page }) => {
     for (const story of ["dark-desktop", "ink", "desk", "lamp"]) {
       await page.goto(`/iframe.html?id=chat-sidebar--${story === "dark-desktop" ? theme + "-desktop" : story}&globals=theme:${theme}&viewMode=story`)
       const row = page.getByRole("link", { name: /Field observations/ })
-      const [red, green, blue] = await row.evaluate(element => {
-        const canvas = document.createElement("canvas")
-        const context = canvas.getContext("2d")
-        context.fillStyle = getComputedStyle(element).backgroundColor
-        context.fillRect(0, 0, 1, 1)
-        return Array.from(context.getImageData(0, 0, 1, 1).data)
+      await expect(row).toHaveAttribute("aria-current", "page")
+      // Resolve light-dark() in the sidebar's own theme. Lamp has a white selection in light mode.
+      const selected = await page.getByRole("complementary").evaluate(rail => {
+        const swatch = document.createElement("span")
+        swatch.style.backgroundColor = "var(--chat-row-selected)"
+        rail.append(swatch)
+        const color = getComputedStyle(swatch).backgroundColor
+        swatch.remove()
+        return color
       })
-      expect(blue).toBeGreaterThan(red)
-      expect(blue).toBeGreaterThan(green)
+      await expect(row).toHaveCSS("background-color", selected)
+      await expect(page.getByRole("complementary")).not.toHaveCSS("background-color", selected)
+      await expect(row).not.toHaveCSS("box-shadow", "none")
       await expect(row).toHaveCSS("font-weight", "600")
     }
   })
