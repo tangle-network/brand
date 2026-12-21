@@ -60,7 +60,8 @@ for (const width of [1440, 390]) {
         await model.focus()
         await page.keyboard.press("Enter")
         await expect(model).toHaveAttribute("aria-checked", "true")
-        await expect(page.getByRole("button", { name: /, model GPT-4.1 mini, / })).toBeAttached()
+        // A phone's sheet hides the page behind it from assistive technology, so read the control itself.
+        await expect(page.locator('.tc-control[aria-label*=", model GPT-4.1 mini, "]')).toBeAttached()
         const slider = page.getByRole("slider", { name: "Thinking" })
         await slider.focus()
         await page.keyboard.press("End")
