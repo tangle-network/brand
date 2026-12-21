@@ -108,6 +108,7 @@
 /* One menu: agents, a searchable model list grouped by maker, then the runner and the thinking level. */
 .tc-model-picker { display: flex; flex-direction: column; min-height: 0; }
 .tc-settings .tc-model-search { height: 44px; margin: 2px 0 4px; }
+.tc-settings .tc-model-search input { align-self: stretch; height: 100%; font-size: inherit; }
 .tc-model-list { max-height: min(42dvh, 360px); overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 8px; }
 .tc-runner-view .tc-model-list { max-height: min(56dvh, 460px); }
 .tc-group-label { padding: 10px 12px 4px; color: var(--chat-muted); font-size: calc(13px * var(--sheet-type, 1)); font-weight: 500; }

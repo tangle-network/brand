@@ -187,7 +187,7 @@ function ModelList({ value, options, olderModels = [], onChange, runner, autoFoc
   </div>;
 }
 
-function RunnerList({ value, options, onChange, onBack }: ComposerModelPickerProps & { onBack: () => void }) {
+function RunnerList({ value, options, onChange, onBack, autoFocus }: ComposerModelPickerProps & { onBack: () => void; autoFocus: boolean }) {
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -197,7 +197,8 @@ function RunnerList({ value, options, onChange, onBack }: ComposerModelPickerPro
   const available = options.filter(option => !option.disabled).length;
   const enabled = shown.filter(option => !option.disabled);
   const tabStop = (enabled.find(option => option.value === value) ?? enabled[0])?.value;
-  useEffect(() => { (search.current ?? back.current)?.focus({ preventScroll: true }); }, []);
+  // A phone keeps its keyboard down until the search field is pressed.
+  useEffect(() => { ((autoFocus && search.current) || back.current)?.focus({ preventScroll: true }); }, [autoFocus]);
   return <div className="tc-runner-view">
     <div className="tc-view-head">
       <button ref={back} type="button" className="tc-back" aria-label="Back to models" onClick={onBack}><ArrowLeft size={18} aria-hidden /></button>
@@ -416,7 +417,7 @@ export function ComposerControls({
     {harness.options.length > 1 && <small>{available === harness.options.length ? `${available} runners` : `${available} of ${harness.options.length}`}</small>}
   </button>);
   const back = () => { setView("main"); requestAnimationFrame(() => runsOnRow.current?.focus({ preventScroll: true })); };
-  const content = view === "runner" && harness ? <RunnerList {...harness} onBack={back} /> : <InlineMenu.Provider value={{ runner: runner?.label, autoFocus: !phone }}>
+  const content = view === "runner" && harness ? <RunnerList {...harness} onBack={back} autoFocus={!phone} /> : <InlineMenu.Provider value={{ runner: runner?.label, autoFocus: !phone }}>
     {agentPicker}{modelPicker}{(runsOn || reasoning) && <div className="tc-menu-foot">{runsOn}{reasoning}</div>}
   </InlineMenu.Provider>;
   const changeOpen = (next: boolean) => { setOpen(next); if (!next) setView("main"); };
