@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, ComponentProps, CSSProperties, MouseEvent, ReactNode } from "react";
 import { ArrowUp, Check, ChevronDown, ChevronRight, Clock, FileText, Plus, Search, X } from "lucide-react";
 import {
@@ -297,6 +297,33 @@ function WorkOrbit({ stop = false }: { stop?: boolean }) {
   </svg>;
 }
 
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+let ruler: CanvasRenderingContext2D | null | undefined;
+
+/** Whether the draft, or the placeholder while the draft is empty, fits on the row beside the buttons.
+ *  The composer is laid out as one row for the reading and put back before anything paints. */
+function fitsOneRow(root: HTMLElement, field: HTMLTextAreaElement) {
+  const text = field.value || field.placeholder;
+  if (field.rows > 1 || text.includes("\n")) return false;
+  const shown = root.dataset.expanded;
+  root.dataset.expanded = "false";
+  const room = field.clientWidth;
+  // A field with no width has no layout yet (hidden, or a document without layout): keep one row.
+  let fits = !room || field.scrollWidth <= room;
+  if (fits && room && !field.value) {
+    const style = getComputedStyle(field);
+    ruler ??= field.ownerDocument.createElement("canvas").getContext("2d");
+    if (ruler) {
+      ruler.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const width = ruler.measureText(text).width + (parseFloat(style.letterSpacing) || 0) * text.length;
+      fits = width <= room - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    }
+  }
+  if (shown === undefined) delete root.dataset.expanded;
+  else root.dataset.expanded = shown;
+  return fits;
+}
+
 export interface ComposerFile {
   id: string;
   name: string;
@@ -355,6 +382,30 @@ export function ChatComposer({
     <FileText size={16} aria-hidden /><span title={file.name}>{file.name}</span>
     <button disabled={disabled} type="button" aria-label={`Remove ${file.name}`} onClick={file.onRemove}><X aria-hidden size={14} /></button>
   </span>);
+  const showTickets = attachments != null ? Boolean(attachments) : Boolean(files?.length);
+  const shownPlaceholder = placeholder ?? (running && variant === "chat" ? "Draft your next message…" : labels.placeholder);
+  // While the draft fits on one line, the text shares one row with the buttons and sits on their centre line.
+  // A wrapped draft, a line break or a file takes the full width above them.
+  const [oneRow, setOneRow] = useState(true);
+  // The root's ref belongs to the host, so the composer finds its root from its own toolbar.
+  const toolbar = useRef<HTMLDivElement | null>(null);
+  const measureRow = () => {
+    const node = toolbar.current?.parentElement;
+    const field = node?.querySelector<HTMLTextAreaElement>(":scope > textarea");
+    if (node && field) setOneRow(fitsOneRow(node, field));
+  };
+  useIsomorphicLayoutEffect(measureRow, [value, shownPlaceholder, Boolean(editor), variant]);
+  useEffect(() => {
+    const node = toolbar.current?.parentElement;
+    if (!node) return;
+    let live = true;
+    void node.ownerDocument.fonts?.ready.then(() => { if (live) measureRow(); });
+    if (typeof ResizeObserver === "undefined") return () => { live = false; };
+    const observer = new ResizeObserver(measureRow);
+    observer.observe(node);
+    if (toolbar.current) observer.observe(toolbar.current);
+    return () => { live = false; observer.disconnect(); };
+  }, []);
   const buttonLabel = running ? stopLabel : actionLabel ?? labels.action;
   const primary = <button type="button" className="tc-send" data-send-tone={actionTone}
     disabled={running ? disabled : !ready} aria-label={buttonLabel} title={buttonLabel} onClick={running?.onStop ?? onSend}>
@@ -365,15 +416,15 @@ export function ChatComposer({
     rootProps?.onClickCapture?.(event);
     if (!event.defaultPrevented) popControl(event);
   }} className={["tc-composer", rootProps?.className].filter(Boolean).join(" ")}
-    data-variant={variant} data-expanded={Boolean(value || attachments || files?.length)} data-motion={motion} data-working={Boolean(running)}>
+    data-variant={variant} data-expanded={editor ? Boolean(value || showTickets) : showTickets || !oneRow} data-motion={motion} data-working={Boolean(running)}>
     {running && motion === "orbit" && <WorkOrbit />}
     {context && <div className="tc-context">{context}</div>}
     {running && <div className="tc-status" role="status">{running.status}</div>}
     {error && <div className="tc-error" id={errorId} role="alert">{error}</div>}
-    {(attachments != null ? Boolean(attachments) : Boolean(files?.length)) && <div className="tc-attachments">{tickets}</div>}
+    {showTickets && <div className="tc-attachments">{tickets}</div>}
     {editor ? <div className="tc-editor" {...inertAttribute(disabled)}>{editor}</div> : <Textarea rows={1} aria-label={labels.editor} {...inputProps}
       disabled={locked} aria-invalid={error ? true : inputProps?.["aria-invalid"]} aria-describedby={description}
-      placeholder={placeholder ?? (running && variant === "chat" ? "Draft your next message…" : labels.placeholder)}
+      placeholder={shownPlaceholder}
       value={value} onChange={event => onValueChange(event.currentTarget.value)}
       onKeyDown={event => {
         inputProps?.onKeyDown?.(event);
@@ -383,7 +434,7 @@ export function ChatComposer({
         if (ready && !running && !event.repeat) onSend();
       }} />}
     {attachMenu && <div className="tc-attach" {...inertAttribute(disabled)}>{attachMenu}</div>}
-    <div className="tc-toolbar" {...inertAttribute(disabled)}>{controls}
+    <div ref={toolbar} className="tc-toolbar" {...inertAttribute(disabled)}>{controls}
       {typeof actions === "function" ? actions(primary) : actions ?? primary}
     </div>
   </div>;

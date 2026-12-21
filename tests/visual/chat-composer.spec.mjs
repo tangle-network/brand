@@ -331,3 +331,84 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
     await expect(page.getByRole("radio", { name: "Agent 5" })).toBeChecked()
   })
 }
+
+// The row's centre line, read from the layout and from the drawn letters.
+async function centreLine(page) {
+  const composer = page.locator(".tc-composer")
+  const at = await composer.evaluate(node => {
+    const field = node.querySelector("textarea"), style = getComputedStyle(field), box = field.getBoundingClientRect()
+    const centre = element => { const r = element.getBoundingClientRect(); return r.top + r.height / 2 }
+    const top = box.top + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop)
+    return { expanded: node.dataset.expanded, line: top + parseFloat(style.lineHeight) / 2, lineTop: top, lineHeight: parseFloat(style.lineHeight),
+      send: centre(node.querySelector(".tc-send")), plus: centre(node.querySelector(".tc-plus")),
+      fieldBottom: box.bottom, sendTop: node.querySelector(".tc-send").getBoundingClientRect().top, height: node.getBoundingClientRect().height,
+      left: box.left + parseFloat(style.paddingLeft), width: box.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) }
+  })
+  // The letters' own middle: the rows of the first line that hold ink, from ascender top to baseline.
+  const clip = { x: at.left, y: at.lineTop, width: Math.min(at.width, 200), height: at.lineHeight }
+  const png = (await page.screenshot({ clip, caret: "hide", animations: "disabled" })).toString("base64")
+  const ink = await page.evaluate(async source => {
+    const image = new Image(); image.src = `data:image/png;base64,${source}`; await image.decode()
+    const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height })
+    const context = canvas.getContext("2d"); context.drawImage(image, 0, 0)
+    const { data } = context.getImageData(0, 0, image.width, image.height)
+    const light = i => (data[i] + data[i + 1] + data[i + 2]) / 3
+    const ground = light(0), rows = []
+    for (let y = 0; y < image.height; y++) for (let x = 0; x < image.width; x++) if (Math.abs(light((y * image.width + x) * 4) - ground) > 60) { rows.push(y); break }
+    return rows.length ? (rows[0] + rows.at(-1) + 1) / 2 : null
+  }, png)
+  return { ...at, ink: ink == null ? null : at.lineTop + ink }
+}
+
+for (const width of [1440, 390]) {
+  test.describe(`Composer centre line at ${width}`, () => {
+    test.use({ viewport: { width, height: width === 390 ? 844 : 900 }, colorScheme: "dark" })
+    test("keeps a one-line draft on the buttons' centre line and moves a longer one above them", async ({ page }) => {
+      await page.goto("/iframe.html?id=chat-composer--one-line-draft&viewMode=story&globals=theme:dark")
+      const field = page.locator(".tc-composer textarea")
+      await field.fill("Mark the tide holes")
+      await page.evaluate(() => document.fonts.ready)
+      let at = await centreLine(page)
+      expect(at.expanded).toBe("false")
+      expect(Math.abs(at.line - at.send)).toBeLessThanOrEqual(1)
+      expect(Math.abs(at.line - at.plus)).toBeLessThanOrEqual(1)
+      expect(Math.abs(at.ink - at.send)).toBeLessThanOrEqual(1.5)
+      const oneRow = at.height
+
+      await field.press("End")
+      await page.keyboard.type(", then compare them with last spring's survey and mark every site where the count moved")
+      at = await centreLine(page)
+      expect(at.expanded).toBe("true")
+      expect(at.fieldBottom).toBeLessThanOrEqual(at.sendTop)
+      expect(at.height).toBeGreaterThan(oneRow)
+
+      await field.fill("Mark the tide holes")
+      at = await centreLine(page)
+      expect(at.expanded).toBe("false")
+      expect(Math.abs(at.line - at.send)).toBeLessThanOrEqual(1)
+      await field.press("Shift+Enter")
+      await expect(page.locator(".tc-composer")).toHaveAttribute("data-expanded", "true")
+    })
+
+    test("puts a draft with a file above the buttons", async ({ page }) => {
+      await page.goto("/iframe.html?id=chat-composer--draft-with-file&viewMode=story&globals=theme:dark")
+      await expect(page.getByText("survey.csv")).toBeVisible()
+      const at = await centreLine(page)
+      expect(at.expanded).toBe("true")
+      expect(at.fieldBottom).toBeLessThanOrEqual(at.sendTop)
+    })
+
+    test("treats the placeholder like a draft", async ({ page }) => {
+      await page.goto("/iframe.html?id=chat-composer--chat-draft&viewMode=story&globals=theme:dark")
+      const field = page.locator(".tc-composer textarea")
+      await expect(field).toHaveValue("")
+      await page.evaluate(() => document.fonts.ready)
+      const at = await centreLine(page)
+      // The full placeholder fits beside the buttons at 1440; at 390 it keeps one line above them.
+      if (width === 1440) expect(Math.abs(at.line - at.send)).toBeLessThanOrEqual(1)
+      else expect(at.fieldBottom).toBeLessThanOrEqual(at.sendTop)
+      expect(await field.evaluate(node => node.scrollHeight <= node.clientHeight)).toBe(true)
+      expect((await field.boundingBox()).height).toBeLessThanOrEqual(at.lineHeight + 12)
+    })
+  })
+}
