@@ -1,3 +1,9 @@
+## 12.0.11
+
+### Patch Changes
+
+- 134605b: A design sheet's base type size now reaches labels, rows and captions. A wider scale ratio no longer shrinks small text.
+
 ## 12.0.10
 
 ### Patch Changes
