@@ -1,3 +1,10 @@
+## 12.0.14
+
+### Patch Changes
+
+- 7fad148: The chat menu draws every state label (Running, Scheduled, Needs you, Failed, Finished) in the menu's own sans font, fills the open chat with the shared `--chat-row-selected` token instead of a colour mixed per host, and opens the folded rail's flyout clear of the rail with a plain title and room before its open-all link.
+- 5039939: A chat row drawn as a button keeps its state, last words and time in its description when the host also gives it an `aria-describedby`: the host's description comes first and the row's follows, as it already did for link rows.
+
 ## 12.0.13
 
 ### Patch Changes
