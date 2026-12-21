@@ -333,6 +333,33 @@ export async function proveInspectorReopen(browser, { url, output, sourceSha, ar
   return checks
 }
 
+export async function proveSharedScroller(browser, { url }) {
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  try {
+    const article = page.getByRole('article')
+    for (const [mode, first, last] of [['list', 'First row', 'Last row'], ['shared', 'Introduction', 'Afterword']]) {
+      await page.goto(`${url}/?reader=${mode}`)
+      for (const [key, label] of [['End', last], ['Home', first]]) {
+        await article.press(key)
+        await page.waitForFunction(row => {
+          const pane = row.closest('article').getBoundingClientRect(), rect = row.getBoundingClientRect()
+          return rect.top >= pane.top - 1 && rect.bottom <= pane.bottom + 1
+        }, await article.getByText(label, { exact: true }).elementHandle())
+      }
+    }
+    await page.getByRole('button', { name: 'Reveal trace' }).click()
+    const offsets = await article.getByText('Trace').evaluate(async row => {
+      const pane = row.closest('article'), samples = []
+      for (let i = 0; i < 8; i++) {
+        await new Promise(requestAnimationFrame)
+        samples.push([row.getBoundingClientRect().top - pane.getBoundingClientRect().top, window.scrollY])
+      }
+      return samples
+    })
+    assert.ok(offsets.every(([top, page]) => Math.abs(top) <= 1 && page === 0), `Tall row and page must stay in place: ${offsets}`)
+  } finally { await page.close() }
+}
+
 /** Build only installed UI/Brand exports with the documented consumer source scan. */
 async function commandHost(consumer) {
   const scratch = await mkdtemp(join(consumer, '.virtual-command-'))
@@ -369,6 +396,7 @@ test('packed VirtualCommand keeps full navigation and active descendants with bo
   const host = await commandHost(consumer), browser = await chromium.launch({ headless: true })
   try {
     const proof = { url: host.url, output, sourceSha: process.env.UI_PROOF_SOURCE, archiveSha256: process.env.UI_PROOF_SHA256 }
+    await proveSharedScroller(browser, proof)
     await proveInspectorReopen(browser, proof)
     await proveRapidReopen(browser, proof)
     await proveVirtualCommand(browser, proof)

@@ -69,8 +69,10 @@ export async function verify() {
   }
   const markdown = renderToStaticMarkup(h(Markdown));
   assert.match(markdown, /<h1[^>]*>Packed markdown<\/h1>/);
-  assert.match(markdown, /packedAnswer/);
-  assert.match(markdown, /<pre\b[^>]*><code\b[^>]*>const packedAnswer = 42;/);
+  // The toolbar and code lines are part of the server-rendered block.
+  const article = document.createElement("article");
+  article.innerHTML = markdown;
+  assert.equal(article.querySelector("pre > code")?.textContent, "const packedAnswer = 42;");
 
   const root = createRoot(document.getElementById("root"));
   try {

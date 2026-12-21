@@ -259,6 +259,8 @@ Pass `choices.look` to `ChatSidebar` when using its activity marks. For `ChatCom
 
 `VirtualList` measures rows in a supplied `scroller`; `target` settles a logical key and `keepMounted` retains one active row. Increment `targetRevision` to repeat a reveal request for an unchanged key. Optional semantic `groups` wrap only rendered rows without adding layout height: headings belong in measured items. `collectionTarget` moves through the full logical collection, independently of mounted DOM. Sandbox retains its established entry through an exact UI bridge.
 
+Home and End on the focused scroller go to the first and last row. Set `handleScrollerKeys={false}` inside a longer article so those keys reach the article's ends. Use `targetAlign="nearest"` to reveal a row within the scroller without scrolling the page. A row taller than the viewport aligns at its top.
+
 ### Streaming Markdown
 
 The renderer typesets inline TeX such as `$x^2$` or `\(x^2\)` and display equations between `$$` or `\[` and `\]` on their own lines. It outputs native MathML using browser fonts. Code spans and ordinary prices stay literal.

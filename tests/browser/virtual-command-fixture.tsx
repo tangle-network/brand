@@ -1,6 +1,23 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, Popover, PopoverContent, PopoverTrigger, VirtualCommand } from '@tangle-network/ui/primitives'
+import { Button, Popover, PopoverContent, PopoverTrigger, VirtualCommand, VirtualList } from '@tangle-network/ui/primitives'
 import '@tangle-network/ui/styles/command.css'
+
+function Reader({ shared }: { shared: boolean }) {
+  const scroller = useRef<HTMLElement>(null), origin = useRef<HTMLDivElement>(null)
+  const [target, setTarget] = useState<string>()
+  return <main style={{ minHeight: '200vh' }}>
+    <Button onClick={() => setTarget('Trace')}>Reveal trace</Button>
+    <article tabIndex={0} ref={scroller} style={{ height: 160, overflowY: 'auto' }}>
+      <div style={{ height: 160 }}>Introduction</div>
+      <div ref={origin}>
+        <VirtualList scroller={scroller} origin={origin} target={target} targetAlign="nearest"
+          handleScrollerKeys={shared ? false : undefined} items={['First row', 'Trace', 'Last row']} keyOf={key => key}
+          render={key => <div style={{ height: key === 'Trace' ? 480 : 64 }}>{key}</div>} />
+      </div>
+      <div style={{ height: 160 }}>Afterword</div>
+    </article>
+  </main>
+}
 
 /** Actual installed command/virtualizer; the URL is the consumer's committed selection. */
 export function VirtualCommandConsumer() {
@@ -27,6 +44,7 @@ export function VirtualCommandConsumer() {
   const configure = (count: number, grouped = false) => {
     setSize(count); setMany(grouped); setRemoved(''); setDisabled(''); route(key(count - 1), count)
   }
+  if (initial.has('reader')) return <Reader shared={initial.get('reader') === 'shared'} />
   return <section data-virtual-command-consumer style={{ margin: 16 }}>
     <h2>Recorded choices</h2>
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

@@ -89,8 +89,11 @@ function useViewport(scroller: Scroller, origin?: Scroller) {
  * moves it. Each measurement, viewport move and change of the rows (a record that arrived late) re-aligns it until the
  * reader scrolls, or after two seconds. Home and End settle the first and last row the same way.
  */
-function useSettleTarget<T>(scroller: Scroller, { target, targetRevision, align, items, keyOf, offsets, originTop, rows, version, viewport }: {
+function useSettleTarget<T>(scroller: Scroller, {
+  target, targetRevision, align, handleScrollerKeys, items, keyOf, offsets, originTop, rows, version, viewport,
+}: {
   target?: string; targetRevision?: number; align: 'start' | 'nearest'; items: readonly T[]; keyOf: (item: T) => string; offsets: Float64Array
+  handleScrollerKeys: boolean
   originTop: () => number; rows: Rows; version: number; viewport: { top: number; height: number }
 }) {
   const pending = useRef<{ key: string; until: number } | null>(null)
@@ -102,8 +105,11 @@ function useSettleTarget<T>(scroller: Scroller, { target, targetRevision, align,
     const element = scroller.current, index = items.findIndex((item) => keyOf(item) === current.key)
     if (!element || index < 0) return
     const origin = originTop(), top = origin + offsets[index]!, bottom = origin + offsets[index + 1]!
-    if (align === 'start' || top < element.scrollTop) element.scrollTop = Math.max(0, top - 8)
-    else if (bottom > element.scrollTop + element.clientHeight) element.scrollTop = Math.max(0, bottom - element.clientHeight)
+    const height = element.clientHeight
+    // A tall row can't fit both edges. Keep its beginning in view across measurements.
+    if (align === 'nearest' && bottom - top > height) element.scrollTop = Math.max(0, top)
+    else if (align === 'start' || top < element.scrollTop) element.scrollTop = Math.max(0, top - 8)
+    else if (bottom > element.scrollTop + height) element.scrollTop = Math.max(0, bottom - height)
     // Bring a rendered target into the page's view as well as its own scroller.
     const row = rows.current.get(current.key)
     if (align === 'start' && row?.isConnected) {
@@ -123,7 +129,8 @@ function useSettleTarget<T>(scroller: Scroller, { target, targetRevision, align,
     if (!element) return
     // The reader's own scroll ends the settling.
     const release = (event: Event) => {
-      const key = event instanceof KeyboardEvent && event.target === element && !event.defaultPrevented ? event.key : ''
+      const key = handleScrollerKeys && event instanceof KeyboardEvent && event.target === element && !event.defaultPrevented
+        ? event.key : ''
       const target = key === 'Home' || key === 'End' ? collectionTarget(items, keyOf, undefined, key === 'Home' ? 'first' : 'last') : undefined
       pending.current = target ? goal(target) : null
       if (pending.current) { event.preventDefault(); settle() }
@@ -131,7 +138,7 @@ function useSettleTarget<T>(scroller: Scroller, { target, targetRevision, align,
     const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
     for (const type of events) element.addEventListener(type, release, { passive: type === 'wheel' || type === 'touchstart' })
     return () => { for (const type of events) element.removeEventListener(type, release) }
-  }, [scroller, items, keyOf, offsets]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [scroller, items, keyOf, offsets, handleScrollerKeys]) // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /** Animate a new followed row once; measurements and reader-state updates keep the same arrival identity. */
@@ -169,6 +176,7 @@ export function VirtualList<T>({
   targetRevision,
   origin,
   targetAlign = 'start',
+  handleScrollerKeys = true,
   virtualize = true,
   keepMounted,
   arrival,
@@ -188,6 +196,8 @@ export function VirtualList<T>({
   /** Offset within an outer scroller, such as a file tree below its search header. */
   origin?: RefObject<HTMLElement | null>
   targetAlign?: 'start' | 'nearest'
+  /** Set false to leave Home and End to a shared scroller when it has focus. */
+  handleScrollerKeys?: boolean
   /** Preserve row identity as a collection crosses the virtualization threshold. */
   virtualize?: boolean
   /** Keep one roving tab stop mounted when the reader scrolls away from it. */
@@ -207,7 +217,9 @@ export function VirtualList<T>({
     return result
     // `version` changes when a measured height changes.
   }, [items, keyOf, estimate, version]) // eslint-disable-line react-hooks/exhaustive-deps
-  useSettleTarget(scroller, { target, targetRevision, align: targetAlign, items, keyOf, offsets, originTop, rows, version, viewport })
+  useSettleTarget(scroller, {
+    target, targetRevision, align: targetAlign, handleScrollerKeys, items, keyOf, offsets, originTop, rows, version, viewport,
+  })
 
   const find = (y: number) => {
     let low = 0, high = items.length
