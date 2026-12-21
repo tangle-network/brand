@@ -468,7 +468,7 @@
 .mk-harness-mark img { border-radius: 8px; }
 .mk-harness-mark > img { width: var(--harness-mark-size); height: var(--harness-mark-size); object-fit: contain; }
 .mk-harness-title { display: grid; gap: 4px; font: 400 14px/20px var(--font-sans); color: var(--chat-secondary); }
-.mk-harness-title b { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--chat-ink); }
+.mk-harness-title b { font-size: calc(16px * var(--sheet-type, 1)); line-height: 20px; font-weight: 600; color: var(--chat-ink); }
 .mk-harness code {
   grid-column: 1 / -1; display: block; min-width: 0; padding: 6px 32px 6px 10px;
   background: var(--chat-field); color: var(--chat-ink); border-radius: 8px;

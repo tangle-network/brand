@@ -24,6 +24,17 @@ describe("design sheets", () => {
       expect(out.light[key]).toBeTruthy();
     }
   });
+  it("grows small text with the base size and never shrinks it for a wider ratio", () => {
+    const rem = (value: string) => parseFloat(value);
+    const plain = compileSheet({ type: { base: 20 } }).dark;
+    const wide = compileSheet({ type: { base: 20, ratio: 1.4 } }).dark;
+    expect(rem(plain["text-sm"])).toBeCloseTo((14 * 20) / 16 / 16, 3);
+    expect(rem(wide["text-sm"])).toBe(rem(plain["text-sm"]));
+    expect(rem(wide["text-xs"])).toBe(rem(plain["text-xs"]));
+    expect(rem(wide["text-3xl"])).toBeGreaterThan(rem(plain["text-3xl"]));
+    expect(plain["sheet-type"]).toBe("1.25");
+    expect(compileSheet().dark["sheet-type"]).toBeUndefined();
+  });
   it("keeps a middle grey brand readable through hover", () => {
     expect(() => compileSheet({ color: { brand: "#707070" } })).not.toThrow();
   });

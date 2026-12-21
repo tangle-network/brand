@@ -49,7 +49,7 @@
   .sr-ticket { padding: 14px 16px; }
   .sr-ticket-art { width: 60px; height: 60px; max-width: 60px; max-height: 60px; right: 10px; top: 10px; transform: none; }
   .sr-ticket-h { min-height: 56px; padding-right: 64px; align-content: center; }
-  .sr-ticket-p { font-size: 13.5px; line-height: 21px; }
+  .sr-ticket-p { font-size: calc(13.5px * var(--sheet-type, 1)); line-height: 21px; }
   .sr-ticket-checks { flex-wrap: wrap; }
   .sr-ticket-checks .sr-cells { width: 100%; }
 }
@@ -133,10 +133,10 @@
 @media (max-width: 640px) {
   .sr-stage-h { flex-wrap: wrap; height: auto; min-height: 52px; gap: 8px; padding: 10px 12px; }
   .sr-stage-id, .sr-stage-model { display: none; }
-  .sr-stage-location { order: 1; flex-basis: 100%; margin-left: 0; font-size: 13px; }
+  .sr-stage-location { order: 1; flex-basis: 100%; margin-left: 0; font-size: calc(13px * var(--sheet-type, 1)); }
   .sr-stage-follow { min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
   .sr-stage-follow span { display: none; }
-  .sr-stage-prompt { padding: 12px 14px 0; font-size: 14px; }
+  .sr-stage-prompt { padding: 12px 14px 0; font-size: calc(14px * var(--sheet-type, 1)); }
   .sr-stage-screen { padding: 14px; }
 }
 
@@ -200,9 +200,9 @@
   .sr-tl[data-thumbs] .sr-tl-bar { top: 8px; }
 
   .sr-tl-model { display: none; }
-  .sr-tl-who b { font-size: 15px; }
+  .sr-tl-who b { font-size: calc(15px * var(--sheet-type, 1)); }
   .sr-tl-bar em { display: none; }
-  .sr-tl-num { font-size: 13px; }
+  .sr-tl-num { font-size: calc(13px * var(--sheet-type, 1)); }
 }
 
 /* ---------- RunOutcomes ---------- */
@@ -231,7 +231,7 @@
 .sr-out ins { color: var(--sr-green); } .sr-out del { color: var(--sr-red); }
 .sr-out-files ul, .sr-out-cmds ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .sr-out-files li, .sr-out-cmds li { overflow-wrap: anywhere; font: 400 14px/1.5 var(--sr-mono); }
-.sr-out-none, .sr-out-more { font-size: 14px; color: var(--sr-muted); }
+.sr-out-none, .sr-out-more { font-size: calc(14px * var(--sheet-type, 1)); color: var(--sr-muted); }
 .sr-out-patch { max-height: 320px; overflow: auto; }
 
 .sr-card[data-still][data-status="working"] .sr-lamp, .sr-card[data-still] .sr-bar[data-busy] i { animation: none; }
