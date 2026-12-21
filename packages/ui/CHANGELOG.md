@@ -1,3 +1,9 @@
+## 12.0.16
+
+### Patch Changes
+
+- c836743: Let a shared scroller keep Home and End with `handleScrollerKeys={false}`. `VirtualList` now reveals the beginning of a tall row without jumping between its edges when using `targetAlign="nearest"`.
+
 ## 12.0.15
 
 ### Patch Changes
