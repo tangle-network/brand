@@ -73,6 +73,13 @@
 .tangle-chat-row-copy { flex: 1; min-width: 0; }
 .tangle-chat-row-label { display: block; overflow-wrap: normal; }
 .tangle-chat-row-label > svg { display: inline; margin-inline-end: 5px; }
+.tangle-chat-row[data-single-line=true] .tangle-chat-row-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tangle-chat-row-copy:has(> .tangle-chat-row-date) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  column-gap: 8px;
+  align-items: baseline;
+}
 .tangle-chat-row[data-detail=true] { height: auto; min-height: 50px; padding-block: 6px; }
 .tangle-chat-row-meta { display: flex; align-items: center; gap: 8px; min-height: 18px; font-size: calc(13px * var(--sheet-type, 1)); line-height: calc(18px * var(--sheet-type, 1)); color: var(--chat-muted); font-weight: 400; }
 .tangle-chat-row-meta .tangle-chat-row-status { margin-inline-start: 0; }
@@ -128,6 +135,7 @@
 .tangle-chat-flyout .tangle-chat-section-header > :is(a, button):hover { background: var(--chat-menu-hover); color: var(--chat-ink); }
 .tangle-chat-section-trigger { flex: 1; color: var(--chat-muted); font-size: calc(14px * var(--sheet-type, 1)); font-weight: 600; }
 .tangle-chat-section-trigger[aria-expanded=false] { background: var(--chat-field); box-shadow: var(--chat-lift); }
+.tangle-chat-section-summary { display: flex; flex-wrap: wrap; margin-inline-start: auto; column-gap: 10px; }
 
 .tangle-sidebar-drawer {
   width: min(318px, calc(100vw - 48px));

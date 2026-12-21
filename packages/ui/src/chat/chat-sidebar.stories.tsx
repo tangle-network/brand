@@ -19,6 +19,7 @@ type Fixture = {
   moreOpen?: boolean;
   balance?: "positive" | "zero" | "omitted";
   disclosure?: boolean;
+  singleLine?: boolean;
   /** Each chat gets an actions button and the chat group a link, as products add them. */
   rowActions?: boolean;
   rowState?: "rest" | "hover" | "focus" | "disclosure";
@@ -26,7 +27,7 @@ type Fixture = {
   initialTheme?: "dark" | "light";
 };
 const themes = createThemeController();
-function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle = "spring", initialCollapsed = false,
+function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle = "spring", initialCollapsed = false, singleLine = false,
   focusTone = "brand", disclosure = false, rowActions = false, accountOpen = false, moreOpen = false, rowState = "rest", drawerOpen = true, collection = "standard", balance = "positive", initialTheme = "dark" }: Fixture) {
   const [selected, select] = useState("Field observations");
   const [collapsed, setCollapsed] = useState(initialCollapsed);
@@ -35,6 +36,7 @@ function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle =
   const [theme, setTheme] = useState<"dark" | "light" | "system">(initialTheme);
   function section(label: string, rows: ChatSidebarEntry[], count = rows.length, action?: React.ReactNode) {
     return { id: label, label, presentation: disclosure ? "disclosure" as const : "group" as const, rows: rows.map(row => ({ ...row, selectionTone,
+      singleLine: singleLine && recents.includes(row),
       selected: selected === (row.label || "Untitled chat"), onClick: row.menu ? undefined : () => select(row.label || "Untitled chat"),
       action: rowActions && recents.includes(row) ? <DropdownMenu><DropdownMenuTrigger asChild>
         <button type="button" className="tangle-rail-button" aria-label={`Actions for ${row.label || "Untitled chat"}`}><Ellipsis size={16}/></button>
@@ -60,6 +62,9 @@ function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle =
     { id: "map", label: "Map corrections", pinned: true, time: "Mon" },
     { id: "sync", label: "Sync readings", status: { kind: "failed", text: "Failed" } },
   ];
+  if (singleLine) recents.splice(3, 0,
+    { id: "east", label: "Review eastern ridge counts after the storm", time: "1m" },
+    { id: "west", label: "Review western ridge counts after the storm", time: "28 Sept" });
   if (collection === "overflow") {
     for (let i = 0; i < 189; i++) recents.push({ id: String(i), label: `Station ${i + 1}`, status: { kind: "progress", value: i ? 100 : 0 } });
   }
@@ -137,6 +142,7 @@ export const NeutralLightPhone: Story = { ...LightPhone, args: { selectionTone: 
 
 /** A touch phone: the drawer's actions buttons and links are as easy to press as its rows. */
 export const PhoneRowActions: Story = { ...DarkPhone, args: { rowActions: true } };
+export const SingleLine: Story = { args: { singleLine: true, rowActions: true, disclosure: true } };
 
 export const Signal: Story = { args: { statusStyle: "signal" } };
 export const Compact: Story = { args: { initialCollapsed: true } };
