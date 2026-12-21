@@ -92,13 +92,13 @@ export interface ContextMeterProps {
 
 const KINDS: Record<ContextPartKind, { name: string; tone: ProgressSegmentTone }> = {
   instructions: { name: "Instructions", tone: "violet" },
-  tools: { name: "Tools", tone: "blue" },
+  tools: { name: "The agent's own prompt and tools", tone: "blue" },
   files: { name: "Files read", tone: "teal" },
   conversation: { name: "Earlier turns", tone: "pink" },
   carried: { name: "Carried from another agent", tone: "orange" },
   "tool-output": { name: "Tool output", tone: "cyan" },
   answer: { name: "This answer", tone: "lime" },
-  other: { name: "The agent's own prompt and tools", tone: "brown" },
+  other: { name: "Other", tone: "brown" },
 };
 
 /** A share of the window at which a runner may soon summarize or drop older turns. */

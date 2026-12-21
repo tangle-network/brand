@@ -30,7 +30,7 @@ const normal: ContextWindowReading = {
   runner: 'OpenCode', model: 'GLM 5.3', window: 200_000, used: 38_214, usedExact: true, estimate,
   parts: [
     { kind: 'instructions', tokens: 3_120 },
-    { kind: 'tools', tokens: 9_400, label: 'The agent’s own prompt and tools' },
+    { kind: 'tools', tokens: 9_400 },
     { kind: 'files', tokens: 6_850, detail: 'lease.pdf, deposit-letter.md' },
     { kind: 'conversation', tokens: 12_300 },
     { kind: 'tool-output', tokens: 5_380 },
@@ -50,7 +50,7 @@ export const NearFull: Story = {
     runner: 'Codex', model: 'GPT-5.5', window: 272_000, used: 251_600, usedExact: true, estimate,
     parts: [
       { kind: 'instructions', tokens: 3_120 },
-      { kind: 'tools', tokens: 11_200, label: 'The agent’s own prompt and tools' },
+      { kind: 'tools', tokens: 11_200 },
       { kind: 'files', tokens: 88_400, detail: '14 files, the largest survey.csv' },
       { kind: 'conversation', tokens: 61_000 },
       { kind: 'tool-output', tokens: 85_300 },
@@ -66,7 +66,7 @@ export const Compaction: Story = {
     runner: 'Claude Code', model: 'Claude Fable 5', window: 200_000, used: 31_400, usedExact: true, estimate,
     parts: [
       { kind: 'instructions', tokens: 3_120 },
-      { kind: 'tools', tokens: 14_800, label: 'The agent’s own prompt and tools' },
+      { kind: 'tools', tokens: 14_800 },
       { kind: 'conversation', tokens: 9_900, label: 'Summary of earlier turns' },
       { kind: 'tool-output', tokens: 2_700 },
       { kind: 'answer', tokens: 880, exact: true },
@@ -88,7 +88,7 @@ export const RunnerSwitch: Story = {
           runner: 'Codex', model: 'GPT-5.5', window: 272_000, used: 21_700, usedExact: true, estimate,
           parts: [
             { kind: 'instructions', tokens: 3_120 },
-            { kind: 'tools', tokens: 7_900, label: 'The agent’s own prompt and tools' },
+            { kind: 'tools', tokens: 7_900 },
             { kind: 'carried', tokens: 8_960, detail: '3 turns OpenCode answered' },
             { kind: 'answer', tokens: 1_720, exact: true },
           ],
@@ -99,7 +99,7 @@ export const RunnerSwitch: Story = {
           runner: 'OpenCode', model: 'GLM 5.3', window: 200_000, used: 44_900, usedExact: true, estimate,
           parts: [
             { kind: 'instructions', tokens: 3_120 },
-            { kind: 'tools', tokens: 9_400, label: 'The agent’s own prompt and tools' },
+            { kind: 'tools', tokens: 9_400 },
             { kind: 'files', tokens: 6_850, detail: 'lease.pdf, deposit-letter.md' },
             { kind: 'conversation', tokens: 18_844 },
             { kind: 'carried', tokens: 2_210, detail: '1 turn Codex answered' },
@@ -129,7 +129,7 @@ export const ReturnToRunner: Story = {
     runner: 'OpenCode', model: 'GLM 5.3', window: 200_000, used: 44_900, usedExact: true, estimate,
     parts: [
       { kind: 'instructions', tokens: 3_120 },
-      { kind: 'tools', tokens: 9_400, label: 'The agent’s own prompt and tools' },
+      { kind: 'tools', tokens: 9_400 },
       { kind: 'files', tokens: 6_850, detail: 'lease.pdf, deposit-letter.md' },
       { kind: 'conversation', tokens: 18_844 },
       { kind: 'carried', tokens: 2_210, detail: '1 turn Codex answered' },
