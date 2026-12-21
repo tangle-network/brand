@@ -65,13 +65,13 @@ describe("ContextMeter", () => {
     expect(trigger).toHaveTextContent("Context");
     fireEvent.click(trigger);
     expect(screen.getByText(/Hermes did not report what its context held for this answer\./)).toBeInTheDocument();
-    expect(screen.getByText(/estimated\. Other counts are the runner's own\./)).toBeInTheDocument();
+    expect(screen.getByText(/estimated\. Other counts are the agent's own\./)).toBeInTheDocument();
   });
 
   it("states a summary's before and after", () => {
     render(<ContextMeter reading={{ window: 200_000, used: 31_400, usedExact: true, compaction: { before: 188_000, after: 27_800 } }} />);
     open(/Context window/);
-    expect(screen.getByText("The runner summarized earlier turns to make room: 188k became 27.8k.")).toBeInTheDocument();
+    expect(screen.getByText("The agent summarized earlier turns to make room: 188k became 27.8k.")).toBeInTheDocument();
   });
 });
 

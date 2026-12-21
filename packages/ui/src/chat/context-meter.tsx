@@ -95,10 +95,10 @@ const KINDS: Record<ContextPartKind, { name: string; tone: ProgressSegmentTone }
   tools: { name: "Tools", tone: "blue" },
   files: { name: "Files read", tone: "teal" },
   conversation: { name: "Earlier turns", tone: "pink" },
-  carried: { name: "Carried from another runner", tone: "orange" },
+  carried: { name: "Carried from another agent", tone: "orange" },
   "tool-output": { name: "Tool output", tone: "cyan" },
   answer: { name: "This answer", tone: "lime" },
-  other: { name: "Runner's own prompt and other", tone: "brown" },
+  other: { name: "The agent's own prompt and tools", tone: "brown" },
 };
 
 /** A share of the window at which a runner may soon summarize or drop older turns. */
@@ -130,7 +130,7 @@ function handoffSentence({ handoff, runner, cache }: ContextWindowReading): stri
   const { from, carriedTurns, carriedTokens, returning, leftOut } = handoff;
   const size = known(carriedTokens) ? ` (≈${formatTokens(carriedTokens)} tokens)` : "";
   const moved = returning
-    ? `Back in ${runner ?? "this runner"} after ${from}. Its own session still held the earlier turns`
+    ? `Back in ${runner ?? "this agent"} after ${from}. Its own session still held the earlier turns`
       + (carriedTurns > 0 ? `, and ${turns(carriedTurns)} from ${from} ${were(carriedTurns)} carried over.` : ".")
     : `Moved from ${from}. ${carriedTurns} earlier ${carriedTurns === 1 ? "turn was" : "turns were"} carried over as text${size}.`;
   const dropped = leftOut ? ` ${leftOut} older ${leftOut === 1 ? "turn was" : "turns were"} left out to fit.` : "";
@@ -226,7 +226,7 @@ export function ContextMeter({ reading, defaultOpen, container, className }: Con
         <div className="grid gap-0.5">
           <p className="text-sm font-semibold leading-5 text-foreground">Context window</p>
           <p className="text-sm leading-5 tabular-nums text-muted-foreground">
-            {reported ? contextSummary(reading) : `${reading.runner ?? "This runner"} did not report what its context held for this answer.`}
+            {reported ? contextSummary(reading) : `${reading.runner ?? "This agent"} did not report what its context held for this answer.`}
             {where && <><br />{where}</>}
           </p>
         </div>
@@ -241,7 +241,7 @@ export function ContextMeter({ reading, defaultOpen, container, className }: Con
         )}
 
         {near && reported && (
-          <Line tone="warning">Nearly full. The runner may summarize or drop older turns on the next answer.</Line>
+          <Line tone="warning">Nearly full. The agent may summarize or drop older turns on the next answer.</Line>
         )}
 
         {shown.length > 0 && (
@@ -290,7 +290,7 @@ export function ContextMeter({ reading, defaultOpen, container, className }: Con
 
         {compaction && (
           <Line>
-            The runner summarized earlier turns to make room
+            The agent summarized earlier turns to make room
             {known(compaction.before) && known(compaction.after)
               ? `: ${formatTokens(compaction.before)} became ${formatTokens(compaction.after)}.`
               : "."}
@@ -299,7 +299,7 @@ export function ContextMeter({ reading, defaultOpen, container, className }: Con
 
         {estimated && (
           <p className="text-sm leading-5 text-muted-foreground">
-            ≈ estimated{reading.estimate ? ` at ${reading.estimate}` : ""}. Other counts are the runner's own.
+            ≈ estimated{reading.estimate ? ` at ${reading.estimate}` : ""}. Other counts are the agent's own.
           </p>
         )}
       </PopoverContent>
