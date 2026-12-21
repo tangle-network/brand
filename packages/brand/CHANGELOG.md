@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.31.30
+
+### Patch Changes
+
+- 7650898: A design sheet can set the working light for light and dark mode. Small control text and field heights grow with the body size.
+
 ## 1.31.29
 
 ### Patch Changes
