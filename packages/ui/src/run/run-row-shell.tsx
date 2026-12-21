@@ -112,6 +112,7 @@ export function RunRowShell({
             <button
               type="button"
               data-run-row-trigger=""
+              data-command={command ? true : undefined}
               className={cn(
                 "group group/run-row flex min-h-11 w-full items-center gap-3 text-left focus-visible:outline-none",
                 HEADER_INSET,
@@ -134,8 +135,9 @@ export function RunRowShell({
               </span>
 
               <span
+                data-run-title=""
                 className={cn(
-                  "min-w-0 whitespace-normal [overflow-wrap:anywhere] text-[length:var(--transcript-font-size)] font-semibold text-foreground transition-colors group-hover:text-foreground",
+                  "min-w-0 overflow-hidden text-ellipsis wrap-normal text-[length:var(--transcript-font-size)] font-semibold text-foreground transition-colors group-hover:text-foreground",
                   expandable && !open && "line-clamp-2",
                   command && "@max-[30rem]/run-row:sr-only",
                   open && "text-foreground",
@@ -145,6 +147,7 @@ export function RunRowShell({
               </span>
               {description ? (
                 <span
+                  data-run-preview=""
                   className={cn(
                     "min-w-0 flex-1 truncate text-[length:var(--transcript-font-size)] text-[var(--text-secondary)] transition-colors group-hover:text-foreground",
                     descriptionMono && "font-mono text-[length:max(.9375rem,calc(var(--transcript-font-size)*.9375))]",

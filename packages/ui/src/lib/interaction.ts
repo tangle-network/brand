@@ -82,7 +82,7 @@ export const choiceSurface =
 
 /** Moving through the choices highlights a row with the state layer. The committed value keeps its accent tint and check. */
 export const ixRow =
-  "min-w-0 min-h-[var(--control-height-sm)] wrap-anywhere pointer-coarse:min-h-11 pointer-coarse:text-base " +
+  "min-w-0 min-h-[var(--control-height-sm)] wrap-normal pointer-coarse:min-h-11 pointer-coarse:text-base " +
   "hover:bg-[var(--state-hover)] data-[highlighted]:bg-[var(--state-hover)] " +
   "data-[state=checked]:bg-[hsl(var(--hsl-ring)/0.14)] " +
   "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[var(--focus-border)] focus-visible:-outline-offset-2 " +
@@ -94,7 +94,7 @@ export const chatMenuSurface =
 
 // One surface for a menu and its submenus, one row for its items.
 export const menuRow = cn(
-  "relative flex min-h-10 min-w-0 cursor-pointer select-none items-center gap-3 rounded-[10px] px-3 py-1.5 text-[15px] wrap-anywhere outline-none transition-colors",
+  "relative flex min-h-10 pointer-coarse:min-h-11 min-w-0 cursor-pointer select-none items-center gap-3 rounded-[10px] px-3 py-1.5 text-[length:var(--type-secondary,15px)] wrap-normal outline-none transition-colors",
   "hover:bg-[var(--chat-menu-hover)] data-[highlighted]:bg-[var(--chat-menu-hover)] data-[state=open]:bg-[var(--chat-menu-hover)]",
   "data-[state=checked]:font-semibold data-[state=checked]:text-[color:var(--accent-text)]",
   "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[var(--chat-focus)] focus-visible:-outline-offset-2",

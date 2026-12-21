@@ -65,7 +65,7 @@ const Heading = React.forwardRef<HTMLElement, HeadingProps>(
     return (
       <Tag
         ref={ref}
-        className={cn("[overflow-wrap:anywhere]", presentation ? (presentation === "expressive" ? "tangle-display" : "tangle-heading") : VARIANT_CLASS[visualVariant], className)}
+        className={cn("overflow-hidden text-ellipsis wrap-normal", presentation ? (presentation === "expressive" ? "tangle-display" : "tangle-heading") : VARIANT_CLASS[visualVariant], className)}
         data-variant={presentation ? visualVariant : undefined}
         role={legacyVariant ? undefined : role}
         {...props}

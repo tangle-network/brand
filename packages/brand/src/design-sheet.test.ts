@@ -44,6 +44,17 @@ describe("design sheets", () => {
   it("rejects a failing body pair in the other mode", () => {
     expect(() => compileSheet({ color: { text: ["#eeeeee", "#ffffff"] } })).toThrow(/light text on page.*4.5/);
   });
+  it("paints the working marks in each mode and leaves selection alone", () => {
+    const spring = compileSheet();
+    const sheet = compileSheet({ color: { working: ["#7ad7ff", "#0b6a8f"] } });
+    for (const [mode, gold, working] of [["dark", "#d5ac7a", "#7ad7ff"], ["light", "#8f5f2c", "#0b6a8f"]] as const) {
+      expect(spring[mode]["chat-gold"]).toBe(gold);
+      for (const role of ["chat-gold", "chat-progress-pulse", "composer-pulse", "run-pulse"])
+        expect(sheet[mode][role]).toBe(working);
+      expect(sheet[mode]["chat-row-selected"]).toBe(spring[mode]["chat-row-selected"]);
+    }
+    expect(() => compileSheet({ color: { working: ["#7ad7ff", "#ffffff"] } })).toThrow(/light working light.*3:1/);
+  });
   it("rejects unreadable marks", () => {
     expect(() => compileSheet({ color: { mark: "#0b0a13" } })).toThrow(/dark mark on page.*3:1/);
   });

@@ -18,6 +18,7 @@
     "success": ["#3ccf91", "#12805a"],
     "warning": ["#f29a2e", "#a35a00"],
     "danger": ["#e5484d", "#c4282e"],
+    "working": ["#d5ac7a", "#8f5f2c"],
     "cable": ["#4f4b7e", "#b9b4ea"],
     "pulse": ["#b1a9ff", "#8c83e5"]
   },

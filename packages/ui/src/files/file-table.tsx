@@ -14,7 +14,7 @@ export function FileTable({ label, columns, rows }: FileTableProps) {
   const headings = columns.map((text, i) => text.trim() ? text : `Column ${i + 1}`);
   return (
     <div className="@container/file-table min-h-0 min-w-0 overflow-auto">
-      <table aria-label={label} role="table" className="w-full text-[15px] text-foreground tabular-nums @max-[34rem]/file-table:block">
+      <table aria-label={label} role="table" className="w-full text-[length:var(--type-secondary,15px)] text-foreground tabular-nums @max-[34rem]/file-table:block">
         <thead role="rowgroup" className={rows.length ? "@max-[34rem]/file-table:sr-only" : undefined}>
           <tr role="row">
             {headings.map((name, i) => (

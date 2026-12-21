@@ -42,20 +42,20 @@ function WorkspaceExample({ saved = false, failFirstUpload = false, log }: { log
     <div className="flex h-full flex-col bg-[var(--chat-rail)] px-2 pb-2">
       <header className="flex h-14 shrink-0 items-center gap-2 pl-3 text-lg font-semibold"><TangleKnot size={24} label="" />Disco</header>
       <nav className="flex min-h-0 grow flex-col gap-0.5 overflow-y-auto" aria-label="Chats and plays">
-        <ChatSidebarRow {...row("New chat")} icon={<Pencil />} />
+        <ChatSidebarRow {...row("New chat")} primary icon={<Pencil />} />
         <ChatSidebarRow {...row("Plays")} icon={<Layers />} />
-        <ChatSidebarSection label="Agents" count={2}>
+        <ChatSidebarSection presentation="group" label="Agents" count={2}>
           <ChatSidebarRow {...row("OpenCode")} agent="opencode" />
           <ChatSidebarRow {...row("Claude Code")} agent="claude-code" />
         </ChatSidebarSection>
         <div className="mt-[18px]">
-          <ChatSidebarSection label="Pinned" count={2}>
+          <ChatSidebarSection presentation="group" label="Pinned" count={2}>
             <ChatSidebarRow {...row("Field report")} icon={<Pin />} />
             <ChatSidebarRow {...row("Weekly reading")} />
           </ChatSidebarSection>
         </div>
         <div className="mt-[18px]">
-          <ChatSidebarSection label="Recents" count={log ? 5 : 4}>
+          <ChatSidebarSection presentation="group" label="Recents" count={log ? 5 : 4}>
             {log && <ChatSidebarRow {...row("Press 04")} />}
             <ChatSidebarRow {...row("Field sample comparison")} status={{ kind: "running" }} />
             <ChatSidebarRow {...row("Habitat survey")} status={{ kind: "progress", value: 65 }} />
@@ -90,7 +90,7 @@ function WorkspaceExample({ saved = false, failFirstUpload = false, log }: { log
           <PressLog live={log === "live"} />
           <ComposerExample showcase />
         </div> : <div className="mx-auto flex w-full max-w-[824px] grow flex-col px-4 pt-12 pb-[max(16px,env(safe-area-inset-bottom))] md:block md:grow-0 md:px-8 md:py-8">
-          <h1 className="mb-7 text-balance text-[32px] leading-tight font-semibold tracking-tight md:text-center md:text-[38px]">
+          <h1 className="mb-7 text-balance text-[length:calc(32px*var(--sheet-type,1))] leading-tight font-semibold tracking-tight md:text-center md:text-[length:calc(38px*var(--sheet-type,1))]">
             {selection === "New chat" ? "What should we figure out today?" : selection}
           </h1>
           <div className="flex flex-1 flex-col max-md:[&_.tc-example]:flex max-md:[&_.tc-example]:grow max-md:[&_.tc-example]:flex-col max-md:[&_.tc-composer]:order-last max-md:[&_.tc-composer]:mt-auto">

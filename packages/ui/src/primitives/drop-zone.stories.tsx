@@ -71,8 +71,8 @@ export const OverlayFiltered: Story = {
           <h2 className="text-xl font-bold text-foreground">Drop CSV or PDF files</h2>
           <p className="mt-2 text-sm text-muted-foreground">Only .pdf and .csv files will be accepted.</p>
           <div className="mt-4 flex items-center justify-center gap-2">
-            <span className="rounded-full border border-border bg-[var(--accent-surface-soft)] px-2.5 py-1 text-[11px] font-mono text-[var(--accent-text)]">.pdf</span>
-            <span className="rounded-full border border-border bg-[var(--accent-surface-soft)] px-2.5 py-1 text-[11px] font-mono text-[var(--accent-text)]">.csv</span>
+            <span className="rounded-full border border-border bg-[var(--accent-surface-soft)] px-2.5 py-1 text-[length:calc(11px*var(--sheet-type,1))] font-mono text-[var(--accent-text)]">.pdf</span>
+            <span className="rounded-full border border-border bg-[var(--accent-surface-soft)] px-2.5 py-1 text-[length:calc(11px*var(--sheet-type,1))] font-mono text-[var(--accent-text)]">.csv</span>
           </div>
         </div>
       </div>

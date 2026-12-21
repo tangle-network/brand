@@ -23,7 +23,6 @@ function Workspace({ look: preset, mode = "system" }: { look: ChatSidebarLook; m
 export function WorkspaceView({ look, appearance, bench = false }: { look: ChatSidebarLook; appearance?: AccountAppearance; bench?: boolean }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  const [expanded, setExpanded] = useState(true);
   const [file, setFile] = useState(() => window.innerWidth >= 1024);
   const filename = "cover-notes.md";
   const notes = `# Switchyard cover
@@ -41,7 +40,7 @@ The cable and its destination should both stay visible in the cover crop.
     phoneOpen={drawer} onPhoneOpenChange={setDrawer} label="Workspace sidebar"
     header={<span className="flex items-center gap-2 pl-3 text-lg font-semibold"><TangleKnot size={24} label=""/>Studio</span>}
     account={<ChatAccountMenu name="Rowan Vale" initials="RV" plan="Studio" appearance={appearance}/>}
-    sections={[{ id: "pinned", label: "Pinned", count: 1, open: expanded, onOpenChange: setExpanded,
+    sections={[{ id: "pinned", label: "Pinned", presentation: "group", count: 1, open: true, onOpenChange: () => {},
       rows: [{ id: "art", label: "Switchyard cover", icon: <Pin/>, selected: true, onClick: () => setDrawer(false),
         status: { kind: "running" } }] }]}>
     <div className="flex min-h-full gap-2 bg-background p-2 text-foreground">

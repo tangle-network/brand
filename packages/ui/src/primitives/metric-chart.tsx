@@ -118,7 +118,7 @@ const MetricChart = React.forwardRef<SVGSVGElement, MetricChartProps>(
         <title>{title}</title>
         <desc>{describe}</desc>
         {!primary.length && !secondary.length && (
-          <text x="50%" y="50%" textAnchor="middle" fill="currentColor" fontSize="14" className={chartPresentation.axis}>
+          <text x="50%" y="50%" textAnchor="middle" fill="currentColor" fontSize="var(--font-size-sm, 14px)" className={chartPresentation.axis}>
             {samples.length ? "No readings available" : "No readings yet"}
           </text>
         )}
@@ -139,7 +139,7 @@ const MetricChart = React.forwardRef<SVGSVGElement, MetricChartProps>(
                   x={padX - 8}
                   y={yAt(tick) + 4}
                   textAnchor="end"
-                  fontSize="12"
+                  fontSize="var(--font-size-xs, 12px)"
                   fill="currentColor"
                 >
                   {valueLabel(tick)}
@@ -150,7 +150,7 @@ const MetricChart = React.forwardRef<SVGSVGElement, MetricChartProps>(
               <text
                 key={tick}
                 className={chartPresentation.axis}
-                fontSize="12"
+                fontSize="var(--font-size-xs, 12px)"
                 fill="currentColor"
                 x={xAt(tick)}
                 y={height - 4}
@@ -182,7 +182,7 @@ const MetricChart = React.forwardRef<SVGSVGElement, MetricChartProps>(
                     x={width - 12}
                     y={yAt(line.value) - 5}
                     textAnchor="end"
-                    fontSize="12"
+                    fontSize="var(--font-size-xs, 12px)"
                     fill="currentColor"
                   >
                     {line.label}

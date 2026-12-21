@@ -8,7 +8,7 @@
   box-sizing: border-box; min-width: 0; min-height: 3rem; padding: 0.5rem 0.5rem 0.5rem 1rem;
   border: 1px solid var(--code-edge); border-radius: var(--radius-xl, 12px);
   background: var(--code-surface); color: var(--code-text);
-  font-family: var(--font-mono); font-size: 0.875rem; font-weight: 500; line-height: 1.375rem; text-align: start;
+  font-family: var(--font-mono); font-size: calc(0.875rem * var(--sheet-type, 1)); font-weight: 500; line-height: calc(1.375rem * var(--sheet-type, 1)); text-align: start;
   transition: border-color var(--transition-default, 0.16s ease);
 }
 .tangle-command-row:hover, .tangle-command-row:focus-within { border-color: var(--code-edge-active); }
@@ -36,7 +36,7 @@
   box-sizing: border-box; width: 2rem; height: 2rem; padding: 0; margin: 0;
   border: 1px solid var(--code-copy-edge); border-radius: var(--radius-md, 8px);
   background: var(--code-copy-fill); color: var(--code-copy-icon);
-  font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; line-height: 1; cursor: pointer;
+  font-family: var(--font-sans); font-size: calc(0.875rem * var(--sheet-type, 1)); font-weight: 600; line-height: 1; cursor: pointer;
   transition: background-color var(--transition-default, 0.16s ease), border-color var(--transition-default, 0.16s ease);
 }
 .tangle-copy[data-copy-size="word"] { width: 5rem; color: var(--code-copy-text); }
@@ -57,7 +57,7 @@
   box-sizing: border-box; min-width: 0; overflow: hidden;
   border: 1px solid var(--code-edge); border-radius: var(--radius-xl, 12px);
   background: var(--code-surface); color: var(--code-output);
-  font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; line-height: 1.375rem;
+  font-family: var(--font-mono); font-size: calc(0.875rem * var(--sheet-type, 1)); font-weight: 400; line-height: calc(1.375rem * var(--sheet-type, 1));
 }
 .tangle-terminal > .tangle-command-row { border: 0; border-bottom: 1px solid var(--code-rule); border-radius: 0; }
 .tangle-terminal-output { margin: 0; padding: 0.75rem 1rem 1rem calc(1rem + 2ch); font: inherit; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -76,7 +76,7 @@
   --syntax-keyword: var(--code-token-keyword); --syntax-meta: var(--code-prompt); --syntax-function: var(--code-token-function);
   --syntax-string: var(--code-token-string); --syntax-number: var(--code-token-number); --code-header-bg: var(--code-surface);
   border-color: var(--code-edge); border-radius: var(--radius-xl, 12px); background: var(--code-surface); color: var(--code-text);
-  --code-font-size: 0.9375rem; --code-line-height: 1.6; --code-padding-x: 1rem; --code-padding-y: 1rem;
+  --code-font-size: calc(0.9375rem * var(--sheet-type, 1)); --code-line-height: 1.6; --code-padding-x: 1rem; --code-padding-y: 1rem;
 }
 .tangle-code-roles > * { border-color: var(--code-rule); }
 /* The block's header reads the code roles too, not the page theme's muted text. */
@@ -118,7 +118,7 @@
 .tangle-code-block pre > .tangle-code-tools {
   position: sticky; float: right; top: 0; right: 0;
   max-width: min(60%, 26rem); margin: -.25rem 0 .25rem .75rem;
-  white-space: normal; line-height: 1.25rem;
+  white-space: normal; line-height: calc(1.25rem * var(--sheet-type, 1));
 }
 .tangle-code-block:hover .tangle-code-tools,
 .tangle-code-block:focus-within .tangle-code-tools { opacity: 1; pointer-events: auto; }

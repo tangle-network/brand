@@ -93,7 +93,7 @@ export function AccountThemeSwitcher({ appearance }: { appearance: NonNullable<C
         </DropdownMenuRadioGroup>
       </DropdownMenuSubContent></DropdownMenuPortal>
     </DropdownMenuSub>}
-    {modes.length > 0 && <div className="flex min-h-12 items-center gap-3 px-3 py-0.5 text-[15px]">
+    {modes.length > 0 && <div className="flex min-h-12 items-center gap-3 px-3 py-0.5 text-[length:var(--type-secondary,15px)]">
       <Sun aria-hidden="true" className="size-[18px]" />{personal ? "Mode" : "Theme"}
       <DropdownMenuRadioGroup aria-label={personal ? "Mode" : "Theme"} className="ml-auto flex gap-0.5 rounded-xl bg-[var(--chat-menu-nested)] p-0.5" value={value}>
         {modes.map(({ value, label, Icon }) => (
@@ -135,9 +135,9 @@ export function ChatAccountMenu({
           {avatar}
           {compact && balance && <span id={summaryId} className="sr-only">{balance.summary}</span>}
           {!compact && <>
-            <span className="flex min-w-0 flex-col leading-[18px]">
-              <span className="truncate text-[15px] font-[550]">{name}</span>
-              {balance && <span id={summaryId} className="truncate font-mono text-[13px] text-[color:var(--chat-muted)]">{balance.summary}</span>}
+            <span className="flex min-w-0 flex-col leading-[calc(18px*var(--sheet-type,1))]">
+              <span className="truncate text-[length:var(--type-secondary,15px)] font-[550]">{name}</span>
+              {balance && <span id={summaryId} className="truncate font-mono text-[length:calc(13px*var(--sheet-type,1))] text-[color:var(--chat-muted)]">{balance.summary}</span>}
             </span>
             <ChevronsUpDown aria-hidden="true" className="ml-auto size-4 shrink-0 text-[color:var(--chat-muted)]" />
           </>}
@@ -155,7 +155,7 @@ export function ChatAccountMenu({
           <div className="tangle-account-balance mt-0.5 mb-1.5 flex items-start gap-3 rounded-xl bg-[var(--chat-menu-nested)] pt-3 pr-3.5 pb-3.5 pl-3">
             <Wallet aria-hidden="true" className="mt-1.5 size-[18px] shrink-0 text-[color:var(--chat-secondary)]" />
             <div className="min-w-0 flex-1">
-              <span className="text-[28px] leading-8 font-bold tracking-[-.02em] tabular-nums">{balance.amount}</span>
+              <span className="text-[length:calc(28px*var(--sheet-type,1))] leading-8 font-bold tracking-[-.02em] tabular-nums">{balance.amount}</span>
               <span className="ml-1.5 text-sm font-medium text-[color:var(--chat-secondary)]">{balance.detail}</span>
               {balance.percent !== undefined && (
                 <Progress value={balance.percent} aria-label="Remaining balance" className="mt-2.5 h-1.5 max-w-[200px] bg-[var(--chat-chip)] [&>div]:rounded-full [&>div]:bg-[var(--chat-activity)]" />

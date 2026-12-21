@@ -329,9 +329,9 @@ export function ArtifactCard({ node, onAction, children }: {
   return <Card data-artifact-card="" className="min-w-0 overflow-hidden rounded-[16px] border border-[var(--border-subtle)] bg-[var(--artifact-plate,var(--chat-panel))] text-[var(--chat-ink)] shadow-[var(--edge-highlight),var(--chat-shadow)]">
     {header && <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 px-5 pt-5 pb-0 sm:gap-6 sm:px-7 sm:pt-6">
       <div className="min-w-0 space-y-2 break-words">
-        {node.title && <CardTitle className="text-[24px] leading-[30px] font-[650] tracking-[-.02em] text-inherit">{node.title}</CardTitle>}
+        {node.title && <CardTitle className="text-[length:var(--font-size-2xl,24px)] leading-[1.25] font-[650] tracking-[-.02em] text-inherit">{node.title}</CardTitle>}
         {node.eyebrow && <p className="text-sm text-[var(--chat-muted)]">{node.eyebrow}</p>}
-        {node.description && <CardDescription className="line-clamp-none text-[15px] leading-[22px] text-[var(--chat-secondary)]">{node.description}</CardDescription>}
+        {node.description && <CardDescription className="line-clamp-none text-[length:var(--type-secondary,15px)] leading-[1.46667] text-[var(--chat-secondary)]">{node.description}</CardDescription>}
         {node.badge && <Badge variant={node.badge.tone ?? "outline"}>{node.badge.label}</Badge>}
       </div>
       {mark && <span aria-hidden="true" className="relative inline-grid shrink-0 place-items-center [[data-artifact-look=lamp]:focus-within_&]:drop-shadow-[0_0_12px_var(--lamp-working-light)] [[data-artifact-look=lamp][aria-busy=true]_&]:drop-shadow-[0_0_12px_var(--lamp-working-light)]">
@@ -371,14 +371,14 @@ export function ArtifactLeaf({ node, onAction, urlTransform }: {
     case "sources":
       return <div className="min-w-0 divide-y divide-border border-y border-border">{node.items.map((source, i) =>
         <details key={source.title + i} className="group">
-          <summary className={cn("flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-sm py-2 text-[15px] hover:bg-[var(--state-hover)] [&::-webkit-details-marker]:hidden", focusRing)}>
+          <summary className={cn("flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-sm py-2 text-[length:var(--type-secondary,15px)] hover:bg-[var(--state-hover)] [&::-webkit-details-marker]:hidden", focusRing)}>
             <FileText aria-hidden="true" className="size-5 shrink-0 text-[var(--chat-muted)]" />
             <span className="min-w-0 flex-1 font-medium">{source.title}
               {source.detail && <small className="block text-sm font-normal text-[var(--chat-muted)]">{source.detail}</small>}
             </span>
             <ChevronDown aria-hidden="true" className="me-1 size-4 shrink-0 group-open:rotate-180" />
           </summary>
-          <p className="mb-3 rounded-lg bg-[var(--chat-field)] p-4 text-[15px] leading-6 whitespace-pre-wrap break-words tabular-nums [[data-artifact-look=desk]_&]:bg-[var(--work-slip)] [[data-artifact-look=desk]_&]:text-[var(--work-slip-ink)] [[data-artifact-look=desk]_&]:shadow-[inset_0_0_0_1px_var(--work-slip-edge),var(--shadow-overlay)]">{source.content}</p>
+          <p className="mb-3 rounded-lg bg-[var(--chat-field)] p-4 text-[length:var(--type-secondary,15px)] leading-6 whitespace-pre-wrap break-words tabular-nums [[data-artifact-look=desk]_&]:bg-[var(--work-slip)] [[data-artifact-look=desk]_&]:text-[var(--work-slip-ink)] [[data-artifact-look=desk]_&]:shadow-[inset_0_0_0_1px_var(--work-slip-edge),var(--shadow-overlay)]">{source.content}</p>
         </details>)}</div>;
     case "heading": {
       const level = node.level ?? 2;
@@ -407,7 +407,7 @@ export function ArtifactLeaf({ node, onAction, urlTransform }: {
       return (
         <p
           className={cn(
-            "text-[15px] leading-[22px] text-[var(--chat-ink)]",
+            "text-[length:var(--type-secondary,15px)] leading-[1.46667] text-[var(--chat-ink)]",
             node.tone === "muted" && "text-muted-foreground",
             node.tone === "success" && "text-[var(--surface-success-text)]",
             node.tone === "warning" && "text-[var(--surface-warning-text)]",
@@ -428,7 +428,7 @@ export function ArtifactLeaf({ node, onAction, urlTransform }: {
             <div className="text-sm text-[var(--chat-muted)]">
               {node.label}
             </div>
-            <div key={node.value} className="my-1 text-[28px] leading-8 font-bold tracking-[-.02em] tabular-nums motion-safe:animate-[tangle-breathe_var(--motion-stream)_1]">
+            <div key={node.value} className="my-1 text-[length:calc(28px*var(--sheet-type,1))] leading-8 font-bold tracking-[-.02em] tabular-nums motion-safe:animate-[tangle-breathe_var(--motion-stream)_1]">
               {node.value}
             </div>
             {node.change && (
@@ -459,12 +459,12 @@ export function ArtifactLeaf({ node, onAction, urlTransform }: {
               key={item.id ?? `${item.label}-${index}`}
               className="flex min-h-11 items-baseline justify-between gap-4 py-3 break-words"
             >
-              <dt className="text-[15px] text-[var(--chat-muted)]">
+              <dt className="text-[length:var(--type-secondary,15px)] text-[var(--chat-muted)]">
                 {item.label}
               </dt>
               <dd
                 className={cn(
-                  "min-w-0 text-right text-[15px] font-medium tabular-nums",
+                  "min-w-0 text-right text-[length:var(--type-secondary,15px)] font-medium tabular-nums",
                   item.tone === "muted" && "text-muted-foreground",
                 )}
               >
@@ -631,7 +631,7 @@ export function OpenUIArtifactRenderer({
   const issue = findUnsupportedOpenUINode(schema);
   if (issue) {
     return (
-      <div role="alert" className={cn("rounded-[16px] bg-[var(--chat-panel)] p-5 text-[15px] text-[var(--chat-ink)] shadow-[var(--chat-shadow)]", className)}>
+      <div role="alert" className={cn("rounded-[16px] bg-[var(--chat-panel)] p-5 text-[length:var(--type-secondary,15px)] text-[var(--chat-ink)] shadow-[var(--chat-shadow)]", className)}>
         Cannot display this saved view. {issue.message} Path: {issue.path}.
       </div>
     );
@@ -646,7 +646,7 @@ export function OpenUIArtifactRenderer({
           className,
         )}
       >
-        <p className="text-[15px] text-[var(--chat-muted)]">No view was generated.</p>
+        <p className="text-[length:var(--type-secondary,15px)] text-[var(--chat-muted)]">No view was generated.</p>
       </div>
     );
   }

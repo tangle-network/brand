@@ -55,14 +55,14 @@ function Section({ scheme, children }: { scheme: 'light' | 'dark'; children: Rea
       data-code-scheme={scheme}
       style={{ padding: '2rem 1rem', background: 'var(--code-surface)', color: 'var(--code-text)', display: 'grid', gap: '1.5rem', fontFamily: 'var(--font-sans)' }}
     >
-      <h2 style={{ margin: 0, fontSize: '1.25rem' }}>{scheme === 'light' ? 'On paper' : 'On a dark section'}</h2>
+      <h2 style={{ margin: 0, fontSize: 'var(--font-size-xl)' }}>{scheme === 'light' ? 'On paper' : 'On a dark section'}</h2>
       {children}
     </section>
   )
 }
 
 function Label({ children }: { children: ReactNode }) {
-  return <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--code-dim)' }}>{children}</p>
+  return <p style={{ margin: 0, fontSize: 'var(--font-size-sm)', color: 'var(--code-dim)' }}>{children}</p>
 }
 
 function Surfaces({ scheme }: { scheme: 'light' | 'dark' }) {
@@ -85,7 +85,7 @@ function Surfaces({ scheme }: { scheme: 'light' | 'dark' }) {
       <Label>Code block: follows its section.</Label>
       <CodeBlock code={SAMPLE} language="typescript" className={surface.codeRoles} />
       <Label>Inline code: follows its section.</Label>
-      <p style={{ margin: 0, fontSize: '1rem', lineHeight: 1.6 }}>
+      <p style={{ margin: 0, fontSize: 'var(--font-size-base)', lineHeight: 1.6 }}>
         Set <code className={surface.inline}>TANGLE_API_KEY</code> before you run <code className={surface.inline}>tangle login</code>.
       </p>
       <Label>Copy, word and icon: idle, done, failed. The width never changes.</Label>

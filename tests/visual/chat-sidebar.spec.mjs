@@ -165,7 +165,7 @@ for (const width of [1440, 390]) {
       await expect(aside.getByRole("button", { name: /Recents/ })).toHaveText("Recents1 working")
       await capture("disclosure")
       await show("collection:empty")
-      await expect(aside.getByRole("button", { name: /Recents/ })).toHaveText("Recents0")
+      await expect(aside.getByRole("button", { name: /Recents/ })).toHaveText("Recents")
       await capture("empty")
       await show("collection:overflow")
       await aside.getByRole("button", { name: "Station 1", exact: false }).first().scrollIntoViewIfNeeded()
@@ -303,3 +303,50 @@ for (const theme of ["dark", "light"]) {
     }
   })
 }
+
+// A fingertip needs 44 by 44 px (Disco's release check measures a chat's actions button in the phone drawer).
+// Measure every visible thing a person can press: rows, the close button, each chat's actions button and the group link.
+async function smallTargets(scope) {
+  return scope.evaluate(root => [...root.querySelectorAll("a[href], button:not(:disabled), [role=button], [tabindex='0']")]
+    .filter(node => node.checkVisibility())
+    .map(node => {
+      const { width, height } = node.getBoundingClientRect()
+      return { name: node.getAttribute("aria-label") || node.textContent.trim().slice(0, 32), width: Math.round(width), height: Math.round(height) }
+    })
+    .filter(({ width, height }) => width < 44 || height < 44))
+}
+
+for (const presentation of ["group", "disclosure"]) {
+  test.describe(`Chat sidebar on a touch phone with ${presentation} headings`, () => {
+    test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+    test("every pressable thing in the drawer is at least 44 by 44 px", async ({ page }) => {
+      await page.goto(`/iframe.html?id=chat-sidebar--phone-row-actions&viewMode=story&args=disclosure:${presentation === "disclosure"}`)
+      const drawer = page.getByRole("dialog")
+      await expect.poll(async () => (await drawer.boundingBox())?.x).toBe(0)
+      const actions = drawer.getByRole("button", { name: "Actions for Field observations" })
+      await expect(actions).toBeVisible()
+      expect(await smallTargets(drawer)).toEqual([])
+      // The actions button sits beside its row, inside the drawer, and the row keeps its title.
+      const [row, button] = await Promise.all([drawer.getByRole("link", { name: /Field observations/ }).boundingBox(), actions.boundingBox()])
+      expect(button.x).toBeGreaterThanOrEqual(row.x + row.width - 1)
+      expect(button.x + button.width).toBeLessThanOrEqual(390)
+      expect(row.width).toBeGreaterThan(200)
+      // The button opens the chat's menu, whose items are as easy to press.
+      await actions.tap()
+      const rename = page.getByRole("menuitem", { name: "Rename" })
+      await expect(rename).toBeVisible()
+      expect((await rename.boundingBox()).height).toBeGreaterThanOrEqual(44)
+    })
+  })
+}
+
+test.describe("Chat sidebar rail on a touch screen", () => {
+  test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true })
+  test("every pressable thing in the rail is at least 44 by 44 px", async ({ page }) => {
+    await page.goto("/iframe.html?id=chat-sidebar--dark-desktop&viewMode=story&args=rowActions:true")
+    const rail = page.getByRole("complementary")
+    await expect(rail.getByRole("button", { name: "Actions for Trail survey" })).toBeVisible()
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true)
+    expect(await smallTargets(rail)).toEqual([])
+  })
+})

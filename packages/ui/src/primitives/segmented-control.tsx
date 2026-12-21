@@ -277,7 +277,7 @@ export function SegmentedControl<T extends string = string>({
             className={cn(
               "relative inline-flex items-center gap-2 font-medium transition-colors motion-reduce:transition-none",
               variant === "row" && [
-                "max-w-full justify-center py-1.5 text-center leading-tight wrap-anywhere",
+                "max-w-full justify-center py-1.5 text-center leading-tight wrap-normal",
                 filledRow ? "min-w-11 flex-1 basis-0 flex-wrap gap-1" : "grow shrink-0",
                 segmentSize[size],
                 filledRow && "px-2",

@@ -1,7 +1,7 @@
 "use client";
 
 import { defaultLook } from "@tangle-network/brand";
-import { ChevronRight, CircleCheck, CircleX, Clock3, Folder, MessageCircle, PanelLeft, Pin, X } from "lucide-react";
+import { CircleCheck, CircleX, Clock3, Folder, MessageCircle, PanelLeft, Pin, X } from "lucide-react";
 import { cloneElement, useRef, useCallback, useSyncExternalStore, useId, useState, useContext, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../primitives/dropdown-menu";
 import { Popover, PopoverTrigger, PopoverContent } from "../primitives/popover";
@@ -77,19 +77,28 @@ export function ChatSidebarRow({ label, icon, agent, agentId, kind, unread, deta
   const showMark = compact || (mark && (kind === "navigation" || (kind !== "chat" && !status)));
   const date = time ?? (status?.kind === "time" ? status.text : undefined);
   const state = status && status.kind !== "progress" && status.kind !== "time" ? status : undefined;
-  const hasMeta = Boolean(detail || trailing || date || state);
+  const progress = status?.kind === "progress" && Number.isFinite(status.value) ? Math.min(100, Math.max(0, status.value)) : undefined;
+  const hasMeta = Boolean(detail || state || progress !== undefined);
+  // Keep the final word and short date in one inline box. Earlier lines use the full row.
+  const lastWord = !hasMeta && date ? name.match(/\S+$/)?.[0] : undefined;
   const content = (
     <>
       {showMark && <span className="tangle-chat-row-icon" aria-hidden="true">{mark || <MessageCircle/>}</span>}
       <span className="tangle-chat-row-copy">
-        <span className="tangle-chat-row-label">{pinned && <Pin size={13} aria-label="Pinned"/>}{name}</span>{" "}
+        <span className="tangle-chat-row-label">{pinned && <Pin size={13} aria-label="Pinned"/>}{lastWord
+          ? <>{name.slice(0, -lastWord.length)}<span className="whitespace-nowrap">{lastWord} <span className="tangle-chat-row-date">{date}</span></span></>
+          : name}</span>{" "}
         {hasMeta && <span className="tangle-chat-row-meta">
           {state && <span className="tangle-chat-row-status" data-kind={state.kind}><RowStatus status={state}/></span>}
+          {progress !== undefined && <span className="tangle-chat-row-progress">
+            <progress className="tangle-row-meter" aria-label="Progress" max={100} value={progress}/>
+            {progress}%
+          </span>}
           {detail && <span className="tangle-chat-row-detail">{detail}</span>}
           {(date || trailing) && <span className="tangle-chat-row-end">{date}{trailing}</span>}
         </span>}
       </span>
-      {status?.kind === "progress" && <progress className="tangle-row-meter" aria-label="Progress" max={100} value={status.value}/>}
+      {!hasMeta && trailing && !compact && <span className="tangle-chat-row-end">{trailing}</span>}
     </>
   );
   const rowProps = {
@@ -128,6 +137,7 @@ export interface ChatSidebarSectionProps {
   label: string;
   count: number;
   workingCount?: number;
+  presentation?: "group" | "disclosure";
   children: ReactNode;
   /** Independent full-history link or action beside the disclosure. */
   action?: ReactNode;
@@ -136,7 +146,7 @@ export interface ChatSidebarSectionProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-export function ChatSidebarSection({ label, count, workingCount = 0, children, action, open, defaultOpen = true, onOpenChange }: ChatSidebarSectionProps) {
+export function ChatSidebarSection({ label, workingCount = 0, children, action, presentation = "disclosure", open, defaultOpen = true, onOpenChange }: ChatSidebarSectionProps) {
   const id = useId();
   const [expanded, setExpanded] = useState(defaultOpen);
   const visible = open ?? expanded;
@@ -145,18 +155,18 @@ export function ChatSidebarSection({ label, count, workingCount = 0, children, a
     onOpenChange?.(!visible);
   }
   return (
-    <div className="tangle-chat-section">
+    <section className="tangle-chat-section" aria-label={label}>
       <div className="tangle-chat-section-header">
-        <button type="button" className="tangle-chat-row tangle-chat-section-trigger" aria-expanded={visible} aria-controls={id} onClick={toggle}>
-          <span className="tangle-chat-section-title"><span className="tangle-chat-row-label">{label}</span><ChevronRight aria-hidden="true" size={14} /></span>
-          {!visible && workingCount > 0
+        {presentation === "group" ? <h2 className="tangle-chat-group-heading">{label}</h2> : <button type="button" className="tangle-chat-row tangle-chat-section-trigger" aria-expanded={visible} aria-controls={id} onClick={toggle}>
+          <span className="tangle-chat-row-label">{label}</span>
+          {!visible && (workingCount > 0
             ? <span className="tangle-chat-row-status" data-kind="working"><WorkingSignal/>{workingCount} working</span>
-            : <span className="tangle-chat-row-status">{count}</span>}
-        </button>
+            : <span aria-hidden="true" className="tangle-chat-row-status">Show</span>)}
+        </button>}
         {action}
       </div>
-      <div id={id} hidden={!visible}>{children}</div>
-    </div>
+      <div id={id} hidden={presentation === "disclosure" && !visible}>{children}</div>
+    </section>
   );
 }
 
@@ -240,16 +250,12 @@ export function ChatSidebar({ label, header, account, sections, children, collap
           </div>
         ));
         if (standalone) return <div key={id}>{items}</div>;
-        if (!compact && presentation === "group") return <section key={id} className="tangle-chat-section" aria-label={section.label}>
-          <div className="tangle-chat-section-header"><h2 className="tangle-chat-group-heading">{section.label}</h2>{section.action}</div>
-          {items.length ? items : empty}
-        </section>;
         return compact ? <Popover key={id} open={flyout === id} onOpenChange={open => setFlyout(open ? id : null)}>
           <TooltipProvider><Tooltip><TooltipTrigger asChild><PopoverTrigger asChild><button type="button" className="tangle-rail-button" aria-label={section.label}>{icon ?? rows[0]?.icon ?? <Folder size={18}/>}</button></PopoverTrigger></TooltipTrigger><TooltipContent side="right">{section.label}</TooltipContent></Tooltip></TooltipProvider>
           <PopoverContent data-chat-look={look} side="right" align="start" data-status-style={statusStyle} data-focus-tone={focusTone}>
             <div className="tangle-chat-section-header"><strong>{section.label}</strong>{section.action}</div>{items.length ? items : empty}
           </PopoverContent>
-        </Popover> : <ChatSidebarSection key={id} workingCount={rows.filter(row => row.status?.kind === "running").length} {...section}>{items.length ? items : empty}</ChatSidebarSection>;
+        </Popover> : <ChatSidebarSection key={id} presentation={presentation} workingCount={rows.filter(row => row.status?.kind === "running").length} {...section}>{items.length ? items : empty}</ChatSidebarSection>;
       })}
       {phone && drawerPanel}
     </nav>

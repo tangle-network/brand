@@ -4,7 +4,7 @@ import { Compass, Ellipsis, FlaskConical, Folder, Hash, History, Inbox, Layers, 
 import { useState } from "react";
 import { accountActions } from "./chat-account-menu.stories";
 import { ChatAccountMenu } from "./chat-account-menu";
-import { DropdownMenuItem } from "../primitives/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../primitives/dropdown-menu";
 import { createThemeController } from "../primitives/theme-toggle";
 import { ChatSidebar, type ChatSidebarEntry } from "./chat-sidebar";
 
@@ -19,21 +19,28 @@ type Fixture = {
   moreOpen?: boolean;
   balance?: "positive" | "zero" | "omitted";
   disclosure?: boolean;
+  /** Each chat gets an actions button and the chat group a link, as products add them. */
+  rowActions?: boolean;
   rowState?: "rest" | "hover" | "focus" | "disclosure";
   focusTone?: "brand" | "warm";
   initialTheme?: "dark" | "light";
 };
 const themes = createThemeController();
 function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle = "spring", initialCollapsed = false,
-  focusTone = "brand", disclosure = false, accountOpen = false, moreOpen = false, rowState = "rest", drawerOpen = true, collection = "standard", balance = "positive", initialTheme = "dark" }: Fixture) {
+  focusTone = "brand", disclosure = false, rowActions = false, accountOpen = false, moreOpen = false, rowState = "rest", drawerOpen = true, collection = "standard", balance = "positive", initialTheme = "dark" }: Fixture) {
   const [selected, select] = useState("Field observations");
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [phoneOpen, setPhoneOpen] = useState(drawerOpen);
   const [closed, setClosed] = useState<string[]>(rowState === "disclosure" ? ["Recents"] : []);
   const [theme, setTheme] = useState<"dark" | "light" | "system">(initialTheme);
   function section(label: string, rows: ChatSidebarEntry[], count = rows.length, action?: React.ReactNode) {
-    return { id: label, label, rows: rows.map(row => ({ ...row, selectionTone,
-      selected: selected === (row.label || "Untitled chat"), onClick: row.menu ? undefined : () => select(row.label || "Untitled chat") })),
+    return { id: label, label, presentation: disclosure ? "disclosure" as const : "group" as const, rows: rows.map(row => ({ ...row, selectionTone,
+      selected: selected === (row.label || "Untitled chat"), onClick: row.menu ? undefined : () => select(row.label || "Untitled chat"),
+      action: rowActions && recents.includes(row) ? <DropdownMenu><DropdownMenuTrigger asChild>
+        <button type="button" className="tangle-rail-button" aria-label={`Actions for ${row.label || "Untitled chat"}`}><Ellipsis size={16}/></button>
+      </DropdownMenuTrigger><DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => select(row.label || "Untitled chat")}><Pencil size={16}/>Rename</DropdownMenuItem>
+      </DropdownMenuContent></DropdownMenu> : undefined })),
       count, action, open: !closed.includes(label), onOpenChange: (open: boolean) =>
         setClosed(previous => open ? previous.filter(id => id !== label) : [...previous, label]) };
   }
@@ -58,7 +65,7 @@ function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle =
   }
   return <ChatSidebar look={look} label="Workspace sidebar" collapsed={collapsed} onCollapsedChange={setCollapsed}
     phoneOpen={phoneOpen} onPhoneOpenChange={setPhoneOpen} statusStyle={statusStyle} focusTone={focusTone}
-    header={<span className="flex items-center gap-2 pl-3 text-[18px] font-[650] tracking-[-.01em]"><TangleKnot size={24} label=""/>Workspace</span>}
+    header={<span className="flex items-center gap-2 pl-3 text-[length:var(--font-size-lg,18px)] font-[650] tracking-[-.01em]"><TangleKnot size={24} label=""/>Workspace</span>}
     sections={[
       { ...section("Workspace", [{ id: "new", label: "New chat", primary: true, icon: <Pencil/> },
         { id: "fieldbook", label: "Field notebook", icon: <Layers/> },
@@ -68,7 +75,8 @@ function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle =
           {([[History, "Replays"], [Compass, "Explore"], [Inbox, "Inbox"], [Hash, "Topics"], [FlaskConical, "Lab records"], [SlidersHorizontal, "Customize sidebar"]] as const).map(([Icon, name]) =>
             <DropdownMenuItem key={name} className={name === "Customize sidebar" ? "mt-2" : undefined} onSelect={() => select(name)}><Icon size={18}/>{name}</DropdownMenuItem>)}
         </> }]), standalone: true },
-      { ...section(disclosure || rowState === "disclosure" ? "Recents" : "Today", collection === "standard" || recovered ? recents.slice(0, 3) : collection === "overflow" ? recents : []),
+      { ...section(disclosure || rowState === "disclosure" ? "Recents" : "Today", collection === "standard" || recovered ? recents.slice(0, 3) : collection === "overflow" ? recents : [],
+          undefined, rowActions && <a href="#history" aria-label="All chats"><History size={16}/></a>),
         presentation: disclosure || rowState === "disclosure" ? "disclosure" : "group",
         empty: <div className="px-[15px] py-2 text-sm text-[var(--chat-muted)]">
           {collection === "error" ? <><p>Chats couldn’t load.</p><button className="underline" onClick={() => recover(true)}>Try again</button></>
@@ -103,11 +111,11 @@ function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle =
 const meta = {
   title: "Chat/Sidebar",
   component: SidebarExample,
-  args: { disclosure: false, selectionTone: "warm", statusStyle: "spring", initialCollapsed: false, rowState: "rest", focusTone: "brand", drawerOpen: true, accountOpen: false, collection: "standard", balance: "positive" },
+  args: { disclosure: false, selectionTone: "warm", statusStyle: "spring", initialCollapsed: false, rowState: "rest", focusTone: "brand", drawerOpen: true, accountOpen: false, collection: "standard", balance: "positive", rowActions: false },
   render: (args, context) => <SidebarExample key={JSON.stringify(args)} {...args} initialTheme={context.globals.theme === "light" ? "light" : "dark"}/>,
   parameters: {
     layout: "fullscreen",
-    docs: { description: { component: "Chats and section labels share the navigation icon edge. A filled row marks the current chat. The second line holds activity and a right-aligned time." } },
+    docs: { description: { component: "Chats and section labels share the navigation icon edge. A filled row marks the current chat. The time follows the title or shares the activity line." } },
     viewport: { options: {
       desktop: { name: "Desktop 1440", styles: { width: "1440px", height: "900px" } },
       phone: { name: "Phone 390", styles: { width: "390px", height: "844px" } },
@@ -126,6 +134,9 @@ export const NeutralDarkDesktop: Story = { ...DarkDesktop, args: { selectionTone
 export const NeutralLightDesktop: Story = { ...LightDesktop, args: { selectionTone: "neutral" } };
 export const NeutralDarkPhone: Story = { ...DarkPhone, args: { selectionTone: "neutral" } };
 export const NeutralLightPhone: Story = { ...LightPhone, args: { selectionTone: "neutral" } };
+
+/** A touch phone: the drawer's actions buttons and links are as easy to press as its rows. */
+export const PhoneRowActions: Story = { ...DarkPhone, args: { rowActions: true } };
 
 export const Signal: Story = { args: { statusStyle: "signal" } };
 export const Compact: Story = { args: { initialCollapsed: true } };
@@ -149,6 +160,7 @@ export const FocusedRow: Story = {
   },
 };
 export const WarmFocus: Story = { ...FocusedRow, args: { rowState: "focus", focusTone: "warm" } };
+export const OpenSection: Story = { args: { disclosure: true } };
 export const ClosedSection: Story = { args: { rowState: "disclosure" } };
 
 export const More: Story = { args: { moreOpen: true } };

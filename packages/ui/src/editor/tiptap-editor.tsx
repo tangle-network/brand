@@ -221,7 +221,7 @@ export function createTiptapEditor(
           position: absolute;
           top: -1.4em;
           left: -1px;
-          font-size: 12px;
+          font-size: var(--font-size-xs, 12px);
           font-style: normal;
           font-weight: 600;
           line-height: normal;
@@ -236,7 +236,7 @@ export function createTiptapEditor(
           border-radius: 0.375rem;
           padding: 0.75rem 1rem;
           font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-          font-size: 0.875rem;
+          font-size: calc(0.875rem * var(--sheet-type, 1));
           overflow-x: auto;
         }
 

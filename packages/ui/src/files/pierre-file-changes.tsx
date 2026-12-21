@@ -18,7 +18,7 @@ registerCustomCSSVariableTheme(theme, {
 });
 
 const diffStyle = {
-  "--diffs-font-family": "var(--font-mono)", "--diffs-font-size": "14px", "--diffs-line-height": "23px",
+  "--diffs-font-family": "var(--font-mono)", "--diffs-font-size": "var(--font-size-sm)", "--diffs-line-height": "calc(23px * var(--sheet-type, 1))",
   "--diffs-header-font-family": "var(--font-sans)",
   "--diffs-bg-context-override": "var(--chat-panel)",
   "--diffs-bg-buffer-override": "var(--chat-panel)",
@@ -44,7 +44,7 @@ function ChangedFile({ file, initialLayout }: { file: FileDiffMetadata; initialL
       renderCustomHeader={() => <div className="flex min-h-14 w-full items-center gap-3 bg-[var(--chat-field)] px-3 text-[var(--chat-ink)]">
         <Sprite name={spriteFor({ filename: file.name })} size={40} />
         <strong className="min-w-0 flex-1 break-all font-mono text-sm">{file.name}</strong>
-        <span className="flex shrink-0 gap-2 font-mono text-[13px] tabular-nums">
+        <span className="flex shrink-0 gap-2 font-mono text-[length:calc(13px*var(--sheet-type,1))] tabular-nums">
           <span className="text-[var(--surface-success-text)]" title="Lines added">+{file.hunks.reduce((count, h) => count + h.additionLines, 0)}</span>
           <span className="text-[var(--surface-danger-text)]" title="Lines removed">−{file.hunks.reduce((count, h) => count + h.deletionLines, 0)}</span>
         </span>

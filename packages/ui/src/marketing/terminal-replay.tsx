@@ -119,6 +119,7 @@ export function TerminalReplay({ src, title = 'Recorded terminal session', input
   const t = positionMs ?? (elapsedMs !== undefined ? (line ? loopedAt(line.anchors, lastPrintR, elapsedMs, loopHoldMs) : 0) : replay.t);
   const markers = useMemo(() => castInputs(events ?? [], inputs), [events, inputs]);
   const screen = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null);
+  const fontMeasure = useRef<HTMLSpanElement>(null);
   const [term, setTerm] = useState<Terminal | null>(null);
   // A readable replay plays into `model`, a terminal at the recording's own size that never renders. After each write its
   // screen is serialized into `term`, which has the box's columns, so a TUI laid out for wide columns keeps its layout and
@@ -139,7 +140,7 @@ export function TerminalReplay({ src, title = 'Recorded terminal session', input
       if (!live) return;
       const style = getComputedStyle(el);
       made = new Terminal({
-        cols: cast.width, rows: cast.height, fontSize, fontFamily: style.fontFamily, scrollback: 0,
+        cols: cast.width, rows: cast.height, fontSize: fontMeasure.current?.offsetWidth || fontSize, fontFamily: style.fontFamily, scrollback: 0,
         disableStdin: true, cursorBlink: false, allowTransparency: true,
         theme: { foreground: style.color, cursor: style.color, ...theme, background: 'rgba(0, 0, 0, 0)' },
       });
@@ -155,6 +156,18 @@ export function TerminalReplay({ src, title = 'Recorded terminal session', input
     }).catch(() => { if (live) setBroken(true); });
     return () => { live = false; mirror.current = null; model?.dispose(); made?.dispose(); setTerm(null); };
   }, [events, readable, fontSize, theme]);
+
+  // xterm needs device-independent pixels. The em-wide probe also sees a live
+  // sheet edit when the terminal container itself stays the same width.
+  useLayoutEffect(() => {
+    const probe = fontMeasure.current;
+    if (!term || !probe) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) term.options.fontSize = entry.contentRect.width;
+    });
+    observer.observe(probe);
+    return () => observer.disconnect();
+  }, [term]);
 
   // The recording keeps its own columns. A narrow screen shows it smaller, and a readable replay that cannot shrink far
   // enough shows the recorded screen wrapped to the columns that fit at 90 percent. A row can draw wider than its columns:
@@ -230,6 +243,7 @@ export function TerminalReplay({ src, title = 'Recorded terminal session', input
   const state = !line || !term ? 'loading' : controlled ? 'controlled' : replay.playing ? 'playing' : 'paused';
   return <section className="mk mk-term" ref={replay.root} aria-label={title} data-state={state} data-readable={readable || undefined}
     data-position-ms={controlled ? Math.round(t) : undefined}>
+    <span ref={fontMeasure} aria-hidden="true" className="invisible absolute h-0 w-[1em]" style={{ fontSize: `calc(${fontSize}px * var(--sheet-type, 1))` }} />
     <div className="mk-term-screen" ref={screen} style={{ height: fit.height || undefined }}>
       {replay.failed || broken ? <p className="mk-term-note" role="status">The recording could not load.</p> : !term && <p className="mk-term-note" role="status">Loading the recording</p>}
       <div ref={host} className="mk-term-host" style={{ transform: `scale(${fit.scale})` }} aria-hidden="true" />

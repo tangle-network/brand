@@ -623,6 +623,11 @@
 [data-theme] {
   --text-display: var(--font-size-display); --text-hero: var(--font-size-hero);
   --text-page: var(--font-size-3xl); --text-section: var(--font-size-xl);
+  --leading-4: calc(var(--spacing) * 4 * var(--sheet-type, 1));
+  --leading-5: calc(var(--spacing) * 5 * var(--sheet-type, 1));
+  --leading-6: calc(var(--spacing) * 6 * var(--sheet-type, 1));
+  --leading-7: calc(var(--spacing) * 7 * var(--sheet-type, 1));
+  --leading-8: calc(var(--spacing) * 8 * var(--sheet-type, 1));
   --text-eyebrow: var(--font-size-xs); --text-control-sm: var(--control-text-sm);
   --text-control-md: var(--control-text-md); --text-control-lg: var(--control-text-lg);
   --text-label: var(--font-size-label); --text-help: var(--font-size-help);
