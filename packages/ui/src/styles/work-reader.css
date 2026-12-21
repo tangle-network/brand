@@ -66,7 +66,11 @@
   container: handoff / inline-size;
   display: flex; align-items: center; gap: 14px; min-height: 88px;
   padding: 12px 12px 14px 16px; border-radius: var(--work-radius, 18px);
-  color: var(--chat-ink); background: var(--work-surface, var(--chat-field));
+  color: var(--chat-ink);
+}
+/* The status placeholder reserves the same space. Only the finished card has a surface. */
+[data-work-handoff]:not([role=status], [data-ticket]) {
+  background: radial-gradient(ellipse 96px 70px at 48px 10%, var(--work-light, transparent), transparent) var(--work-surface, var(--chat-field));
   box-shadow: var(--edge-highlight), var(--chat-shadow);
 }
 [data-work-picture] {
@@ -138,10 +142,6 @@
   [data-artifact-header] > div:last-child > button:not([role=combobox]) { width: 30px; }
   [data-artifact-header] input[type=search] { width: 68px; }
   [data-artifact-header] button[role=combobox] { width: 82px; padding-inline: 4px; }
-}
-
-[data-work-handoff]:not([data-ticket]) {
-  background-image: radial-gradient(ellipse 96px 70px at 48px 10%, var(--work-light, transparent), transparent);
 }
 
 /* The whole description gets its own line before the status and primary action. */

@@ -103,6 +103,15 @@ test("a compact workspace gives the document its reading width back", async ({ p
   await expect(opener).toBeFocused()
 })
 
+test("the pending handoff sits directly in the conversation", async ({ page }) => {
+  await page.goto("/iframe.html?id=chat-opening-work--loading&viewMode=story")
+  const pending = page.getByRole("status", { name: "Reading the assignment" })
+  await expect(pending).toBeVisible()
+  await expect(pending).toHaveCSS("box-shadow", "none")
+  await expect(pending).toHaveCSS("background-image", "none")
+  await expect(pending).toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
+})
+
 test("a phone gives the handoff description a full line above the action", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/iframe.html?id=chat-opening-work--conversation-and-artifact&viewMode=story")
