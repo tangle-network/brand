@@ -19,7 +19,7 @@
   color: var(--chat-secondary);
 }
 [data-reader-meta] {
-  flex: 0 1 auto; min-width: 0; max-width: 38%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  flex: none; min-width: 0; max-width: 38%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   padding: 2px 8px; border-radius: 99px; font-size: calc(13px * var(--sheet-type, 1)); line-height: calc(20px * var(--sheet-type, 1));
   color: var(--chat-secondary); background: var(--chat-chip);
 }

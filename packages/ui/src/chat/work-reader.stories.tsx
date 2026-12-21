@@ -10,7 +10,8 @@ import { WorkHandoff, WorkHandoffSkeleton } from "./work-handoff";
 import { WorkReader } from "./work-reader";
 
 const research = spriteFor({ taskId: "research" });
-const brief = spriteFor({ filename: "Launch brief.md" });
+const briefName = "launch_brief_customer_interviews_autumn_followup.md";
+const brief = spriteFor({ filename: briefName });
 
 export default { title: "Chat/Opening work", parameters: { layout: "fullscreen" } } satisfies Meta;
 
@@ -27,7 +28,7 @@ function LaunchBrief({ workspace = false, initial }: { workspace?: boolean; init
       <WorkHandoff title={label} description="Check what teams said about review time."
         sprite={research} action={<CopyButton text="Check what teams said about review time." aria-label="Copy research question" />}
         meta="Researcher · Completed"  onOpen={() => select("research")} />
-      <WorkHandoff title="Launch brief.md" description="One claim with its supporting interview."
+      <WorkHandoff title={briefName} description="One claim with its supporting interview."
         meta="Editor · Saved" sprite={brief}
         action={<CopyButton text="One claim with its supporting interview." aria-label="Copy brief summary" />}
          onOpen={() => select("brief")} />
@@ -41,12 +42,12 @@ function LaunchBrief({ workspace = false, initial }: { workspace?: boolean; init
       meta={isPlay ? "Working" : inspect ? "Done" : selected === "brief" ? "Saved" : "Completed"}
       actions={inspect ? <Button variant="ghost" size="icon" aria-label="Read launch brief" onClick={() => select("brief")}>
         <FileText aria-hidden />
-      </Button> : <CopyButton text={isPlay ? "Interview review" : selected === "brief" ? "Launch brief.md" : label} aria-label="Copy title" />}
+      </Button> : <CopyButton text={isPlay ? "Interview review" : selected === "brief" ? briefName : label} aria-label="Copy title" />}
       navigation={{ label: "Open related work", value: selected ?? "", onValueChange: next => select(next === "play" ? "play" : next === "brief" ? "brief" : "research"),
         items: [{ value: "research", label, icon: <Sprite name={research} size={24} />, detail: "Conversation" },
           { value: "play", label: "Interview review", icon: <Sprite name={spriteFor("play")} size={24} />, detail: "Play" },
-          { value: "brief", label: "Launch brief.md", icon: <Sprite name={brief} size={24} />, detail: "Document" }] }}
-      title={isPlay ? "Interview review" : selected === "brief" ? "Launch brief.md" : label}>
+          { value: "brief", label: briefName, icon: <Sprite name={brief} size={24} />, detail: "Document" }] }}
+      title={isPlay ? "Interview review" : selected === "brief" ? briefName : label}>
       {isPlay ? <Markdown>{"## Interview review\n\nRead the interviews and collect the supporting passages.\n\n1. Read the launch interviews.\n2. Match each claim to the original passage.\n3. Save the passages in the launch brief."}</Markdown> : selected === "brief" ? <Markdown>{"# Review time\n\nIn the example interview, the release lead waited for an evidence link before approving the launch.\n\n## What the evidence supports\n\nKeep the claim and the interview passage together. A reviewer can open the source while reading the draft.\n\n> We waited for the evidence link before approving the launch.\n\n## What to measure next\n\nTime the next review from draft submission to approval. That provides a baseline for any claim about faster reviews."}</Markdown>
         : <AgentTimeline className={inspect ? "px-5 py-5" : undefined} items={[
           { id: "request", kind: "message", role: "user", author: { id: "editor", name: "Editor" },

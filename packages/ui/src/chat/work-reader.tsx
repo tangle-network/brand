@@ -55,7 +55,7 @@ function ReaderTitle({ title, navigation, kind = "conversation" }: Pick<WorkRead
           {navigation.items.map(item => (
             <DropdownMenuRadioItem key={item.value} value={item.value} textValue={item.label} className="gap-2">
               {item.icon}
-              <span className="min-w-0 flex-1">{item.label}</span>
+              <span className="min-w-0 flex-1 wrap-anywhere">{item.label}</span>
               {item.detail != null && <span className="shrink-0 text-muted-foreground">{item.detail}</span>}
             </DropdownMenuRadioItem>
           ))}
