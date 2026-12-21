@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, ComponentProps, CSSProperties, MouseEvent, ReactNode } from "react";
 import { ArrowUp, Check, ChevronDown, ChevronRight, Clock, FileText, Plus, Search, X } from "lucide-react";
 import {
@@ -387,29 +387,23 @@ export function ChatComposer({
   // While the draft fits on one line, the text shares one row with the buttons and sits on their centre line.
   // A wrapped draft, a line break or a file takes the full width above them.
   const [oneRow, setOneRow] = useState(true);
-  const root = useRef<HTMLDivElement | null>(null);
-  const hostRef = rootProps?.ref;
-  const setRoot = useCallback((node: HTMLDivElement | null) => {
-    root.current = node;
-    if (typeof hostRef === "function") hostRef(node);
-    else if (hostRef && typeof hostRef === "object") (hostRef as { current: HTMLDivElement | null }).current = node;
-  }, [hostRef]);
+  // The root's ref belongs to the host, so the composer finds its root from its own toolbar.
+  const toolbar = useRef<HTMLDivElement | null>(null);
   const measureRow = () => {
-    const node = root.current;
+    const node = toolbar.current?.parentElement;
     const field = node?.querySelector<HTMLTextAreaElement>(":scope > textarea");
     if (node && field) setOneRow(fitsOneRow(node, field));
   };
   useIsomorphicLayoutEffect(measureRow, [value, shownPlaceholder, Boolean(editor), variant]);
   useEffect(() => {
-    const node = root.current;
+    const node = toolbar.current?.parentElement;
     if (!node) return;
     let live = true;
     void node.ownerDocument.fonts?.ready.then(() => { if (live) measureRow(); });
     if (typeof ResizeObserver === "undefined") return () => { live = false; };
     const observer = new ResizeObserver(measureRow);
     observer.observe(node);
-    const toolbar = node.querySelector(":scope > .tc-toolbar");
-    if (toolbar) observer.observe(toolbar);
+    if (toolbar.current) observer.observe(toolbar.current);
     return () => { live = false; observer.disconnect(); };
   }, []);
   const buttonLabel = running ? stopLabel : actionLabel ?? labels.action;
@@ -418,7 +412,7 @@ export function ChatComposer({
     {running ? <><span className="tc-stop-square" /><WorkOrbit stop /></> : <ArrowUp size={20} strokeWidth={2.2} />}
     {showActionLabel && <span>{buttonLabel}</span>}
   </button>;
-  return <div {...rootProps} ref={setRoot} onClickCapture={event => {
+  return <div {...rootProps} onClickCapture={event => {
     rootProps?.onClickCapture?.(event);
     if (!event.defaultPrevented) popControl(event);
   }} className={["tc-composer", rootProps?.className].filter(Boolean).join(" ")}
@@ -440,7 +434,7 @@ export function ChatComposer({
         if (ready && !running && !event.repeat) onSend();
       }} />}
     {attachMenu && <div className="tc-attach" {...inertAttribute(disabled)}>{attachMenu}</div>}
-    <div className="tc-toolbar" {...inertAttribute(disabled)}>{controls}
+    <div ref={toolbar} className="tc-toolbar" {...inertAttribute(disabled)}>{controls}
       {typeof actions === "function" ? actions(primary) : actions ?? primary}
     </div>
   </div>;
