@@ -23,6 +23,7 @@ export interface DesignSheet {
       | "success"
       | "warning"
       | "danger"
+      | "working"
       | "cable"
       | "pulse",
       Pair

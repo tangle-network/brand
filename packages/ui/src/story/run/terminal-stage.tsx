@@ -98,7 +98,7 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
       </button>}
     </header>
     {prompt && <p className="sr-stage-prompt"><b aria-hidden="true">❯ </b>{prompt}</p>}
-    <div className="sr-stage-screen" ref={box} data-cut={cut || undefined} data-narrow={narrow || undefined} style={{ height: Math.ceil(rows * fontSize * 1.25) + 36 }}>
+    <div className="sr-stage-screen" ref={box} data-cut={cut || undefined} data-narrow={narrow || undefined} style={{ height: `calc(${Math.ceil(rows * fontSize * 1.25)}px * var(--sheet-type, 1) + 36px)` }}>
       {source?.kind === 'cast' && width > 0 && <div className="sr-stage-wide">
         <TerminalReplay key={`${run.id}-${fontSize}`} src={source.src} inputs={source.inputs} title={`${run.agent.name} in ${run.sandboxId}`}
           positionMs={position} readable fontSize={fontSize} theme={STAGE_THEME} />

@@ -28,6 +28,7 @@ This example keeps Spring’s paper and ink, gives cards a slightly larger step 
 | --- | --- |
 | `extends` | `spring`, `ink`, `desk` or `lamp`. Selects the installed finish and fills in omitted fields. |
 | `color` | Each role accepts `"#rrggbb"` for both modes or a pair such as `["#191826", "#ffffff"]` in dark, light order. Start with `page`, `panel`, `text` and `brand`. The engine derives related planes, marks, focus and readable button ink. |
+| `color.working` | Sets the light on running chats, composer activity and progress pulses. Spring uses gold (`#d5ac7a` in dark and `#8f5f2c` in light). Each colour must reach 3:1 on the supported surfaces. Selection keeps its own fill. |
 | `type.sans`, `type.mono` | Inter and Geist Mono with system fallbacks. Supply CSS family lists. Load the fonts in the host. |
 | `type.base`, `ratio`, `weight` | 16 CSS pixels (14–22), 1.2 (1.05–1.45), 600 (400–800). Scale the shipped optical sizes around body text, with a 12px floor. |
 | `shape.radius` | 8px (0–20). Scales the corner family, including the 26px composer. Pills stay round. |

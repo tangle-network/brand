@@ -379,6 +379,13 @@ export function dimensions({ type, shape, space, motion }) {
     // Component styles with an optical pixel size multiply by this, so labels, rows and captions follow the base.
     out['sheet-type'] = String(round(type.base / 16))
     out['type-composer'] = out['text-xl']
+    out['font-size-label'] = out['text-sm']
+    out['code-font-size'] = out['display-control-font-size'] = out['type-secondary']
+    for (const key of ['font-size-hero', 'font-size-display'])
+      out[key] = 'calc(' + inherited.dark[key] + ' * var(--sheet-type, 1))'
+    out['control-text-sm'] = out['text-xs']
+    for (const [key, rem] of Object.entries({ 'control-height-sm': 2, 'control-height': 2.25, 'control-height-lg': 2.75 }))
+      out[key] = round(rem * type.base / 16) + 'rem'
     out['control-text-md'] = out['text-sm']
     out['control-text-lg'] = out['text-base']
   }
@@ -525,6 +532,7 @@ function compileMode(sheet, settings, mode, warnings) {
     for (const role of ['secondary', 'muted', 'dim', 'accent'])
       metrics.body = Math.min(metrics.body, checkedRatio(mode, role + ' text', shell[role], name, ground, 4.5))
     metrics.mark = Math.min(metrics.mark, checkedRatio(mode, 'mark', shell.mark, name, ground, 3))
+    metrics.mark = Math.min(metrics.mark, checkedRatio(mode, 'working light', shell.working, name, ground, 3))
     checkedRatio(mode, 'focus', shell.focus, name, ground, 3)
   }
   const entries = Object.entries(surfaces)
@@ -555,11 +563,12 @@ function compileMode(sheet, settings, mode, warnings) {
     recentRoles.set(key, derivePalette(scope, shell))
   }
   const tokens = { ...recentRoles.get(key), ...dimensions(settings) }
+  tokens['chat-gold'] = shell.working
   tokens['btn-primary-hover'] = hoverFill
   tokens['btn-primary-text'] = tokens['md3-on-primary'] = onFill
   tokens['hsl-primary-foreground'] = hsl(onFill)
   const repaint =
-    (sheet.color && Object.keys(sheet.color).some((k) => get(sheet.color[k]) !== baseline[internal[k] ?? k])) ||
+    (sheet.color && Object.keys(sheet.color).some((k) => k !== 'working' && get(sheet.color[k]) !== baseline[internal[k] ?? k])) ||
     step !== 1
   if (repaint)
     Object.assign(tokens, {
@@ -596,6 +605,14 @@ function compileMode(sheet, settings, mode, warnings) {
       'chart-focus': shell.mark,
       'code-token-keyword': shell.accent
     })
+  // Keep the installed finishes' pulse samples until an author paints the working light.
+  if (sheet.color?.working) {
+    // Authors can choose a 3:1 mark. Its accompanying words still need body contrast.
+    if (grounds.some(([, ground]) => contrast(shell.working, ground) < 4.5))
+      tokens['chat-working-text'] = shell.secondary
+    for (const key of ['chat-progress-pulse', 'run-pulse', 'composer-pulse', 'composer-desk-pulse', 'composer-lamp-pulse'])
+      tokens[key] = shell.working
+  }
   return { tokens, metrics }
 }
 

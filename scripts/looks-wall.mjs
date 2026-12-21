@@ -84,6 +84,15 @@ async function render({ screen, mode, width }) {
         },
         { css: item.css, base: item.sheet.extends ?? 'spring', mode }
       )
+      // Each visible control example loads a separate Storybook document.
+      // Let those stories and their faces arrive before capturing the pair.
+      if (screen === 'controls') {
+        for (const canvas of await page.locator('iframe[title]').all()) {
+          const frame = canvas.contentFrame()
+          await frame.locator('#storybook-root > :not(style)').first().waitFor({ state: 'attached' })
+          await frame.locator('body').evaluate(() => document.fonts.ready.then(() => undefined))
+        }
+      }
       await page.screenshot({
         path: path.join(output, 'pictures', item.id + '-' + screen + '-' + mode + '-' + width + '.jpg'),
         quality: 88,

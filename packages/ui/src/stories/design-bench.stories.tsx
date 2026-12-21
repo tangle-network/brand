@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
+import { within, userEvent } from "storybook/test";
 import { TangleKnot } from "@tangle-network/brand";
 import { LOOKS, type LookName } from "@tangle-network/brand/design-sheet";
 import { BookOpen, MessageSquare, SlidersHorizontal, Wallet } from "lucide-react";
@@ -49,14 +50,14 @@ const destinations = [
 function BenchHeader({ active }: { active: string }) {
   return (
     <header className="border-b border-border bg-card shadow-[var(--shadow-card)]">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 gap-y-2 px-5 py-3 md:px-8">
+      <div className="@container/bench-nav mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 gap-y-2 px-5 py-3 md:px-8">
         <span className="flex items-center gap-2 text-lg font-semibold">
           <TangleKnot size={26} label="" />
           Studio
         </span>
         <nav
           aria-label="Studio"
-          className="flex max-w-full items-center gap-1 overflow-x-auto max-sm:w-full max-sm:justify-between"
+          className="flex max-w-full items-center gap-1 overflow-x-auto max-sm:w-full max-sm:justify-between @max-[20em]/bench-nav:grid @max-[20em]/bench-nav:grid-cols-2"
         >
           {destinations.map(([id, label, Icon]) => (
             <Button key={id} size="sm" variant={id === active ? "secondary" : "ghost"} asChild>
@@ -258,15 +259,27 @@ function StudioSettings() {
 export const Settings: Story = { render: () => <StudioSettings /> };
 
 const amounts = [0.32, 0.44, 0.28, 0.61, 0.54, 0.47, 0.39];
-const dailyCost = (width: number) => timeSeries([{
+const dailyCost = (width: number, scale: number) => timeSeries([{
   id: "cover-study", label: "Compute", points: amounts.map((y, i) => ({ x: i + 14, y })),
 }], {
-  width, dense: true, legend: false, crosshair: true,
+  width, text: scale === 1 ? undefined : { min: 12 * scale }, dense: true, legend: false, crosshair: true,
   x: { label: "December", domain: [14, 20] },
   y: { label: "Daily compute", unit: "USD", domain: [0, 0.7] },
   formatX: v => "Dec " + Math.round(v), formatY: v => "$" + v.toFixed(2),
 });
 function SpendingBoard() {
+  const amount = useRef<HTMLParagraphElement>(null);
+  const [typeScale, setTypeScale] = useState(1);
+  useEffect(() => {
+    const el = amount.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => {
+      setTypeScale(Number(getComputedStyle(el).getPropertyValue("--sheet-type")) || 1);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const figure = useCallback((width: number) => dailyCost(width, typeScale), [typeScale]);
   const [hours, setHours] = useState(24);
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -276,12 +289,12 @@ function SpendingBoard() {
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.15fr]">
           <Card className="space-y-3 p-5 shadow-[var(--shadow-card)]">
             <h2 className="text-lg font-semibold">Compute this week</h2>
-            <p className="font-mono text-4xl">
+            <p ref={amount} className="font-mono text-4xl">
               {new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
                 amounts.reduce((a, b) => a + b),
               )}
             </p>
-            <FigureView figure={dailyCost} fitContainer />
+            <div className="[&_.tgc-data]:[zoom:var(--sheet-type,1)]"><FigureView figure={figure} fitContainer /></div>
           </Card>
           <div className="grid gap-3">
             <div className="flex items-center justify-between gap-3">
@@ -460,17 +473,23 @@ const editorState = (tab: string, exercise?: (panel: HTMLElement) => Promise<voi
   ...Inspector,
   parameters: { designPanelOpen: true },
   play: async ({ canvasElement }) => {
-    const { within, userEvent } = await import("storybook/test");
     const panel = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Design sheet" });
     await userEvent.click(within(panel).getByRole("radio", { name: tab }));
     await exercise?.(panel);
   },
 });
+export const WorkingLight = editorState("Color", async (panel) => {
+  const controls = within(panel);
+  await userEvent.selectOptions(controls.getByLabelText("Color role"), "working");
+  const field = controls.getByLabelText("Working light hex");
+  await userEvent.clear(field);
+  const light = panel.ownerDocument.documentElement.dataset.theme?.includes("light");
+  await userEvent.type(field, light ? "#0b6a8f" : "#7ad7ff");
+});
 export const TypeSettings = editorState("Type");
 export const SurfaceSettings = editorState("Surface");
 export const MotionSettings = editorState("Motion");
 export const ReadingWarning = editorState("Color", async (panel) => {
-  const { within, userEvent } = await import("storybook/test");
   const controls = within(panel);
   await userEvent.selectOptions(controls.getByLabelText("Color role"), "text");
   const field = controls.getByLabelText("Body text hex");

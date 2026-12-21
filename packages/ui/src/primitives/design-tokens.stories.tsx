@@ -15,7 +15,7 @@ const ColorSwatch = ({ name, value, label }: { name: string; value: string; labe
       style={{ background: value }}
     />
     <div className="text-foreground text-xs font-medium">{name}</div>
-    {label && <div className="text-muted-foreground text-[10px] font-mono">{label}</div>}
+    {label && <div className="text-muted-foreground text-[length:calc(10px*var(--sheet-type,1))] font-mono">{label}</div>}
   </div>
 )
 
@@ -27,7 +27,7 @@ const DepthSwatch = ({ level, hex }: { level: string; hex: string }) => (
     />
     <div>
       <div className="text-foreground text-xs font-medium">{level}</div>
-      <div className="text-muted-foreground text-[10px] font-mono">{hex}</div>
+      <div className="text-muted-foreground text-[length:calc(10px*var(--sheet-type,1))] font-mono">{hex}</div>
     </div>
   </div>
 )
@@ -40,7 +40,7 @@ const StatusSwatch = ({ name, cssVar, label }: { name: string; cssVar: string; l
     />
     <div>
       <div className="text-foreground text-xs font-medium">{name}</div>
-      <div className="text-muted-foreground text-[10px] font-mono">{label}</div>
+      <div className="text-muted-foreground text-[length:calc(10px*var(--sheet-type,1))] font-mono">{label}</div>
     </div>
   </div>
 )

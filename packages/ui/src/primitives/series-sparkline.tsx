@@ -39,7 +39,7 @@ const SeriesSparkline = React.forwardRef<SVGSVGElement, SeriesSparklineProps>(
           {samples.length > values.length && ` ${samples.length - values.length} unavailable.`}
         </desc>
         {!values.length && (
-          <text x="3" y="22" fontSize="12" fill="currentColor" className={chartPresentation.axis}>
+          <text x="3" y="22" fontSize="var(--font-size-xs, 12px)" fill="currentColor" className={chartPresentation.axis}>
             {samples.length ? "Readings unavailable" : "No readings yet"}
           </text>
         )}

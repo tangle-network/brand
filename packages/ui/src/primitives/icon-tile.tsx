@@ -39,8 +39,8 @@ export interface IconTileProps extends Omit<React.HTMLAttributes<HTMLSpanElement
 }
 
 const SIZE = {
-  xs: "size-5 rounded-[5px] text-[10px] [&_svg]:size-3",
-  sm: "size-6 rounded-md text-[11px] [&_svg]:size-3.5",
+  xs: "size-5 rounded-[5px] text-[length:calc(10px*var(--sheet-type,1))] [&_svg]:size-3",
+  sm: "size-6 rounded-md text-[length:calc(11px*var(--sheet-type,1))] [&_svg]:size-3.5",
   md: "size-8 rounded-md text-xs [&_svg]:size-4",
   lg: "size-10 rounded-lg text-sm [&_svg]:size-5",
   xl: "size-16 rounded-2xl text-xl [&_svg]:size-8",

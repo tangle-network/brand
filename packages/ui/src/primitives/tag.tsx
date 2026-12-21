@@ -82,9 +82,9 @@ const Tag = React.forwardRef<HTMLSpanElement, TagProps>(
         ) : null}
         {/* By default a long label truncates here rather than pushing the
             remove button out, and the title gives its full text on hover.
-            `wrap` breaks it across lines instead, even inside one long token. */}
+            `wrap` breaks it at spaces. An oversized word keeps the ellipsis. */}
         {wrap ? (
-          <span className={cn("min-w-0 [overflow-wrap:anywhere]", WRAP[size].label)}>{children}</span>
+          <span className={cn("min-w-0 overflow-hidden text-ellipsis wrap-normal", WRAP[size].label)}>{children}</span>
         ) : (
           <span className="min-w-0 truncate" title={typeof children === "string" ? children : undefined}>
             {children}

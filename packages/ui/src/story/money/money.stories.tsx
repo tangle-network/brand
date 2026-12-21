@@ -152,7 +152,7 @@ export const PaintingStageTones: Story = {
       <PriceDay machine={{ cpu: 2, memoryGb: 4 }} rows={prices.slice(0, 3)} />
     </PaintingStage>
     <PaintingStage painting={{ src: switchyard, focus: [80, 20], zoom: 1.2 }} tone="day" blur={8}>
-      <div style={{ maxWidth: 420, margin: "0 auto", padding: 24, borderRadius: 16, background: "var(--terminal-background)", color: "var(--terminal-foreground)", font: "500 14px/1.6 var(--font-mono)" }}>
+      <div style={{ maxWidth: 420, margin: "0 auto", padding: 24, borderRadius: 16, background: "var(--terminal-background)", color: "var(--terminal-foreground)", font: "500 var(--font-size-sm, 14px)/1.6 var(--font-mono)" }}>
         <span style={{ color: "var(--terminal-magenta)" }}>$</span> npm install @tangle-network/sandbox
       </div>
     </PaintingStage>

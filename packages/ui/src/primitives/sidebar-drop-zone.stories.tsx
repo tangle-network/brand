@@ -64,7 +64,7 @@ export const DragOverPreview: Story = {
           </svg>
         </div>
         <p className="text-xs font-medium text-white">Drop files here</p>
-        <p className="text-[10px] text-zinc-400">Uploads to workspace</p>
+        <p className="text-[length:calc(10px*var(--sheet-type,1))] text-zinc-400">Uploads to workspace</p>
       </div>
     </div>
   ),

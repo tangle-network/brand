@@ -93,11 +93,11 @@ describe("PageHeader", () => {
     expect(screen.getByText("0")).toBeInTheDocument();
   });
 
-  it("does not truncate long titles or put action labels inside the heading", () => {
+  it("wraps titles at word boundaries and keeps action labels outside the heading", () => {
     const title = "A".repeat(180);
     render(<PageHeader title={title} actions={<button type="button">Export the selected activity</button>} />);
     const heading = screen.getByRole("heading", { name: title });
-    expect(heading).toHaveClass("[overflow-wrap:anywhere]");
+    expect(heading).toHaveClass("wrap-normal", "text-ellipsis");
     expect(heading).not.toHaveClass("truncate");
     expect(heading).not.toHaveTextContent("Export the selected activity");
     expect(screen.getByRole("button").parentElement).toHaveClass("flex-wrap", "min-w-0", "max-w-full");

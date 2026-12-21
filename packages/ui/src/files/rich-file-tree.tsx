@@ -276,7 +276,7 @@ export function RichFileTree({
     "--trees-indent-guide-bg-override": "var(--border-default)",
     "--trees-fg-muted-override": theme.mutedFg,
     "--trees-font-family-override": "var(--font-sans)",
-    "--trees-font-size-override": "14px",
+    "--trees-font-size-override": "var(--font-size-sm)",
     "--trees-border-radius-override": "10px",
     "--trees-icon-width-override": "18px",
     "--trees-item-margin-x-override": "6px",

@@ -159,8 +159,8 @@ export const FileCard = React.forwardRef<HTMLDivElement, FileCardProps>(
         </div>
         <div className="min-w-[10ch] flex-1 [overflow-wrap:anywhere]">
           <p className="font-semibold leading-snug">{filename}</p>
-          <FileFacts filename={filename} mimeType={mimeType} size={size} date={date} showKind className="text-[13px]" />
-          {uploader && <p className="text-[13px] text-muted-foreground">Uploaded by {uploaderLabel(uploader)}</p>}
+          <FileFacts filename={filename} mimeType={mimeType} size={size} date={date} showKind className="text-[length:calc(13px*var(--sheet-type,1))]" />
+          {uploader && <p className="text-[length:calc(13px*var(--sheet-type,1))] text-muted-foreground">Uploaded by {uploaderLabel(uploader)}</p>}
         </div>
         {actions ?? (onDownload && <Button type="button" variant="outline" size="sm" onClick={onDownload}><Download /> Download</Button>)}
       </div>
@@ -185,7 +185,7 @@ export function fileFrameProps({ filename, mimeType, onDownload, onClose, ...pan
     ...pane,
     title,
     className: cn("@container", pane.className),
-    contentClassName: "flex flex-col text-[15px] leading-[1.55]",
+    contentClassName: "flex flex-col text-[length:var(--type-secondary,15px)] leading-[1.55]",
     headerActions: (onClose || onDownload) && <>
       {onDownload && <Button variant="ghost" size="icon" aria-label={`Download ${filename}`} title="Download" onClick={onDownload}><Download /></Button>}
       {onClose && <Button variant="ghost" size="icon" aria-label={`Close ${filename}`} title="Close" onClick={onClose}><X /></Button>}
@@ -200,7 +200,7 @@ export function FileFrame(props: FileFrameProps) {
 export type RenderFileFrame = (body: React.ReactNode, controls?: React.ReactNode) => React.ReactNode;
 
 export function FileNotice({ children, error = false }: { children: React.ReactNode; error?: boolean }) {
-  return <div role={error ? "alert" : "status"} className="m-auto flex max-w-prose flex-col items-center gap-3 p-4 text-center text-[15px] text-[var(--chat-muted)]">{children}</div>;
+  return <div role={error ? "alert" : "status"} className="m-auto flex max-w-prose flex-col items-center gap-3 p-4 text-center text-[length:var(--type-secondary,15px)] text-[var(--chat-muted)]">{children}</div>;
 }
 
 export function FileLoading({ filename, percent }: { filename: string; percent?: number }) {

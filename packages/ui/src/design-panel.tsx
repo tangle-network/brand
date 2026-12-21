@@ -39,6 +39,7 @@ const labels: Record<string, string> = {
   spring: "Spring",
   text: "Body text",
   brand: "Brand",
+  working: "Working light",
 };
 const nameOf = (s: string) => labels[s] ?? s[0].toUpperCase() + s.slice(1);
 const inMode = (pair: Pair, mode: Mode) => (typeof pair === "string" ? pair : pair[mode === "dark" ? 0 : 1]);

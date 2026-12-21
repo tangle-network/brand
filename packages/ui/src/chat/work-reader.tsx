@@ -45,7 +45,7 @@ function ReaderTitle({ title, navigation, kind = "conversation" }: Pick<WorkRead
         <Button type="button" variant="ghost" aria-label={navigation.label} title={title}
           data-reader-switcher className="group -ml-2 max-w-full">
           {mark}
-          <span className="truncate text-[15px] font-semibold">{title}</span>
+          <span className="truncate text-[length:var(--type-secondary,15px)] font-semibold">{title}</span>
           <ChevronDown aria-hidden className="shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
         </Button>
       </DropdownMenuTrigger>

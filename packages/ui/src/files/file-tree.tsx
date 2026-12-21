@@ -103,7 +103,7 @@ function TreeNode({ node, depth, selectedPath, onSelect, defaultExpanded }: Tree
       <button
         type="button"
         className={cn(
-          "flex items-center gap-1.5 w-full text-left px-2 py-[2px] cursor-pointer text-[13px] transition-colors",
+          "flex items-center gap-1.5 w-full text-left px-2 py-[2px] cursor-pointer text-[length:calc(13px*var(--sheet-type,1))] transition-colors",
           "appearance-none bg-transparent border-none",
           "hover:bg-accent",
           isSelected ? "bg-primary/15 text-foreground" : "text-foreground",

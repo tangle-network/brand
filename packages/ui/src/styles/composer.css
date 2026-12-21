@@ -55,12 +55,12 @@
   outline: none;
   font: inherit;
   font-size: var(--type-composer, 20px);
-  line-height: 28px;
+  line-height: calc(28px * var(--sheet-type, 1));
 }
 .tc-composer[data-expanded="false"] > textarea { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tc-composer textarea::placeholder { color: var(--chat-muted); }
 .tc-context, .tc-error, .tc-status, .tc-attachments { grid-column: 1 / -1; }
-.tc-context, .tc-error { padding: 4px 10px; overflow-wrap: anywhere; font-size: calc(14px * var(--sheet-type, 1)); line-height: 20px; }
+.tc-context, .tc-error { padding: 4px 10px; overflow-wrap: anywhere; font-size: calc(14px * var(--sheet-type, 1)); line-height: calc(20px * var(--sheet-type, 1)); }
 .tc-context { color: var(--chat-secondary); }
 .tc-error { color: var(--surface-danger-text); }
 .tc-status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 4px 10px; color: var(--chat-secondary); }
@@ -113,11 +113,11 @@
 .tc-model-search input { width: 100%; outline: none; background: transparent; color: var(--chat-ink); }
 .tc-model-search:focus-within { box-shadow: inset 0 0 0 2px var(--chat-focus); }
 .tc-model-menu .tc-option { display: grid; grid-template-columns: 20px minmax(0, 1fr) 64px 16px; gap: 12px; min-height: 44px; padding: 6px 12px; }
-.tc-option-title { overflow-wrap: anywhere; }
+.tc-option-title { min-width: 0; overflow-wrap: normal; }
 .tc-option-title small { display: block; font-size: calc(13px * var(--sheet-type, 1)); font-weight: 400; color: var(--chat-muted); }
 .tc-model-menu .tc-option:has(small) { min-height: 58px; }
 .tc-option[data-state="checked"], .tc-check { color: var(--composer-accent-ink); }
-.tc-price { text-align: end; color: var(--chat-muted); font: 400 13px/1.4 var(--font-mono); }
+.tc-price { text-align: end; color: var(--chat-muted); font: 400 calc(13px * var(--sheet-type, 1))/1.4 var(--font-mono); }
 .tc-older-menu .tc-option:not(:has(.tc-price:not(:empty))) { grid-template-columns: 20px minmax(0, 1fr) 0 16px; }
 .tc-no-choices { padding: 12px; color: var(--chat-muted); }
 .tc-older-trigger { min-height: 44px; margin-top: 6px; }
@@ -125,7 +125,7 @@
 .tc-tickets { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px; }
 .tc-ticket { display: flex; flex-direction: column; align-items: start; justify-content: center; gap: 0; min-height: 56px; padding-inline: 16px 10px; border-radius: 10px; background: var(--composer-paper); color: var(--composer-paper-ink); box-shadow: inset 0 0 0 1px var(--composer-paper-edge); }
 .tc-ticket[data-highlighted] { outline: 2px solid var(--chat-focus); outline-offset: 1px; background: var(--composer-paper); color: var(--composer-paper-ink); }
-.tc-ticket b { font: 500 13px/1.4 var(--font-mono); }
+.tc-ticket b { font: 500 calc(13px * var(--sheet-type, 1))/1.4 var(--font-mono); }
 .tc-ticket small { color: var(--composer-paper-meta); }
 .tc-tile-row { display: flex; align-items: start; gap: 6px; padding: 4px 2px 10px; overflow-x: auto; }
 .tc-agents { display: flex; flex-wrap: nowrap; gap: 6px; padding: 0; background: transparent; box-shadow: none; border: 0; max-width: none; flex: none; }
@@ -134,7 +134,7 @@
 }
 .tc-agents [role="radio"]::before { content: none; }
 .tc-agents [role="radio"]:is(:hover, [aria-checked="true"]), .tc-new:hover { background: var(--chat-menu-hover); color: var(--chat-ink); }
-.tc-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(13px * var(--sheet-type, 1)); line-height: 18px; }
+.tc-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(13px * var(--sheet-type, 1)); line-height: calc(18px * var(--sheet-type, 1)); }
 .tc-tile .tc-choice-mark, .tc-new > span { width: 40px; height: 40px; border-radius: 12px; }
 .tc-agents [aria-checked="true"] .tc-choice-mark { box-shadow: 0 0 0 2px var(--chat-menu-hover), 0 0 0 4px var(--composer-ring-a); }
 /* The creature includes its own two-cell inset. Fill the existing logo plate. */
@@ -162,7 +162,7 @@
 }
 .tc-settings .tc-fader [role="slider"]:focus-visible { outline-offset: 3px; }
 .tc-fader [role="slider"]::after { content: ""; width: 2px; height: 14px; border-radius: 1px; background: var(--chat-muted); box-shadow: -5px 0 var(--chat-muted), 5px 0 var(--chat-muted); }
-.tc-stop-labels { position: relative; height: 18px; margin-top: 8px; font-size: calc(13px * var(--sheet-type, 1)); color: var(--chat-muted); }
+.tc-stop-labels { position: relative; height: calc(18px * var(--sheet-type, 1)); margin-top: 8px; font-size: calc(13px * var(--sheet-type, 1)); color: var(--chat-muted); }
 .tc-stop-labels button { cursor: pointer; position: absolute; translate: -50%; white-space: nowrap; }
 .tc-fader-scale[data-many="true"] .tc-stop-labels { height: 36px; }
 .tc-fader-scale[data-many="true"] .tc-stop-labels button:nth-child(even) { top: 18px; }
@@ -177,7 +177,7 @@
 .tc-team { display: inline-flex; align-items: center; gap: 3px; }
 .tc-work-info { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; display: grid; }
 .tc-work-info strong { font-size: calc(15px * var(--sheet-type, 1)); font-weight: 600; }
-.tc-work-state { color: var(--chat-gold); font-size: calc(14px * var(--sheet-type, 1)); font-weight: 600; }
+.tc-work-state { color: var(--chat-working-text, var(--chat-gold)); font-size: calc(14px * var(--sheet-type, 1)); font-weight: 600; }
 .tc-status::before, .tc-work-state::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; color: var(--chat-gold); }
 .tc-work-state::before { margin-inline-end: 6px; }
 .tc-wire { position: absolute; inset: auto 16px 0; width: calc(100% - 32px); height: 2px; --wire-core: var(--chat-progress-track); --wire-light: var(--chat-progress-pulse); --wire-case: transparent; }
@@ -222,7 +222,7 @@
 .tc-file {
   position: relative; display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: 7px;
   padding-inline-start: 14px; border: 1px solid var(--composer-paper-edge); border-radius: 10px;
-  background: var(--composer-paper); color: var(--composer-paper-ink); font: 500 14px/1.25 var(--font-mono);
+  background: var(--composer-paper); color: var(--composer-paper-ink); font: 500 var(--font-size-sm, 14px)/1.25 var(--font-mono);
 }
 .tc-file::before, .tc-ticket::before { content: ""; position: absolute; inset: 5px auto 5px 5px; border-inline-start: 2px dotted var(--composer-paper-edge); }
 .tc-ticket { position: relative; min-width: 0; max-width: 100%; }
@@ -262,13 +262,13 @@
 .tc-example { display: flex; flex-direction: column; min-width: 0; gap: 18px; }
 .tc-composer[data-variant="command"] .tc-editor > input {
   width: 100%; color: inherit; background: transparent; border: 0; outline: 0;
-  font: 16px/24px var(--font-mono);
+  font: var(--font-size-base, 16px)/calc(24px * var(--sheet-type, 1)) var(--font-mono);
 }
 .tc-composer:has(.tc-editor > input:focus-visible) { outline: 2px solid var(--chat-focus); outline-offset: 2px; }
 .tc-send:has(> span:not(.tc-stop-square)) { gap: 6px; padding-inline: 14px; }
 .tc-send[data-send-tone="primary"]:enabled { background: var(--color-primary); color: var(--color-primary-foreground); }
 .tc-send[data-send-tone="contrast"]:enabled { background: var(--chat-ink); color: var(--chat-page); }
-.tc-editor > [contenteditable="true"] { min-height: 28px; max-height: 30dvh; overflow-y: auto; outline: none; font-size: var(--type-composer, 20px); line-height: 28px; }
+.tc-editor > [contenteditable="true"] { min-height: 28px; max-height: 30dvh; overflow-y: auto; outline: none; font-size: var(--type-composer, 20px); line-height: calc(28px * var(--sheet-type, 1)); }
 .tc-editor [contenteditable="false"] { padding-inline: 4px; background: var(--chat-control-hover); border-radius: 6px; }
 
 .tc-choice-mark > svg { width: 100%; height: 100%; }
@@ -281,13 +281,13 @@
 }
 .tc-status { font-size: calc(15px * var(--sheet-type, 1)); color: var(--chat-ink); }
 .tc-work-detail { color: var(--chat-muted); }
-.tc-work-elapsed { margin-inline-start: auto; font: 13px var(--font-mono); color: var(--composer-accent-ink); }
+.tc-work-elapsed { margin-inline-start: auto; font: calc(13px * var(--sheet-type, 1)) var(--font-mono); color: var(--composer-accent-ink); }
 .tc-work-crew { display: inline-flex; padding-left: 4px; }
 .tc-work-crew > span { width: 22px; height: 22px; margin-left: -4px; background: var(--composer-picture-base); border-radius: 7px; box-shadow: 0 0 0 2px var(--chat-field); }
 @container chat-composer (max-width: 540px) { .tc-work-detail { display: none; } }
-.tc-editor .tc-proof-draft { letter-spacing: -.005em; line-height: 30px; }
+.tc-editor .tc-proof-draft { letter-spacing: -.005em; line-height: calc(30px * var(--sheet-type, 1)); }
 .tc-proof-draft [contenteditable="false"] { white-space: nowrap; padding: 1px 7px 2px; border-radius: 8px; background: color-mix(in srgb, var(--composer-orbit-light) 22%, transparent); color: var(--composer-accent-ink); }
-.tc-proof-draft code { font: 17px var(--font-mono); }
+.tc-proof-draft code { font: calc(17px * var(--sheet-type, 1)) var(--font-mono); }
 
 .tc-composer[data-motion="desk"] {
   --chat-field: var(--composer-desk-field);
