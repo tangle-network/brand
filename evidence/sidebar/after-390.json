@@ -1,0 +1,132 @@
+{
+  "width": 390,
+  "theme": "dark",
+  "rows": {
+    "dates": [
+      {
+        "time": "1m",
+        "title": {
+          "x": 23,
+          "y": 579,
+          "w": 202.171875,
+          "h": 20
+        },
+        "date": {
+          "x": 233.171875,
+          "y": 579,
+          "w": 19.828125,
+          "h": 20
+        },
+        "action": {
+          "x": 265,
+          "y": 567,
+          "w": 44,
+          "h": 44
+        },
+        "gap": 8,
+        "clearance": 12,
+        "overflow": true,
+        "ellipsis": "ellipsis"
+      },
+      {
+        "time": "28 Sept",
+        "title": {
+          "x": 23,
+          "y": 625,
+          "w": 173.515625,
+          "h": 20
+        },
+        "date": {
+          "x": 204.515625,
+          "y": 625,
+          "w": 48.484375,
+          "h": 20
+        },
+        "action": {
+          "x": 265,
+          "y": 613,
+          "w": 44,
+          "h": 44
+        },
+        "gap": 8,
+        "clearance": 12,
+        "overflow": true,
+        "ellipsis": "ellipsis"
+      }
+    ],
+    "tight": [],
+    "scroll": 301,
+    "viewport": 301
+  },
+  "folded": "- button \"Recents\": Recents 1 needs you 1 working",
+  "foldedWidth": {
+    "dates": [
+      {
+        "time": "1m",
+        "title": {
+          "x": 23,
+          "y": 425,
+          "w": 202.171875,
+          "h": 20
+        },
+        "date": {
+          "x": 233.171875,
+          "y": 425,
+          "w": 19.828125,
+          "h": 20
+        },
+        "action": {
+          "x": 265,
+          "y": 413,
+          "w": 44,
+          "h": 44
+        },
+        "gap": 8,
+        "clearance": 12,
+        "overflow": true,
+        "ellipsis": "ellipsis"
+      },
+      {
+        "time": "28 Sept",
+        "title": {
+          "x": 23,
+          "y": 471,
+          "w": 173.515625,
+          "h": 20
+        },
+        "date": {
+          "x": 204.515625,
+          "y": 471,
+          "w": 48.484375,
+          "h": 20
+        },
+        "action": {
+          "x": 265,
+          "y": 459,
+          "w": 44,
+          "h": 44
+        },
+        "gap": 8,
+        "clearance": 12,
+        "overflow": true,
+        "ellipsis": "ellipsis"
+      }
+    ],
+    "tight": [
+      {
+        "x": 12.244529724121094,
+        "y": 314.7266845703125,
+        "w": 248.51092529296875,
+        "h": 42.546630859375
+      }
+    ],
+    "scroll": 301,
+    "viewport": 301
+  },
+  "loops": 0,
+  "multi": {
+    "height": 72,
+    "words": "Survey the eastern ridge after rainfall and compare all eleven stations Fri ",
+    "nowrap": "whitespace-nowrap"
+  }
+}
