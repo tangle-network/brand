@@ -61,14 +61,14 @@
 .tangle-chat-row[aria-current=page] .tangle-chat-row-icon { color: inherit; }
 .tangle-chat-row-label, .tangle-chat-row-detail { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tangle-chat-row[data-detail=true] { min-height: 48px; }
-.tangle-chat-row-detail { display: block; font-size: 14px; font-weight: 400; color: var(--chat-muted); }
+.tangle-chat-row-detail { display: block; font-size: calc(14px * var(--sheet-type, 1)); font-weight: 400; color: var(--chat-muted); }
 .tangle-chat-row-status {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 6px;
   margin-inline-start: auto;
-  font-size: 13px;
+  font-size: calc(13px * var(--sheet-type, 1));
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--chat-muted);
@@ -114,7 +114,7 @@
 [data-status-style=signal] :is(.tangle-running-label,.tangle-outcome-label) { position: static; clip-path: none; width: auto; height: auto; overflow: visible; }
 .tangle-chat-section:not(:first-child) { margin-top: 18px; }
 .tangle-chat-section-header, .tangle-chat-section-title { display: flex; align-items: center; }
-.tangle-chat-section-trigger { flex: 1; color: var(--chat-muted); font-size: 14px; font-weight: 600; }
+.tangle-chat-section-trigger { flex: 1; color: var(--chat-muted); font-size: calc(14px * var(--sheet-type, 1)); font-weight: 600; }
 .tangle-chat-section-title { min-width: 0; gap: 6px; }
 .tangle-chat-section-title svg { flex: none; }
 .tangle-chat-section-trigger[aria-expanded=true] .tangle-chat-section-title svg { transform: rotate(90deg); }

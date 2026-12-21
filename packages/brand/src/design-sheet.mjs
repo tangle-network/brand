@@ -359,7 +359,8 @@ export function dimensions({ type, shape, space, motion }) {
   if (type.sans !== defaults.type.sans) out['font-sans'] = out['font-display'] = type.sans
   if (type.mono !== defaults.type.mono) out['font-mono'] = type.mono
   if (type.base !== 16 || type.ratio !== 1.2) {
-    // Scale around the shipped optical sizes, keeping the 12px reading floor.
+    // Scale around the shipped optical sizes, keeping the 12px reading floor. The ratio spreads sizes above body
+    // text only: a wider ratio used to shrink captions and labels to the floor while headings grew.
     for (const [i, [key, size]] of Object.entries({
       xs: 12,
       sm: 14,
@@ -371,10 +372,12 @@ export function dimensions({ type, shape, space, motion }) {
       '4xl': 36
     }).entries()) {
       out['text-' + key] = out['font-size-' + key] =
-        round(Math.max(12, ((size * type.base) / 16) * (type.ratio / 1.2) ** (i - 2)) / 16) + 'rem'
+        round(Math.max(12, ((size * type.base) / 16) * (type.ratio / 1.2) ** Math.max(0, i - 2)) / 16) + 'rem'
     }
     out['sheet-body-size'] = out['type-body'] = out['text-base']
     out['type-secondary'] = round((type.base * 15) / 16) + 'px'
+    // Component styles with an optical pixel size multiply by this, so labels, rows and captions follow the base.
+    out['sheet-type'] = String(round(type.base / 16))
     out['type-composer'] = out['text-xl']
     out['control-text-md'] = out['text-sm']
     out['control-text-lg'] = out['text-base']
