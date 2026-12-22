@@ -876,7 +876,6 @@
   --chat-complete: hsl(var(--hsl-success));
   --chat-avatar-fill: linear-gradient(135deg, #6a4fe0, #4f63d6);
   --chat-rail-edge: light-dark(rgb(24 22 48 / .16), rgb(231 230 238 / .13));
-  --chat-lift: inset 0 1px 0 light-dark(rgb(255 255 255 / .75), rgb(255 255 255 / .06)), var(--shadow-card);
   --chat-drawer-shadow: 12px 0 40px light-dark(rgb(24 22 48 / .18), rgb(0 0 0 / .35));
   --chat-checked-fill: light-dark(#ffffff, #4a4960);
   --chat-spring: cubic-bezier(.34, 1.56, .64, 1);

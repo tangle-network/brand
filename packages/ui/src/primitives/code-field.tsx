@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Loader2 } from "lucide-react";
+import { ixTrack } from "../lib/interaction";
 import { cn } from "../lib/utils";
 
 /** The 32 symbols a short code uses: no 0, 1, I or O, so a person never mistakes one for another. */
@@ -84,7 +85,8 @@ export const CodeField = React.forwardRef<HTMLInputElement, CodeFieldProps>(func
         data-code-cell=""
         data-filled={i < value.length ? "" : undefined}
         className={cn(
-          "flex h-11 w-[34px] items-center justify-center rounded-md border bg-background font-mono text-2xl font-semibold uppercase",
+          "flex h-11 w-[34px] items-center justify-center rounded-md border font-mono text-2xl font-semibold uppercase",
+          ixTrack,
           i % groupSize !== groupSize - 1 && i !== length - 1 && "mr-1",
           invalid ? "border-destructive" : active ? "border-ring ring-2 ring-ring/40" : "border-input",
         )}
