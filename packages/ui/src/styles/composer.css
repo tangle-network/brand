@@ -174,7 +174,7 @@
 .tc-suggestion:hover { background: light-dark(var(--chat-menu-hover), var(--chat-row-selected)); }
 .tc-suggestion > [aria-hidden] { flex: none; width: 38px; display: grid; place-items: center; color: var(--chat-secondary); }
 .tc-suggestion small { margin-inline-start: auto; flex: none; font-family: var(--font-mono); }
-.tc-running { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; max-width: 760px; margin-inline: auto; padding: 12px 12px 14px 16px; border-radius: 18px; background: var(--chat-field); color: var(--chat-ink); }
+.tc-running { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; width: 100%; max-width: 760px; margin-inline: auto; padding: 12px 12px 14px 16px; border-radius: 18px; background: var(--chat-field); color: var(--chat-ink); }
 .tc-team { display: inline-flex; align-items: center; gap: 3px; }
 .tc-work-info { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; display: grid; }
 .tc-work-info strong { font-size: calc(15px * var(--sheet-type, 1)); font-weight: 600; }
