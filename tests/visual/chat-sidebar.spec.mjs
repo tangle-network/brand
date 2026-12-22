@@ -322,7 +322,7 @@ for (const width of [1440, 390]) {
 }
 
 for (const theme of ["dark", "light"]) {
-  test(`selection uses each look's raised row color in ${theme}`, async ({ page }) => {
+  test(`selection is a flat fill in each look's own color in ${theme}`, async ({ page }) => {
     for (const story of ["dark-desktop", "ink", "desk", "lamp"]) {
       await page.goto(`/iframe.html?id=chat-sidebar--${story === "dark-desktop" ? theme + "-desktop" : story}&globals=theme:${theme}&viewMode=story`)
       const row = page.getByRole("link", { name: /Field observations/ })
@@ -338,7 +338,7 @@ for (const theme of ["dark", "light"]) {
       })
       await expect(row).toHaveCSS("background-color", selected)
       await expect(page.getByRole("complementary")).not.toHaveCSS("background-color", selected)
-      await expect(row).not.toHaveCSS("box-shadow", "none")
+      await expect(row).toHaveCSS("box-shadow", "none")
       await expect(row).toHaveCSS("font-weight", "600")
     }
   })
