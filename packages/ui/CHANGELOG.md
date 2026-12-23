@@ -1,3 +1,9 @@
+## 12.0.23
+
+### Patch Changes
+
+- 765f2f6: Find a model in the composer's picker by its id as well as by its name and maker
+
 ## 12.0.22
 
 ### Patch Changes
