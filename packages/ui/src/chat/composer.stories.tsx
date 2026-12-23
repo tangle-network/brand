@@ -119,10 +119,10 @@ export const ThinkingFollowsTheModel: Story = {
     await userEvent.keyboard("{End}");
     await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Max");
     await choose(/^Runs on /, /Codex/);
-    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Ultra");
+    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Extra high");
     await choose(/^Runs on /, /Kimi Code/);
     await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "On");
-    await expect(body.getByText("Max is not available on Kimi Code. Using On.")).toBeVisible();
+    await expect(body.getByText("Max is not available on Kimi K2.5. Using On.")).toBeVisible();
     await choose(/^Runs on /, /OpenCode/);
     await choose(/^Model /, /Llama 3.3 70B/);
     await expect(body.queryByRole("slider")).toBeNull();
@@ -140,7 +140,7 @@ export const ThinkingField: Story = {
   render: () => <main className="min-h-dvh bg-[var(--chat-panel)] px-4 pt-[18vh] text-[color:var(--chat-ink)]">
     <div className="mx-auto grid max-w-[420px] gap-6">
       <ThinkingPicker modelLabel="Claude Opus 5.5" harness="claude-code" harnessLabel="Claude Code" auto value="auto" />
-      <ThinkingPicker modelLabel="Kimi K3" harness="kimi-code" harnessLabel="Kimi Code" value="low" />
+      <ThinkingPicker modelLabel="Kimi K2.5" harness="kimi-code" harnessLabel="Kimi Code" model={{ id: "moonshot/kimi-k2.5" }} value="low" />
       <ThinkingPicker modelLabel="Llama 3.3 70B" harness="opencode" harnessLabel="OpenCode" model={{ supportsReasoning: false }} />
     </div>
   </main>,

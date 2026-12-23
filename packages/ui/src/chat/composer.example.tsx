@@ -25,9 +25,10 @@ const llama = { value: "meta/llama-3.3-70b-instruct", label: "Llama 3.3 70B", pr
 const sonnet = { value: "anthropic/claude-sonnet-4-5", label: "Claude Sonnet 4.5", provider: "anthropic", makerLabel: "Anthropic", price: "$3/M" };
 const kimi = { value: "moonshot/kimi-k3", label: "Kimi K3", provider: "moonshot", makerLabel: "Moonshot AI", price: "$0.90/M" };
 const deepseek = { value: "deepseek/v4", label: "DeepSeek V4", provider: "deepseek", makerLabel: "DeepSeek", price: "$0.40/M" };
+const kimiSwitch = { ...kimi, value: "moonshot/kimi-k2.5", label: "Kimi K2.5" };
 const older = [
   { ...glm, value: "zai/glm-5.1", label: "GLM 5.1", leaving: "23 Dec" },
-  { ...kimi, value: "moonshot/kimi-k2.5", label: "Kimi K2.5" },
+  kimiSwitch,
   { ...sonnet, value: "anthropic/claude-opus-5", label: "Claude Opus 5", leaving: "23 Dec" },
   { ...gpt, value: "openai/gpt-6.2-sol", label: "GPT-6.2 Sol" },
   { ...deepseek, value: "deepseek/v3.2", label: "DeepSeek V3.2", leaving: "9 Jan" },
@@ -35,7 +36,7 @@ const older = [
 ];
 const modelsByHarness: Record<Runner, typeof glm[]> = {
   opencode: [glm, kimi, sonnet, gpt, deepseek, llama], codex: [gpt], "claude-code": [opus, sonnet, llama],
-  "kimi-code": [kimi], openclaw: [opus, glm, gpt],
+  "kimi-code": [kimiSwitch, kimi], openclaw: [opus, glm, gpt],
 };
 const thinks = (id: string) => id !== llama.value;
 const team = harnesses.map(agent => agent.value);

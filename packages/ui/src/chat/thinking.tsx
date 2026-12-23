@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  harnessHonorsEffort, harnessSupportsModel, nativeReasoningControl, reasoningEffortsFor, reasoningLadder,
+  harnessHonorsEffort, harnessSupportsModel, nativeReasoningControl, reasoningEffortsFor, reasoningLadder, toModelEffort,
   type ModelReasoningCapability,
 } from "@tangle-network/agent-interface/harness-capabilities";
 import type { HarnessType } from "@tangle-network/agent-interface/harness";
@@ -44,9 +44,7 @@ function nativeToken(pair: ThinkingPair | undefined, id: string) {
 
 /** The name the agent itself uses for the level: "Max" on Claude Code, "Ultra" on Codex, "On" for a plain switch. */
 export function thinkingStopLabel(id: string, pair?: ThinkingPair) {
-  const token = nativeToken(pair, id);
-  if (token?.startsWith("--")) return token.startsWith("--no-") ? "Off" : "On";
-  const name = token ?? id;
+  const name = nativeToken(pair, id) ?? id;
   return names[name] ?? name.replace(/[-_]+/g, " ").replace(/^./u, letter => letter.toUpperCase());
 }
 
@@ -59,10 +57,9 @@ export function thinkingStops(pair: ThinkingPair, admitted?: readonly string[]):
   for (const level of reasoningEffortsFor(harness, model)) {
     if (admitted && !admitted.includes(level)) continue;
     if (model?.id && !harnessSupportsModel(harness, model.id, { reasoningEffort: level })) continue;
+    if (model?.efforts?.length && !model.efforts.includes(toModelEffort(level))) continue;
     const token = nativeToken(pair, level) ?? level;
-    const value = level === "none" ? "none" : token === "--thinking" ? "high" : token;
-    if (model?.efforts?.length && !model.efforts.includes(value)) continue;
-    if (!levels.has(token) || token === level || (level === "ultracode" && levels.get(token) !== token)) levels.set(token, level);
+    if (!levels.has(token)) levels.set(token, level);
   }
   const offered = [...levels.values()];
   return offered.some(level => level !== "none") ? offered : [];
