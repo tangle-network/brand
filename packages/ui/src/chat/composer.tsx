@@ -143,7 +143,7 @@ function ChoiceMenu({ value, options, olderModels = [], onChange, kind }: Compos
           if (event.key !== "Escape" && event.key !== "Tab") event.stopPropagation();
         }} /></label>}
       {choices(current)}
-      {!current.length && <div className="tc-no-choices">No matches</div>}
+      {!current.length && !older.length && <div className="tc-no-choices">No matches</div>}
       {older.length > 0 && <DropdownMenuSub onOpenChange={open => {
         const trigger = olderTrigger.current;
         const menu = trigger?.closest<HTMLElement>('[role="menu"]');
