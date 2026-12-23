@@ -1,3 +1,9 @@
+## 12.0.19
+
+### Patch Changes
+
+- 3f9a095: Selected and folded sidebar rows are flat fills, without the raised edge and shadow. A composer in a column wider than 760px sits in the middle of it. The boxes of a code field use the same fill as every other field, so they stay lighter than a dark card.
+
 ## 12.0.18
 
 ### Patch Changes
