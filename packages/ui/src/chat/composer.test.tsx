@@ -63,7 +63,7 @@ it("keeps the wish across agents and reports the level that runs", () => {
   rerender(picker("cli-base", "xhigh"));
   expect(onChange).toHaveBeenLastCalledWith(undefined);
   expect(screen.getByRole("status")).toHaveTextContent("This agent sets its own thinking.");
-  rerender(picker("claude-code", "high"));
+  rerender(picker("claude-code", "xhigh"));
   expect(onChange).toHaveBeenLastCalledWith("ultracode");
   rerender(picker("claude-code", "ultracode"));
   // A level the host loads later is the person's saved choice.
