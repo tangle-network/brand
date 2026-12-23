@@ -46,3 +46,22 @@ function ExplicitChoiceExample() {
 }
 
 export const ExplicitChoice: Story = { render: () => <ExplicitChoiceExample /> };
+
+function OpenedByParentExample() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Show output</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Command output</DialogTitle>
+            <DialogDescription>Closing returns focus to the button that opened it.</DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+export const OpenedByParent: Story = { render: () => <OpenedByParentExample /> };

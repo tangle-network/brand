@@ -7,6 +7,7 @@ import * as React from "react";
 import { SurfaceMotion } from "../lib/surface-motion";
 import { controlMotion, surfaceMotion } from "../lib/motion";
 import { focusRing } from "../lib/focus";
+import { useOpenerFocus } from "../lib/opener-focus";
 import { cn } from "../lib/utils";
 
 /** A dialog that slides in from an edge: a mobile nav drawer or a side panel. */
@@ -68,6 +69,7 @@ const SheetContent = React.forwardRef<
   // interactions. Leave vetoes, right-clicks and nested controls to Radix.
   const overlay = React.useRef<HTMLDivElement>(null);
   const pressedOverlay = React.useRef<HTMLDivElement | null>(null);
+  const focus = useOpenerFocus(props);
   const direct = !props.onInteractOutside && !props.onPointerDownOutside;
   return (
     <SheetPortal>
@@ -98,6 +100,7 @@ const SheetContent = React.forwardRef<
         }}
         className={cn(sheetVariants({ side }), className)}
         {...props}
+        {...focus}
         asChild
       >
         <SurfaceMotion kind="sheet" side={side ?? "right"} asChild={asChild}>
