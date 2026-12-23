@@ -1,3 +1,9 @@
+## 12.0.21
+
+### Patch Changes
+
+- 18131c7: Name the thinking slider's knob without a `:has()` rule, which made Chrome re-check the page on every change
+
 ## 12.0.20
 
 ### Patch Changes
