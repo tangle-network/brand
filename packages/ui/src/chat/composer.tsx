@@ -107,7 +107,7 @@ function ChoiceMenu({ value, options, olderModels = [], onChange, kind }: Compos
   const [olderOffset, setOlderOffset] = useState(0);
   const model = kind === "model";
   const selected = [...options, ...olderModels].find(option => option.value === value);
-  const match = (option: ComposerChoice) => [option.label, option.provider, option.makerLabel].join(" ").toLowerCase().includes(query.trim().toLowerCase());
+  const match = (option: ComposerChoice) => [option.label, option.value, option.provider, option.makerLabel].join(" ").toLowerCase().includes(query.trim().toLowerCase());
   const current = options.filter(match);
   const older = olderModels.filter(match);
   const choices = (items: readonly ComposerChoice[]) => <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
