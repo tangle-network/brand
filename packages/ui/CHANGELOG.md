@@ -1,3 +1,9 @@
+## 12.0.24
+
+### Patch Changes
+
+- 22d277f: A model search answers in one list, with the models that can run first, and the submenu reads "More models". A row's note takes at most two lines.
+
 ## 12.0.23
 
 ### Patch Changes
