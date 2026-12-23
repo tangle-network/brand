@@ -1,6 +1,7 @@
 import { expect, userEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react";
 import { ComposerExample, DraftExample, draftStates, TerminalExample } from "./composer.example";
+import { ThinkingPicker } from "./thinking";
 
 type Props = React.ComponentProps<typeof ComposerExample> & Partial<React.ComponentProps<typeof DraftExample>> & {
   panel?: "closed" | "attach" | "settings" | "models" | "older" | "harness" | "effort";
@@ -17,7 +18,7 @@ const meta = {
     } },
   },
   render: (args: Props) => <main className="min-h-dvh bg-[var(--chat-panel)] px-4 pt-[18vh] text-[color:var(--chat-ink)]">
-    <div className="mx-auto max-w-[760px]" data-draft-state={args.state} data-control-state={args.controlState}>{args.variant ? <DraftExample key={args.variant + args.state} variant={args.variant} state={args.state ?? "empty"} draft={args.draft} /> : <ComposerExample key={`${args.controlState}-${args.initialEffort}-${args.initialModel}`} {...args} />}</div>
+    <div className="mx-auto max-w-[760px]" data-draft-state={args.state} data-control-state={args.controlState}>{args.variant ? <DraftExample key={args.variant + args.state} variant={args.variant} state={args.state ?? "empty"} draft={args.draft} /> : <ComposerExample key={`${args.controlState}-${args.initialThinking}-${args.initialHarness}-${args.initialModel}`} {...args} />}</div>
   </main>,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -48,7 +49,7 @@ const meta = {
   },
   argTypes: {
     state: { control: "select", options: draftStates },
-    initialEffort: { control: "select", options: [0, 1, 2, 3, 4] },
+    initialThinking: { control: "select", options: ["none", "minimal", "low", "medium", "high", "xhigh", "ultracode"] },
     panel: { control: "select", options: ["closed", "attach", "settings", "models", "older", "harness", "effort"] },
   },
 } satisfies Meta<Props>;
@@ -85,7 +86,7 @@ export const CommandDraft: Story = { args: { variant: "command", state: "empty" 
 
 export const ReplyDraft: Story = { args: { variant: "reply", state: "empty" } };
 
-export const Settings: Story = { args: { controlState: "default", panel: "closed", initialEffort: 2, initialDraft: "Review the shoreline observations." } };
+export const Settings: Story = { args: { controlState: "default", panel: "closed", initialDraft: "Review the shoreline observations." } };
 
 export const Terminal: Story = {
   render: () => <main className="min-h-dvh bg-[var(--chat-panel)] px-4 pt-[18vh]">
@@ -104,22 +105,46 @@ export const AgentSettings: Story = { args: { showcase: true, panel: "effort", i
 export const Models: Story = { args: { showcase: true, panel: "models" } };
 export const OlderModels: Story = { args: { showcase: true, panel: "older" } };
 export const RunsOn: Story = { args: { showcase: true, panel: "harness" } };
+// One wish across agents. Each pair offers its own levels, by the agent's own names, and says what runs instead.
 export const ThinkingFollowsTheModel: Story = {
-  args: { showcase: true, initialModel: "anthropic/claude-sonnet-4-5" },
+  args: { showcase: true, initialHarness: "claude-code", initialModel: "anthropic/claude-opus-5-5" },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
+    const choose = async (menu: RegExp, row: RegExp) => {
+      await userEvent.click(body.getByRole("button", { name: menu }));
+      await userEvent.click(await body.findByRole("menuitemradio", { name: row }));
+    };
     await userEvent.click(await body.findByRole("button", { name: /^Agent Disco/ }));
-    const slider = body.getByRole("slider");
-    slider.focus();
+    body.getByRole("slider").focus();
     await userEvent.keyboard("{End}");
-    await expect(slider).toHaveAttribute("aria-valuetext", "Ultra");
-    for (const [model, stop] of [["GLM 5.3", "Extended"], ["GPT-5.2", "Persistent"], ["Claude Sonnet 4.5", "Ultra"]] as const) {
-      await userEvent.click(body.getByRole("button", { name: /^Model / }));
-      await userEvent.click(await body.findByRole("menuitemradio", { name: new RegExp(model) }));
-      await expect(slider).toHaveAttribute("aria-valuetext", stop);
-      if (model === "GLM 5.3") await expect(body.getByText("Ultra is not available on GLM 5.3. Using Extended.")).toBeVisible();
-    }
-    await expect(body.queryByText(/is not available/)).toBeNull();
-    slider.focus();
+    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Max");
+    await choose(/^Runs on /, /Codex/);
+    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Ultra");
+    await choose(/^Runs on /, /Kimi Code/);
+    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "On");
+    await expect(body.getByText("Max is not available on Kimi Code. Using On.")).toBeVisible();
+    await choose(/^Runs on /, /OpenCode/);
+    await choose(/^Model /, /Llama 3.3 70B/);
+    await expect(body.queryByRole("slider")).toBeNull();
+    await expect(body.getByText("Llama 3.3 70B has no thinking levels.")).toBeVisible();
+    await choose(/^Runs on /, /Claude Code/);
+    await choose(/^Model /, /Claude Opus 5.5/);
+    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Max");
+    await expect(body.queryByText(/is not available|no thinking levels/)).toBeNull();
+    body.getByRole("slider").focus();
+  },
+};
+
+/** The same control in a settings form. */
+export const ThinkingField: Story = {
+  render: () => <main className="min-h-dvh bg-[var(--chat-panel)] px-4 pt-[18vh] text-[color:var(--chat-ink)]">
+    <div className="mx-auto grid max-w-[420px] gap-6">
+      <ThinkingPicker modelLabel="Claude Opus 5.5" harness="claude-code" harnessLabel="Claude Code" auto value="auto" />
+      <ThinkingPicker modelLabel="Kimi K3" harness="kimi-code" harnessLabel="Kimi Code" value="low" />
+      <ThinkingPicker modelLabel="Llama 3.3 70B" harness="opencode" harnessLabel="OpenCode" model={{ supportsReasoning: false }} />
+    </div>
+  </main>,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getAllByRole("slider")).toHaveLength(2);
   },
 };
