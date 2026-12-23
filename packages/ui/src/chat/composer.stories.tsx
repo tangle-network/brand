@@ -31,7 +31,7 @@ const meta = {
       if (args.panel === "models" || args.panel === "older")
         await userEvent.click(body.getByRole("button", { name: /^Model / }));
       if (args.panel === "older") {
-        (await body.findByRole("menuitem", { name: "Older models" })).focus();
+        (await body.findByRole("menuitem", { name: "More models" })).focus();
         await userEvent.keyboard("{ArrowLeft}");
         await expect(await body.findByRole("menuitemradio", { name: /GPT-4.1 mini/ })).toBeVisible();
       }

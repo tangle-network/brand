@@ -81,7 +81,7 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
         await page.getByRole("button", { name: "Retry", exact: true }).press("Enter")
       }
       const model = page.getByRole("button", { name: "Model GLM 5.3", exact: true })
-      const older = page.getByRole("menuitem", { name: "Older models" })
+      const older = page.getByRole("menuitem", { name: "More models" })
       const choice = page.getByRole("menuitemradio", { name: /GPT-4.1 mini/ })
       if (phone) {
         await page.getByRole("button", { name: /^Agent OpenCode/ }).tap()

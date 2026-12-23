@@ -115,7 +115,7 @@
 .tc-model-search:focus-within { box-shadow: inset 0 0 0 2px var(--chat-focus); }
 .tc-model-menu .tc-option { display: grid; grid-template-columns: 20px minmax(0, 1fr) 64px 16px; gap: 12px; min-height: 44px; padding: 6px 12px; }
 .tc-option-title { min-width: 0; overflow-wrap: normal; }
-.tc-option-title small { display: block; font-size: calc(13px * var(--sheet-type, 1)); font-weight: 400; color: var(--chat-muted); }
+.tc-option-title small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: calc(13px * var(--sheet-type, 1)); font-weight: 400; color: var(--chat-muted); }
 .tc-model-menu .tc-option:has(small) { min-height: 58px; }
 .tc-option[data-state="checked"], .tc-check { color: var(--composer-accent-ink); }
 .tc-price { text-align: end; color: var(--chat-muted); font: 400 calc(13px * var(--sheet-type, 1))/1.4 var(--font-mono); }
