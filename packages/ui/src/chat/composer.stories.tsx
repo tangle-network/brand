@@ -141,10 +141,14 @@ export const ThinkingField: Story = {
     <div className="mx-auto grid max-w-[420px] gap-6">
       <ThinkingPicker modelLabel="Claude Opus 5.5" harness="claude-code" harnessLabel="Claude Code" auto value="auto" />
       <ThinkingPicker modelLabel="Kimi K3" harness="kimi-code" harnessLabel="Kimi Code" value="low" />
+      <ThinkingPicker modelLabel="GPT-5.6 Luna" harness="codex" harnessLabel="Codex" value="ultracode"
+        model={{ id: "openai/gpt-5.6-luna", efforts: ["none", "low", "medium", "high", "xhigh", "max"] }} />
       <ThinkingPicker modelLabel="Llama 3.3 70B" harness="opencode" harnessLabel="OpenCode" model={{ supportsReasoning: false }} />
     </div>
   </main>,
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getAllByRole("slider")).toHaveLength(2);
+    const sliders = within(canvasElement).getAllByRole("slider");
+    await expect(sliders).toHaveLength(3);
+    await expect(sliders[2]).toHaveAttribute("aria-valuetext", "Ultra");
   },
 };

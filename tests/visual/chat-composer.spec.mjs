@@ -341,6 +341,12 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
   })
 }
 
+test("a settings form offers every level the catalog lists, by the agent's own name", async ({ page }) => {
+  await page.goto("/iframe.html?id=chat-composer--thinking-field&globals=theme:light")
+  await page.waitForFunction(() => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === "finished")
+  await expect(page.getByRole("slider").nth(2)).toHaveAttribute("aria-valuetext", "Ultra")
+})
+
 // The row's centre line, read from the layout and from the drawn letters.
 async function centreLine(page) {
   const composer = page.locator(".tc-composer")
