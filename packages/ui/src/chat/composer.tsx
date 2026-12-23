@@ -107,7 +107,7 @@ function ChoiceMenu({ value, options, olderModels = [], onChange, kind }: Compos
   const [olderOffset, setOlderOffset] = useState(0);
   const model = kind === "model";
   const selected = [...options, ...olderModels].find(option => option.value === value);
-  const match = (option: ComposerChoice) => [option.label, option.provider, option.makerLabel].join(" ").toLowerCase().includes(query.trim().toLowerCase());
+  const match = (option: ComposerChoice) => [option.label, option.value, option.provider, option.makerLabel].join(" ").toLowerCase().includes(query.trim().toLowerCase());
   const searching = query.trim() !== "";
   // A search answers in one list, with what can run first; only browsing keeps the rest behind a submenu.
   const current = searching
