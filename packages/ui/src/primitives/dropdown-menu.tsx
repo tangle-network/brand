@@ -73,10 +73,12 @@ const DropdownMenuContent = React.forwardRef<
           onPointerDown?.(event);
         }}
         onCloseAutoFocus={(event) => {
+          const trigger = pressed.current;
+          pressed.current = null;
           onCloseAutoFocus?.(event);
-          if (!pressed.current || event.defaultPrevented || document.activeElement !== document.body) return;
+          if (!trigger || event.defaultPrevented || document.activeElement !== document.body) return;
           event.preventDefault();
-          pressed.current.focus({ focusVisible: false });
+          trigger.focus({ focusVisible: false });
         }}
         className={cn(menuSurface, className)}
         {...ownName(props)}
