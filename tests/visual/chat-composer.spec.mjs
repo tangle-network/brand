@@ -317,7 +317,7 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
     const search = page.getByRole("textbox", { name: "Find a model" })
     await search.fill("missing")
     await expect(page.getByText("No matches")).toBeVisible()
-    await search.fill("moonshot")
+    await search.fill("moonshot/kimi-k3")
     await expect(page.getByRole("menuitemradio")).toHaveCount(1)
     await search.press("ArrowDown")
     await expect(page.getByRole("menuitemradio", { name: /Kimi K3/ })).toBeFocused()
