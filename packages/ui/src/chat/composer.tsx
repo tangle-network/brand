@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { ButtonHTMLAttributes, ComponentProps, CSSProperties, MouseEvent, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ComponentProps, MouseEvent, ReactNode } from "react";
 import { ArrowUp, Check, ChevronDown, ChevronRight, Clock, FileText, Plus, Search, X } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuDetail, DropdownMenuItem, DropdownMenuPortal,
@@ -14,9 +14,9 @@ import { usePhone } from "../hooks/use-phone";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
 import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
 import { SegmentedControl } from "../primitives/segmented-control";
-import { Slider } from "../primitives/slider";
 import { Wire } from "../story/run/wire";
 import { inertAttribute } from "./inert-attribute";
+import { type ComposerThinking, ThinkingMeter, ThinkingScale, useThinking } from "./thinking";
 
 // The pointer press is CSS-driven. Start the release at activation, including keyboard activation.
 function popControl(event: MouseEvent<HTMLElement>) {
@@ -153,35 +153,11 @@ function ChoiceMenu({ value, options, olderModels = [], onChange, kind }: Compos
   </DropdownMenu>;
 }
 
-export const composerEffortLabels = ["Off", "Quick", "Standard", "Extended", "Extra"] as const;
-export type ComposerEffort = 0 | 1 | 2 | 3 | 4;
 const legacyStops = ["off", "low", "medium", "high", "xhigh"] as const;
-const thinkingNames = new Map<string, string>([...legacyStops.map((id, i) => [id, composerEffortLabels[i]!] as const), ["ultracode", "Ultra"]]);
-const defaultOrder = [...legacyStops, "max", "persistent", "ultra", "ultracode"];
-
-export function thinkingStopLabel(id: string) {
-  return thinkingNames.get(id) ?? id.replace(/[-_]+/g, " ").replace(/^./u, letter => letter.toUpperCase());
-}
-
-/** Stops are in the host's display order. Supply a shared order when ranking additional IDs across models. */
-export function resolveThinkingStop(wish: string, stops: readonly string[], order: readonly string[] = defaultOrder): string | undefined {
-  if (stops.includes(wish)) return wish;
-  for (let i = order.indexOf(wish) - 1; i >= 0; i--) {
-    if (stops.includes(order[i]!)) return order[i];
-  }
-  return stops[0];
-}
-
-export interface ComposerThinking {
-  /** Accepted IDs for the selected (model, harness) pair, in display order. */
-  stops: readonly string[];
-  order?: readonly string[];
-  wish?: string;
-  defaultWish?: string;
-  onWishChange?: (wish: string) => void;
-  /** Reports the effective ID, including automatic changes and a model without thinking. */
-  onChange?: (stop: string | undefined) => void;
-}
+/** @deprecated Pass `thinking`, which names the levels the agent and model take. */
+export const composerEffortLabels = ["Off", "Low", "Medium", "High", "Extra high"] as const;
+/** @deprecated Pass `thinking`. */
+export type ComposerEffort = 0 | 1 | 2 | 3 | 4;
 
 export interface ComposerControlsProps {
   agent?: ComposerChoice | null;
@@ -190,10 +166,15 @@ export interface ComposerControlsProps {
   /** Retained for existing callers. Both layouts use the shared settings control. */
   layout?: "strip" | "grouped";
   settingsSummary?: ReactNode;
+  /** @deprecated A host's own control in the place of `thinking`, or null for none. */
   effortPicker?: ReactNode;
+  /** @deprecated The name shown beside `effortPicker`. */
   effortLabel?: string;
+  /** @deprecated Pass `thinking`. */
   effort?: ComposerEffort;
+  /** @deprecated Pass `thinking`. */
   onEffortChange?: (value: ComposerEffort) => void;
+  /** Name the agent and model; the control offers the levels they take and says what runs when a wish is not one of them. */
   thinking?: ComposerThinking;
   agentPicker?: ReactNode;
   modelPicker: ReactNode;
@@ -219,21 +200,11 @@ export function ComposerControls({
   agentPicker, modelPicker, harness, runsOnPicker, estimate, onEffortChange,
 }: ComposerControlsProps) {
   const phone = usePhone("(max-width: 560px)");
-  const [savedWish, setSavedWish] = useState(thinking?.defaultWish ?? "medium");
-  const wish = thinking?.wish ?? savedWish;
-  const stops = thinking?.stops ?? legacyStops;
-  const effective = thinking ? resolveThinkingStop(wish, stops, thinking.order) : effort === undefined ? undefined : legacyStops[effort];
-  const report = thinking?.onChange;
-  const lastReport = useRef<{ stop?: string } | null>(null);
-  useEffect(() => {
-    if (!report) { lastReport.current = null; return; }
-    if (lastReport.current && lastReport.current.stop === effective) return;
-    lastReport.current = { stop: effective };
-    report(effective);
-  }, [effective, report]);
-  const useSlider = effortPicker === undefined && effective !== undefined;
-  const level = effective === undefined ? 0 : stops.indexOf(effective);
-  const currentEffort = effortPicker === null ? undefined : effortLabel ?? (useSlider ? thinkingStopLabel(effective) : undefined);
+  const state = useThinking(thinking ?? (effort === undefined ? undefined : {
+    stops: legacyStops, wish: legacyStops[effort], onWishChange: id => onEffortChange?.(legacyStops.findIndex(stop => stop === id) as ComposerEffort),
+  }), modelLabel);
+  const own = effortPicker !== undefined;
+  const currentEffort = effortPicker === null ? undefined : effortLabel ?? (own ? undefined : state.label);
   const panelLabel = agent && currentEffort ? "Agent, model and thinking" : "Session settings";
   const summaryId = useId();
   const effortId = useId();
@@ -245,35 +216,12 @@ export function ComposerControls({
       {!agent && <ProductMark name={modelProvider ?? modelMaker(modelLabel)} size={20} decorative />}
       <span className="tc-model-name">{modelLabel}</span>
     </>}
-    {useSlider ? <><span className="tc-meter" aria-hidden>{stops.map((id, index) =>
-      <i key={id} data-lit={index <= level} style={{ height: 6 + 8 * index / Math.max(1, stops.length - 1) }} />)}</span>
+    {!own && state.label ? <><ThinkingMeter {...state} />
       <span className="sr-only" id={effortId}>{currentEffort}</span></> : currentEffort && <span id={effortId}>{currentEffort}</span>}
     <ChevronDown size={16} aria-hidden />
   </button>;
-  const choose = (index: number) => {
-    const next = stops[index];
-    if (next === undefined) return;
-    if (thinking) { setSavedWish(next); thinking.onWishChange?.(next); }
-    else onEffortChange?.(index as ComposerEffort);
-  };
-  const position = (index: number) => `calc(22px + (100% - 44px) * ${index / Math.max(1, stops.length - 1)})`;
-  const reasoning = useSlider ? <div className="tc-fader">
-    <div className="tc-fader-title">Thinking<strong>{currentEffort}</strong></div>
-    <div className="tc-fader-scale" data-many={stops.length > 5} style={{ "--tc-fill": position(level) } as CSSProperties}>
-      {stops.length === 1 ? <div className="tc-single-stop"><span data-slot="slider-track" />
-        <span role="slider" aria-label="Thinking" aria-disabled="true" tabIndex={0} aria-valuemin={0} aria-valuemax={0}
-          aria-valuenow={0} aria-valuetext={currentEffort} /></div> : <Slider aria-label="Thinking" min={0} max={stops.length - 1} step={1} value={[level]}
-        formatValue={index => thinkingStopLabel(stops[index]!)} disabled={!thinking && !onEffortChange}
-        onValueChange={([next]) => choose(next!)} />}
-      <div className="tc-stops" aria-hidden>{stops.map((id, i) =>
-        <span key={id} style={{ left: position(i) }} data-filled={i < level} />)}</div>
-      <div className="tc-stop-labels">{stops.map((id, i) =>
-        <button key={id} type="button" tabIndex={-1} style={{ left: position(i) }} disabled={stops.length === 1 || (!thinking && !onEffortChange)}
-          data-chosen={i === level} onClick={() => choose(i)}>{thinkingStopLabel(id)}</button>)}</div>
-    </div>
-    {estimate && <small>{estimate}</small>}
-    {thinking && <small role="status">{wish !== effective && `${thinkingStopLabel(wish)} is not available on ${modelLabel}. Using ${currentEffort}.`}</small>}
-  </div> : effortPicker;
+  const reasoning = own ? effortPicker : (thinking || effort !== undefined) &&
+    <ThinkingScale {...state} estimate={estimate} disabled={!thinking && !onEffortChange} />;
   const content = <>{agentPicker}{modelPicker}{runsOnPicker ?? (harness && <ChoiceMenu {...harness} kind="harness" />)}{reasoning}</>;
   if (phone) return <Sheet><SheetTrigger asChild>{trigger}</SheetTrigger>
     <SheetContent side="bottom" aria-describedby={undefined} className="tc-settings tc-settings-sheet" onClickCapture={popControl}>

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ChatComposer, ComposerControls, resolveThinkingStop, thinkingStopLabel } from "./composer";
+import { ChatComposer, ComposerControls } from "./composer";
+import { resolveThinkingStop, ThinkingPicker, thinkingStopLabel } from "./thinking";
 
 vi.mock("../hooks/use-phone", () => ({ usePhone: () => false }));
 
@@ -29,21 +30,41 @@ it("makes a disabled composer's custom editor, attach menu and actions inert", (
     expect(container.querySelector(`.${name}`)).not.toHaveAttribute("inert");
 });
 
-describe("resolveThinkingStop", () => {
+describe("thinking levels", () => {
   it.each([
-    ["medium", ["off", "medium", "high"], "medium"],
-    ["ultracode", ["off", "medium", "high"], "high"],
+    ["ultracode", ["none", "medium", "high"], "high"],
     ["low", ["medium", "high"], "medium"],
-    ["persistent", ["high", "max"], "max"],
-    ["ultra", ["low", "persistent", "ultra"], "ultra"],
+    ["high", ["low", "ultracode"], "low"],
+    ["max", ["low", "ultracode"], "ultracode"],
     ["bespoke", ["bespoke", "low"], "bespoke"],
     ["unknown", ["low", "bespoke"], "low"],
     ["high", [], undefined],
   ] as const)("resolves %s against %j", (wish, stops, expected) => {
     expect(resolveThinkingStop(wish, stops)).toBe(expected);
   });
-  it("uses the host's shared order for new stops", () => {
+  it("ranks a host's own ids by the host's order", () => {
     expect(resolveThinkingStop("deep-review", ["low", "review"], ["low", "review", "deep-review"])).toBe("review");
     expect(thinkingStopLabel("deep-review")).toBe("Deep review");
   });
+});
+
+it("keeps the wish across agents and reports the level that runs", () => {
+  const onChange = vi.fn();
+  const picker = (harness: "claude-code" | "kimi-code" | "amp", value: string) =>
+    <ThinkingPicker modelLabel="Any model" harness={harness} value={value} onChange={onChange} />;
+  const { rerender } = render(picker("claude-code", "ultracode"));
+  expect(onChange).not.toHaveBeenCalled();
+  rerender(picker("kimi-code", "ultracode"));
+  expect(onChange).toHaveBeenLastCalledWith("high");
+  rerender(picker("kimi-code", "high"));
+  expect(screen.getByRole("status")).toHaveTextContent("Max is not available on Any model. Using On.");
+  rerender(picker("amp", "high"));
+  expect(onChange).toHaveBeenLastCalledWith(undefined);
+  expect(screen.getByRole("status")).toHaveTextContent("This agent sets its own thinking.");
+  rerender(picker("claude-code", "high"));
+  expect(onChange).toHaveBeenLastCalledWith("ultracode");
+  rerender(picker("claude-code", "ultracode"));
+  // A level the host loads later is the person's saved choice.
+  rerender(picker("claude-code", "low"));
+  expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "Low");
 });

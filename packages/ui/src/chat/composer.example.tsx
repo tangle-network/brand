@@ -2,22 +2,25 @@ import { ProductMark } from "../primitives/product-mark";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Paperclip } from "lucide-react";
 import { TerminalInput } from "../primitives/terminal-display";
-import { SegmentedControl } from "../primitives/segmented-control";
 import { Button } from "../primitives/button";
 import {
   type ChatWorkMotion, type ComposerChoice, ChatComposer, ChatSuggestionRow, ComposerAgentTiles, ComposerAttachMenu, ComposerControls,
-  ComposerModelPicker, RunningWorkStrip, type ComposerEffort,
+  ComposerModelPicker, RunningWorkStrip,
 } from "./composer";
 
-// Story fixtures only. Products supply their agents, prices, dates and stops for each model and harness.
+// Story fixtures only. Products supply their agents, models, prices and dates. The levels come from the agent and model.
 const harnesses = [
   { value: "opencode", label: "OpenCode" },
   { value: "codex", label: "Codex" },
   { value: "claude-code", label: "Claude Code" },
-];
+] as const;
+const runners = [...harnesses, { value: "kimi-code", label: "Kimi Code" }, { value: "openclaw", label: "OpenClaw" }] as const;
+type Runner = (typeof runners)[number]["value"];
 const crew = ["Disco", "Lead", "Critic", "Scout"].map(label => ({ label, value: label.toLowerCase() }));
 const glm = { value: "zai/glm-5.3", label: "GLM 5.3", provider: "zai", makerLabel: "Z.ai", price: "$0.60/M" };
 const gpt = { value: "openai/gpt-5.2", label: "GPT-5.2", provider: "openai", makerLabel: "OpenAI", price: "$10/M" };
+const opus = { value: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5", provider: "anthropic", makerLabel: "Anthropic", price: "$5/M" };
+const llama = { value: "meta/llama-3.3-70b-instruct", label: "Llama 3.3 70B", provider: "meta", makerLabel: "Meta", price: "$0.20/M" };
 const sonnet = { value: "anthropic/claude-sonnet-4-5", label: "Claude Sonnet 4.5", provider: "anthropic", makerLabel: "Anthropic", price: "$3/M" };
 const kimi = { value: "moonshot/kimi-k3", label: "Kimi K3", provider: "moonshot", makerLabel: "Moonshot AI", price: "$0.90/M" };
 const deepseek = { value: "deepseek/v4", label: "DeepSeek V4", provider: "deepseek", makerLabel: "DeepSeek", price: "$0.40/M" };
@@ -29,16 +32,13 @@ const older = [
   { ...deepseek, value: "deepseek/v3.2", label: "DeepSeek V3.2", leaving: "9 Jan" },
   { ...gpt, value: "openai/gpt-4.1-mini", label: "GPT-4.1 mini", leaving: "9 Jan" },
 ];
-const modelsByHarness: Record<string, typeof glm[]> = {
-  opencode: [glm, kimi, sonnet, gpt, deepseek], codex: [gpt], "claude-code": [sonnet],
+const modelsByHarness: Record<Runner, typeof glm[]> = {
+  opencode: [glm, kimi, sonnet, gpt, deepseek, llama], codex: [gpt], "claude-code": [opus, sonnet, llama],
+  "kimi-code": [kimi], openclaw: [opus, glm, gpt],
 };
-const commonStops = ["off", "low", "medium", "high", "xhigh"];
-const stopsByHarness: Record<string, Record<string, string[]>> = {
-  opencode: { [glm.value]: ["off", "medium", "high"], [sonnet.value]: [...commonStops, "ultracode"], [gpt.value]: [...commonStops, "max", "persistent"] },
-  codex: { [gpt.value]: ["low", "medium", "high", "max", "persistent", "ultra"] },
-  "claude-code": { [sonnet.value]: [...commonStops, "ultracode"] },
-};
+const thinks = (id: string) => id !== llama.value;
 const team = harnesses.map(agent => agent.value);
+const isRunner = (id: string): id is Runner => runners.some(runner => runner.value === id);
 
 const proofRequest = "Ask Magnetar lead to rerun the proof on Kimi K3, then /be-ambitious the write-up";
 
@@ -68,15 +68,16 @@ function ProofDraft({ value, onChange, onSend }: { value: string; onChange: (tex
     }} />;
 }
 
-export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialEffort = 2, failFirstUpload = false }: {
+export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialHarness = "opencode", initialThinking = "medium", failFirstUpload = false }: {
   initialModel?: string;
   showcase?: boolean;
   openingWork?: boolean;
   focusDraft?: boolean;
-  initialEffort?: ComposerEffort;
+  initialHarness?: Runner;
+  initialThinking?: string;
   failFirstUpload?: boolean;
   initialDraft?: string;
-  controlState?: "default" | "none" | "custom" | "empty-recents" | "unavailable" | "no-effort" | "custom-effort" | "locked";
+  controlState?: "default" | "none" | "custom" | "empty-recents" | "unavailable";
   motion?: ChatWorkMotion;
   layout?: "strip" | "grouped";
   initialFile?: string;
@@ -97,30 +98,29 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
   };
   const [working, setWorking] = useState(initiallyWorking);
   const [workOpen, setWorkOpen] = useState(false);
-  const [agents, setAgents] = useState<ComposerChoice[]>(showcase ? crew : harnesses);
+  const [agents, setAgents] = useState<ComposerChoice[]>(showcase ? crew : [...harnesses]);
   const [agentId, setAgent] = useState(showcase ? "disco" : "opencode");
-  const [harnessId, setHarness] = useState("opencode");
+  const [harnessId, setHarness] = useState<Runner>(initialHarness);
   const [modelId, setModel] = useState(initialModel);
-  const [detail, setDetail] = useState("deep-review");
-  const detailLevels = [{ value: "draft-pass", label: "Draft" }, { value: "deep-review", label: "Deep" }];
   const upload = useRef<HTMLInputElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const agent = agents.find(option => option.value === agentId)!;
-  const models = modelsByHarness[harnessId]!;
+  const models = modelsByHarness[harnessId];
   const olderModels = harnessId === "opencode" ? older : [];
   const model = [...models, ...olderModels].find(option => option.value === modelId)!;
   const send = () => { setWorking(true); setFiles([]); setDraft(""); };
   const suggest = (text: string) => { setDraft(text); input.current?.focus(); };
   const changeHarness = (id: string) => {
+    if (!isRunner(id)) return;
     setHarness(id);
-    const available = modelsByHarness[id]!;
+    const available = modelsByHarness[id];
     if (!available.some(option => option.value === modelId)) setModel(available[0]!.value);
   };
   const changeAgent = (id: string) => {
     setAgent(id);
-    if (!showcase && modelsByHarness[id]) {
+    if (!showcase && isRunner(id)) {
       setHarness(id);
-      setModel(modelsByHarness[id]![0]!.value);
+      setModel(modelsByHarness[id][0]!.value);
     }
   };
   const newAgent = () => {
@@ -155,13 +155,11 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
         { id: "upload", icon: <Paperclip size={18} />, label: "Files and photos", description: "From your computer", onSelect: () => upload.current?.click() },
       ] } recent={controlState === "empty-recents" ? [] : [{ id: "notes", label: "notes.md", description: "Yesterday", onSelect: () => attach(["notes.md"]) }]} />}
       controls={controlState !== "none" && <ComposerControls
-        effortPicker={controlState === "no-effort" ? null : controlState === "locked" ? <span>Survey policy locks reasoning at Deep</span> :
-          controlState === "custom-effort" ? <SegmentedControl aria-label="Review depth" value={detail}
-            options={detailLevels} onValueChange={setDetail} /> : undefined}
-        effortLabel={controlState === "locked" ? "Deep" : controlState === "custom-effort" ? detailLevels.find(level => level.value === detail)?.label : undefined} layout={layout} agent={agent} modelLabel={controlState === "unavailable" ? "Archived coastal observation model · unavailable" : model.label} modelProvider={model.provider}
-        thinking={{ defaultWish: commonStops[initialEffort], stops: stopsByHarness[harnessId]?.[modelId] ?? commonStops }}
+        layout={layout} agent={agent} modelLabel={controlState === "unavailable" ? "Archived coastal observation model · unavailable" : model.label} modelProvider={model.provider}
+        thinking={{ defaultWish: initialThinking, harness: harnessId, harnessLabel: runners.find(runner => runner.value === harnessId)?.label,
+          model: { id: modelId, supportsReasoning: thinks(modelId) } }}
         estimate={<>About <span>40s</span> and <span>$0.04</span> a reply</>}
-        harness={{ value: harnessId, options: harnesses, onChange: changeHarness }}
+        harness={{ value: harnessId, options: [...runners], onChange: changeHarness }}
         agentPicker={<ComposerAgentTiles agents={agents} value={agentId} onChange={changeAgent} onNew={newAgent} />}
         modelPicker={<ComposerModelPicker options={controlState === "unavailable" ? [...models, { value: "archived", label: "Archived coastal observation model", disabled: true, description: "Unavailable for this workspace" }] : models} olderModels={olderModels} value={controlState === "unavailable" ? "archived" : modelId} onChange={setModel} />} />} />
     {openingWork && <><div className="tc-suggestions">
