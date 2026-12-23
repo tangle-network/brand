@@ -165,6 +165,9 @@
 .tc-fader [role="slider"]::after { content: ""; width: 2px; height: 14px; border-radius: 1px; background: var(--chat-muted); box-shadow: -5px 0 var(--chat-muted), 5px 0 var(--chat-muted); }
 .tc-stop-labels { position: relative; height: calc(18px * var(--sheet-type, 1)); margin-top: 8px; font-size: calc(13px * var(--sheet-type, 1)); color: var(--chat-muted); }
 .tc-stop-labels button { cursor: pointer; position: absolute; translate: -50%; white-space: nowrap; }
+/* The outer labels stay inside the track, which reaches 22px past the outer stops. */
+.tc-stop-labels button:first-child { translate: max(-50%, -22px); }
+.tc-stop-labels button:last-child:not(:first-child) { translate: min(-50%, 22px - 100%); }
 .tc-fader-scale[data-many="true"] .tc-stop-labels { height: 36px; }
 .tc-fader-scale[data-many="true"] .tc-stop-labels button:nth-child(even) { top: 18px; }
 .tc-fader small { display: block; margin-top: 12px; padding-inline: 2px; }
