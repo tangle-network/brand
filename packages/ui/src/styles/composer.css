@@ -155,7 +155,7 @@
 .tc-stops { position: absolute; pointer-events: none; inset: 0 0 auto; height: 44px; }
 .tc-stops span { position: absolute; top: 19px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--chat-dim); opacity: .6; }
 .tc-stops [data-filled="true"] { background: var(--on-media); opacity: .7; }
-.tc-fader-scale span:has(> [role="slider"]) { z-index: 1; }
+.tc-fader-scale span[style*="var(--radix-slider-thumb-transform)"] { z-index: 1; }
 .tc-fader [role="slider"] {
   display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid transparent;
   border-radius: 15px; background: linear-gradient(var(--composer-knob), var(--composer-knob)) padding-box, var(--composer-ring) border-box;
@@ -255,7 +255,7 @@
   .tc-settings:not(.tc-settings-sheet)[data-state="open"], .tc-model-menu[data-state="open"] {
     animation: tc-grow var(--duration-settle, 420ms) var(--composer-spring);
   }
-  .tc-fader-scale span:has(> [role="slider"]) { transition: left var(--duration-settle, 420ms) var(--composer-spring); }
+  .tc-fader-scale span[style*="var(--radix-slider-thumb-transform)"] { transition: left var(--duration-settle, 420ms) var(--composer-spring); }
   .tc-fader [data-slot="slider-range"] { transition: width var(--duration-settle, 420ms) var(--composer-spring); }
 }
 @keyframes tc-light { to { --tc-orbit-angle: 560deg; } }
