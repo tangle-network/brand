@@ -108,8 +108,12 @@ function ChoiceMenu({ value, options, olderModels = [], onChange, kind }: Compos
   const model = kind === "model";
   const selected = [...options, ...olderModels].find(option => option.value === value);
   const match = (option: ComposerChoice) => [option.label, option.value, option.provider, option.makerLabel].join(" ").toLowerCase().includes(query.trim().toLowerCase());
-  const current = options.filter(match);
-  const older = olderModels.filter(match);
+  const searching = query.trim() !== "";
+  // A search answers in one list, with what can run first; only browsing keeps the rest behind a submenu.
+  const current = searching
+    ? [...options, ...olderModels].filter(match).sort((a, b) => Number(!!a.disabled) - Number(!!b.disabled))
+    : options;
+  const older = searching ? [] : olderModels;
   const choices = (items: readonly ComposerChoice[]) => <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
     {items.map(option => <DropdownMenuRadioItem key={option.value} className="tc-option" value={option.value} disabled={option.disabled}
       showIndicator={false} textValue={option.label}>
@@ -145,8 +149,8 @@ function ChoiceMenu({ value, options, olderModels = [], onChange, kind }: Compos
         const menu = trigger?.closest<HTMLElement>('[role="menu"]');
         if (open && trigger && menu) setOlderOffset(menu.scrollTop - trigger.offsetTop);
       }}>
-        <DropdownMenuSubTrigger ref={olderTrigger} className="tc-older-trigger"><Clock size={16} />Older models</DropdownMenuSubTrigger>
-        <DropdownMenuPortal><DropdownMenuSubContent collisionPadding={8} sideOffset={8} alignOffset={olderOffset} onClickCapture={popControl} className="tc-model-menu tc-older-menu" aria-label="Older models">
+        <DropdownMenuSubTrigger ref={olderTrigger} className="tc-older-trigger"><Clock size={16} />More models</DropdownMenuSubTrigger>
+        <DropdownMenuPortal><DropdownMenuSubContent collisionPadding={8} sideOffset={8} alignOffset={olderOffset} onClickCapture={popControl} className="tc-model-menu tc-older-menu" aria-label="More models">
           {choices(older)}
         </DropdownMenuSubContent></DropdownMenuPortal>
       </DropdownMenuSub>}
