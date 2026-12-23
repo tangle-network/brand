@@ -4,6 +4,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import * as React from "react";
 import { focusRing } from "../lib/focus";
+import { useOpenerFocus } from "../lib/opener-focus";
 import { cn } from "../lib/utils";
 
 const Dialog = DialogPrimitive.Root;
@@ -47,6 +48,7 @@ const DialogContent = React.forwardRef<
     default: "border-border",
     sandbox: "border-[var(--border-accent)] shadow-[var(--shadow-accent)]",
   };
+  const focus = useOpenerFocus(props);
 
   return (
     <DialogPortal>
@@ -61,6 +63,7 @@ const DialogContent = React.forwardRef<
           className,
         )}
         {...props}
+        {...focus}
         asChild
       >
         <SurfaceMotion kind="dialog" asChild={asChild}>

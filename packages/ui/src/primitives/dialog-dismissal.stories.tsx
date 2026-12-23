@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react";
 import { Button } from "./button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./dialog";
@@ -46,3 +47,31 @@ function ExplicitChoiceExample() {
 }
 
 export const ExplicitChoice: Story = { render: () => <ExplicitChoiceExample /> };
+
+function OpenedByParentExample() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Show output</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Command output</DialogTitle>
+            <DialogDescription>Closing returns focus to the button that opened it.</DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+export const OpenedByParent: Story = {
+  render: () => <OpenedByParentExample />,
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", { name: "Show output" });
+    await userEvent.click(button);
+    await within(document.body).findByRole("dialog", { name: "Command output" });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(button).toHaveFocus());
+  },
+};
