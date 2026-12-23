@@ -109,7 +109,7 @@
 [data-work-copy] :is(a,button) { position: relative; z-index: 1; }
 @container handoff (max-width: 26rem) {
   [data-work-picture] { width: 44px; }
-  [data-work-picture] > svg { max-width: 100%; }
+  [data-work-picture] > :is(svg, span) { max-width: 44px; max-height: 44px; }
   [data-work-actions] { gap: 2px; }
   [data-ticket] [data-work-face] { width: 40px; padding: 0; }
   [data-ticket] [data-work-face] span { position: absolute; clip-path: inset(50%); }
