@@ -51,15 +51,16 @@ describe("thinking levels", () => {
 it("keeps the wish across agents and reports the level that runs", () => {
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   const onChange = vi.fn();
-  const picker = (harness: "claude-code" | "kimi-code" | "amp", value: string) =>
-    <ThinkingPicker modelLabel="Any model" harness={harness} value={value} onChange={onChange} />;
+  const picker = (harness: "claude-code" | "codex" | "cli-base", value: string) =>
+    <ThinkingPicker modelLabel="Any model" harness={harness} value={value} onChange={onChange}
+      model={harness === "codex" ? { id: "openai/gpt-5.2" } : undefined} />;
   const { rerender } = render(picker("claude-code", "ultracode"));
   expect(onChange).not.toHaveBeenCalled();
-  rerender(picker("kimi-code", "ultracode"));
-  expect(onChange).toHaveBeenLastCalledWith("high");
-  rerender(picker("kimi-code", "high"));
-  expect(screen.getByRole("status")).toHaveTextContent("Max is not available on Any model. Using On.");
-  rerender(picker("amp", "high"));
+  rerender(picker("codex", "ultracode"));
+  expect(onChange).toHaveBeenLastCalledWith("xhigh");
+  rerender(picker("codex", "xhigh"));
+  expect(screen.getByRole("status")).toHaveTextContent("Max is not available on Any model. Using Extra high.");
+  rerender(picker("cli-base", "xhigh"));
   expect(onChange).toHaveBeenLastCalledWith(undefined);
   expect(screen.getByRole("status")).toHaveTextContent("This agent sets its own thinking.");
   rerender(picker("claude-code", "high"));

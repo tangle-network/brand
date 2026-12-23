@@ -119,10 +119,10 @@ export const ThinkingFollowsTheModel: Story = {
     await userEvent.keyboard("{End}");
     await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Max");
     await choose(/^Runs on /, /Codex/);
-    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Ultra");
+    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Extra high");
+    await expect(body.getByText("Max is not available on GPT-5.2. Using Extra high.")).toBeVisible();
     await choose(/^Runs on /, /Kimi Code/);
-    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "On");
-    await expect(body.getByText("Max is not available on Kimi Code. Using On.")).toBeVisible();
+    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Max");
     await choose(/^Runs on /, /OpenCode/);
     await choose(/^Model /, /Llama 3.3 70B/);
     await expect(body.queryByRole("slider")).toBeNull();
