@@ -61,12 +61,14 @@ export function thinkingStopLabel(id: string, pair?: ThinkingPair) {
   return names[name] ?? name.replace(/[-_]+/g, " ").replace(/^./u, letter => letter.toUpperCase());
 }
 
-/** The levels an agent and model take, low to high. Levels the agent translates to one native value are one level. */
-export function thinkingStops(pair: ThinkingPair): ReasoningEffort[] {
+/** The levels an agent and model take, low to high. Levels the agent translates to one native value are one level.
+ *  `admitted` keeps only the levels a product's server accepts. */
+export function thinkingStops(pair: ThinkingPair, admitted?: readonly string[]): ReasoningEffort[] {
   const { harness, model } = pair;
   if (!harnessHonorsEffort(harness)) return [];
   const levels = new Map<string, ReasoningEffort>();
   for (const level of reasoningEffortsFor(harness, model)) {
+    if (admitted && !admitted.includes(level)) continue;
     if (model?.id && !harnessSupportsModel(harness, model.id, { reasoningEffort: level })) continue;
     const token = nativeToken(pair, level) ?? level;
     const value = level === "none" ? "none" : token === "--thinking" ? "high" : token;
