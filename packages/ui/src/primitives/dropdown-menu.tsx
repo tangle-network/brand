@@ -39,6 +39,9 @@ const DropdownMenuSubTrigger = React.forwardRef<
 DropdownMenuSubTrigger.displayName =
   DropdownMenuPrimitive.SubTrigger.displayName;
 
+// Radix names a menu after its trigger, and that beats an `aria-label`. A menu given its own name keeps it.
+const ownName = (props: { "aria-label"?: string }) => props["aria-label"] ? { "aria-labelledby": undefined } : {};
+
 const DropdownMenuSubContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubContent>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
@@ -46,6 +49,7 @@ const DropdownMenuSubContent = React.forwardRef<
   <DropdownMenuPrimitive.SubContent
     ref={ref}
     className={cn(menuSurface, subMenuPosition, className)}
+    {...ownName(props)}
     {...props}
   />
 ));
@@ -55,25 +59,32 @@ DropdownMenuSubContent.displayName =
 const DropdownMenuContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
->(({ className, sideOffset = 4, onPointerDown, onCloseAutoFocus, ...props }, ref) => (
-  <DropdownMenuPrimitive.Portal>
-    <DropdownMenuPrimitive.Content
-      ref={ref}
-      sideOffset={sideOffset}
-      // A choice made with a pointer returns focus to the trigger without the keyboard ring.
-      onPointerDown={(event) => { event.currentTarget.dataset.pointer = ""; onPointerDown?.(event); }}
-      onCloseAutoFocus={(event) => {
-        const content = event.currentTarget as HTMLElement;
-        onCloseAutoFocus?.(event);
-        if (content.dataset.pointer === undefined || event.defaultPrevented || document.activeElement !== document.body) return;
-        event.preventDefault();
-        document.getElementById(content.getAttribute("aria-labelledby") ?? "")?.focus({ focusVisible: false });
-      }}
-      className={cn(menuSurface, className)}
-      {...props}
-    />
-  </DropdownMenuPrimitive.Portal>
-));
+>(({ className, sideOffset = 4, onPointerDown, onCloseAutoFocus, ...props }, ref) => {
+  // The trigger, once a pointer has pressed in the menu.
+  const pressed = React.useRef<HTMLElement>(null);
+  return (
+    <DropdownMenuPrimitive.Portal>
+      <DropdownMenuPrimitive.Content
+        ref={ref}
+        sideOffset={sideOffset}
+        // A choice made with a pointer returns focus to the trigger without the keyboard ring.
+        onPointerDown={(event) => {
+          pressed.current = document.querySelector<HTMLElement>(`[aria-controls="${event.currentTarget.id}"]`);
+          onPointerDown?.(event);
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          if (!pressed.current || event.defaultPrevented || document.activeElement !== document.body) return;
+          event.preventDefault();
+          pressed.current.focus({ focusVisible: false });
+        }}
+        className={cn(menuSurface, className)}
+        {...ownName(props)}
+        {...props}
+      />
+    </DropdownMenuPrimitive.Portal>
+  );
+});
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
 type ItemCommand = {

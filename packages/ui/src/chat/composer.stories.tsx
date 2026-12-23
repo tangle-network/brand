@@ -30,10 +30,12 @@ const meta = {
       await userEvent.click(canvas.getByRole("button", { name: /^Agent .+, model/ }));
       if (args.panel === "models" || args.panel === "older")
         await userEvent.click(body.getByRole("button", { name: /^Model / }));
+      if (args.panel === "models") await expect(await body.findByRole("menu", { name: "Models" })).toBeVisible();
       if (args.panel === "older") {
         (await body.findByRole("menuitem", { name: "More models" })).focus();
         await userEvent.keyboard("{ArrowLeft}");
         await expect(await body.findByRole("menuitemradio", { name: /GPT-4.1 mini/ })).toBeVisible();
+        await expect(body.getByRole("menu", { name: "More models" })).toBeVisible();
       }
       if (args.panel === "harness") await userEvent.click(body.getByRole("button", { name: /^Runs on / }));
       if (args.panel === "effort") {
