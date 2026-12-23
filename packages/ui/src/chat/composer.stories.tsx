@@ -121,10 +121,10 @@ export const ThinkingFollowsTheModel: Story = {
     await userEvent.keyboard("{End}");
     await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Max");
     await choose(/^Runs on /, /Codex/);
-    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Ultra");
+    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Extra high");
+    await expect(body.getByText("Max is not available on GPT-5.2. Using Extra high.")).toBeVisible();
     await choose(/^Runs on /, /Kimi Code/);
-    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "On");
-    await expect(body.getByText("Max is not available on Kimi Code. Using On.")).toBeVisible();
+    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Max");
     await choose(/^Runs on /, /OpenCode/);
     await choose(/^Model /, /Llama 3.3 70B/);
     await expect(body.queryByRole("slider")).toBeNull();
@@ -143,10 +143,14 @@ export const ThinkingField: Story = {
     <div className="mx-auto grid max-w-[420px] gap-6">
       <ThinkingPicker modelLabel="Claude Opus 5.5" harness="claude-code" harnessLabel="Claude Code" auto value="auto" />
       <ThinkingPicker modelLabel="Kimi K3" harness="kimi-code" harnessLabel="Kimi Code" value="low" />
+      <ThinkingPicker modelLabel="GPT-5.6 Luna" harness="codex" harnessLabel="Codex" value="ultracode"
+        model={{ id: "openai/gpt-5.6-luna", efforts: ["none", "low", "medium", "high", "xhigh", "max"] }} />
       <ThinkingPicker modelLabel="Llama 3.3 70B" harness="opencode" harnessLabel="OpenCode" model={{ supportsReasoning: false }} />
     </div>
   </main>,
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getAllByRole("slider")).toHaveLength(2);
+    const sliders = within(canvasElement).getAllByRole("slider");
+    await expect(sliders).toHaveLength(3);
+    await expect(sliders[2]).toHaveAttribute("aria-valuetext", "Ultra");
   },
 };

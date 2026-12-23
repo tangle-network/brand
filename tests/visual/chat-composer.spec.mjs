@@ -66,11 +66,11 @@ for (const width of [1440, 390]) {
         await search.fill("")
         await older.focus()
         await page.keyboard.press("ArrowLeft")
-        const model = page.getByRole("menuitemradio", { name: /GPT-4.1 mini/ })
+        const model = page.getByRole("menuitemradio", { name: /GPT-6.2 Sol/ })
         await expect(page.getByRole("menuitemradio", { name: /GLM 5.1/ })).toBeFocused()
         await model.focus()
         await page.keyboard.press("Enter")
-        await expect(page.getByRole("button", { name: "Model GPT-4.1 mini", exact: true })).toBeVisible()
+        await expect(page.getByRole("button", { name: "Model GPT-6.2 Sol", exact: true })).toBeVisible()
         const slider = page.getByRole("slider", { name: "Thinking" })
         await slider.focus()
         await page.keyboard.press("End")
@@ -310,14 +310,12 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
       if (media) await page.screenshot({ path: path.join(media, `thinking-${to.toLowerCase().replaceAll(" ", "-")}-${theme}-${width}.png`) })
     }
     await runOn("Claude Code", "Kimi Code")
-    await expect(slider).toHaveAttribute("aria-valuetext", "On")
-    await expect(page.getByText("Max is not available on Kimi Code. Using On.")).toBeVisible()
+    await expect(slider).toHaveAttribute("aria-valuetext", "Max")
     await runOn("Kimi Code", "OpenClaw")
     await expect(slider).toHaveAttribute("aria-valuetext", "Max")
     await runOn("OpenClaw", "Codex")
-    await expect(slider).toHaveAttribute("aria-valuetext", "Ultra")
-    await slider.press("ArrowLeft")
     await expect(slider).toHaveAttribute("aria-valuetext", "Extra high")
+    await expect(page.getByText("Max is not available on GPT-5.2. Using Extra high.")).toBeVisible()
     await slider.press("ArrowLeft")
     await expect(slider).toHaveAttribute("aria-valuetext", "High")
     await runOn("Codex", "OpenCode")
@@ -340,6 +338,12 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
     await expect(page.getByRole("radio", { name: "Agent 5" })).toBeChecked()
   })
 }
+
+test("a settings form offers every level the catalog lists, by the agent's own name", async ({ page }) => {
+  await page.goto("/iframe.html?id=chat-composer--thinking-field&globals=theme:light")
+  await page.waitForFunction(() => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === "finished")
+  await expect(page.getByRole("slider").nth(2)).toHaveAttribute("aria-valuetext", "Ultra")
+})
 
 // The row's centre line, read from the layout and from the drawn letters.
 async function centreLine(page) {
