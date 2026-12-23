@@ -42,3 +42,13 @@ test("right-click choices align with ordinary items and keep their checked mark 
   await page.getByText("Right-click this file").click({ button: "right" })
   await expect(page.getByRole("menuitemcheckbox", { name: "Show hidden files" })).not.toBeChecked()
 })
+
+test("a dialog its parent opened returns focus to the control that opened it", async ({ page }) => {
+  await page.goto("/iframe.html?id=primitives-dialog-dismissal--opened-by-parent&viewMode=story")
+  const opener = page.getByRole("button", { name: "Show output" })
+  await opener.press("Enter")
+  await expect(page.getByRole("dialog", { name: "Command output" })).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(opener).toBeFocused()
+})
