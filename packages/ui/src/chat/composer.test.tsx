@@ -49,6 +49,7 @@ describe("thinking levels", () => {
 });
 
 it("keeps the wish across agents and reports the level that runs", () => {
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   const onChange = vi.fn();
   const picker = (harness: "claude-code" | "kimi-code" | "amp", value: string) =>
     <ThinkingPicker modelLabel="Any model" harness={harness} value={value} onChange={onChange} />;
