@@ -52,6 +52,6 @@ export { AccountThemeSwitcher, ChatAccountMenu, type ChatAccountMenuProps, type 
 export * from "./composer";
 export {
   ThinkingPicker, resolveThinkingStop, thinkingStopLabel, thinkingStops,
-  type ComposerThinking, type ThinkingModel, type ThinkingPair, type ThinkingPickerProps,
+  type ThinkingChoice, type ThinkingModel, type ThinkingPair, type ThinkingPickerProps,
 } from "./thinking";
 export { ProductMark, modelMaker, type ProductMarkProps } from "../primitives/product-mark";

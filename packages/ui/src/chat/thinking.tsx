@@ -8,6 +8,7 @@ import type { HarnessType } from "@tangle-network/agent-interface/harness";
 import type { ReasoningEffort } from "@tangle-network/agent-interface/profile";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Slider } from "../primitives/slider";
+import type { ComposerThinking } from "./composer";
 
 /** What the catalog says about a model's thinking. */
 export interface ThinkingModel extends ModelReasoningCapability {
@@ -22,24 +23,12 @@ export interface ThinkingPair {
   model?: ThinkingModel | null;
 }
 
-export interface ComposerThinking {
-  /** The agent that runs the turn. With `model`, it decides the levels. */
-  harness?: HarnessType;
-  harnessLabel?: string;
-  model?: ThinkingModel | null;
+/** A form's thinking choice: the agent and model decide the levels unless the host lists its own. */
+export type ThinkingChoice = Omit<ComposerThinking, "stops"> & {
+  stops?: readonly string[];
   /** Offer "Auto" first, for a host that can send no level at all. */
   auto?: boolean;
-  /** A list the host's server admits by, in order. It replaces the levels of the agent and model. */
-  stops?: readonly string[];
-  order?: readonly string[];
-  /** The level the host sends now. A saved level that arrives later becomes the wish. */
-  value?: string;
-  wish?: string;
-  defaultWish?: string;
-  onWishChange?: (wish: string) => void;
-  /** Reports the effective ID, including automatic changes and a model without thinking. */
-  onChange?: (stop: string | undefined) => void;
-}
+};
 
 const names: Record<string, string> = {
   none: "Off", off: "Off", low: "Low", medium: "Medium", high: "High", xhigh: "Extra high", max: "Max", ultracode: "Max",
@@ -93,7 +82,7 @@ export function resolveThinkingStop(wish: string, stops: readonly string[], orde
 }
 
 /** Keeps the person's wish across agents and models, and says what runs instead when the pair does not take it. */
-export function useThinking(thinking: ComposerThinking | undefined, modelLabel: string) {
+export function useThinking(thinking: ThinkingChoice | undefined, modelLabel: string) {
   const value = thinking?.value;
   const [own, setOwn] = useState(value ?? thinking?.defaultWish ?? "medium");
   const pair = thinking?.harness ? { harness: thinking.harness, model: thinking.model } : undefined;
@@ -163,12 +152,12 @@ export function ThinkingScale({ stops, effective, label, notice, name, choose, d
   </div>;
 }
 
-export interface ThinkingPickerProps extends ComposerThinking {
+export type ThinkingPickerProps = ThinkingChoice & {
   modelLabel: string;
   disabled?: boolean;
   id?: string;
   "aria-describedby"?: string;
-}
+};
 
 /** The composer's thinking control on its own, for a settings form. */
 export function ThinkingPicker({ modelLabel, disabled, id, "aria-describedby": describedBy, ...thinking }: ThinkingPickerProps) {

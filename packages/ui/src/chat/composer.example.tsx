@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Paperclip } from "lucide-react";
 import { TerminalInput } from "../primitives/terminal-display";
 import { Button } from "../primitives/button";
+import { thinkingStops } from "./thinking";
 import {
   type ChatWorkMotion, type ComposerChoice, ChatComposer, ChatSuggestionRow, ComposerAgentTiles, ComposerAttachMenu, ComposerControls,
   ComposerModelPicker, RunningWorkStrip,
@@ -108,6 +109,7 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
   const models = modelsByHarness[harnessId];
   const olderModels = harnessId === "opencode" ? older : [];
   const model = [...models, ...olderModels].find(option => option.value === modelId)!;
+  const pair = { harness: harnessId, model: { id: modelId, supportsReasoning: thinks(modelId) } };
   const send = () => { setWorking(true); setFiles([]); setDraft(""); };
   const suggest = (text: string) => { setDraft(text); input.current?.focus(); };
   const changeHarness = (id: string) => {
@@ -156,8 +158,7 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
       ] } recent={controlState === "empty-recents" ? [] : [{ id: "notes", label: "notes.md", description: "Yesterday", onSelect: () => attach(["notes.md"]) }]} />}
       controls={controlState !== "none" && <ComposerControls
         layout={layout} agent={agent} modelLabel={controlState === "unavailable" ? "Archived coastal observation model · unavailable" : model.label} modelProvider={model.provider}
-        thinking={{ defaultWish: initialThinking, harness: harnessId, harnessLabel: runners.find(runner => runner.value === harnessId)?.label,
-          model: { id: modelId, supportsReasoning: thinks(modelId) } }}
+        thinking={{ defaultWish: initialThinking, ...pair, stops: thinkingStops(pair), harnessLabel: runners.find(runner => runner.value === harnessId)?.label }}
         estimate={<>About <span>40s</span> and <span>$0.04</span> a reply</>}
         harness={{ value: harnessId, options: [...runners], onChange: changeHarness }}
         agentPicker={<ComposerAgentTiles agents={agents} value={agentId} onChange={changeAgent} onNew={newAgent} />}

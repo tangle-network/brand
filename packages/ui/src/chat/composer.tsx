@@ -16,7 +16,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
 import { SegmentedControl } from "../primitives/segmented-control";
 import { Wire } from "../story/run/wire";
 import { inertAttribute } from "./inert-attribute";
-import { type ComposerThinking, ThinkingMeter, ThinkingScale, useThinking } from "./thinking";
+import type { HarnessType } from "@tangle-network/agent-interface/harness";
+import { type ThinkingModel, ThinkingMeter, ThinkingScale, useThinking } from "./thinking";
 
 // The pointer press is CSS-driven. Start the release at activation, including keyboard activation.
 function popControl(event: MouseEvent<HTMLElement>) {
@@ -159,6 +160,23 @@ export const composerEffortLabels = ["Off", "Low", "Medium", "High", "Extra high
 /** @deprecated Pass `thinking`. */
 export type ComposerEffort = 0 | 1 | 2 | 3 | 4;
 
+export interface ComposerThinking {
+  /** The levels to offer, in order: `thinkingStops({ harness, model })`, with "auto" first if the host can send no level. */
+  stops: readonly string[];
+  /** The agent that runs the turn and its model. They name the levels and say why a wish does not run. */
+  harness?: HarnessType;
+  harnessLabel?: string;
+  model?: ThinkingModel | null;
+  order?: readonly string[];
+  /** The level the host sends now. A saved level that arrives later becomes the wish. */
+  value?: string;
+  wish?: string;
+  defaultWish?: string;
+  onWishChange?: (wish: string) => void;
+  /** Reports the effective ID, including automatic changes and a model without thinking. */
+  onChange?: (stop: string | undefined) => void;
+}
+
 export interface ComposerControlsProps {
   agent?: ComposerChoice | null;
   modelLabel: string;
@@ -174,7 +192,7 @@ export interface ComposerControlsProps {
   effort?: ComposerEffort;
   /** @deprecated Pass `thinking`. */
   onEffortChange?: (value: ComposerEffort) => void;
-  /** Name the agent and model; the control offers the levels they take and says what runs when a wish is not one of them. */
+  /** The levels this agent and model take. The control says what runs when a wish is not one of them. */
   thinking?: ComposerThinking;
   agentPicker?: ReactNode;
   modelPicker: ReactNode;
