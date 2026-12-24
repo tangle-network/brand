@@ -132,8 +132,9 @@ export const RULE_PATTERNS = {
   // The company name typed beside the knot. The official logo draws both: Brand's Logo or TangleWordmark, or
   // wordmarkSvg where there is no React.
   typed_logo: {
-    prefilter: String.raw`[Kk]not\b|knotSvg`,
-    patterns: [String.raw`(?:<\w*Knot\b[^<>]*>|<img\b[^<>]*knot[^<>]*>|\bknotSvg\([^()]*\)[)}\s]*)(?:\s|</?[\w.]+[^<>]*>)*Tangle\b`],
+    prefilter: String.raw`[Kk]not\b|knotSvg|<Logo\b`,
+    // The name with up to three more words is a label. A longer run is a sentence beside a decorative knot.
+    patterns: [String.raw`(?:<\w*Knot\b[^<>]*>|<Logo\b[^<>]*\bvariant=\{?["']icon["'][^<>]*>|<img\b[^<>]*knot[^<>]*>|\bknotSvg\([^()]*\)[)}\s]*)(?:\s|</?[\w.]+[^<>]*>)*Tangle(?:\s+[\w-]+){0,3}\s*(?![\s\w,.;:'-])`],
   },
   // A selection control composed from ui primitives: one per import that names a DropdownMenu, Popover,
   // Select or Command part. sandbox-ui owns the pickers (HarnessPicker, BackendSelector, Chip, ...).

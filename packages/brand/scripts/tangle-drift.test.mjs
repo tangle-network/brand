@@ -188,11 +188,13 @@ test("counts the company name typed beside the knot, not the official logo", () 
       'export const d = <><TangleKnot size={24} label="Tangle" />Disco</>;', // a label is not type, and Disco is another name
       'export const e = <a href="/"><TangleWordmark /></a>;',
       'export const f = <><TangleKnot size={24} /><p>Built on Tangle</p></>;', // a sentence
+      'export const g = <><Logo variant="icon" size="sm" /><span>Tangle Admin</span></>;', // 1
+      'export const h = <><div className="knot-watermark"><SiteKnot decorative /></div><p>Tangle Router is an AI gateway from <a href="/">us</a>.</p></>;', // a sentence
     ].join("\n"),
     "src/Mail.astro": '<img src="/knot.png" alt="">\n<strong>Tangle</strong>\n', // 1
   });
   commit(dir, "logo");
-  assert.deepEqual(measure("gtm", localSource(dir)).row.by_file.typed_logo, { "src/Mail.astro": 1, "src/Nav.tsx": 3 });
+  assert.deepEqual(measure("gtm", localSource(dir)).row.by_file.typed_logo, { "src/Mail.astro": 1, "src/Nav.tsx": 4 });
 });
 
 test("hex ignores issue references in comments but counts colours in code and CSS", () => {
