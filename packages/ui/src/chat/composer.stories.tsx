@@ -1,6 +1,6 @@
 import { expect, userEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react";
-import { ComposerExample, DraftExample, draftStates, TerminalExample } from "./composer.example";
+import { ComposerExample, DraftExample, draftStates, manyAgents, TerminalExample } from "./composer.example";
 import { ThinkingPicker } from "./thinking";
 
 type Props = React.ComponentProps<typeof ComposerExample> & Partial<React.ComponentProps<typeof DraftExample>> & {
@@ -104,6 +104,8 @@ export const DeskLight: Story = { args: { ...Working.args, motion: "desk" } };
 export const LampLight: Story = { args: { ...FocusedWithText.args, motion: "lamp" } };
 export const Still: Story = { args: { ...Working.args, motion: "still" } };
 export const AgentSettings: Story = { args: { showcase: true, panel: "effort", initialModel: "moonshot/kimi-k3" } };
+// Every face is in view, four to a row. A longer list scrolls in place and ends with New.
+export const ManyAgents: Story = { args: { showcase: true, panel: "settings", initialAgents: manyAgents } };
 export const Models: Story = { args: { showcase: true, panel: "models" } };
 export const OlderModels: Story = { args: { showcase: true, panel: "older" } };
 export const RunsOn: Story = { args: { showcase: true, panel: "harness" } };

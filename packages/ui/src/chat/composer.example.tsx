@@ -18,6 +18,9 @@ const harnesses = [
 const runners = [...harnesses, { value: "kimi-code", label: "Kimi Code" }, { value: "openclaw", label: "OpenClaw" }] as const;
 type Runner = (typeof runners)[number]["value"];
 const crew = ["Disco", "Lead", "Critic", "Scout"].map(label => ({ label, value: label.toLowerCase() }));
+/** A long list, with a one-word name, a long name and a name with no space to break at. */
+export const manyAgents = ["Disco", "Matinee", "Shoreline survey lead", "Counterexamplehunter", "Critic", "Scout", "Proof reader", "Archivist", "Night watch", "Figures", "Second opinion", "Editor", "Translator", "Bookkeeper"]
+  .map(label => ({ label, value: label.toLowerCase().replaceAll(" ", "-") }));
 const glm = { value: "zai/glm-5.3", label: "GLM 5.3", provider: "zai", makerLabel: "Z.ai", price: "$0.60/M" };
 const gpt = { value: "openai/gpt-5.2", label: "GPT-5.2", provider: "openai", makerLabel: "OpenAI", price: "$10/M" };
 const astra = { ...gpt, value: "openai/gpt-6.3-astra", label: "GPT-6.3 Astra" };
@@ -76,7 +79,7 @@ function ProofDraft({ value, onChange, onSend }: { value: string; onChange: (tex
     }} />;
 }
 
-export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialHarness = "opencode", initialThinking = "medium", failFirstUpload = false, started = false }: {
+export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialHarness = "opencode", initialThinking = "medium", failFirstUpload = false, started = false, initialAgents }: {
   /** The chat has messages, so another agent starts a new chat. */
   started?: boolean;
   initialModel?: string;
@@ -86,6 +89,7 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
   initialHarness?: Runner;
   initialThinking?: string;
   failFirstUpload?: boolean;
+  initialAgents?: readonly ComposerChoice[];
   initialDraft?: string;
   controlState?: "default" | "none" | "custom" | "empty-recents" | "unavailable";
   motion?: ChatWorkMotion;
@@ -108,7 +112,7 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
   };
   const [working, setWorking] = useState(initiallyWorking);
   const [workOpen, setWorkOpen] = useState(false);
-  const [agents, setAgents] = useState<ComposerChoice[]>(showcase ? crew : [...harnesses]);
+  const [agents, setAgents] = useState<ComposerChoice[]>([...(initialAgents ?? (showcase ? crew : harnesses))]);
   const [agentId, setAgent] = useState(showcase ? "disco" : "opencode");
   const [harnessId, setHarness] = useState<Runner>(initialHarness);
   const [modelId, setModel] = useState(initialModel);
