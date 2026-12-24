@@ -1,3 +1,9 @@
+## 12.0.29
+
+### Patch Changes
+
+- 4338c25: The shared header's stylesheet no longer has an `html:has()` rule, which made every page that loads it without the header restyle the whole document on each DOM change. A page that links to its own sections sets `scroll-padding-top: var(--site-header-height)` on its `html`.
+
 ## 12.0.28
 
 ### Patch Changes
