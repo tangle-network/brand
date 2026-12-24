@@ -1,5 +1,5 @@
 import { Button } from '../primitives/button';
-import type { SiteLink } from './site-nav';
+import type { SiteLink } from '../site-frame/site-nav';
 
 interface Plan {
   id: string;

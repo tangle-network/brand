@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { SiteLink } from './site-nav';
+import type { SiteLink } from '../site-frame/site-nav';
 
 export interface SectionProps {
   id: string;

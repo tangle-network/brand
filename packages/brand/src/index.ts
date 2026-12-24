@@ -1,7 +1,7 @@
 import { defaultLook, workspaceLooks, type WorkspaceLook } from "./palette.generated.js";
-export { Logo, TangleKnot, type LogoProps, type TangleKnotProps } from "./logo.js";
+export { Logo, TangleKnot, TangleWordmark, type LogoProps, type TangleKnotProps, type TangleWordmarkProps } from "./logo.js";
 export { defaultLook, workspaceLooks, type WorkspaceLook, palettes, terminalPalette, type BrandPalette } from "./palette.generated.js";
-export { knot, knotGradientIds, knotSvg } from "./knot.js";
+export { knot, knotGradientIds, knotSvg, wordmark } from "./knot.js";
 
 /** The document head and the hydrated account control must use the same keys and defaults. */
 export function workspaceAppearanceSettings(accountId: string, initialMode: "system" | "dark" | "light" = "system", initialLook: WorkspaceLook = defaultLook) {

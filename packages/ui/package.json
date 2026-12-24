@@ -139,6 +139,12 @@
       "default": "./dist/story.js"
     },
     "./styles/marketing.css": "./src/styles/marketing.css",
+    "./site-frame": {
+      "types": "./dist/site-frame.d.ts",
+      "import": "./dist/site-frame.js",
+      "default": "./dist/site-frame.js"
+    },
+    "./styles/site-frame.css": "./src/styles/site-frame.css",
     "./styles/story-money.css": "./src/story/money/money.css",
     "./code-presentation": {
       "types": "./dist/code-presentation.d.ts",
