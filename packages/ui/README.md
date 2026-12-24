@@ -149,7 +149,7 @@ For a stream of complete JSON snapshots, pass decoded text chunks to `readOpenUI
 
 `ComputerFrame` holds any content: a live page, a picture, a film, a document or a remote desktop. Its colour is `control`, which says who has the computer: `agent`, `needs`, `you`, `idle`, `busy` or `off`. `ControlTab` puts that in words, with the buttons that change it. A screen reader hears each new title; pass `quiet` where many frames share a page.
 
-`PaneSwitcher` moves between panes or between many computers. Give each option a `picture` address: it is fetched and drawn only while it is on screen, and the component starts no request or timer of its own, so the app decides when a newer picture arrives. Set `tileWidth` when there are more than fit in the row. The colours follow the theme; set `--pc-agent`, `--pc-needs`, `--pc-you` or `--pc-idle` on `:root` to change one.
+`PaneSwitcher` moves between panes or between many computers. Give each option a `picture` address: it is fetched and drawn once it is on screen or close to it, and the component starts no request or timer of its own, so the app decides when a newer picture arrives. Set `tileWidth` when there are more than fit in the row. The colours follow the theme; set `--pc-agent`, `--pc-needs`, `--pc-you` or `--pc-idle` on `:root` to change one.
 
 ### Marketing
 

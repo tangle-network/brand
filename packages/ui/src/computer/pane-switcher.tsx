@@ -6,7 +6,7 @@ export interface PaneOption<T extends string = string> {
   value: T;
   label: string;
   icon: LucideIcon;
-  /** The address of a small picture of the pane. It is fetched and drawn only while it is on screen; pass a new address to show a newer picture. */
+  /** The address of a small picture of the pane. It is fetched and drawn once it is on screen or close to it; pass a new address to show a newer picture. */
   picture?: string;
   /** The pane drawn small, where a picture will not do. Used before `picture`. */
   thumbnail?: ReactNode;
