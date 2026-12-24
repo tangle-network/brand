@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { FileText, FolderTree, Globe, Monitor, SquareTerminal } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { ComputerChip, type ComputerControl, ComputerFrame, ControlTab, type PaneOption, PaneSwitcher } from ".";
+import { AgentPointer, ComputerChip, type ComputerControl, ComputerFrame, ControlTab, type PaneOption, PaneSwitcher, pointerColors } from ".";
 
 /** A made-up screen, drawn from its number so any two differ. */
 const picture = (n: number) =>
@@ -78,6 +78,21 @@ function Contents() {
   );
 }
 
+const at: [string, number, number][] = [["OpenCode", 0.18, 0.2], ["Claude Code", 0.52, 0.34], ["Codex", 0.9, 0.5], ["Pi", 0.34, 0.95], ["Release notes writer for June", 0.7, 0.7]];
+function Pointers() {
+  return (
+    <div className="grid gap-8 p-6 md:grid-cols-2">
+      {["#fff", "#14141c"].map((ground) => (
+        <ComputerFrame key={ground} control="agent" tab={<ControlTab quiet title="Five agents are working" />}>
+          <div className="relative h-full w-full" style={{ background: ground }}>
+            {at.map(([name, x, y], n) => <AgentPointer key={name} name={name} color={pointerColors[n]} x={x} y={y} pressed={n === 1} />)}
+          </div>
+        </ComputerFrame>
+      ))}
+    </div>
+  );
+}
+
 const panes: PaneOption[] = [
   { value: "desktop", label: "Desktop", icon: Monitor, picture: picture(1), control: "needs" },
   { value: "terminal", label: "Terminal", icon: SquareTerminal },
@@ -128,5 +143,6 @@ export default meta;
 export const WhoHasIt: StoryObj = { render: () => <States /> };
 export const SizesAndChips: StoryObj = { render: () => <Sizes /> };
 export const AnyContent: StoryObj = { render: () => <Contents /> };
+export const PointersByName: StoryObj = { render: () => <Pointers /> };
 export const Switcher: StoryObj = { render: () => <Panes /> };
 export const FortyScreens: StoryObj = { render: () => <Forty /> };

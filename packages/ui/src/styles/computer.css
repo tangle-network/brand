@@ -230,13 +230,85 @@
     padding: 0 10px 0 12px;
   }
 }
-.cf-parked {
+:is(.cf-parked, .cf-pointer svg) {
   display: block;
   overflow: visible;
-  fill: #17171d;
+  fill: var(--p, #17171d);
   stroke: #fff;
   stroke-width: 2;
   stroke-linejoin: round;
+}
+
+/* ---------- AgentPointer ---------- */
+/* The same on either theme: what it lies on is the computer's screen, which follows neither. */
+.cf-pointer {
+  --p: #17171d;
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.cf-pointer[data-color="blue"] {
+  --p: #1d5fd1;
+}
+.cf-pointer[data-color="green"] {
+  --p: #0b7a4b;
+}
+.cf-pointer[data-color="rose"] {
+  --p: #c2255c;
+}
+.cf-pointer[data-color="orange"] {
+  --p: #b4470f;
+}
+.cf-pointer svg {
+  position: absolute;
+  top: -2px;
+  left: -3px;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+}
+.cf-pointer b {
+  position: absolute;
+  top: 24px;
+  left: 16px;
+  width: max-content;
+  max-width: 160px;
+  padding: 3px 9px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--p);
+  box-shadow: 0 0 0 1.5px #fff, 0 1px 5px rgb(0 0 0 / 0.35);
+  color: #fff;
+  font-size: var(--type-secondary);
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cf-pointer[data-left] b {
+  right: 4px;
+  left: auto;
+}
+.cf-pointer[data-above] b {
+  top: auto;
+  bottom: 6px;
+}
+.cf-pointer[data-pressed]::before {
+  content: "";
+  position: absolute;
+  inset: -15px;
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--p);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #fff, inset 0 0 0 1.5px #fff;
+  animation: cf-press 0.3s ease-out;
+}
+@keyframes cf-press {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
 }
 
 /* ---------- ComputerChip ---------- */
@@ -402,7 +474,8 @@
   .ps-pic {
     transition: none !important;
   }
-  .cf-spin {
+  .cf-spin,
+  .cf-pointer::before {
     animation: none !important;
   }
 }
