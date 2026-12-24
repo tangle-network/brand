@@ -32,7 +32,7 @@ export function Example() {
 }
 ```
 
-For a static page, import `knotSvg` from `@tangle-network/brand/knot`. It produces SVG without React or a browser. The [brand guide](packages/brand/README.md) covers named themes, font loading and metadata.
+For a static page, import `wordmarkSvg` (the logo) or `knotSvg` (the knot alone) from `@tangle-network/brand/knot`. They produce SVG without React or a browser. The [brand guide](packages/brand/README.md) covers named themes, font loading and metadata.
 
 ## Develop locally
 

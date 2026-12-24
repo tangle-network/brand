@@ -176,6 +176,25 @@ test("counts product rules that restyle transcript text", () => {
   assert.deepEqual(row.by_file.transcript_type_override, { "src/Chat.tsx": 1, "src/chat.css": 3 });
 });
 
+test("counts the company name typed beside the knot, not the official logo", () => {
+  const dir = join(tmp, "typed-logo");
+  mkdirSync(dir);
+  git(dir, "init", "-q", "-b", "main");
+  write(dir, {
+    "src/Nav.tsx": [
+      'export const a = <a href="/"><TangleKnot size={26} className="shrink-0" />\n  <span className="font-semibold">Tangle</span></a>;', // 1
+      'export const b = <><SiteKnot label="" />Tangle Router</>;', // 1
+      'export const c = html`${raw(knotSvg({ id: "nav" }))}<b>Tangle</b>`;', // 1
+      'export const d = <><TangleKnot size={24} label="Tangle" />Disco</>;', // a label is not type, and Disco is another name
+      'export const e = <a href="/"><TangleWordmark /></a>;',
+      'export const f = <><TangleKnot size={24} /><p>Built on Tangle</p></>;', // a sentence
+    ].join("\n"),
+    "src/Mail.astro": '<img src="/knot.png" alt="">\n<strong>Tangle</strong>\n', // 1
+  });
+  commit(dir, "logo");
+  assert.deepEqual(measure("gtm", localSource(dir)).row.by_file.typed_logo, { "src/Mail.astro": 1, "src/Nav.tsx": 3 });
+});
+
 test("hex ignores issue references in comments but counts colours in code and CSS", () => {
   const dir = join(tmp, "hex-comments");
   mkdirSync(dir);
