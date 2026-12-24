@@ -131,7 +131,7 @@
 .tc-tile-row { display: flex; align-items: start; gap: 6px; padding: 4px 2px 10px; overflow-x: auto; }
 .tc-agents { display: flex; flex-wrap: nowrap; gap: 6px; padding: 0; background: transparent; box-shadow: none; border: 0; max-width: none; flex: none; }
 .tc-agents [role="radio"], .tc-new {
-  flex: none; min-width: 62px; width: max-content; max-width: 92px; align-self: stretch; padding: 8px 0 6px; color: var(--chat-secondary); border-radius: 14px;
+  flex: none; min-width: 62px; width: max-content; max-width: 96px; align-self: stretch; padding: 8px 6px 6px; color: var(--chat-secondary); border-radius: 14px;
 }
 .tc-agents [role="radio"]::before { content: none; }
 .tc-agents [role="radio"]:is(:hover, [aria-checked="true"]), .tc-new:hover { background: var(--chat-menu-hover); color: var(--chat-ink); }
