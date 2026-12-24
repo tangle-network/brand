@@ -129,13 +129,16 @@ export function ThinkingMeter({ stops, effective }: Pick<ThinkingState, "stops" 
     <i key={id} data-lit={index <= level} style={{ height: 6 + 8 * index / Math.max(1, depths.length - 1) }} />)}</span>;
 }
 
-export function ThinkingScale({ stops, effective, label, notice, name, choose, disabled = false, estimate, id, "aria-describedby": describedBy }: ThinkingState & {
+export function ThinkingScale({ stops, effective, label, notice, name, choose, disabled: off = false, setBy, estimate, id, "aria-describedby": describedBy }: ThinkingState & {
+  /** The mode that sets the thinking for now, such as "Persistent": the levels wait until it is off. */
+  setBy?: string;
   disabled?: boolean; estimate?: ReactNode; id?: string; "aria-describedby"?: string;
 }) {
+  const disabled = off || setBy !== undefined;
   const level = stops.indexOf(effective ?? "");
   const position = (index: number) => `calc(22px + (100% - 44px) * ${index / Math.max(1, stops.length - 1)})`;
-  return <div className="tc-fader">
-    <div className="tc-fader-title">Thinking{label && <strong>{label}</strong>}</div>
+  return <div className="tc-fader" data-set-by={setBy}>
+    <div className="tc-fader-title">Thinking{setBy ? <strong>Set by {setBy}</strong> : label && <strong>{label}</strong>}</div>
     {level >= 0 && <div className="tc-fader-scale" data-many={stops.length > 5} style={{ "--tc-fill": position(level) } as CSSProperties}>
       {stops.length === 1 ? <div className="tc-single-stop"><span data-slot="slider-track" />
         <span id={id} role="slider" aria-label="Thinking" aria-disabled="true" tabIndex={0} aria-valuemin={0} aria-valuemax={0}
@@ -149,7 +152,7 @@ export function ThinkingScale({ stops, effective, label, notice, name, choose, d
           data-chosen={i === level} onClick={() => choose(stop)}>{name(stop)}</button>)}</div>
     </div>}
     {estimate && <small>{estimate}</small>}
-    <small role="status">{notice}</small>
+    <small role="status">{setBy ? undefined : notice}</small>
   </div>;
 }
 

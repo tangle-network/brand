@@ -137,6 +137,23 @@ export const ThinkingFollowsTheModel: Story = {
   },
 };
 
+// OpenCode runs this model, and only Codex has its Ultra and Persistent. Choosing one goes to Codex, and the agent's row shows it.
+export const AModeOfAnotherAgent: Story = {
+  args: { showcase: true, initialModel: "openai/gpt-6.3-astra" },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole("button", { name: /^Agent Disco/ }));
+    await expect(body.getByRole("button", { name: "Runs on OpenCode" })).toBeVisible();
+    await userEvent.click(body.getByRole("button", { name: "Ultra on Codex" }));
+    await expect(body.getByRole("button", { name: "Runs on Codex" })).toBeVisible();
+    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Ultra");
+    await userEvent.click(body.getByRole("switch", { name: "Persistent" }));
+    await expect(body.getByText("Set by Persistent")).toBeVisible();
+    await expect(body.getByRole("button", { name: /GPT-6.3 Astra, Persistent$/, hidden: true })).toBeInTheDocument();
+  },
+};
+export const AModeStartsANewChat: Story = { args: { showcase: true, started: true, initialModel: "openai/gpt-6.3-astra", panel: "settings" } };
+
 /** The same control in a settings form. */
 export const ThinkingField: Story = {
   render: () => <main className="min-h-dvh bg-[var(--chat-panel)] px-4 pt-[18vh] text-[color:var(--chat-ink)]">
