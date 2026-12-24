@@ -3,10 +3,10 @@ import { FileText, FolderTree, Globe, Monitor, SquareTerminal } from "lucide-rea
 import { type ReactNode, useState } from "react";
 import { ComputerChip, type ComputerControl, ComputerFrame, ControlTab, type PaneOption, PaneSwitcher } from ".";
 
-/** A made-up screen, drawn from its number so any two can be told apart. */
+/** A made-up screen, drawn from its number so any two differ. */
 const picture = (n: number) =>
   `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><rect width="640" height="400" fill="hsl(${(n * 47) % 360} 32% 88%)"/><rect width="640" height="44" fill="#fff"/><rect x="${40 + ((n * 13) % 60)}" y="84" width="${240 + ((n * 37) % 180)}" height="22" rx="4" fill="#4a4b58"/>${[0, 1, 2, 3, 4].map((row) => `<rect x="40" y="${140 + row * 44}" width="${200 + ((n * 61 + row * 97) % 340)}" height="16" rx="4" fill="#8b8c99"/>`).join("")}<text x="596" y="30" text-anchor="end" font-family="sans-serif" font-size="20" fill="#4a4b58">${n}</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><rect width="640" height="400" fill="hsl(${(n * 47) % 360} 32% 88%)"/><rect width="640" height="44" fill="#fff"/><rect x="${40 + ((n * 13) % 60)}" y="84" width="${240 + ((n * 37) % 180)}" height="22" rx="4" fill="#4a4b58"/>${[0, 1, 2, 3, 4].map((row) => `<rect x="40" y="${140 + row * 44}" width="${200 + ((n * 61 + row * 97) % 340)}" height="16" rx="4" fill="#8b8c99"/>`).join("")}</svg>`,
   )}`;
 const Shot = ({ n }: { n: number }) => <img src={picture(n)} alt="" className="block h-full w-full object-cover" />;
 
