@@ -1,3 +1,9 @@
+## 12.0.30
+
+### Patch Changes
+
+- 4957e89: A computer on screen, for any app where an agent and a person share one. `@tangle-network/ui/computer` holds `ComputerFrame`, whose colour says who has the computer, `ControlTab`, `ComputerChip` and `PaneSwitcher`, the strip of small screens. Its styles are `@tangle-network/ui/styles/computer.css`.
+
 ## 12.0.29
 
 ### Patch Changes
