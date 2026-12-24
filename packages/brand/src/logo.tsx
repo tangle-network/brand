@@ -1,5 +1,5 @@
 import * as React from "react";
-import { knot, knotGradientIds, wordmark } from "./knot.js";
+import { knot, knotGradientIds, wordmark, wordmarkWidth } from "./knot.js";
 
 export interface LogoProps {
   size?: "sm" | "md" | "lg" | "xl";
@@ -8,11 +8,12 @@ export interface LogoProps {
   className?: string;
 }
 
+/** `full` draws the knot at the size it has in `icon`, so both variants take the same room. */
 const sizeConfig = {
-  sm: { icon: 24, text: "text-base", suffix: "text-xs", gap: "gap-1.5" },
-  md: { icon: 28, text: "text-lg", suffix: "text-sm", gap: "gap-2" },
-  lg: { icon: 36, text: "text-2xl", suffix: "text-base", gap: "gap-2.5" },
-  xl: { icon: 48, text: "text-3xl", suffix: "text-lg", gap: "gap-3" },
+  sm: { icon: 24, full: 20, suffix: "text-xs" },
+  md: { icon: 28, full: 23, suffix: "text-sm" },
+  lg: { icon: 36, full: 29, suffix: "text-base" },
+  xl: { icon: 48, full: 39, suffix: "text-lg" },
 } as const;
 
 export interface TangleKnotProps {
@@ -47,13 +48,13 @@ export interface TangleWordmarkProps {
   className?: string;
   /** Pass "" where a link or heading around it already says Tangle. */
   label?: string;
+  style?: React.CSSProperties;
 }
 
 /** The official logo: the knot and the drawn name. The name takes the text colour around it. */
-export function TangleWordmark({height = 26, className, label = "Tangle"}: TangleWordmarkProps) {
-  const [, , width, tall] = wordmark.viewBox.split(" ").map(Number) as [number, number, number, number];
-  return <svg width={Math.round(height * width / tall)} height={height} viewBox={wordmark.viewBox} fill="none"
-    xmlns="http://www.w3.org/2000/svg" className={className} focusable="false"
+export function TangleWordmark({height = 26, className, label = "Tangle", style}: TangleWordmarkProps) {
+  return <svg width={wordmarkWidth(height)} height={height} viewBox={wordmark.viewBox} fill="none"
+    xmlns="http://www.w3.org/2000/svg" className={className} style={style} focusable="false"
     role={label ? "img" : undefined} aria-label={label || undefined} aria-hidden={!label || undefined}>
     <KnotShapes />
     <path d={wordmark.d} fill="currentColor" />
@@ -72,13 +73,13 @@ export function Logo({
     return <TangleKnot size={cfg.icon} className={className} />;
   }
 
-  const cls = ["flex items-center", cfg.gap, className].filter(Boolean).join(" ");
-
   return (
-    <div className={cls}>
-      <TangleKnot size={cfg.icon} className="shrink-0" />
+    <div className={["flex items-center", className].filter(Boolean).join(" ")} style={{ minHeight: cfg.icon }}>
       <div className="flex items-baseline gap-1">
-        <span className={`font-semibold tracking-tight ${cfg.text}`}>Tangle</span>
+        {/* The drawn letters stand 27 units above the logo's lower edge, so this puts the suffix on their line. */}
+        <span className="shrink-0" style={{ lineHeight: 0 }}>
+          <TangleWordmark height={cfg.full} style={{ display: "inline", verticalAlign: -cfg.full * 27 / 127 }} />
+        </span>
         {suffix ? (
           <span className={`font-medium text-[var(--accent-text)] ${cfg.suffix}`}>{suffix}</span>
         ) : null}

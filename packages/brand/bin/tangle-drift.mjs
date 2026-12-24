@@ -129,6 +129,12 @@ export const RULE_PATTERNS = {
       String.raw`\bclassName=\{?["'\x60](?=[^"'\x60]*\btangle-(?:prose|transcript-text)\b)[^"'\x60]*?(?<![\w-])(?:text-(?:xs|sm|base|lg|xl|\[)|leading-|font-(?:sans|serif|mono))`,
     ],
   },
+  // The company name typed beside the knot. The official logo draws both: Brand's Logo or TangleWordmark, or
+  // wordmarkSvg where there is no React.
+  typed_logo: {
+    prefilter: String.raw`[Kk]not\b|knotSvg`,
+    patterns: [String.raw`(?:<\w*Knot\b[^<>]*>|<img\b[^<>]*knot[^<>]*>|\bknotSvg\([^()]*\)[)}\s]*)(?:\s|</?[\w.]+[^<>]*>)*Tangle\b`],
+  },
   // A selection control composed from ui primitives: one per import that names a DropdownMenu, Popover,
   // Select or Command part. sandbox-ui owns the pickers (HarnessPicker, BackendSelector, Chip, ...).
   primitive_control_composition: {
@@ -200,6 +206,7 @@ function extensions(metric, extra = []) {
     case "transcript_type_override": return ["*.tsx", "*.jsx", "*.css"];
     case "settings_layout": return ["*.tsx", "*.jsx", "*.astro"];
     case "local_mark_composition": return ["*.tsx", "*.jsx"];
+    case "typed_logo": return ["*.tsx", "*.jsx", "*.astro", "*.ts", ...extra];
     case "primitive_control_composition": return ["*.tsx", "*.jsx", "*.ts"];
     case "nav_row_hand_painted": return ["*.tsx", "*.jsx", "*.css"];
     case "imports": return ["*.tsx", "*.ts", "*.astro", "*.jsx"];

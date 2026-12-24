@@ -85,6 +85,9 @@
    "local_mark_composition": {},
    "header_height_literal": {},
    "transcript_type_override": {},
+   "typed_logo": {
+    "src/components/pricing/ComputeBill.tsx": 1
+   },
    "primitive_control_composition": {},
    "nav_row_hand_painted": {
     "src/components/quickstart-code.css": 2,
@@ -106,6 +109,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 0,
   "transcript_type_override": 0,
+  "typed_logo": 1,
   "primitive_control_composition": 0,
   "nav_row_hand_painted": 3,
   "settings_layout": 0,
@@ -209,6 +213,7 @@
    "local_mark_composition": {},
    "header_height_literal": {},
    "transcript_type_override": {},
+   "typed_logo": {},
    "primitive_control_composition": {
     "products/sandbox/web/src/components/WorkspaceSwitcher.tsx": 1,
     "products/sandbox/web/src/pages/dashboard/NewSandboxAccessControls.tsx": 1,
@@ -241,6 +246,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 0,
   "transcript_type_override": 0,
+  "typed_logo": 0,
   "primitive_control_composition": 13,
   "nav_row_hand_painted": 0,
   "settings_layout": 0,
@@ -488,6 +494,7 @@
    "local_mark_composition": {
     "products/platform/web/src/client/components/workflow/model-brand.tsx": 1
    },
+   "typed_logo": {},
    "primitive_control_composition": {
     "products/platform/web/src/client/components/ProductSwitcher.tsx": 1,
     "products/platform/web/src/client/components/Select.tsx": 1,
@@ -521,6 +528,7 @@
   "transcript_type_override": 0,
   "settings_layout": 0,
   "local_mark_composition": 1,
+  "typed_logo": 0,
   "primitive_control_composition": 3,
   "nav_row_hand_painted": 1
  },
@@ -616,6 +624,9 @@
     "products/intelligence/web/src/pages/Settings.tsx": 1
    },
    "local_mark_composition": {},
+   "typed_logo": {
+    "products/intelligence/web/src/pages/Landing.tsx": 1
+   },
    "primitive_control_composition": {
     "products/intelligence/web/src/components/AggregatesTable.tsx": 1,
     "products/intelligence/web/src/components/DashboardLayout.tsx": 1,
@@ -644,6 +655,7 @@
   "palette_top": [],
   "local_primitives": {},
   "local_mark_composition": 0,
+  "typed_logo": 1,
   "primitive_control_composition": 7,
   "nav_row_hand_painted": 0
  },
@@ -717,6 +729,7 @@
    "local_mark_composition": {},
    "header_height_literal": {},
    "transcript_type_override": {},
+   "typed_logo": {},
    "primitive_control_composition": {
     "src/components/ui/info-tooltip.tsx": 1
    },
@@ -737,6 +750,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 0,
   "transcript_type_override": 0,
+  "typed_logo": 0,
   "primitive_control_composition": 1,
   "nav_row_hand_painted": 0,
   "settings_layout": 0,
@@ -797,6 +811,7 @@
    "local_mark_composition": {},
    "header_height_literal": {},
    "transcript_type_override": {},
+   "typed_logo": {},
    "primitive_control_composition": {
     "apps/web/src/routes/app.settings._index.tsx": 1
    },
@@ -817,6 +832,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 0,
   "transcript_type_override": 0,
+  "typed_logo": 0,
   "primitive_control_composition": 1,
   "nav_row_hand_painted": 0,
   "settings_layout": 0,
@@ -878,6 +894,7 @@
    "local_mark_composition": {},
    "header_height_literal": {},
    "transcript_type_override": {},
+   "typed_logo": {},
    "primitive_control_composition": {},
    "nav_row_hand_painted": {},
    "settings_layout": {}
@@ -896,6 +913,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 0,
   "transcript_type_override": 0,
+  "typed_logo": 0,
   "primitive_control_composition": 0,
   "nav_row_hand_painted": 0,
   "settings_layout": 0,
@@ -981,6 +999,7 @@
    "local_mark_composition": {},
    "header_height_literal": {},
    "transcript_type_override": {},
+   "typed_logo": {},
    "primitive_control_composition": {},
    "nav_row_hand_painted": {},
    "settings_layout": {
@@ -1001,6 +1020,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 0,
   "transcript_type_override": 0,
+  "typed_logo": 0,
   "primitive_control_composition": 0,
   "nav_row_hand_painted": 0,
   "settings_layout": 1,
@@ -1086,6 +1106,7 @@
    "local_mark_composition": {},
    "header_height_literal": {},
    "transcript_type_override": {},
+   "typed_logo": {},
    "primitive_control_composition": {
     "src/routes/app.workspace.settings._index.tsx": 1
    },
@@ -1106,6 +1127,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 0,
   "transcript_type_override": 0,
+  "typed_logo": 0,
   "primitive_control_composition": 1,
   "nav_row_hand_painted": 0,
   "settings_layout": 0,
@@ -1186,6 +1208,7 @@
    "local_mark_composition": {},
    "header_height_literal": {},
    "transcript_type_override": {},
+   "typed_logo": {},
    "primitive_control_composition": {},
    "nav_row_hand_painted": {
     "apps/web/src/App.tsx": 1
@@ -1206,6 +1229,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 0,
   "transcript_type_override": 0,
+  "typed_logo": 0,
   "primitive_control_composition": 0,
   "nav_row_hand_painted": 1,
   "settings_layout": 0,
@@ -1270,6 +1294,7 @@
    "local_mark_composition": {},
    "header_height_literal": {},
    "transcript_type_override": {},
+   "typed_logo": {},
    "primitive_control_composition": {
     "src/web/AgentProfileSettings.tsx": 1,
     "src/web/BusinessSettings.tsx": 1
@@ -1297,6 +1322,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 0,
   "transcript_type_override": 0,
+  "typed_logo": 0,
   "primitive_control_composition": 2,
   "nav_row_hand_painted": 1,
   "settings_layout": 3,
@@ -1390,6 +1416,7 @@
    "local_mark_composition": {},
    "header_height_literal": {},
    "transcript_type_override": {},
+   "typed_logo": {},
    "primitive_control_composition": {},
    "nav_row_hand_painted": {},
    "settings_layout": {}
@@ -1408,6 +1435,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 0,
   "transcript_type_override": 0,
+  "typed_logo": 0,
   "primitive_control_composition": 0,
   "nav_row_hand_painted": 0,
   "settings_layout": 0,
@@ -1495,6 +1523,7 @@
    "local_mark_composition": {},
    "header_height_literal": {},
    "transcript_type_override": {},
+   "typed_logo": {},
    "primitive_control_composition": {
     "src/components/layout/app-layout.tsx": 1,
     "src/components/onboarding-wizard.tsx": 1,
@@ -1529,6 +1558,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 0,
   "transcript_type_override": 0,
+  "typed_logo": 0,
   "primitive_control_composition": 13,
   "nav_row_hand_painted": 1,
   "settings_layout": 0,
@@ -1603,6 +1633,9 @@
    "local_mark_composition": {},
    "header_height_literal": {},
    "transcript_type_override": {},
+   "typed_logo": {
+    "src/components/listing/site-header.tsx": 1
+   },
    "primitive_control_composition": {
     "src/routes/app.$agentId.settings.listing.tsx": 1,
     "src/routes/app.$agentId.settings.pricing.tsx": 1
@@ -1626,6 +1659,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 0,
   "transcript_type_override": 0,
+  "typed_logo": 1,
   "primitive_control_composition": 2,
   "nav_row_hand_painted": 1,
   "settings_layout": 0,
@@ -1911,6 +1945,7 @@
     "apps/web/src/routes/settings.partner._index.tsx": 1
    },
    "local_mark_composition": {},
+   "typed_logo": {},
    "primitive_control_composition": {
     "apps/web/src/components/@settings/tabs/agents/McpServerEditor.tsx": 1,
     "apps/web/src/components/@settings/tabs/agents/PermissionsEditor.tsx": 1,
@@ -1978,6 +2013,7 @@
   "palette_top": [],
   "local_primitives": {},
   "local_mark_composition": 0,
+  "typed_logo": 0,
   "primitive_control_composition": 44,
   "nav_row_hand_painted": 1
  },
@@ -2026,6 +2062,7 @@
    "local_mark_composition": {},
    "header_height_literal": {},
    "transcript_type_override": {},
+   "typed_logo": {},
    "primitive_control_composition": {},
    "nav_row_hand_painted": {},
    "settings_layout": {}
@@ -2044,6 +2081,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 0,
   "transcript_type_override": 0,
+  "typed_logo": 0,
   "primitive_control_composition": 0,
   "nav_row_hand_painted": 0,
   "settings_layout": 0,
@@ -2111,6 +2149,7 @@
     "web/disco/profiles/profiles.css": 1
    },
    "transcript_type_override": {},
+   "typed_logo": {},
    "primitive_control_composition": {},
    "nav_row_hand_painted": {},
    "settings_layout": {}
@@ -2129,6 +2168,7 @@
   "local_mark_composition": 0,
   "header_height_literal": 1,
   "transcript_type_override": 0,
+  "typed_logo": 0,
   "primitive_control_composition": 0,
   "nav_row_hand_painted": 0,
   "settings_layout": 0,
