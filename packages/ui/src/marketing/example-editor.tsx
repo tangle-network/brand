@@ -219,7 +219,7 @@ function Workspace({ idea, folder, showReceipt, autoplay, picker }: { idea: Idea
         onWheel={holdSource} onPointerDown={holdSource} onKeyDown={holdSource} aria-label={`${filename} source`}>
         <style>{[...rows.keys()].map(n => `[data-returns="${returnsId}"] pre > code > span:nth-child(${n + 1}) { padding-bottom: var(--qs-return-line); }`).join('\n')}</style>
         {activeLine && <i aria-hidden="true" ref={band} className="qs-band" />}
-        <CodeBlock code={idea.code.trimEnd()} language={filename.endsWith('.tsx') ? 'tsx' : 'ts'} label="" showLineNumbers className="rounded-none border-0" />
+        <CodeBlock code={idea.code.trimEnd()} language={filename.endsWith('.tsx') ? 'tsx' : 'ts'} label="" showCopy={false} showLineNumbers className="rounded-none border-0" />
         <div className="qs-exec">{[...rows].map(([n, row], i) => <span key={n} className="qs-ret" style={{ top: tops.get(n) ?? `calc(var(--font-size-sm) + ${n + 1} * var(--qs-code-line) + ${i} * var(--qs-return-line))`, paddingLeft: `calc(var(--qs-code-gutter) + ${(code[n]?.match(/^ */)?.[0].length ?? 0)}ch)` }}>→ <b>{row.value}</b><i>{row.time}</i></span>)}</div>
       </section>
       <div className="qs-pane qs-machine"><div ref={feed} className="qs-feed" role="region" aria-label="Run" tabIndex={0}>
