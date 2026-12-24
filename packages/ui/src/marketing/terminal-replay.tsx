@@ -232,7 +232,9 @@ export function TerminalReplay({ src, title = 'Recorded terminal session', input
       box.scrollTop = (row + 1) * box.scrollHeight / term.rows - box.clientHeight * .7;
     };
     show.current = () => { if (mirror.current) term.write(`\x1bc${mirror.current.serialize.serialize({ scrollback: 0 })}`, reveal); };
-    if (due > written.current) target.write(output.slice(written.current, due).map((event) => event.text).join(''), mirror.current ? () => { if (live) show.current(); } : reveal);
+    // The copy to the view runs even when the clock ticked before this write landed: a recording that has ended writes
+    // nothing more, so a dropped copy would leave its screen empty.
+    if (due > written.current) target.write(output.slice(written.current, due).map((event) => event.text).join(''), mirror.current ? () => show.current() : reveal);
     else if (restart) show.current();
     written.current = due;
     return () => { live = false; };

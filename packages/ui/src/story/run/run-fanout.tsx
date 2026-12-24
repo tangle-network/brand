@@ -1,5 +1,4 @@
-import { Fragment, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Sprite, spriteFor } from '../../primitives/sprite';
+import { Fragment, useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AgentRunCard } from './agent-run-card';
 import { Wire, type WireAppearance } from './wire';
 import { runAt, type AgentRun, type RunTask, type RunState } from './types';
@@ -41,24 +40,26 @@ function Ticket({ task }: { task: RunTask }) {
   // A skill the prompt already calls as `/name` is drawn once, as the slash chip in the text.
   const skills = (task.skills ?? []).filter((skill) => !new RegExp(`(^|\\s)/${skill.replace(/[^\w-]/g, '')}(\\s|$)`).test(task.text));
   const repo = task.repo && task.repo.url.replace(/^https?:\/\/(www\.)?github\.com\//, '').replace(/\.git$/, '');
-  return <div className="sr-ticket" data-ticket>
-    {task.artwork ? <img className="sr-ticket-art" src={task.artwork} alt="" /> : <Sprite name={spriteFor("run")} size={96} className="sr-ticket-art" />}
+  return <div className="sr-ticket">
     <div className="sr-ticket-h">
-      <span>Assignment</span>
+      <span>Task</span>
       {repo && <span className="sr-ticket-repo"><b>{repo}</b>{task.repo?.ref && <> @ {task.repo.ref}</>}</span>}
     </div>
     <Prompt text={task.text} />
     {(skills.length > 0 || task.checks) && <div className="sr-ticket-f">
-      {skills.map((skill) => <span key={skill} className="sr-skill">{skill}</span>)}
+      {skills.map((skill) => <span key={skill} className="sr-skill">skill: {skill}</span>)}
       {task.checks && <span className="sr-ticket-checks">
         <span className="sr-cells" aria-hidden="true">{Array.from({ length: Math.min(task.checks.total, 60) }, (_, index) => <i key={index} data-ok={index < task.checks!.done || undefined} />)}</span>
-        <span>{task.checks.done} of {task.checks.total} passed before the run</span>
+        <span>{task.checks.done} of {task.checks.total} pass before</span>
       </span>}
     </div>}
   </div>;
 }
 
 type Route = { id: string; d: string };
+
+/** The gap between two parallel wires, and the radius of a wire's corner. */
+const LANE = 10, CORNER = 12;
 
 /** The task, wired to one card per agent. A wire carries a moving pulse while its agent works; clicking a wire or a card picks
  * the run the stage shows. Wide, the cards sit in one row (scrolling sideways when there are many); narrow, they stack and
@@ -71,32 +72,36 @@ export function RunFanout({ task, runs, clockMs, activeId, pinnedId, onSelect, s
   const draw = useCallback(() => {
     const el = root.current;
     const matrix = svg.current?.getScreenCTM();
-    const ticket = el?.querySelector('[data-ticket]');
+    const ticket = el?.querySelector('.sr-ticket');
     if (!el || !matrix || !ticket) return;
     const inverse = matrix.inverse();
     const point = (x: number, y: number) => new DOMPoint(x, y).matrixTransform(inverse);
     const bounds = el.getBoundingClientRect();
     const t = ticket.getBoundingClientRect();
-    const start = point(t.left + t.width / 2, t.bottom);
-    const narrow = el.clientWidth < 640;
-    const routes: Route[] = [];
-    for (const slot of el.querySelectorAll<HTMLElement>('[data-run-slot]')) {
-      const c = slot.getBoundingClientRect();
-      const mid = c.left + c.width / 2;
-      if (mid < bounds.left || mid > bounds.right || !c.width) continue;
-      const end = narrow ? point(c.left, c.top + c.height / 2) : point(mid, c.top);
-      let d: string;
-      if (narrow) {
-        const rail = end.x - 20;
-        // Leave the ticket below its face, then share a riser outside the cards.
-        d = `M${start.x} ${start.y} C${start.x} ${start.y + 28}, ${rail} ${start.y + 2}, ${rail} ${start.y + 36} V${end.y - 20} Q${rail} ${end.y} ${end.x} ${end.y}`;
-      } else {
-        const bend = (start.y + end.y) / 2;
-        d = `M${start.x} ${start.y} C${start.x} ${bend + 12}, ${end.x} ${bend - 12}, ${end.x} ${end.y}`;
-      }
-      routes.push({ id: slot.dataset.runSlot!, d });
+    // A card scrolled out of the row has no wire, so many agents never draw a fan of wires off the edge.
+    const cards = [...el.querySelectorAll<HTMLElement>('[data-run-slot]')].map((slot) => ({ id: slot.dataset.runSlot!, box: slot.getBoundingClientRect() }))
+      .filter(({ box }) => box.width > 0 && box.left + box.width / 2 >= bounds.left && box.left + box.width / 2 <= bounds.right);
+    const foot = point(t.left + t.width / 2, t.bottom - 2);
+    const last = cards.length - 1;
+    if (el.clientWidth < 640) {
+      // Narrow: one riser per card down the left, each turning in to its own card.
+      const rail = point(t.left + 14, 0).x;
+      setWires(cards.map(({ id, box }, index) => {
+        const x = rail + (last - index) * 8, end = point(box.left + 1, box.top + Math.min(28, box.height / 2));
+        return { id, d: `M${x} ${foot.y} V${end.y - 10} Q${x} ${end.y} ${x + 10} ${end.y} H${end.x}` };
+      }));
+      return;
     }
-    setWires(routes);
+    // Wide: parallel wires leave the ticket's foot, turn a square corner in their own lane and drop onto their card. On each
+    // side the outermost card takes the top lane, so no two wires cross.
+    const ends = cards.map(({ box }, index) => ({ x: foot.x + (index - last / 2) * LANE, end: point(box.left + box.width / 2, box.top + 1) }));
+    const lefts = ends.filter(({ x, end }) => end.x < x).length;
+    setWires(cards.map(({ id }, index) => {
+      const { x, end } = ends[index], turn = end.x < x ? -CORNER : CORNER;
+      if (Math.abs(end.x - x) < 2 * CORNER) return { id, d: `M${x} ${foot.y} V${end.y}` };
+      const lane = foot.y + 16 + (index < lefts ? index : last - index) * LANE;
+      return { id, d: `M${x} ${foot.y} V${lane - CORNER} Q${x} ${lane} ${x + turn} ${lane} H${end.x - turn} Q${end.x} ${lane} ${end.x} ${lane + CORNER} V${end.y}` };
+    }));
   }, []);
 
   useLayoutEffect(() => {
@@ -105,14 +110,16 @@ export function RunFanout({ task, runs, clockMs, activeId, pinnedId, onSelect, s
     if (!el) return;
     const observer = new ResizeObserver(draw);
     observer.observe(el);
-    for (const node of el.querySelectorAll('[data-ticket], [data-run-slot]')) observer.observe(node);
+    for (const node of el.querySelectorAll('.sr-ticket, [data-run-slot]')) observer.observe(node);
     const row = el.querySelector('.sr-fan-row');
     row?.addEventListener('scroll', draw, { passive: true });
     document.fonts?.ready.then(draw).catch(() => {});
     return () => { observer.disconnect(); row?.removeEventListener('scroll', draw); };
   }, [draw, runs]);
 
-  return <div className="sr-fan" data-look={look ?? 'spring'} ref={root} data-few={runs.length <= 3 || undefined}>
+  // Wide, the wires split left and right of the ticket, so each side needs about half the lanes; narrow, every card has a riser.
+  const room = { '--sr-lanes': Math.ceil(Math.min(runs.length, 8) / 2) + 1, '--sr-risers': runs.length } as CSSProperties;
+  return <div className="sr-fan" data-look={look ?? 'spring'} ref={root} data-few={runs.length <= 3 || undefined} style={room}>
     <svg ref={svg} className="sr-wires" width="100%" height="100%" aria-hidden="true">
       {wires.map((wire) => {
         const run = runs.find((item) => item.id === wire.id);
