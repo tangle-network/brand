@@ -2,14 +2,8 @@ import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { ProductMark } from "../primitives/product-mark";
 import { cn } from "../lib/utils";
+import { CursorArrow } from "./agent-pointer";
 import type { ComputerControl } from "./control";
-
-/** The agent's cursor at rest, where its mark was. */
-const ParkedCursor = () => (
-  <svg className="cf-parked" viewBox="0 0 26 30" width="26" height="30" aria-hidden="true">
-    <path d="M3 2.6v21.2c0 1 1.2 1.5 1.9.8l4.9-4.9 3.3 7.4c.3.6 1 .9 1.6.6l2.5-1.1c.6-.3.9-1 .6-1.6l-3.3-7.3h6.7c1 0 1.5-1.2.8-1.9L4.9 1.8C4.2 1.1 3 1.6 3 2.6Z" />
-  </svg>
-);
 
 export interface ControlTabProps {
   title: string;
@@ -30,7 +24,7 @@ export function ControlTab({ title, detail, agent, loading, parked, actions, qui
   return (
     <div className="cf-tab">
       {parked ? (
-        <ParkedCursor />
+        <CursorArrow className="cf-parked" />
       ) : loading ? (
         <LoaderCircle className="cf-spin" size={22} aria-hidden="true" />
       ) : agent ? (
