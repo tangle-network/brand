@@ -111,6 +111,12 @@ describe("RunOutcomes", () => {
     expect(screen.getByText("224 ms")).toBeInTheDocument();
   });
 
+  it("starts a card's headline with a capital", () => {
+    render(<RunOutcomes rows={[{ agent: agent("opencode"), sandboxId: "sandbox-6", durationMs: 334_000, outcome: "stopped", summary: "",
+      measure: { label: "Benchmark", before: "1,282 ms", after: "unchanged", result: "no change" } }]} />);
+    expect(screen.getByRole("heading", { name: "No change" })).toBeInTheDocument();
+  });
+
   it("shows what the agent did, not only that it ran", () => {
     render(<RunOutcomes rows={[{ agent: agent("kimi"), sandboxId: "sandbox-3", durationMs: 77_500, costUsd: 0.009809, outcome: "passed",
       tests: { before: 2, after: 41, total: 41 }, files: [{ path: "src/cron.js" }, { path: "PROGRESS.md" }], diff: { added: 139, removed: 3 },

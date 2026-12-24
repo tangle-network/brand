@@ -63,13 +63,14 @@ const gpt = { name: "gpt-6.2-sol", markId: "openai" }
 const six = ["Tangle", "E2B", "Daytona", "Modal", "Northflank", "Vercel Sandbox"]
 
 /** One machine for a day: Tangle and five providers people compare us with. */
-const priceExample = (painted: boolean) =>
-  page(<PaintingStage painting={painted ? { src: switchyard, focus: [4, 92] } : undefined}>
+const priceExample = (painted: boolean, color = false) =>
+  page(<PaintingStage color={color} painting={painted ? { src: switchyard, focus: [4, 92] } : undefined}>
     <PriceDay machine={{ cpu: 2, memoryGb: 4 }} rows={prices.filter((row) => six.includes(row.name))} />
   </PaintingStage>)
 
 export const DailyPrice: Story = { name: "Daily price", render: () => priceExample(false) }
 export const PriceDayOnPainting: Story = { name: "Daily price with a painting", render: () => priceExample(true) }
+export const PriceDayOnColorPainting: Story = { name: "Daily price with a painting in color", render: () => priceExample(true, true) }
 
 /**
  * Awkward data: one rival with a long name and no logo, Tangle's two machine kinds, and a provider cheaper than Tangle

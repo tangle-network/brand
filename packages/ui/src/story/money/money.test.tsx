@@ -155,6 +155,14 @@ describe("PaintingStage", () => {
     expect(img.getAttribute("alt")).toBe("")
     expect(img.getAttribute("src")).toBe(paintings["company-switchyard"].src)
     expect((container.firstChild as HTMLElement).style.getPropertyValue("--tg-stage-blur")).toBe("6px")
+    expect(container.querySelector("[data-color]")).toBeNull()
     expect(screen.getByText("Bill")).toBeTruthy()
+  })
+
+  it("keeps the painting's own colors only when asked", () => {
+    const { container, rerender } = render(<PaintingStage color painting="company-switchyard"><p>Bill</p></PaintingStage>)
+    expect(container.querySelector("[data-painted][data-color]")).toBeTruthy()
+    rerender(<PaintingStage color><p>Bill</p></PaintingStage>)
+    expect(container.querySelector("[data-color]")).toBeNull()
   })
 })
