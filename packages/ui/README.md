@@ -143,6 +143,14 @@ Spring is the default surface. Set the renderer’s `appearance` to `ink` for a 
 
 For a stream of complete JSON snapshots, pass decoded text chunks to `readOpenUIStream` from `@tangle-network/ui/openui-schema`. Separate records with a newline and reuse node IDs across updates. Render each yielded value immediately. A malformed record ends the iterator with its line number; retain the last good view when handling the error. The [press log fixtures](src/openui/artifact-fixtures.ts) and [interactive stories](src/openui/openui-artifact-renderer.stories.tsx) show the payloads and host callbacks.
 
+### A computer on screen
+
+`@tangle-network/ui/computer` draws a computer that an agent and a person share. Import `@tangle-network/ui/styles/computer.css` after Brand.
+
+`ComputerFrame` holds any content: a live page, a picture, a film, a document or a remote desktop. Its colour is `control`, which says who has the computer: `agent`, `needs`, `you`, `idle`, `busy` or `off`. `ControlTab` puts that in words, with the buttons that change it. A screen reader hears each new title; pass `quiet` where many frames share a page.
+
+`PaneSwitcher` moves between panes or between many computers. Give each option a `picture` address: it is fetched and drawn once it is on screen or close to it, and the component starts no request or timer of its own, so the app decides when a newer picture arrives. Set `tileWidth` when there are more than fit in the row. The colours follow the theme; set `--pc-agent`, `--pc-needs`, `--pc-you` or `--pc-idle` on `:root` to change one.
+
 ### Marketing
 
 `@tangle-network/ui/marketing` holds the components the public sites share. `ExampleEditor` is the tangle.tools example editor: pass `subjects` (each with its ideas' source, install line and optional recorded-run `url`) and an optional `initial` key; it fetches each run record from its `url` and replays it. Import `@tangle-network/ui/styles/marketing.css` beside Brand styles, and set `class="dark" data-theme="website"` on an ancestor for the tangle.tools look.

@@ -203,6 +203,12 @@
       "default": "./dist/primitives/hover-card.js"
     },
     "./styles/command.css": "./src/styles/command.css",
+    "./computer": {
+      "types": "./dist/computer.d.ts",
+      "import": "./dist/computer.js",
+      "default": "./dist/computer.js"
+    },
+    "./styles/computer.css": "./src/styles/computer.css",
     "./styles/story-run.css": "./src/story/run/run.css"
   },
   "scripts": {
