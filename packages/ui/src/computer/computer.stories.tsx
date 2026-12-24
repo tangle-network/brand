@@ -79,13 +79,23 @@ function Contents() {
 }
 
 const at: [string, number, number][] = [["OpenCode", 0.18, 0.2], ["Claude Code", 0.52, 0.34], ["Codex", 0.9, 0.5], ["Pi", 0.34, 0.95], ["Release notes writer for June", 0.7, 0.7]];
+/** Press on a screen to send the first pointer there. */
 function Pointers() {
+  const [first, setFirst] = useState({ x: 0.18, y: 0.2, pressed: false });
   return (
     <div className="grid gap-8 p-6 md:grid-cols-2">
       {["#fff", "#14141c"].map((ground) => (
         <ComputerFrame key={ground} control="agent" tab={<ControlTab quiet title="Five agents are working" />}>
-          <div className="relative h-full w-full" style={{ background: ground }}>
-            {at.map(([name, x, y], n) => <AgentPointer key={name} name={name} color={pointerColors[n]} x={x} y={y} pressed={n === 1} />)}
+          <div
+            className="relative h-full w-full"
+            style={{ background: ground }}
+            onPointerDown={(event) => {
+              const box = event.currentTarget.getBoundingClientRect();
+              setFirst({ x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height, pressed: true });
+            }}
+            onPointerUp={() => setFirst((was) => ({ ...was, pressed: false }))}
+          >
+            {at.map(([name, x, y], n) => <AgentPointer key={name} name={name} color={pointerColors[n]} x={x} y={y} pressed={n === 1} {...(n === 0 && first)} />)}
           </div>
         </ComputerFrame>
       ))}
