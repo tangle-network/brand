@@ -10,11 +10,17 @@ export interface LogoProps {
 
 /** `full` draws the knot at the size it has in `icon`, so both variants take the same room. */
 const sizeConfig = {
-  sm: { icon: 24, full: 20, suffix: "text-xs" },
-  md: { icon: 28, full: 23, suffix: "text-sm" },
-  lg: { icon: 36, full: 29, suffix: "text-base" },
-  xl: { icon: 48, full: 39, suffix: "text-lg" },
+  sm: { icon: 24, full: 20 },
+  md: { icon: 28, full: 23 },
+  lg: { icon: 36, full: 29 },
+  xl: { icon: 48, full: 39 },
 } as const;
+
+/**
+ * Inter this many times the logo's height has capitals as tall as the drawn
+ * ones: they stand 70 of its 127 units, and Inter's stand 0.727 of an em.
+ */
+const NAME_EM = 0.76;
 
 export interface TangleKnotProps {
   size?: number;
@@ -81,7 +87,12 @@ export function Logo({
           <TangleWordmark height={cfg.full} style={{ display: "inline", verticalAlign: -cfg.full * 27 / 127 }} />
         </span>
         {suffix ? (
-          <span className={`font-medium text-[var(--accent-text)] ${cfg.suffix}`}>{suffix}</span>
+          <span
+            className="font-medium text-[var(--accent-text)]"
+            style={{ fontSize: Math.round(cfg.full * NAME_EM), lineHeight: 1 }}
+          >
+            {suffix}
+          </span>
         ) : null}
       </div>
     </div>
