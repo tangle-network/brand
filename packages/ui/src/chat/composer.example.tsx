@@ -154,7 +154,7 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
       editor={showcase && focusDraft && !working ? <ProofDraft value={draft} onChange={setDraft} onSend={() => { if (draft.trim() || files.length) send(); }} /> : controlState === "custom" ? <textarea aria-label="Custom editor" value={draft} onChange={event => setDraft(event.target.value)} /> : undefined}
       actions={controlState === "custom" ? <Button disabled={!draft.trim() || working} onClick={send}>Publish note</Button> : undefined}
       attachMenu={controlState !== "none" && <ComposerAttachMenu actions={[
-        { id: "upload", icon: <Paperclip size={18} />, label: "Files and photos", description: "From your computer", onSelect: () => upload.current?.click() },
+        { id: "upload", icon: <Paperclip size={18} />, label: "Files and photos", description: "Pictures, spreadsheets, recordings and documents from your computer", onSelect: () => upload.current?.click() },
       ] } recent={controlState === "empty-recents" ? [] : [{ id: "notes", label: "notes.md", description: "Yesterday", onSelect: () => attach(["notes.md"]) }]} />}
       controls={controlState !== "none" && <ComposerControls
         layout={layout} agent={agent} modelLabel={controlState === "unavailable" ? "Archived coastal observation model · unavailable" : model.label} modelProvider={model.provider}

@@ -30,6 +30,13 @@ for (const width of [1440, 390]) {
           expect((await running.boundingBox()).height).toBeLessThan(96)
         }
         await page.getByRole("button", { name: "Add to chat" }).click()
+        // A description says what the action does, so all of it shows.
+        const detail = page.getByRole("menuitem", { name: /Files and photos/ }).locator("small")
+        expect(await detail.evaluate(node => node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight)).toBe(true)
+        if (media) {
+          await mkdir(media, { recursive: true })
+          await page.screenshot({ path: path.join(media, `attach-menu-${theme}-${width}.png`) })
+        }
         await page.getByRole("menuitem", { name: /notes.md/ }).click()
         await expect(send).toBeEnabled()
         await page.getByLabel("Upload a file").setInputFiles({ name: "survey.csv", mimeType: "text/csv", buffer: Buffer.from("habitat,count") })
