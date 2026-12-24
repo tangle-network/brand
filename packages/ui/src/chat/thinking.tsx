@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  harnessHonorsEffort, harnessSupportsModel, nativeReasoningControl, reasoningEffortsFor, reasoningLadder,
+  harnessHonorsEffort, harnessSupportsModel, nativeReasoningControl, reasoningCell, reasoningEffortsFor, reasoningLadder,
   type ModelReasoningCapability,
 } from "@tangle-network/agent-interface/harness-capabilities";
 import type { HarnessType } from "@tangle-network/agent-interface/harness";
@@ -60,8 +60,9 @@ export function thinkingStops(pair: ThinkingPair, admitted?: readonly string[]):
     if (admitted && !admitted.includes(level)) continue;
     if (model?.id && !harnessSupportsModel(harness, model.id, { reasoningEffort: level })) continue;
     const token = nativeToken(pair, level) ?? level;
-    const value = level === "none" ? "none" : token === "--thinking" ? "high" : token;
-    if (model?.efforts?.length && !model.efforts.includes(value)) continue;
+    // The catalog names what the model runs at, which is not always the agent's word: Codex's "ultra" runs it at "max".
+    const { upstream } = reasoningCell(harness, level, model?.id);
+    if (model?.efforts?.length && !(upstream && model.efforts.includes(upstream))) continue;
     if (!levels.has(token) || token === level || (level === "ultracode" && levels.get(token) !== token)) levels.set(token, level);
   }
   const offered = [...levels.values()];

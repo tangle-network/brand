@@ -339,8 +339,8 @@ importers:
         specifier: ^1.4.1
         version: 1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tangle-network/agent-interface':
-        specifier: ^5.10.57
-        version: 5.10.57
+        specifier: ^5.10.60
+        version: 5.10.61
       '@tangle-network/brand':
         specifier: workspace:^
         version: link:../brand
@@ -2269,8 +2269,8 @@ packages:
   '@tailwindcss/postcss@4.3.3':
     resolution: {integrity: sha512-JTSZZGQi1AyKirbLN3azmjVzef92tcX7h+iSqPdaeStyFpGpDlKvvpxeOE8njhbUanbRwr3z8DyzhICWnMtQeg==}
 
-  '@tangle-network/agent-interface@5.10.57':
-    resolution: {integrity: sha512-fEucxIEhT/N276s8maCpy3Eehio4Ge0DjBe/EtdcCjOZ7F32Fmr0qvJ8y/5j2YrK1c54UdkWhN8nc8eMLnbdrg==}
+  '@tangle-network/agent-interface@5.10.61':
+    resolution: {integrity: sha512-ZD+teYyMNhAJtMndTogCQjHm3dFwhihT1tEK7Qr+/p5OV+cA8twA58Mwvyc1FHvoJttskH3eUuDxopESRRGDJA==}
 
   '@tangle-network/charts@4.0.65':
     resolution: {integrity: sha512-TMeqG+JJ6ntj0ZafrWU0X7UFFT5CHarZmlaHqyNB/1rSw5YKTjI7BG9D37lUF4DljYnyVB49nnACGeC15dy5CA==}
@@ -6024,7 +6024,7 @@ snapshots:
       postcss: 8.5.31
       tailwindcss: 4.3.3
 
-  '@tangle-network/agent-interface@5.10.57':
+  '@tangle-network/agent-interface@5.10.61':
     dependencies:
       '@noble/hashes': 2.4.0
       spdx-expression-parse: 5.0.0

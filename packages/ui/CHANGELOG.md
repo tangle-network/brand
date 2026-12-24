@@ -1,3 +1,9 @@
+## 12.0.26
+
+### Patch Changes
+
+- ab66131: Offer Codex's top level, Ultra, on the GPT models whose catalog entry lists `max`
+
 ## 12.0.25
 
 ### Patch Changes
