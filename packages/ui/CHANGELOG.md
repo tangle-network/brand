@@ -1,3 +1,9 @@
+## 12.0.34
+
+### Patch Changes
+
+- 7b0589e: A code block that opts in to the code roles keeps their background. Since 12.0.9 a dark block on a light page drew its light text on a light card.
+
 ## 12.0.33
 
 ### Patch Changes
