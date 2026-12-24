@@ -61,7 +61,7 @@ function Sizes() {
 
 function Contents() {
   const kinds: [string, ReactNode][] = [
-    ["A live page", <iframe key="page" title="Tide table" srcDoc="<body style='font:18px sans-serif;margin:32px;background:#fff;color:#222'><h1>Tide table</h1><p>High water 06:14 and 18:39.</p><button>Next day</button></body>" className="h-full w-full border-0" />],
+    ["A live page", <iframe key="page" title="Tide table" srcDoc="<body style='font:large sans-serif;margin:32px;background:#fff;color:#222'><h1>Tide table</h1><p>High water 06:14 and 18:39.</p><button>Next day</button></body>" className="h-full w-full border-0" />],
     ["A picture", <Shot key="picture" n={7} />],
     ["A film", <video key="film" poster={picture(8)} controls muted className="h-full w-full bg-black object-contain" />],
     ["A document", <article key="document" className="h-full overflow-auto p-8 text-base"><h2 className="mb-3 text-xl font-semibold">Survey notes</h2>{[1, 2, 3, 4, 5, 6].map((day) => <p key={day} className="mb-3">Day {day}. The north path was clear and the marker stones were counted twice.</p>)}</article>],
