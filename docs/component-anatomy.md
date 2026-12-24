@@ -18,7 +18,7 @@ Measurements are CSS pixels at a 16px root unless specified. Use the [control sc
 
 > “I wanted to see what the task was.” “I like the task in the center.”
 
-**Reference.** [`RunFanout`](../packages/ui/src/story/run/run-fanout.tsx) owns its ticket. The [run styles](../packages/ui/src/story/run/run.css) cap the standalone paper at 720px, with a 1px `--sr-paper-edge`, 18px corners and 16px 112px 18px 22px padding. The right inset holds one 90px painted object. Pass the assignment’s own image in `task.artwork`. The ticket is the visual origin of the fan. Centre it over the sockets when it stands alone. In a split opening it can share a row with the heading.
+**Reference.** [`RunFanout`](../packages/ui/src/story/run/run-fanout.tsx) owns its ticket. The [run styles](../packages/ui/src/story/run/run.css) cap the standalone paper at 720px, with a 1px `--sr-paper-edge`, 14px corners and 14px 18px 16px padding. Its header says Task and names the repository; it carries no artwork. The ticket is the visual origin of the fan. Centre it over the sockets when it stands alone. In a split opening it can share a row with the heading.
 
 **Build.** Preserve this reading order.
 
@@ -63,7 +63,7 @@ An attribute alone contributes no line boxes. `display: none` removes them too. 
 
 > “I really like these little cards with the green progress or whatnot.” “You're just showing me that it ran.”
 
-**Reference.** [`AgentRunCard`](../packages/ui/src/story/run/agent-run-card.tsx) has a mark, name, result or clock, lamp, track, sandbox identity and optional last line. [Run styles](../packages/ui/src/story/run/run.css) use 18px corners, 12px 12px 14px 16px padding, a 10px row gap, 36px logo tile and 15px semibold name. Each card pairs the state with its lamp. Measured checks use 7px cells. The shared fan starts with 216px minimum columns and 12px gaps. Under 640px of **container** width it becomes a single list beside the wires.
+**Reference.** [`AgentRunCard`](../packages/ui/src/story/run/agent-run-card.tsx) has a mark, name, result or clock, lamp, track, sandbox identity and optional last line. [Run styles](../packages/ui/src/story/run/run.css) use 12px corners, 11px 12px 10px padding, a 9px row gap, 32px logo tile and 15px semibold name. The lamp sits at the end of the name row, the cable above it takes the same colour, and the state is in the card's accessible label. Measured checks use 7px cells. The shared fan starts with 216px minimum columns and 12px gaps. Under 640px of **container** width it becomes a single list beside the wires.
 
 **Build.** Put the actual job or changed file on the last line. Give the whole button `onSelect`. `selected` identifies the visible run and `pinned` sets `aria-pressed` for a deliberate pin. When the user chooses, keep both on that run until they choose again. An `href` navigates instead. Keep any separate action outside the button. Show an actual result on completion. `clock={false}` removes the printed clock, while the current accessible label still includes time. Inspect the spoken name as the clock advances.
 
@@ -88,14 +88,14 @@ An attribute alone contributes no line boxes. `display: none` removes them too. 
 
 1. Name the two objects and the relationship, for example assignment → worker or worker → terminal. Reserve a gutter between them. Read both socket rectangles relative to the same board, convert through the SVG transform when scaled, and let each end disappear just under a socket. Bend in the gutter. Separate parallel lanes and leave type and controls clear.
 2. Observe the board, ticket and slots with `ResizeObserver`. Redraw on font settlement, inner scroll and layout change. Fold wide lanes into a shared vertical run with short branches beside phone rows. Omit a connection if a real endpoint disappears. Keep the overlay transparent to input outside the stroke.
-3. Start with `--run-cable` purple. The Control room example uses a scoped `--amber-10` core and `--iris-5` casing on `[data-on]`. That gold treatment belongs to the demonstration. The shared default changes the selected casing and carries a gold light along the purple core during work. Where status owns the core, preserve it and distinguish selection on the casing and card. Never repurpose a warning token as a general selection colour. On paper darken the casing or light until the pulse is visible through its full journey.
+3. Start with `--run-cable` purple. The Control room example uses a scoped `--amber-10` core and `--iris-5` casing on `[data-on]`. That gold treatment belongs to the demonstration. On the shared board the core tells the state: faint before the start, violet with moving light dashes during work, then green or red. Selection changes the casing and the card. Where status owns the core, preserve it and distinguish selection on the casing and card. Never repurpose a warning token as a general selection colour. On paper darken the casing or light until the pulse is visible through its full journey.
 4. Set `flow` to `forward` for a request, `reverse` for the return, `both` for an exchange or `off` when idle. Animate dash offset, leaving the path anchored. Pause offscreen. Pass `still` for a frozen frame and reduced motion, and turn off every independent animation clock. Selection and direction must remain readable through the named endpoints and order.
 
 Pass `color`, `glow` and `speed` to a wire, or set `--wire-core`, `--wire-glow` and `--wire-duration` on its SVG group. On a board, `run.wire` sets one connection and `wireFor(run, state)` can change it when a new state arrives.
 
 | Look | When to use it |
 | --- | --- |
-| Spring | Follow a worker on the default board with a purple route and travelling working light. |
+| Spring | The default board: square-cornered cables, violet while a worker runs and green or red once it ends. |
 | Ink | Use a finer, slower cable and an orbit at the active worker. |
 | Desk | Make a connection easier to trace with a thicker cable and a raised worker card. |
 | Lamp | Show the active worker with a small pool of working light and a short pulse. |

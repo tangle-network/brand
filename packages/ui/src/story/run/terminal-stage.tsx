@@ -29,7 +29,7 @@ export interface TerminalStageProps {
 }
 
 /** A phone never draws terminal text under this size: the recording keeps its columns and scrolls sideways instead. */
-export const STAGE_MIN_FONT_PX = 15;
+export const STAGE_MIN_FONT_PX = 12;
 
 /** @deprecated Use `terminalTheme`, the one terminal palette; this name goes at the next major. */
 export const INK_THEME = terminalTheme;
@@ -76,7 +76,7 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
   if (!run) return null;
   const state = runAt(run, clockMs);
   const [what, time] = statusLine(run, clockMs);
-  const fontSize = STAGE_MIN_FONT_PX;
+  const fontSize = width >= 1040 ? 15 : width >= 720 ? 13 : STAGE_MIN_FONT_PX;
   // A phone keeps the recording at a readable size and scrolls it sideways, instead of shrinking 120 columns to fit: the
   // wide box takes the recording's own width, so the replay never scales it down, and a fade on the right edge shows more.
   const narrow = width > 0 && width < 720;
@@ -101,7 +101,7 @@ export function TerminalStage({ runs, activeId, clockMs, pinned, onFollow, rows 
     <div className="sr-stage-screen" ref={box} data-cut={cut || undefined} data-narrow={narrow || undefined} style={{ height: `calc(${Math.ceil(rows * fontSize * 1.25)}px * var(--sheet-type, 1) + 36px)` }}>
       {source?.kind === 'cast' && width > 0 && <div className="sr-stage-wide">
         <TerminalReplay key={`${run.id}-${fontSize}`} src={source.src} inputs={source.inputs} title={`${run.agent.name} in ${run.sandboxId}`}
-          positionMs={position} readable fontSize={fontSize} theme={STAGE_THEME} />
+          positionMs={position} fontSize={fontSize} theme={STAGE_THEME} />
       </div>}
       {source?.kind === 'live' && source.node}
       {!source && <p className="sr-stage-empty">No terminal for this run.</p>}

@@ -44,8 +44,6 @@ export interface AgentRun {
 
 /** The task every run was given. */
 export interface RunTask {
-  /** Optional painted object for this assignment, hidden from assistive technology. */
-  artwork?: string;
   /** The prompt exactly as typed, slash command and all. */
   text: string;
   repo?: { url: string; ref?: string };
