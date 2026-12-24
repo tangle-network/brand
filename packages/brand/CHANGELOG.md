@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.31.35
+
+### Patch Changes
+
+- a39f345: `Logo` sets a product's name as tall as the drawn "Tangle" beside it. "Sandbox" was 12 px beside letters the height of 15 px type at the small size, and the gap grew with each size.
+
 ## 1.31.34
 
 ### Patch Changes
