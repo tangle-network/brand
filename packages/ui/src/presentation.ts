@@ -180,7 +180,7 @@ export const dialogPresentation = {
   surface: "gap-4 rounded-lg border bg-popover text-popover-foreground p-6 shadow-[var(--shadow-overlay)]",
   close: `absolute top-4 right-4 rounded-sm opacity-70 ${controlMotion} hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground`,
   header: "flex flex-col space-y-1.5 text-center sm:text-left",
-  footer: "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+  footer: "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
   title: "font-semibold text-lg leading-none tracking-tight",
   description: "text-muted-foreground text-sm",
 } as const;
