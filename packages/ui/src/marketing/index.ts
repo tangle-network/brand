@@ -1,8 +1,7 @@
 // Marketing-site components shared by tangle.tools and sandbox.tangle.tools. Each takes its content as props.
 export { ExampleEditor, ExampleWorkbench, type ExampleWorkbenchProps, type Idea as ExampleIdea, type Subject as ExampleSubject } from "./example-editor";
 export type { RunMeta as ExampleRun } from "./run-replay";
-export { SiteNav, type SiteNavProps, type SiteLink } from './site-nav';
-export { SiteFooter, type SiteFooterProps } from './site-footer';
+export { SiteNav, SiteFooter, tangleSite, type SiteNavProps, type SiteFooterProps, type SiteLink, type SiteMenu } from '../site-frame';
 export { Section, type SectionProps } from './section';
 export { InstallRow } from './install-row';
 export { RunTrace, type RunTraceProps } from './run-trace';

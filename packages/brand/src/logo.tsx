@@ -1,5 +1,5 @@
 import * as React from "react";
-import { knot, knotGradientIds } from "./knot.js";
+import { knot, knotGradientIds, wordmark } from "./knot.js";
 
 export interface LogoProps {
   size?: "sm" | "md" | "lg" | "xl";
@@ -22,17 +22,41 @@ export interface TangleKnotProps {
   label?: string;
 }
 
-export function TangleKnot({size = 32, className, label = "Tangle"}: TangleKnotProps) {
-  const uid = React.useId();
-  const ids = knotGradientIds(`tk-${uid}`);
-  return <svg width={size} height={size} viewBox={knot.viewBox} fill="none"
-    xmlns="http://www.w3.org/2000/svg" className={className} focusable="false"
-    role={label ? "img" : undefined} aria-label={label || undefined} aria-hidden={!label || undefined}>
-    {label && <title>{label}</title>}
+function KnotShapes() {
+  const ids = knotGradientIds(`tk-${React.useId()}`);
+  return <>
     <defs>{knot.gradients.map((g,i)=><linearGradient key={ids[i]} id={ids[i]} {...g} gradientUnits="userSpaceOnUse">
       {knot.stops.map((color,index)=><stop key={color} offset={index} stopColor={color}/>)}
     </linearGradient>)}</defs>
     {knot.paths.map((path,i)=><path key={i} {...path} fill={`url(#${ids[i]})`}/>)}
+  </>;
+}
+
+export function TangleKnot({size = 32, className, label = "Tangle"}: TangleKnotProps) {
+  return <svg width={size} height={size} viewBox={knot.viewBox} fill="none"
+    xmlns="http://www.w3.org/2000/svg" className={className} focusable="false"
+    role={label ? "img" : undefined} aria-label={label || undefined} aria-hidden={!label || undefined}>
+    {label && <title>{label}</title>}
+    <KnotShapes />
+  </svg>;
+}
+
+export interface TangleWordmarkProps {
+  /** Height in pixels; the width follows. */
+  height?: number;
+  className?: string;
+  /** Pass "" where a link or heading around it already says Tangle. */
+  label?: string;
+}
+
+/** The official logo: the knot and the drawn name. The name takes the text colour around it. */
+export function TangleWordmark({height = 26, className, label = "Tangle"}: TangleWordmarkProps) {
+  const [, , width, tall] = wordmark.viewBox.split(" ").map(Number) as [number, number, number, number];
+  return <svg width={Math.round(height * width / tall)} height={height} viewBox={wordmark.viewBox} fill="none"
+    xmlns="http://www.w3.org/2000/svg" className={className} focusable="false"
+    role={label ? "img" : undefined} aria-label={label || undefined} aria-hidden={!label || undefined}>
+    <KnotShapes />
+    <path d={wordmark.d} fill="currentColor" />
   </svg>;
 }
 

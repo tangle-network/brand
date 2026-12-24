@@ -1,0 +1,78 @@
+/* The header and footer every Tangle site shares: SiteNav and SiteFooter in @tangle-network/ui/site-frame. Both sit on the page's
+   own ground, so one set of rules serves light and dark pages. One height, one container and one gutter, so the logo and a
+   page's first heading start at one left edge. */
+:root {
+  --site-max: 1200px;
+  --site-gutter: clamp(16px, 4.4vw, 64px);
+  --site-header-height: 4rem;
+  /* What a reader can press or has chosen. */
+  --site-violet: var(--accent-text);
+}
+@media (max-width: 719px) { :root { --site-gutter: 16px; } }
+/* The two grounds of a public page. Put data-ground beside data-theme="website": both are set through the Brand variable that
+   --bg-root, --depth-1 and bg-background derive from, so the page, its header and its footer agree. */
+[data-ground="dark"][data-theme="website"] { --hsl-background: 231.4286 36.8421% 3.7255%; }
+[data-ground="light"][data-theme="website"] {
+  --hsl-background: 0 0% 100%;
+  --text-primary: #0c0c12;
+  --text-secondary: #5d5c70;
+  --border-default: #dcdbe8;
+  --site-violet: var(--btn-primary-bg);
+}
+.site-wrap { width: min(var(--site-max), 100% - 2 * var(--site-gutter)); margin-inline: auto; }
+
+/* The shell reserves the bar's space. An opaque bar avoids a backdrop repaint on every scroll frame. */
+.site-header-shell { height: var(--site-header-height); flex-shrink: 0; }
+html:has(.site-header) { scroll-padding-top: var(--site-header-height); }
+.site-header { position: fixed; inset: 0 0 auto; z-index: 50; height: var(--site-header-height); background: var(--bg-root); color: var(--text-primary); font-family: 'Inter', var(--font-sans); }
+.site-header-inner { display: flex; align-items: center; gap: 36px; height: 100%; }
+.site-brand { display: flex; align-items: center; gap: 12px; flex: none; }
+.site-logo { display: flex; align-items: center; min-height: 44px; color: var(--text-primary); }
+.site-logo svg { display: block; flex: none; }
+.site-product { padding: 12px 0 12px 12px; color: inherit; font: 550 var(--font-size-base)/1 'Inter', var(--font-sans); letter-spacing: -.01em; text-decoration: none; background: linear-gradient(var(--border-default), var(--border-default)) left center / 1px 20px no-repeat; }
+.site-header-links { display: flex; align-items: center; gap: 28px; }
+.site-header :is(.site-header-links > a, .site-header-links summary, .site-header-sign-in) { padding-block: 12px; color: inherit; font: 550 var(--font-size-base)/1 'Inter', var(--font-sans); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.site-header :is(.site-header-links > a, summary, .site-product, .site-header-sign-in):is(:hover, [aria-current]) { color: var(--site-violet); }
+.site-header summary { list-style: none; }
+.site-header summary::-webkit-details-marker { display: none; }
+.site-header-links summary::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 8px; border: solid currentColor; border-width: 0 1.75px 1.75px 0; rotate: 45deg; }
+.site-header-links details { position: relative; }
+.site-header-links ul { position: absolute; top: calc(100% + 6px); left: -20px; width: 340px; margin: 0; padding: 0; list-style: none; background: var(--bg-root); border: 2px solid var(--text-primary); }
+.site-header-links li + li { border-top: 1px solid var(--border-default); }
+.site-header-links li a { display: grid; gap: 4px; padding: 16px 18px; color: inherit; font-size: var(--font-size-base); line-height: 1.5; text-decoration: none; }
+.site-header-links li a:is(:hover, [aria-current]) { background: color-mix(in srgb, var(--site-violet) 12%, transparent); }
+.site-header-links li strong { font-size: var(--font-size-lg); font-weight: 640; letter-spacing: -.03em; }
+.site-header-links li span { color: var(--text-secondary); }
+.site-header-actions { display: flex; align-items: center; gap: 24px; margin-left: auto; }
+.site-header-menu { display: none; }
+.site-header :is(a, summary):focus-visible { outline: 3px solid var(--site-violet); outline-offset: 3px; }
+@media (max-width: 1100px) {
+  .site-header-inner, .site-header-actions { gap: 16px; }
+  .site-header-links, .site-header-sign-in { display: none; }
+  .site-header-menu { display: block; }
+  .site-header-menu summary { padding-block: 14px; font: 600 var(--font-size-base)/1 'Inter', var(--font-sans); cursor: pointer; }
+  .site-header-menu nav { position: absolute; inset: var(--site-header-height) 0 auto; max-height: calc(100dvh - var(--site-header-height)); overflow: auto; padding: 8px var(--site-gutter) 28px; background: var(--bg-root); border-block: 2px solid var(--text-primary); }
+  .site-header-menu h2 { margin: 22px 0 0; color: var(--text-secondary); font: 600 var(--font-size-sm)/1.4 'Inter', var(--font-sans); letter-spacing: 0; }
+  .site-header-menu nav a { display: block; padding-block: 11px; border-bottom: 1px solid var(--border-default); color: inherit; font-size: var(--font-size-lg); line-height: 1.5; font-weight: 600; letter-spacing: -.02em; text-decoration: none; }
+}
+/* A phone has room for the logo, one action and the menu; the product is named at the top of the menu. */
+@media (max-width: 480px) { .site-product { display: none; } }
+
+.site-footer { padding-block: 64px 32px; background: var(--bg-root); border-top: 1px solid var(--border-default); color: var(--text-secondary); font-family: 'Inter', var(--font-sans); }
+.site-footer a { color: inherit; text-decoration: none; }
+.site-footer a:hover { color: var(--site-violet); }
+.site-footer a:focus-visible { outline: 3px solid var(--site-violet); outline-offset: 3px; }
+.site-footer-columns { display: flex; flex-wrap: wrap; gap: 40px clamp(32px, 5vw, 72px); }
+.site-footer-sign { display: grid; align-content: start; justify-items: start; gap: 12px; margin-right: auto; font-size: var(--font-size-base); }
+.site-footer .site-logo { color: var(--text-primary); }
+.site-footer .site-footer-mail { color: var(--site-violet); font-size: var(--font-size-base); font-weight: 600; }
+.site-footer nav { display: grid; align-content: start; }
+.site-footer h2 { margin: 0 0 6px; color: var(--text-primary); font: 640 var(--font-size-base)/1.4 'Inter', var(--font-sans); letter-spacing: -.015em; }
+.site-footer nav a { padding-block: 6px; font-size: var(--font-size-base); line-height: 1.4; }
+.site-footer-end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 40px; font-size: var(--font-size-sm); }
+.site-footer-gap { flex: 1; }
+.site-footer-mark { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; }
+@media (max-width: 760px) {
+  .site-footer-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+  .site-footer-sign { grid-column: 1 / -1; }
+}
