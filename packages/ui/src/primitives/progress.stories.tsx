@@ -101,3 +101,20 @@ export const Overview: Story = {
     </div>
   ),
 }
+
+export const Segments: Story = {
+  name: 'Stacked segments',
+  render: () => (
+    <Progress
+      className="h-2.5 w-80"
+      max={200}
+      aria-label="Context used"
+      segments={[
+        { value: 12, tone: 'violet', label: 'Instructions' },
+        { value: 30, tone: 'teal', label: 'Files read' },
+        { value: 48, tone: 'pink', label: 'Earlier turns' },
+        { value: 18, tone: 'cyan', label: 'Tool output' },
+      ]}
+    />
+  ),
+}

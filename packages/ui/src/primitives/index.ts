@@ -165,7 +165,7 @@ export type {
   SegmentedControlProps,
 } from "./segmented-control";
 
-export { Progress } from "./progress";
+export { Progress, type ProgressSegment, type ProgressSegmentTone } from "./progress";
 
 export { Switch } from "./switch";
 

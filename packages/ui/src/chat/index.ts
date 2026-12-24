@@ -41,6 +41,11 @@ export {
 export { TRANSCRIPT_TEXT } from "./transcript-text";
 export { WorkActivityList, WorkActivity, type WorkActivityProps } from "./work-activity";
 export { WorkHandoff, WorkHandoffSkeleton, type WorkHandoffProps } from "./work-handoff";
+export {
+  ContextMeter, contextSummary, formatTokens,
+  type ContextCache, type ContextCompaction, type ContextHandoff, type ContextMeterProps, type ContextPart,
+  type ContextPartKind, type ContextWindowReading,
+} from "./context-meter";
 export { WorkReader, type WorkReaderProps } from "./work-reader";
 export { WorkFigure, WorkReportSpread, WorkReportSkeleton, type WorkReportSpreadProps, type WorkFigureProps } from "./work-figure";
 export {
