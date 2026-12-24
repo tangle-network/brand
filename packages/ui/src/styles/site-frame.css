@@ -21,9 +21,10 @@
 }
 .site-wrap { width: min(var(--site-max), 100% - 2 * var(--site-gutter)); margin-inline: auto; }
 
-/* The shell reserves the bar's space. An opaque bar avoids a backdrop repaint on every scroll frame. */
+/* The shell reserves the bar's space. An opaque bar avoids a backdrop repaint on every scroll frame. A page that links to its own
+   sections keeps them clear of the bar with scroll-padding-top: var(--site-header-height) on its html. There is no html:has()
+   rule for that here: on a page without the bar it would restyle the whole document on every DOM change. */
 .site-header-shell { height: var(--site-header-height); flex-shrink: 0; }
-html:has(.site-header) { scroll-padding-top: var(--site-header-height); }
 .site-header { position: fixed; inset: 0 0 auto; z-index: 50; height: var(--site-header-height); background: var(--bg-root); color: var(--text-primary); font-family: 'Inter', var(--font-sans); }
 .site-header-inner { display: flex; align-items: center; gap: 36px; height: 100%; }
 .site-brand { display: flex; align-items: center; gap: 12px; flex: none; }
