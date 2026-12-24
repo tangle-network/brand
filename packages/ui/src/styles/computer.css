@@ -12,8 +12,8 @@
   --pc-fill: color-mix(in oklab, var(--pc-ink) 4%, var(--pc-surface));
   --pc-hover: color-mix(in oklab, var(--pc-ink) 8%, var(--pc-surface));
   /* Who has it: the agent, nobody, a person who is wanted, a person who is driving. Each with the ink on it. */
-  /* A dark theme's accent is pale enough to read, so it mixes to grey. The mark's own colour stays purple. */
-  --pc-agent: light-dark(color-mix(in oklab, var(--pc-accent) 30%, var(--pc-surface)), color-mix(in oklab, var(--brand-cool) 45%, var(--pc-surface)));
+  /* The mark's colour, not the accent: a dark accent is pale and mixes to grey, and a light one mixes to blue. */
+  --pc-agent: light-dark(color-mix(in oklab, var(--brand-cool) 25%, var(--pc-surface)), color-mix(in oklab, var(--brand-cool) 45%, var(--pc-surface)));
   --pc-on-agent: var(--pc-ink);
   --pc-idle: color-mix(in oklab, var(--pc-ink) 12%, var(--pc-surface));
   --pc-on-idle: var(--pc-ink);
@@ -323,7 +323,7 @@
   background: var(--pc-surface);
 }
 .cf-chip:is([data-control="agent"], [data-control="busy"]) {
-  --c: light-dark(color-mix(in oklab, var(--pc-accent) 60%, var(--pc-surface)), color-mix(in oklab, var(--brand-cool) 70%, var(--pc-ink)));
+  --c: light-dark(color-mix(in oklab, var(--brand-cool) 60%, var(--pc-surface)), color-mix(in oklab, var(--brand-cool) 70%, var(--pc-ink)));
 }
 .cf-chip[data-control="needs"] {
   --c: var(--pc-needs);

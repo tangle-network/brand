@@ -1,3 +1,9 @@
+## 12.0.31
+
+### Patch Changes
+
+- d749017: The frame around a working agent's computer is lavender in light themes. It followed the app's accent, which can come out blue.
+
 ## 12.0.30
 
 ### Patch Changes
