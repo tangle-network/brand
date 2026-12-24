@@ -309,6 +309,7 @@ const FOLD_VERBS: Record<ToolCallData["type"], (n: number) => string> = {
   download: (n) => `Downloaded ${n} ${n === 1 ? "file" : "files"}`,
   inspect: (n) => `Inspected ${n} ${n === 1 ? "item" : "items"}`,
   audit: (n) => `Audited ${n} ${n === 1 ? "item" : "items"}`,
+  desktop: (n) => `${n} ${n === 1 ? "step" : "steps"} on the desktop`,
   unknown: (n) => `Used ${n} ${n === 1 ? "tool" : "tools"}`,
 };
 
