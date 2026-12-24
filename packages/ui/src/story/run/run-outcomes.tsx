@@ -56,6 +56,9 @@ export function rankCommands(commands: string[]) {
   return [...new Set([...checks, ...writes])];
 }
 
+/** A result reads as a phrase elsewhere ("no change"), and starts with a capital when it leads a card. */
+const headline = (result: string) => result.charAt(0).toUpperCase() + result.slice(1);
+
 /** What each agent actually did: the files it changed, its tests before and after, the commands it ran, its last message in
  * its own words, its time and its cost. A row with a patch opens to show the diff. */
 export function RunOutcomes({ rows, commandLimit = 3, openDiffs }: RunOutcomesProps) {
@@ -69,7 +72,7 @@ export function RunOutcomes({ rows, commandLimit = 3, openDiffs }: RunOutcomesPr
       const more = (row.commandCount ?? row.commands?.length ?? 0) - commands.length;
       const label = runStateLabel(row.outcome);
       const leadWithCount = row.outcome === 'passed';
-      const title = row.measure?.result ?? (leadWithCount && row.tests ? `${row.tests.after} of ${row.tests.total}` : label);
+      const title = (row.measure && headline(row.measure.result)) ?? (leadWithCount && row.tests ? `${row.tests.after} of ${row.tests.total}` : label);
       const hasHistory = !!(row.commands?.length || row.commandCount || row.files || row.summary || row.patch);
       const historyId = `${id}-record-${index}`;
       return <article key={row.id ?? row.sandboxId} className="sr-out-row" data-outcome={row.outcome} role="listitem" aria-label={`What ${row.agent.name} did`}

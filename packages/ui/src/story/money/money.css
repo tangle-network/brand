@@ -181,7 +181,7 @@
   --tg-stage-base: var(--chat-field);
   --tg-stage-pad: clamp(16px, 3.5vw, 48px);
   position: relative; isolation: isolate; overflow: hidden;
-  padding: var(--tg-stage-pad); border-radius: 20px; background: var(--tg-stage-base);
+  padding: var(--tg-stage-pad); border-radius: var(--tg-stage-radius, 20px); background: var(--tg-stage-base);
 }
 .tg-stage[data-tone="night"] { --tg-stage-base: var(--terminal-background); }
 .tg-stage[data-tone="day"] { --tg-stage-base: var(--on-media); }
@@ -198,6 +198,21 @@
   background: linear-gradient(135deg, color-mix(in srgb, var(--tg-stage-base) 58%, transparent),
     color-mix(in srgb, var(--brand-primary) 38%, transparent));
 }
+/* The painting in its own colors, under a shade that deepens toward the bottom. */
+.tg-stage[data-color] {
+  --tg-stage-base: color-mix(in srgb, var(--brand-primary) 18%, var(--terminal-background));
+  --tg-stage-shade-top: 16%; --tg-stage-shade-bottom: 44%;
+  --tg-stage-pad: 44px 56px; --tg-stage-radius: 28px;
+}
+.tg-stage[data-color][data-tone="day"] { --tg-stage-base: var(--on-media); --tg-stage-shade-top: 10%; --tg-stage-shade-bottom: 34%; }
+.tg-stage[data-color] .tg-stage-art { filter: blur(var(--tg-stage-blur)) saturate(1.15); mix-blend-mode: normal; }
+.tg-stage[data-color]::after {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tg-stage-base) var(--tg-stage-shade-top), transparent),
+    color-mix(in srgb, var(--tg-stage-base) var(--tg-stage-shade-bottom), transparent));
+}
+@media (max-width: 1099px) { .tg-stage[data-color] { --tg-stage-pad: 32px; } }
+/* On a phone a band of the painting shows above the card. */
+@media (max-width: 719px) { .tg-stage[data-color] { --tg-stage-pad: 96px 16px 16px; --tg-stage-radius: 22px; } }
 .tg-stage-content { position: relative; min-width: 0; }
 
 @media (prefers-reduced-motion: reduce) {

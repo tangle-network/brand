@@ -27,6 +27,8 @@ export type PaintingName = keyof typeof paintings;
 export interface PaintingStageProps {
   /** Optional decorative painting. Omit for a plain stage. */
   painting?: PaintingName | Painting;
+  /** Keep the painting's own colors. By default it turns grey under a brand tint. */
+  color?: boolean;
   /** Blur in px. Defaults to the `--tg-stage-blur` token. */
   blur?: number;
   /** night darkens the painting under a light component; day lightens it under a dark one. */
@@ -38,7 +40,7 @@ export interface PaintingStageProps {
 }
 
 /** Sets any component over a blurred, toned painting. The painting is decoration and is hidden from assistive technology. */
-export function PaintingStage({ painting, blur, tone, bleed = 'inset', children, className }: PaintingStageProps) {
+export function PaintingStage({ painting, color, blur, tone, bleed = 'inset', children, className }: PaintingStageProps) {
   const art: Painting | undefined = typeof painting === 'string' ? paintings[painting] : painting;
   const [x, y] = art?.focus ?? [50, 50];
   const style = {
@@ -48,7 +50,7 @@ export function PaintingStage({ painting, blur, tone, bleed = 'inset', children,
     ...(blur != null ? { '--tg-stage-blur': `${blur}px` } : {}),
   } as CSSProperties;
   return (
-    <div className={`tg-stage${className ? ` ${className}` : ''}`} data-painted={art ? true : undefined} data-tone={tone} data-bleed={bleed} style={style}>
+    <div className={`tg-stage${className ? ` ${className}` : ''}`} data-painted={art ? true : undefined} data-color={art && color ? true : undefined} data-tone={tone} data-bleed={bleed} style={style}>
       {art && <img className="tg-stage-art" src={art.src} srcSet={art.srcSet} sizes="100vw" alt="" aria-hidden="true" loading="lazy" decoding="async" />}
       <div className="tg-stage-content">{children}</div>
     </div>
