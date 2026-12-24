@@ -85,7 +85,8 @@
 
 @media (prefers-reduced-motion: reduce) { .tangle-command-row, .tangle-copy { transition: none; } }
 
-.tangle-code-block {
+/* A block that opts in to the code roles keeps their ground, so light text never lands on a light card. */
+.tangle-code-block:where(:not(.tangle-code-roles)) {
   background: var(--transcript-code-surface, var(--bg-card));
   color: var(--text-primary);
   border-color: var(--border-subtle);
