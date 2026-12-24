@@ -141,22 +141,27 @@
     rotate: 1turn;
   }
 }
+/* Two lines at most. A title that needs both takes them, and the detail gives way. */
 .cf-say {
   flex: 1;
   display: grid;
   min-width: 0;
+  max-height: 2lh;
+  overflow: hidden;
+  font-size: var(--type-secondary);
   line-height: 1.3;
 }
 .cf-say b {
-  font-size: var(--type-secondary);
+  display: -webkit-box;
+  overflow: hidden;
   font-weight: 600;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .cf-say em {
-  font-size: var(--type-secondary);
-  font-style: normal;
-}
-.cf-say :is(b, em) {
   overflow: hidden;
+  font-style: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -164,6 +169,7 @@
   display: flex;
   flex: none;
   gap: 8px;
+  white-space: nowrap;
 }
 .cf-actions button {
   height: 40px;
