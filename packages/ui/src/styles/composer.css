@@ -128,15 +128,19 @@
 .tc-ticket[data-highlighted] { outline: 2px solid var(--chat-focus); outline-offset: 1px; background: var(--composer-paper); color: var(--composer-paper-ink); }
 .tc-ticket b { font: 500 calc(13px * var(--sheet-type, 1))/1.4 var(--font-mono); }
 .tc-ticket small { color: var(--composer-paper-meta); }
-.tc-tile-row { display: flex; align-items: start; gap: 6px; padding: 4px 2px 10px; overflow-x: auto; }
-.tc-agents { display: flex; flex-wrap: nowrap; gap: 6px; padding: 0; background: transparent; box-shadow: none; border: 0; max-width: none; flex: none; }
+/* Every agent's face is in view, four to a row. A long list scrolls in place, with New at its end. */
+.tc-tile-row { display: flex; flex-wrap: wrap; align-items: start; gap: 4px 6px; max-height: 20rem; padding: 4px 4px 10px; overflow: hidden auto; }
+/* The agents and New share one wrapping row. */
+.tc-agents { display: contents; }
 .tc-agents [role="radio"], .tc-new {
-  flex: none; width: 62px; align-self: stretch; padding: 8px 0 6px; color: var(--chat-secondary); border-radius: 14px;
+  flex: 0 0 calc((100% - 18px) / 4); width: auto; min-width: 0; padding: 8px 0 6px; color: var(--chat-secondary); border-radius: 14px;
 }
 .tc-agents [role="radio"]::before { content: none; }
 .tc-agents [role="radio"]:is(:hover, [aria-checked="true"]), .tc-new:hover { background: var(--chat-menu-hover); color: var(--chat-ink); }
-.tc-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(13px * var(--sheet-type, 1)); line-height: calc(18px * var(--sheet-type, 1)); }
-.tc-tile .tc-choice-mark, .tc-new > span { width: 40px; height: 40px; border-radius: 12px; }
+.tc-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(13px * var(--sheet-type, 1)); line-height: calc(18px * var(--sheet-type, 1)); text-align: center; white-space: normal; overflow-wrap: anywhere; }
+/* The face, then two lines of name. */
+.tc-agents .tc-tile { max-height: calc(58px + 2lh); clip-path: inset(-8px -8px 0); }
+.tc-tile .tc-choice-mark, .tc-new > span { width: 52px; height: 52px; border-radius: 14px; }
 .tc-agents [aria-checked="true"] .tc-choice-mark { box-shadow: 0 0 0 2px var(--chat-menu-hover), 0 0 0 4px var(--composer-ring-a); }
 /* The creature includes its own two-cell inset. Fill the existing logo plate. */
 :is(.tc-agent-name, .tc-tile) .tc-choice-mark { --product-mark-picture-size: 100%; }

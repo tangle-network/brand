@@ -339,6 +339,38 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
   })
 }
 
+for (const width of [1440, 390]) {
+  for (const theme of ["dark", "light"]) {
+    test(`every agent is a face in rows of four at ${width} in ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+      await page.goto(`/iframe.html?id=chat-composer--many-agents&globals=theme:${theme}`)
+      await page.waitForFunction(() => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === "finished")
+      const row = page.locator(".tc-tile-row")
+      const tiles = row.getByRole("radio")
+      await expect(tiles).toHaveCount(14)
+      if (media) {
+        await mkdir(media, { recursive: true })
+        await page.screenshot({ path: path.join(media, `many-agents-${theme}-${width}.png`) })
+      }
+      const read = await row.evaluate(node => {
+        const box = element => element.getBoundingClientRect()
+        const every = [...node.querySelectorAll('[role="radio"], .tc-new')]
+        return {
+          perRow: Object.values(Object.groupBy(every, tile => Math.round(box(tile).top))).map(tiles => tiles.length),
+          sideways: node.scrollWidth - node.clientWidth,
+          faces: [...new Set(every.map(tile => Math.round(box(tile.querySelector(".tc-choice-mark, .tc-new > span, :scope > span")).width)))],
+          wider: every.filter(tile => tile.scrollWidth > tile.clientWidth + 1).map(tile => tile.textContent),
+        }
+      })
+      expect(read).toEqual({ perRow: [4, 4, 4, 3], sideways: 0, faces: [52], wider: [] })
+      const added = row.getByRole("button", { name: "New", exact: true })
+      await added.click()
+      await expect(tiles).toHaveCount(15)
+      await expect(added).toBeInViewport()
+    })
+  }
+}
+
 test("a settings form offers every level the catalog lists, by the agent's own name", async ({ page }) => {
   await page.goto("/iframe.html?id=chat-composer--thinking-field&globals=theme:light")
   await page.waitForFunction(() => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === "finished")
