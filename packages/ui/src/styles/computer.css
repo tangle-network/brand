@@ -94,7 +94,7 @@
 .cf-lip::after {
   content: "";
   position: absolute;
-  top: var(--pad);
+  top: calc(var(--pad) - 1px);
   width: 20px;
   height: 19px;
   background: var(--c);
