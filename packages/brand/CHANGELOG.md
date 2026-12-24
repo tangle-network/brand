@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.31.34
+
+### Patch Changes
+
+- d7fc408: `tangle-drift` also counts a name typed beside `<Logo variant="icon" />`, and no longer counts a sentence that follows a decorative knot.
+
 ## 1.31.33
 
 ### Patch Changes
