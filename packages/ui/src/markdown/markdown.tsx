@@ -9,7 +9,6 @@ import {
 } from "react";
 import ReactMarkdown, { defaultUrlTransform, type ExtraProps, type UrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import rehypeKatex from "rehype-katex";
 import { remarkMath } from "./math";
 import remend from "remend";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
@@ -334,6 +333,27 @@ function streamingSource(source: string) {
   return remend(source, streamOptions);
 }
 
+// KaTeX is larger than the rest of this module together, and most text has no maths. Dollars, \( or \[ and math fences may
+// hold some: that text shows its TeX until KaTeX arrives, and everything after it on the page is typeset at once.
+const mayHoldMaths = /\$[^\s$][^$]*\$|\$\$|\\[([]|(?:```|~~~)[ \t]*math/;
+let rehypeKatex: typeof import("rehype-katex").default | undefined;
+
+function useKatex(wanted: boolean) {
+  const [, setReady] = useState(!!rehypeKatex);
+  useEffect(() => {
+    if (!wanted || rehypeKatex) return;
+    let current = true;
+    void import("rehype-katex").then((loaded) => {
+      rehypeKatex = loaded.default;
+      if (current) setReady(true);
+    }, () => { /* The TeX stays readable, and the next text with maths asks again. */ });
+    return () => {
+      current = false;
+    };
+  }, [wanted]);
+  return wanted ? rehypeKatex : undefined;
+}
+
 /**
  * Renders Markdown content with GFM support and XSS sanitisation: Shiki code
  * blocks that name their file, tables as cards with right-aligned figures and
@@ -345,6 +365,7 @@ export const Markdown = memo(({ children, className, urlTransform, linkChip, hea
     "tangle-prose max-w-none text-sm [&_blockquote_p]:before:content-none [&_blockquote_p]:after:content-none",
     className,
   );
+  const typeset = useKatex(mayHoldMaths.test(children));
   if (literalParagraph.test(children) && !/www\./i.test(children)) {
     return <div className={proseClass}><p>{children.trimEnd()}</p></div>;
   }
@@ -354,7 +375,7 @@ export const Markdown = memo(({ children, className, urlTransform, linkChip, hea
         <ReactMarkdown
           remarkPlugins={[remarkGfm, remarkCodeMeta, remarkMath]}
           rehypePlugins={[headingPermalinks ? rehypePermalinkIds : rehypeSlug, [rehypeSanitize, sanitizeSchema],
-            [rehypeKatex, { output: "mathml", trust: false, maxSize: 20 }],
+            ...(typeset ? [[typeset, { output: "mathml", trust: false, maxSize: 20 }] as [typeof typeset, object]] : []),
           ]}
           urlTransform={(url, key, node) => transformMarkdownUrl(url, key, node, urlTransform, headingPermalinks)}
           components={{

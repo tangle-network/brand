@@ -113,7 +113,7 @@ it("keeps pending inline markers out of a streamed answer and preserves settled 
   }
 });
 
-it("typesets research notation while preserving prices, code and link policy", () => {
+it("typesets research notation while preserving prices, code and link policy", async () => {
   const source = [
     String.raw`The roots of $x^2=4$ are \(\pm 2\). $5–$10 and $20 to $35 are prices. A literal \$5 follows.`,
     String.raw`$$\frac{1}{2}$$`,
@@ -124,6 +124,9 @@ it("typesets research notation while preserving prices, code and link policy", (
     String.raw`$\href{javascript:alert(1)}{unsafe}$`,
   ].join("\n\n");
   const chat = render(<Markdown>{source}</Markdown>);
+  // The first maths on a page reads as TeX until its renderer arrives. The rest is typeset at once.
+  expect(chat.container.textContent).toContain("x^2=4");
+  await waitFor(() => expect(chat.container.querySelector("math")).toBeTruthy());
   for (const streaming of [false, true]) {
     chat.rerender(<Markdown streaming={streaming}>{source}</Markdown>);
     const math = [...chat.container.querySelectorAll("math")];

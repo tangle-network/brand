@@ -2,15 +2,17 @@
 
 import { defaultLook } from "@tangle-network/brand";
 import { CircleCheck, CircleX, Clock3, Folder, MessageCircle, PanelLeft, Pin, X } from "lucide-react";
-import { cloneElement, useRef, useCallback, useSyncExternalStore, useId, useState, useContext, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from "react";
+import { cloneElement, lazy, Suspense, useRef, useCallback, useSyncExternalStore, useId, useState, useContext, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../primitives/dropdown-menu";
 import { Popover, PopoverTrigger, PopoverContent } from "../primitives/popover";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../primitives/tooltip";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
 import { ChatAccountCompactContext, ChatSidebarLookContext, type ChatSidebarLook } from "./chat-account-menu";
-import { ProductMark } from "../primitives/product-mark";
 import { cn } from "../lib/utils";
 import { inertAttribute } from "./inert-attribute";
+
+// The catalog holds every product's artwork. Only a row for a coding agent that brings no icon of its own needs it.
+const ProductMark = lazy(async () => ({ default: (await import("../primitives/product-mark")).ProductMark }));
 
 export type ChatSidebarStatus =
   | { kind: "running"; elapsed?: string }
@@ -75,7 +77,7 @@ export type ChatSidebarRowProps = {
 
 export function ChatSidebarRow({ label, icon, agent, agentId, kind, singleLine = false, unread, detail, trailing, time, pinned, primary, compact, menu, menuDefaultOpen, selectionTone = "warm", selected, status, className, link, ...props }: ChatSidebarRowProps) {
   const name = label.trim() || "Untitled chat";
-  const mark = icon ?? (agent && <ProductMark name={agent} seed={agentId} size={22} decorative/>);
+  const mark = icon ?? (agent && <Suspense fallback={<span className="size-[22px]"/>}><ProductMark name={agent} seed={agentId} size={22} decorative/></Suspense>);
   const showMark = compact || (mark && (kind === "navigation" || (kind !== "chat" && !status)));
   const date = time ?? (status?.kind === "time" ? status.text : undefined);
   const state = status && status.kind !== "progress" && status.kind !== "time" ? status : undefined;
