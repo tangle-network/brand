@@ -158,11 +158,18 @@
 .tangle-data-table-table :is(th, [role="columnheader"]) > button:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 .tangle-data-table-table :is(th, [role="columnheader"])[aria-sort]:not([aria-sort="none"]) { color: hsl(var(--foreground)); }
 /* A row that opens: its toggle leads the row, and what it opens onto spans the table below it. */
-.tangle-data-table-table [data-toggle] { width: 2rem; vertical-align: top; }
+.tangle-data-table-table [data-toggle] { width: 1.5rem; padding-inline-end: 0; vertical-align: top; }
 .tangle-data-toggle { display: flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; padding: 0; color: var(--text-dim); font-size: var(--font-size-xs); line-height: 1; background: none; border: 0; border-radius: var(--radius-sm, 4px); cursor: pointer; }
 .tangle-data-toggle:hover { color: hsl(var(--foreground)); background: var(--state-hover); }
 .tangle-data-toggle:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
-.tangle-data-table-table tbody > .tangle-data-detail:is(tr) > td { background: color-mix(in oklab, hsl(var(--card)), hsl(var(--foreground)) 3%); }
+.tangle-data-table-table tbody > :is(.tangle-data-detail, .tangle-data-group):is(tr) > :is(td, th) { background: color-mix(in oklab, hsl(var(--card)), hsl(var(--foreground)) 3%); }
+/* A table inside a detail (`surface="none"`) is the next level, not a box: it starts where the opening row's words start
+   and ends at the same edge, so numbers in the last column line up through every level. */
+.tangle-data-table-table .tangle-data-detail > td:has(> .tangle-data-table[data-surface="none"]) { padding: 0 0 0 calc(var(--tangle-dt-pad-x) + 1.5rem); }
+/* A group's heading row: its name, and its values under their columns. */
+.tangle-data-table-table .tangle-data-group > :is(td, th) { font-weight: 600; color: hsl(var(--foreground)); }
+.tangle-data-table-table .tangle-data-group .tangle-data-table-meta { margin-inline-start: 0.375rem; font-weight: 400; }
+.tangle-data-table-table > tbody > .tangle-data-group > :is(td, th) { border-top: 1px solid hsl(var(--border)); }
 /* A plain table inside a detail keeps its own styles: these cells belong to it, not to the records around it. */
 .tangle-data-table-table .tangle-data-detail > td table:not(.tangle-data-table-table) :is(td, th) { all: revert-layer; }
 .tangle-data-table-faint { color: var(--text-dim); }
@@ -226,7 +233,6 @@
 /* Narrow container: a stack table turns each row into its own block, the primary cell as its title and every other cell as
    its column's label beside its value. Table semantics stay on the explicit roles the React table writes. */
 @container tangle-data-table (max-width: 40rem) {
-  .tangle-data-table { --tangle-dt-pad-x: 0.875rem; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table, .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody { display: block; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.375rem; padding: 0.75rem var(--tangle-dt-pad-x); }
@@ -245,8 +251,17 @@
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr > :is(td, th) > .tangle-data-bar { display: inline-grid; width: 55%; min-width: 0; vertical-align: middle; text-align: start; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-empty { display: block; padding: 0; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-empty > td { display: block; padding: 2rem var(--tangle-dt-pad-x); text-align: center; }
-  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr > [data-toggle] { width: auto; }
+  /* A row that opens keeps its toggle beside its title, and every value under the title. */
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr:has(> [data-toggle]) { grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: 0.5rem; }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr:has(> [data-toggle]) > * { grid-column: 2; }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr > [data-toggle] { grid-area: 1 / 1; width: auto; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-detail > td { text-align: start; }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-detail:is(tr):has(> td > .tangle-data-table[data-surface="none"]) { padding: 0; background: none; }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-detail > td:has(> .tangle-data-table[data-surface="none"]) { padding: 0 0 0 2rem; }
+  /* A stacked heading is one line: the group at its start, its labelled values at its end. */
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-group:is(tr) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; background: color-mix(in oklab, hsl(var(--card)), hsl(var(--foreground)) 3%); }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-group > th { text-align: start; }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody + tbody > .tangle-data-group { border-top: 1px solid hsl(var(--border)); }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tfoot { display: block; }
   /* A stacked skeleton row keeps its label beside a bar no wider than the value's half of the row. */
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-loading > td:not([data-primary]) > .tangle-data-skeleton { width: min(var(--tangle-dt-skeleton, 60%), 50%); }
