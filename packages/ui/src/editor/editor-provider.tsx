@@ -4,7 +4,6 @@ import type { HocuspocusProvider } from "@hocuspocus/provider";
 import {
   type ComponentType,
   createContext,
-  type ReactNode,
   Suspense,
   useCallback,
   useContext,
@@ -16,15 +15,9 @@ import {
 import type * as Y from "yjs";
 import { retryableLazyEditor } from "./editor-lazy";
 import { type EditorProviderPeers, loadEditorProviderPeers } from "./editor-peers";
+import type { ConnectionState, EditorProviderProps } from "./editor-types";
 
-/**
- * Connection state for the Hocuspocus provider.
- */
-export type ConnectionState =
-  | "disconnected"
-  | "connecting"
-  | "connected"
-  | "synced";
+export type { ConnectionState, EditorProviderProps, EditorTokenRefreshResult, EditorUser } from "./editor-types";
 
 /**
  * Collaborator information from awareness.
@@ -62,52 +55,6 @@ export interface EditorContextValue {
 // every hook in `use-editor` read THIS context, so a per-build context would
 // leave them with no provider.
 const EditorContext = createContext<EditorContextValue | null>(null);
-
-/**
- * User information for presence/awareness.
- */
-export interface EditorUser {
-  name: string;
-  color?: string;
-  userId?: string;
-}
-
-export interface EditorTokenRefreshResult {
-  token: string;
-  expiresAt?: number;
-}
-
-/**
- * Props for EditorProvider.
- */
-export interface EditorProviderProps {
-  /** WebSocket URL for the Hocuspocus server */
-  websocketUrl: string;
-  /** Document name (e.g., "doc:my-document") */
-  documentName: string;
-  /** JWT token for authentication */
-  token: string;
-  /** Unix timestamp (seconds) when the current token expires */
-  tokenExpiresAt?: number;
-  /** Current user information for awareness */
-  user: EditorUser;
-  /** Auto-connect on mount (default: true) */
-  autoConnect?: boolean;
-  /** Reconnect on disconnect (default: true) */
-  autoReconnect?: boolean;
-  /** Max reconnect attempts (default: 5) */
-  maxReconnectAttempts?: number;
-  /** Callback when connection state changes */
-  onConnectionChange?: (state: ConnectionState) => void;
-  /** Callback when sync completes */
-  onSync?: () => void;
-  /** Callback on authentication error */
-  onAuthError?: (error: Error) => void;
-  /** Optional token refresh callback used before reconnect/auth retry */
-  onRefreshToken?: () => Promise<EditorTokenRefreshResult | string>;
-  /** Children components */
-  children: ReactNode;
-}
 
 /**
  * Generate a random color for user presence.
