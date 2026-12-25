@@ -46,6 +46,8 @@ export interface ProductArtwork {
   category: "agent" | "maker" | "app";
   src: string;
   mono?: boolean;
+  /** The artwork has its own ground out to the edge, so its corners are rounded by this much. */
+  plate?: "24%" | "33%";
 }
 
 /** Connected apps, in their own module so an integration list does not load every maker's artwork. */

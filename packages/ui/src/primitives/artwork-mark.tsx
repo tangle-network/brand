@@ -12,7 +12,7 @@ export function ArtworkMark({ art, style, ...props }: { art: ProductArtwork } & 
   return (
     <span {...props} style={box} data-product-mark={art.id}>
       {!art.mono && <img src={art.src} alt="" draggable={false}
-        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />}
+        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", borderRadius: art.plate }} />}
     </span>
   );
 }

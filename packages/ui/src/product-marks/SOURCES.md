@@ -22,7 +22,7 @@ Use these marks to identify the named product. Product names and trademarks belo
 | Claude Code | [claude-code.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/claude-code.svg) | Owner mark¹ |
 | ClickUp | [clickup.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | Cloudflare | [cloudflare.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
-| Codex | [codex.png](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/codex.png) | Owner mark¹ |
+| Codex | [openai.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/openai.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Cohere | [cohere.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/cohere-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Cursor | [cursor.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/cursor.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Datadog | [datadog.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |

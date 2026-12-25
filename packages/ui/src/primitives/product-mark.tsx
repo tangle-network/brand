@@ -44,6 +44,11 @@ export function productMarkId(name: string): string | undefined {
   return artworkByName.get(keyOf(name))?.id;
 }
 
+/** The name a known product goes by, such as "OpenAI" for "openai", or the name given. */
+export function productMarkLabel(name: string): string {
+  return artworkByName.get(keyOf(name))?.label ?? name;
+}
+
 const makerFamilies: ReadonlyArray<[RegExp, string]> = [
   [/^(?:chatgpt|gpt|o[1345]|dall-e|whisper|text-embedding)/, "openai"],
   [/^claude/, "anthropic"], [/^(?:gemini|gemma|imagen|veo|lyria)/, "google"],
