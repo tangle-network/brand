@@ -1,3 +1,15 @@
+## 12.0.60
+
+### Patch Changes
+
+- b82c441: A file name too long for the file list keeps its end: "…ders-2023-03.csv" instead of "orders-202… csv". Names that begin the same can be told apart in a narrow list.
+- 1ff7287: A chat table with four columns or more stands a little closer on a phone, so four columns fit a narrow chat without scrolling.
+- b7adaab: The hint in the message box shows its first letter whole. Its left edge was cut by a fraction of a pixel since 12.0.54.
+- e3fb527: A file whose words are still on their way says "Opening" after a short moment instead of leaving the page empty.
+- 28239e5: A step with a long file path keeps the file's name and cuts the folders before it.
+- b13520e: A chat table that is only a few pixels too wide keeps its narrow columns, so it does not scroll far for a little.
+- 3a1c271: A chat table that scrolls sideways keeps its text columns wide enough to read, about 20 characters, so its rows stay low on a phone. A table that fits stays as it is.
+
 ## 12.0.59
 
 ### Patch Changes
