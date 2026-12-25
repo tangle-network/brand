@@ -96,6 +96,28 @@ test("a dropped connection keeps the open file, and a failed list can be read ag
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible()
 })
 
+test("the editor takes the keyboard however late it is ready", async ({ page }) => {
+  await open(page, "repository")
+  await expect(page.getByRole("article")).toBeVisible()
+  await page.keyboard.press("ControlOrMeta+p")
+  await page.keyboard.type("composer.tsx")
+  await page.keyboard.press("Enter")
+  await expect(page.locator(".files-code [data-line='1']").first()).toBeVisible()
+  // The language of the next file, and its colours, come later than the person.
+  let free, held = 0
+  const later = new Promise(done => { free = done })
+  await page.route(/\.js(\?|$)/, async route => { held++; await later; await route.continue() })
+  await row(page, "package.json").click()
+  await page.getByRole("button", { name: "Edit" }).click()
+  await expect.poll(() => held).toBeGreaterThan(0)
+  await page.waitForTimeout(2500)
+  free()
+  const words = page.locator(".files-code [contenteditable=true]")
+  await expect(words).toBeFocused()
+  await page.keyboard.type("mine ")
+  await expect(words.locator("[data-line='1']")).toContainText("mine {")
+})
+
 test("a person edits, saves, and is asked when someone else wrote the file", async ({ page }) => {
   await open(page, "repository")
   await row(page, "package.json").click()
