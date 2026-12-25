@@ -169,7 +169,7 @@
 /* A group's heading row: its name, and its values under their columns. */
 .tangle-data-table-table .tangle-data-group > :is(td, th) { font-weight: 600; color: hsl(var(--foreground)); }
 .tangle-data-table-table .tangle-data-group .tangle-data-table-meta { margin-inline-start: 0.375rem; font-weight: 400; }
-.tangle-data-table-table > tbody + tbody > .tangle-data-group > :is(td, th) { border-top: 1px solid hsl(var(--border)); }
+.tangle-data-table-table > tbody > .tangle-data-group > :is(td, th) { border-top: 1px solid hsl(var(--border)); }
 /* A plain table inside a detail keeps its own styles: these cells belong to it, not to the records around it. */
 .tangle-data-table-table .tangle-data-detail > td table:not(.tangle-data-table-table) :is(td, th) { all: revert-layer; }
 .tangle-data-table-faint { color: var(--text-dim); }
@@ -256,7 +256,8 @@
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr:has(> [data-toggle]) > * { grid-column: 2; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr > [data-toggle] { grid-area: 1 / 1; width: auto; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-detail > td { text-align: start; }
-  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-detail:is(tr):has(> td > .tangle-data-table[data-surface="none"]) { padding: 0 0 0 2rem; background: none; }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-detail:is(tr):has(> td > .tangle-data-table[data-surface="none"]) { padding: 0; background: none; }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-detail > td:has(> .tangle-data-table[data-surface="none"]) { padding: 0 0 0 2rem; }
   /* A stacked heading is one line: the group at its start, its labelled values at its end. */
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-group:is(tr) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; background: color-mix(in oklab, hsl(var(--card)), hsl(var(--foreground)) 3%); }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-group > th { text-align: start; }
