@@ -151,7 +151,8 @@ export function ChoiceList({ kind, value, options = [], groups = [], onChange, n
 const GAP = 8;
 
 /** Keeps the list on the screen: beside its row when there is room, else under its trigger, moved up over it until it
- *  fits. Its top is fixed on opening, so a search that shortens the list does not move the field being typed in. */
+ *  fits. Its top is fixed on opening, so a search that shortens the list does not move the field being typed in, and a
+ *  footer that grows later takes its room from the rows (`--tc-room`). */
 function Place({ anchor, beside, state, onPlace }: {
   anchor: RefObject<HTMLElement | null>; beside: boolean; state: string; onPlace: (place: ListPlace) => void;
 }) {
@@ -161,11 +162,14 @@ function Place({ anchor, beside, state, onPlace }: {
     const view = trigger?.ownerDocument.defaultView;
     if (!trigger || !list || !view) return;
     const at = trigger.getBoundingClientRect();
+    list.style.removeProperty("--tc-room");
     const lowest = Math.max(GAP, view.innerHeight - GAP - list.offsetHeight);
     const side = beside && at.right + list.offsetWidth + 2 * GAP <= view.innerWidth ? "right"
       : beside && at.left - list.offsetWidth - 2 * GAP >= 0 ? "left" : "bottom";
-    onPlace(side === "bottom" ? { side, sideOffset: Math.min(at.bottom + GAP, lowest) - at.bottom, alignOffset: 0 }
-      : { side, sideOffset: GAP, alignOffset: Math.min(at.top, lowest) - at.top });
+    const top = Math.min(side === "bottom" ? at.bottom + GAP : at.top, lowest);
+    list.style.setProperty("--tc-room", `${view.innerHeight - GAP - top}px`);
+    onPlace(side === "bottom" ? { side, sideOffset: top - at.bottom, alignOffset: 0 }
+      : { side, sideOffset: GAP, alignOffset: top - at.top });
   }, [anchor, beside, state, onPlace]);
   return <span ref={here} hidden />;
 }

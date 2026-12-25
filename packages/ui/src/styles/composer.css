@@ -149,7 +149,7 @@
 .tc-field .tc-row-name small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: calc(var(--font-size-xs, 15px) * var(--sheet-type, 1)); }
 /* The one list a model or a coding agent is chosen from. A row is as tall as its logo: a name over its state, and the price across both. */
 .tc-choices-panel { width: 424px; max-width: calc(100vw - 16px); padding: 0; border-radius: 18px; }
-.tc-choices { display: flex; flex-direction: column; min-width: 0; max-height: calc(100dvh - 16px); padding: 8px; outline: none; color: var(--chat-ink); font-size: calc(var(--font-size-sm, 15px) * var(--sheet-type, 1)); }
+.tc-choices { display: flex; flex-direction: column; min-width: 0; max-height: var(--tc-room, calc(100dvh - 16px)); padding: 8px; outline: none; color: var(--chat-ink); font-size: calc(var(--font-size-sm, 15px) * var(--sheet-type, 1)); }
 .tc-choices-search { display: flex; flex: none; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-radius: 12px; background: var(--chat-menu-nested); color: var(--chat-muted); }
 .tc-choices-search > svg { flex: none; }
 .tc-choices-search input { width: 100%; min-width: 0; border: 0; outline: none; background: transparent; color: var(--chat-ink); font: inherit; }
