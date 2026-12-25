@@ -74,13 +74,13 @@ it("follows links between documents", () => {
 
 it("reads the start and any part of a gigabyte over HTTP without fetching the rest", async () => {
   const ROW = 64, size = 1 << 30, row = (line: number) => `row ${line}`.padEnd(ROW - 1) + "\n";
-  let sent = 0;
+  let sent = 0, hides = false;
   const server = createServer((request, response) => {
     const [, from = "0", to = ""] = /bytes=(\d+)-(\d+)/.exec(request.headers.range ?? "") ?? [];
     const start = Number(from), end = Math.min(size, Number(to || size - 1) + 1), first = Math.floor(start / ROW);
     const body = Buffer.from(Array.from({ length: Math.ceil(end / ROW) - first }, (_, i) => row(first + i)).join("")).subarray(start - first * ROW, end - first * ROW);
     sent += body.length;
-    response.writeHead(206, { "content-range": `bytes ${start}-${end - 1}/${size}`, "access-control-allow-origin": "*" }).end(body);
+    response.writeHead(206, { ...(!hides && { "content-range": `bytes ${start}-${end - 1}/${size}` }), "access-control-allow-origin": "*" }).end(body);
   });
   await new Promise<void>(done => server.listen(0, "127.0.0.1", done));
   try {
@@ -91,6 +91,9 @@ it("reads the start and any part of a gigabyte over HTTP without fetching the re
     expect(sent).toBeLessThan(2 << 20);
     const last = new TextDecoder().decode(await file.read(size - ROW, size));
     expect(last.trim()).toBe(`row ${size / ROW - 1}`);
+    expect(sent).toBeLessThan(4 << 20);
+    hides = true;
+    expect(await readHttp(url, { from: 0, to: 64, size })).toMatchObject({ size });
     expect(sent).toBeLessThan(4 << 20);
   } finally { server.close(); }
 });

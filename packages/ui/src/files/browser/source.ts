@@ -95,8 +95,8 @@ export function memorySource(id: string, files: Readonly<Record<string, string |
 
 const HTTP: Record<number, FileTrouble> = { 401: "denied", 403: "denied", 404: "gone", 409: "conflict", 410: "gone", 429: "busy", 503: "busy" };
 
-/** One range of a file over HTTP. A server that ignores ranges sends the whole file, which is cut here. */
-export async function readHttp(url: string, { from, to, signal }: Pick<ReadOptions, "from" | "to" | "signal">, init?: RequestInit): Promise<FileRange> {
+/** One range of a file over HTTP. A server that ignores ranges sends the whole file, which is cut here. `size` is what the list says, for a server on another origin that hides it. */
+export async function readHttp(url: string, { from, to, size: listed, signal }: Pick<ReadOptions, "from" | "to" | "signal"> & { size?: number }, init?: RequestInit): Promise<FileRange> {
   if (to <= from) return { bytes: new Uint8Array(), size: from };
   const headers = new Headers(init?.headers);
   headers.set("range", `bytes=${from}-${to - 1}`);
@@ -104,12 +104,13 @@ export async function readHttp(url: string, { from, to, signal }: Pick<ReadOptio
     if (signal?.aborted) throw error;
     throw new FileError("offline");
   });
-  if (response.status === 416) return { bytes: new Uint8Array(), size: Number(/\/(\d+)$/.exec(response.headers.get("content-range") ?? "")?.[1] ?? 0) };
+  if (response.status === 416) return { bytes: new Uint8Array(), size: Number(/\/(\d+)$/.exec(response.headers.get("content-range") ?? "")?.[1] ?? listed ?? 0) };
   if (!response.ok) throw new FileError(HTTP[response.status] ?? "unreadable", `HTTP ${response.status}`);
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (response.status === 206) {
     const size = /\/(\d+)$/.exec(response.headers.get("content-range") ?? "")?.[1];
     if (size || bytes.length < to - from) return { bytes, size: size ? Number(size) : from + bytes.length };
+    if (listed !== undefined) return { bytes, size: Math.max(listed, from + bytes.length) };
     // Another origin can hide the size of the file. The whole file says it.
     const whole = await fetch(url, { ...init, signal });
     if (!whole.ok) throw new FileError(HTTP[whole.status] ?? "unreadable", `HTTP ${whole.status}`);
