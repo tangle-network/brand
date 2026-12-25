@@ -3,7 +3,7 @@ import { Download } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button } from "../../primitives/button";
 import { FileBrowser } from "./file-browser";
-import { gigabyteSource, linuxSource, documentsSource, playSource, repositorySource } from "./file-browser.fixtures";
+import { gigabyteSource, linuxSource, documentsSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
 import { FileError, readHttp, type FileSource } from "./source";
 import { Glance } from "./try-it.fixtures";
 import { sealedPage } from "./sealed-page.fixtures";
@@ -24,6 +24,8 @@ function Over({ make, ...props }: { make: () => FileSource } & Omit<Parameters<t
 export const Repository: Story = { render: () => <Over make={repositorySource} title="@tangle-network/ui" /> };
 /** The public files of a finished play, only to read. */
 export const PublicPost: Story = { render: () => <Over make={playSource} title="The World, Warm" actions={<Button variant="ghost" size="icon-sm" aria-label="Download every file"><Download aria-hidden /></Button>} /> };
+/** One JSON file that holds a whole play opens as a folder, beside records and plain JSON. */
+export const Packs: Story = { render: () => <Over make={packSource} start="index.json" /> };
 export const Documents: Story = { render: () => <Over make={documentsSource} path="interview-notes.pdf" /> };
 /** 86,680 files. Opening one needs a connection. */
 export const HugeTree: Story = { render: () => <Over make={linuxSource} title="linux 6.12" start="Makefile" /> };

@@ -104,6 +104,24 @@ function countLines(before: Uint8Array | null | undefined, after: Uint8Array | u
   return { added, removed: [...held.values()].reduce((sum, n) => sum + n, 0) };
 }
 
+/** The same finished play as one JSON file, the way a post carries it, beside records and a table written from its own words. */
+export function packSource(): FileSource {
+  const files = load("play.pack").then(pack => {
+    const texts: Record<string, string> = {}, pictures: Record<string, string> = {}, records: Record<string, unknown>[] = [];
+    for (const [path, file] of Object.entries(pack.files)) {
+      if (typeof file === "string") { texts[path] = file; file.split("\n").forEach((words, line) => { if (words.trim()) records.push({ path, line: line + 1, letters: words.length, words: words.trim() }); }); }
+      else if (/\.(?:png|jpe?g|webp)$/i.test(path)) pictures[path] = file.b64;
+    }
+    const step = (text: string) => ({ said: text });
+    return memorySource("pack", {
+      "the-world-warm.json": JSON.stringify({ what: "A finished play, whole.", how_to_unpack: "Write each entry of files to its path.", files: texts, ...(Object.keys(pictures).length && { pictures }), sessions: [{ agent: "Maker", model: "sample", steps: [step("The page reads its data from the file beside it.")] }], counts: { files: Object.keys(texts).length, pictures: Object.keys(pictures).length } }),
+      "records.jsonl": records.map(record => JSON.stringify(record)).join("\n"),
+      "index.json": JSON.stringify({ id: 12345678901234567890n.toString(), made: { files: Object.entries(texts).map(([path, text]) => ({ path, letters: text.length, first: text.split("\n", 3) })) }, notes: null, finished: true }, null, 2),
+    });
+  });
+  return { id: "pack", list: async options => (await files).list(options), read: async (path, options) => (await files).read(path, options) };
+}
+
 /** The files a finished play posted in public: a page, its data, its code and its notes. */
 export function playSource(): FileSource {
   const files = load("play.pack").then(pack => memorySource("play", Object.fromEntries(Object.entries(pack.files).map(([path, file]) => [path, unpack(file)]))));

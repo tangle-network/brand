@@ -9,6 +9,8 @@ export interface FileEntry {
   size?: number;
   /** Anything that changes when the content does: a checksum, a commit, a time. Without it nothing can be marked as changed. */
   version?: string;
+  /** Can be read and not written, whatever its source allows, as a file inside another file. */
+  fixed?: boolean;
 }
 
 export interface FileChange {
@@ -48,6 +50,8 @@ export interface FileSource {
   /** Up to `to - from` bytes. A source that can only send a whole file may return more, starting at byte 0. */
   read(path: string, options: ReadOptions): Promise<FileRange>;
   watch?(tell: (event: FileEvent) => void): () => void;
+  /** Looks inside a file that may hold others. When it does, they take its place in the list, under its path. `withFolders` adds this to any source. */
+  enter?(path: string, file?: OpenBytes): Promise<boolean>;
   /** Where the whole file downloads from. Films and sound play from here instead of being read first. */
   href?(path: string): string | undefined;
   /** Earlier points the files can be compared with, newest first. */

@@ -61,15 +61,24 @@ export const longReader: FileReader = {
   Reader: lazy(() => import("./long-reader")),
 };
 
+/** Above this JSON is read as text, a part at a time. */
+const TREE = 16 << 20;
+/** JSON someone writes by hand. It is read as they wrote it, with the tree one press away. */
+const settings = (path: string) => /(?:^|\/)(?:package|composer|tsconfig[^/]*|jsconfig|manifest|deno|turbo|vercel|\.[^/]+|[^/]*\.config)\.json$/i.test(path);
+const jsonReader: Omit<FileReader, "reads"> = { id: "json", label: "Tree", Reader: lazy(() => import("./json-reader")) };
+const json = (file: { path: string; size: number; binary: boolean }) => !file.binary && file.size <= TREE && ["json", "geojson"].includes(fileExtension(file.path));
+
 /** The kinds this library reads. A host puts its own first: a sealed page, a spreadsheet, a model. */
 export const fileReaders: readonly FileReader[] = [
   { id: "markdown", label: "Read", reads: file => !file.binary && file.size <= LONG && format(file.path) === "markdown", Reader: lazy(() => import("./markdown-reader")) },
   { id: "image", label: "Picture", reads: file => drawn(file.path), Reader: lazy(() => import("./media-reader").then(m => ({ default: m.ImageReader }))) },
   { id: "media", label: "Play", reads: file => ["video", "audio"].includes(format(file.path)), Reader: lazy(() => import("./media-reader").then(m => ({ default: m.PlayReader }))) },
-  { id: "table", label: "Table", reads: file => !file.binary && ["csv", "tsv"].includes(fileExtension(file.path)), Reader: lazy(() => import("./table-reader")) },
+  { id: "table", label: "Table", reads: file => !file.binary && ["csv", "tsv", "jsonl", "ndjson"].includes(fileExtension(file.path)), Reader: lazy(() => import("./table-reader")) },
   { id: "pdf", label: "Read", reads: file => format(file.path) === "pdf", Reader: lazy(() => import("./pdf-reader")) },
+  { ...jsonReader, reads: file => json(file) && !settings(file.path) },
   codeReader,
   longReader,
+  { ...jsonReader, reads: json },
 ];
 
 /** Every way to read a file, the best first. None means it can only be downloaded. */

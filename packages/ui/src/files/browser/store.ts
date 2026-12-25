@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { FileError, troubleOf, type FileChange, type FileEntry, type FileSource, type FileTrouble } from "./source";
+import { FileError, troubleOf, type OpenBytes, type FileChange, type FileEntry, type FileSource, type FileTrouble } from "./source";
 
 /** Compares each file with the version this person last opened. The other points come from `FileSource.versions`. */
 export const SINCE_SEEN = "seen";
@@ -140,7 +140,13 @@ export class FilesStore {
     const { signal } = this.stop;
     if (!this.snapshot.entries.length) this.set({ state: "loading" });
     try {
-      const entries = await this.source.list({ signal });
+      let entries = await this.source.list({ signal });
+      // A file that was open as a folder last time is one again.
+      const folders = this.snapshot.tabs.length || !this.source.enter ? [] : entries.filter(({ path }) => this.kept.tabs?.some(tab => tab.startsWith(`${path}/`)));
+      if (folders.length) {
+        await Promise.all(folders.map(({ path }) => this.source.enter!(path).catch(() => false)));
+        entries = await this.source.list({ signal });
+      }
       if (signal.aborted) return;
       this.index(entries);
       // On a first visit everything is new, which says nothing. From then on a file is new when it was not here before.
@@ -233,6 +239,20 @@ export class FilesStore {
   /** Someone is reading what the browser chose, so it is theirs now. */
   settle = () => { const { active, guessed } = this.snapshot; if (guessed && active !== undefined) { this.set({ guessed: false }); this.options.onOpen?.(active); this.keep(); } };
 
+  /** Looks inside a file as it opens. When it holds others, its tab becomes the one of them that says most. */
+  enter = async (path: string, file: OpenBytes) => {
+    if (!await this.source.enter?.(path, file)) return false;
+    const { tabs, active, entries } = this.snapshot, under = `${path}/`;
+    const inner = entries.filter(entry => entry.path.startsWith(under)).map(entry => ({ ...entry, path: entry.path.slice(under.length) }));
+    const first = active?.startsWith(under) ? active : under + likeliest(inner);
+    // They came with the file the person opened, so none of them is news.
+    for (const entry of entries) if (entry.version && entry.path.startsWith(under)) this.seen.set(entry.path, entry.version);
+    this.set({ tabs: [...new Set(tabs.map(tab => tab === path ? first : tab))], fresh: this.freshness(entries) });
+    if (active === path) this.open(first, { quietly: true, guessed: this.snapshot.guessed });
+    this.keep();
+    return true;
+  };
+
   /** Back to the overview. The tabs stay. */
   leave = () => { this.set({ active: undefined, guessed: false, reviewing: false, following: false }); this.options.onOpen?.(undefined); this.keep(); };
 
@@ -275,9 +295,9 @@ export class FilesStore {
   };
   private seenChanges(): FileChange[] {
     const out: FileChange[] = [];
-    for (const { path, version } of this.snapshot.entries) {
+    for (const { path, version, fixed } of this.snapshot.entries) {
       const seen = this.seenVersion(path);
-      if (version && seen !== version) out.push({ path, kind: seen ? "modified" : "added" });
+      if (version && !fixed && seen !== version) out.push({ path, kind: seen ? "modified" : "added" });
     }
     return out;
   }
