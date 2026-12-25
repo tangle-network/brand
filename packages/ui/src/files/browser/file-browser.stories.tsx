@@ -5,7 +5,7 @@ import { Button } from "../../primitives/button";
 import { Input } from "../../primitives/input";
 import { FileBrowser } from "./file-browser";
 import { FileBrowserTree } from "./file-browser-tree";
-import { gigabyteSource, linuxSource, documentsSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
+import { gigabyteSource, linuxSource, documentsSource, longPaperSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
 import { FileError, readHttp, type FileEntry, type FileSource } from "./source";
 import { Glance } from "./try-it.fixtures";
 import { sealedPage } from "./sealed-page.fixtures";
@@ -29,6 +29,11 @@ export const PublicPost: Story = { render: () => <Over make={playSource} title="
 /** One JSON file that holds a whole play opens as a folder, beside records and plain JSON. */
 export const Packs: Story = { render: () => <Over make={packSource} start="index.json" /> };
 export const Documents: Story = { render: () => <Over make={documentsSource} path="interview-notes.pdf" /> };
+/** 400 pages, read a part at a time. */
+export const LongPaper: Story = { render: () => <Over remember={false} path="long-paper.pdf" make={() => {
+  let all = 0;
+  return longPaperSource(bytes => { all += bytes; document.documentElement.dataset.took = String(all); });
+}} /> };
 /** 86,680 files. Opening one needs a connection. */
 export const HugeTree: Story = { render: () => <Over make={linuxSource} title="linux 6.12" start="Makefile" /> };
 /** One text file of a gigabyte, read in ranges. */
