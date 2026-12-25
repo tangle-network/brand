@@ -62,8 +62,10 @@ const form: ComposerChoice[] = [
 function InAFormExample() {
   const [model, setModel] = useState("xai/grok-4.7");
   const [wish, setWish] = useState("high");
+  const [program, setProgram] = useState("opencode");
   return <div className="mx-auto grid max-w-[420px] gap-5 pt-[8vh]">
-    <Field label="Model"><ChoiceField aria-label="Model" value={model} onChange={setModel} groups={[{ key: "balance", label: "From your Tangle balance", unit: "per million tokens", options: form }]} /></Field>
+    <Field label="Model"><ChoiceField aria-label="Model" value={model} onChange={setModel} groups={[{ key: "balance", label: "From your Tangle balance", unit: "per million tokens", options: form }]}
+      program={{ value: program, onChange: setProgram, options: [{ value: "opencode", label: "OpenCode", description: "The usual choice" }, { value: "claude-code", label: "Claude Code" }, { value: "pi", label: "Pi" }] }} /></Field>
     <ThinkingLine modelLabel="Grok 4.7" stops={["auto", "low", "medium", "high"]} wish={wish} onWishChange={setWish} />
     <ChoiceField aria-label="Model" value="" placeholder="Same as the others" onChange={() => {}} options={form} />
     <ChoiceField aria-label="Model" value="old" onChange={() => {}} options={[{ value: "old", label: "Grok 4.2", provider: "xai", disabled: true, trouble: "Not answering right now" }, ...form]} />

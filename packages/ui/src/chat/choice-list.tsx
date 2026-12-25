@@ -350,6 +350,7 @@ export function ChoiceList({ kind, value, options, groups, onChange, ...rest }: 
 }
 
 const NONE: readonly never[] = [];
+const NO_PROGRAM = { value: "", onChange: () => {} };
 /** A host's choices as the sections of a list. */
 export function useSections(kind: ChoiceKind, { value, options = NONE, groups = NONE, onChange }: Pick<ChoiceListProps, "value" | "options" | "groups" | "onChange">) {
   const change = useRef(onChange);
@@ -387,8 +388,24 @@ function Place({ anchor, beside, state, onPlace }: {
 }
 type ListPlace = { side: "right" | "left" | "bottom"; sideOffset: number; alignOffset: number };
 
+/** What one more list opened from this one holds. */
+export type InnerChoices = Pick<ChoiceListProps, "value" | "options" | "groups" | "onChange" | "note" | "onQuery">;
+export const chosen = ({ value, options = NONE, groups = NONE }: Pick<ChoiceListProps, "value" | "options" | "groups">) =>
+  [...options, ...groups.flatMap(group => group.options)].find(choice => choice.value === value && !choice.onOpen);
+export const count = (choices?: InnerChoices) => (choices?.options?.length ?? 0) + (choices?.groups ?? []).reduce((sum, group) => sum + group.options.length, 0);
+
+/** The coding agent the models work in, at the end of their search field. It opens the list of programs in the same place. */
+export function programAside(program: InnerChoices | undefined, onOpen: () => void) {
+  const where = program && chosen(program);
+  if (!where || count(program) < 2) return undefined;
+  return <button type="button" className="tc-choices-aside" aria-haspopup="listbox" aria-label={`Works in ${where.label}. Change`} title="The program it works in" onClick={onOpen}>
+    <ChoiceMark choice={where} kind="program" />{where.label}<ChevronDown size={18} aria-hidden /></button>;
+}
+
 export interface ChoiceFieldProps extends Omit<ChoiceListProps, "kind" | "onBack"> {
   kind?: ChoiceKind;
+  /** The coding agent the model works in. The field names it under the model, and its list opens from the list of models. */
+  program?: InnerChoices;
   /** Why the choice cannot change here. The control stays, without its list. */
   lockReason?: string;
   /** The host's own button, such as "Switch model". */
@@ -442,10 +459,13 @@ export function ComposerChoicePicker({ olderModels, options = NONE, groups, appe
 
 function ChoiceControl({
   kind = "model", lockReason, appearance, trigger, placeholder, disabled = false, defaultOpen = false, onOpenChange,
-  id, "aria-label": ariaLabel, "aria-labelledby": labelledBy, "aria-describedby": describedBy, ...list
+  program, id, "aria-label": ariaLabel, "aria-labelledby": labelledBy, "aria-describedby": describedBy, ...list
 }: ChoiceFieldProps & { appearance: "row" | "field" }) {
   const { value, options = NONE, groups = NONE, onChange, ...rows } = list;
   const sections = useSections(kind, { value, options, groups, onChange });
+  const programs = useSections("program", program ?? NO_PROGRAM);
+  const [inner, setInner] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
   const phone = usePhone("(max-width: 560px)");
   const closeAround = useContext(CloseAround);
   const anchor = useRef<HTMLButtonElement>(null);
@@ -462,8 +482,16 @@ function ChoiceControl({
       setContainer(anchor.current?.closest<HTMLElement>("dialog[open]") ?? null);
     }
     setWanted(next);
+    setInner(false);
     onOpenChange?.(next);
   };
+  // The list that takes the other's place takes the focus with it.
+  const within = useRef(false);
+  useLayoutEffect(() => {
+    if (within.current === inner) return;
+    within.current = inner;
+    if (open) (!phone && body.current?.querySelector("input") || body.current?.querySelector<HTMLElement>(".tc-choices-rows"))?.focus({ preventScroll: true });
+  }, [inner, open, phone]);
   // A choice elsewhere, such as a mode another agent has, can change this row. It lights once, so the change is seen.
   const [shown, setShown] = useState({ value, moves: 0 });
   if (shown.value !== value) setShown({ value, moves: shown.moves + 1 });
@@ -472,7 +500,9 @@ function ChoiceControl({
   const field = appearance === "field";
   const title = { model: "Choose a model", agent: "Choose an agent", program: "Choose a program" }[kind];
   const nothing = placeholder ?? title;
-  const words = field ? <ChoiceWords nameId={chosenId} kind={kind} choice={selected ?? { value: "", label: nothing }} /> : <>
+  const where = program && chosen(program);
+  const detail = selected && !selected.trouble && selected.value !== "" && where ? `Works in ${where.label}` : undefined;
+  const words = field ? <ChoiceWords nameId={chosenId} kind={kind} choice={selected ?? { value: "", label: nothing }} detail={detail} /> : <>
     {selected && <ChoiceMark choice={selected} kind={kind} />}
     <span className="tc-row-name" id={chosenId} title={selected?.label}>{selected ? kind === "model" ? modelName(selected.label) : selected.label : nothing}</span>
   </>;
@@ -486,11 +516,14 @@ function ChoiceControl({
     {field ? <>{selected?.price && <Price price={selected.price} />}<ChevronDown size={18} aria-hidden /></> : <ChevronRight size={16} aria-hidden />}
   </button>;
   const passEscape = (event: Event) => {
+    if (open && inner) { event.preventDefault(); return setInner(false); }
     if (open || !closeAround) return;
     event.preventDefault();
     closeAround();
   };
-  const content = <ChoiceRows {...rows} kind={kind} sections={sections} onDone={() => change(false)} />;
+  const content = <div className="contents" ref={body}>{inner && program
+    ? <ChoiceRows key="program" kind="program" sections={programs} note={program.note} onBack={() => setInner(false)} onDone={() => change(false)} />
+    : <ChoiceRows key={kind} {...rows} aside={rows.aside ?? programAside(program, () => setInner(true))} kind={kind} sections={sections} onDone={() => change(false)} />}</div>;
   if (phone) return <Sheet open={open} onOpenChange={change}>
     <SheetTrigger asChild ref={anchor}>{button}</SheetTrigger>
     {/* Focus stays off the search on a phone: its keyboard would cover the rows. */}

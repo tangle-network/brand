@@ -352,7 +352,7 @@
   .tc-choices-sheet { display: flex; max-height: min(85dvh, 640px); padding: 0 0 env(safe-area-inset-bottom); gap: 0; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; }
   /* A search that shortens the list leaves the sheet where it is. */
   .tc-choices-sheet:has(.tc-choices-search) { height: min(85dvh, 640px); }
-  .tc-choices-sheet > .tc-choices { flex: 1; width: 100%; max-height: none; min-height: 0; padding: 12px; }
+  .tc-choices-sheet .tc-choices { flex: 1; width: 100%; max-height: none; min-height: 0; padding: 12px; }
   .tc-choices-sheet .tc-choices-rows { flex: 1; max-height: none; }
   /* The sheet stands above an on-screen keyboard: --visible-height is the part of the window it leaves free. */
   .tc-panel.tc-panel-sheet { --tc-most: min(calc(var(--visible-height, 100dvh) * .88), 744px); width: 100%; max-width: none; max-height: var(--tc-most); gap: 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; }

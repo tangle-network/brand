@@ -10,8 +10,8 @@ import { ProductMark, modelMaker, modelName } from "../primitives/product-mark";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
 import { Switch } from "../primitives/switch";
 import {
-  ChoiceMark, ChoiceRows, ChoiceWords, Price, WaitingRow, detailOf, useSections,
-  type ChoiceKind, type ChoiceListProps, type ChoicePrice, type ChoiceSection, type ComposerChoice,
+  ChoiceMark, ChoiceRows, ChoiceWords, Price, WaitingRow, chosen, count, detailOf, programAside, useSections,
+  type ChoiceKind, type ChoiceListProps, type ChoicePrice, type ChoiceSection, type ComposerChoice, type InnerChoices,
 } from "./choice-list";
 import type { ComposerMode, ComposerThinking } from "./composer";
 import { ThinkingLevels, ThinkingMeter, useThinking, type ThinkingState } from "./thinking";
@@ -82,7 +82,7 @@ export function ModeRow({ label, description, on, onChange, agent }: ComposerMod
 }
 
 /** What one of the panel's lists holds. */
-export type PanelChoices = Pick<ChoiceListProps, "value" | "options" | "groups" | "onChange" | "note" | "onQuery">;
+export type PanelChoices = InnerChoices;
 
 export interface ChoicePanelProps {
   /** Leave it out in a chat with one agent. The only agent of a host is named on the button, without a row to change it. */
@@ -110,9 +110,6 @@ export interface ChoicePanelProps {
 }
 
 type View = "rest" | "any" | ChoiceKind;
-const chosen = ({ value, options = [], groups = [] }: PanelChoices) =>
-  [...options, ...groups.flatMap(group => group.options)].find(choice => choice.value === value && !choice.onOpen);
-const count = (choices?: PanelChoices) => (choices?.options?.length ?? 0) + (choices?.groups ?? []).reduce((sum, group) => sum + group.options.length, 0);
 /** Below this much room over the message, the panel opens on the side with more of it. */
 const ROOM = 420, GAP = 8, WIDTH = 400;
 
@@ -216,8 +213,7 @@ export function ChoicePanel({ agent, model, program, thinking, modes = [], onNew
       aside={onNewAgent && <button type="button" className="tc-choices-aside" onClick={() => { done(); onNewAgent(); }}><Plus size={18} aria-hidden />New agent</button>} />;
     if (view === "program") return <ChoiceRows key="program" kind="program" sections={programs} note={program?.note} onBack={back} onDone={done} />;
     return <ChoiceRows key="model" kind="model" sections={models} note={model.note} loading={model.loading} error={model.error} onRetry={model.onRetry} noMatches={model.noMatches} onBack={back} onDone={done}
-      aside={where && count(program) > 1 && <button type="button" className="tc-choices-aside" aria-haspopup="listbox" aria-label={`Works in ${where.label}. Change`} title="The program it works in" onClick={() => go("program")}>
-        <ChoiceMark choice={where} kind="program" />{where.label}<ChevronDown size={18} aria-hidden /></button>} />;
+      aside={programAside(program, () => go("program"))} />;
   };
   const content = <div ref={body} className="tc-panel-body" onKeyDown={keys}>{view === "rest" ? rest() : rows()}</div>;
   const title = crew ? "Agent, model and thinking" : "Model and thinking";

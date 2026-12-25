@@ -150,3 +150,17 @@ it("opens the same list from a form, and an entry that opens something is never 
   expect(onOpen).toHaveBeenCalledOnce();
   expect(onChange).not.toHaveBeenCalled();
 });
+
+it("changes the program from the list of models in a form", async () => {
+  const onChange = vi.fn(), onProgram = vi.fn();
+  render(<ChoiceField aria-label="Model" value="xai/grok-4.7" onChange={onChange} options={[{ value: "xai/grok-4.7", label: "Grok 4.7" }]}
+    program={{ value: "pi", onChange: onProgram, options: [{ value: "pi", label: "Pi" }, { value: "codex", label: "Codex" }, { value: "amp", label: "Amp", disabled: true }] }} />);
+  fireEvent.click(screen.getByRole("button", { name: "Model" }));
+  fireEvent.click(screen.getByRole("button", { name: /Works in Pi/ }));
+  fireEvent.click(screen.getByRole("option", { name: "Amp" }));
+  expect(onProgram).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("option", { name: "Codex" }));
+  expect(onProgram).toHaveBeenCalledExactlyOnceWith("codex");
+  expect(onChange).not.toHaveBeenCalled();
+  await closed();
+});
