@@ -41,6 +41,8 @@ const AvatarFallback = React.forwardRef<
   <AvatarPrimitive.Fallback
     ref={ref}
     className={cn(
+      // Initials are a picture of a person, so they keep their size inside a small circle.
+      "[--text-xs:var(--type-secondary,0.75rem)] [--text-sm:var(--type-secondary,0.875rem)]",
       "flex h-full w-full items-center justify-center rounded-full bg-muted font-medium text-sm",
       className,
     )}

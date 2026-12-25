@@ -287,8 +287,8 @@ const shared = `
   --dur-card: 250ms;
   --dur-sheet: 320ms;
   --dur-reveal: 450ms;
-  /* Type. 12 px is the floor. */
-  --font-size-xs: 0.75rem;
+  /* Type. 15 px is the floor. */
+  --font-size-xs: 0.9375rem;
 ${typeVars}`
 
 const shadowsLight = `

@@ -8,8 +8,10 @@ export interface FolderFile {
   /** Every file inside by path, or nothing when it is an ordinary file after all. */
   unpack: (file: OpenBytes) => Promise<ReadonlyMap<string, Held> | undefined>;
 }
-/** What a file inside holds: its text, its bytes, or bytes still written as base64. */
-export type Held = string | Uint8Array | { base64: string };
+/** Bytes read out of the file that holds them when someone opens them. `sum` changes when they do. */
+export interface Packed { size: number; sum: string; read: (file: OpenBytes) => Promise<Uint8Array> }
+/** What a file inside holds: its text, its bytes, bytes still written as base64, or bytes still packed. */
+export type Held = string | Uint8Array | { base64: string } | Packed;
 
 const HEAD = 1 << 18, MOST = 32 << 20;
 type Fields = Record<string, unknown>;
@@ -43,7 +45,7 @@ const sealed = (value: unknown): value is Record<string, string> => fields(value
   .every(([path, held]) => /[^/.]\.[A-Za-z0-9]{1,8}$/.test(path) && typeof held === "string" && held.length >= 16 && held.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(held));
 
 /** Only the part asked for is decoded, so a long file costs what is looked at. */
-function part(held: Held, from: number, to: number): { bytes: Uint8Array; size: number } {
+function part(held: Exclude<Held, Packed>, from: number, to: number): { bytes: Uint8Array; size: number } {
   if (typeof held === "string") { const bytes = new TextEncoder().encode(held); return { bytes: from ? bytes.subarray(from, to) : bytes, size: bytes.length }; }
   if (held instanceof Uint8Array) return { bytes: held.subarray(from, to), size: held.length };
   const { base64 } = held, size = base64.length / 4 * 3 - (base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0), first = Math.floor(from / 3);
@@ -84,28 +86,41 @@ export const jsonPack: FolderFile = {
     return shelf.files;
   },
 };
+/** A zip opens on its list, whatever its length, and each file is unpacked when someone opens it. */
+export const zipFolder: FolderFile = { id: "zip", opens: ({ path }) => /\.zip$/i.test(path), unpack: async file => (await import("./open-zip")).openZip(file) };
 /** The files that open as folders here. A host puts its own first. */
-export const folderFiles: readonly FolderFile[] = [jsonPack];
+export const folderFiles: readonly FolderFile[] = [jsonPack, zipFolder];
 
 /** Whether two files say the same, so that only the ones that are different read as changed. */
 function same(a: Held | undefined, b: Held) {
   if (a === undefined) return false;
   if (a instanceof Uint8Array && b instanceof Uint8Array) return a.length === b.length && a.every((byte, i) => byte === b[i]);
-  return typeof a === "object" && typeof b === "object" && "base64" in a && "base64" in b ? a.base64 === b.base64 : a === b;
+  if (typeof a === "string" || typeof b === "string") return a === b;
+  return "sum" in a && "sum" in b ? a.sum === b.sum : "base64" in a && "base64" in b && a.base64 === b.base64;
 }
 
 interface Folder { source: FileSource; entries: FileEntry[]; files: ReadonlyMap<string, Held>; read: number }
 /** `last` is what the same file held before. */
-async function look(file: OpenBytes, kinds: readonly FolderFile[], under: string, last?: Folder): Promise<Folder | undefined> {
+async function look(outer: FileSource, file: OpenBytes, kinds: readonly FolderFile[], under: string, last?: Folder): Promise<Folder | undefined> {
   for (const kind of kinds) {
     if (!kind.opens({ path: file.path, size: file.size })) continue;
     const files = await kind.unpack(file);
     if (!files) continue;
     const read = (last?.read ?? 0) + 1, before = new Map(last?.entries.map(entry => [entry.path, entry.version]));
+    // The few unpacked last are kept, since a file is read a part at a time.
+    const out = new Map<string, Promise<Uint8Array>>();
+    const unpacked = (path: string, held: Packed) => {
+      const bytes = out.get(path) ?? OpenBytes.open(outer, file.path).then(zip => held.read(zip).finally(() => zip.close()));
+      bytes.catch(() => out.delete(path));
+      out.delete(path);
+      out.set(path, bytes);
+      if (out.size > 4) out.delete(out.keys().next().value!);
+      return bytes;
+    };
     return {
       files, read,
-      source: { id: file.path, list: async () => [], read: async (path, { from, to }) => { const held = files.get(path); if (held === undefined) throw new FileError("gone"); return part(held, from, to); } },
-      entries: [...files].map(([path, held]) => ({ path: under + path, size: part(held, 0, 0).size, version: same(last?.files.get(path), held) ? before.get(under + path) : `${read}`, fixed: true })),
+      source: { id: file.path, list: async () => [], read: async (path, { from, to }) => { const held = files.get(path); if (held === undefined) throw new FileError("gone"); return part(typeof held === "object" && "sum" in held ? await unpacked(path, held) : held, from, to); } },
+      entries: [...files].map(([path, held]) => ({ path: under + path, size: typeof held === "object" && "sum" in held ? held.size : part(held, 0, 0).size, version: same(last?.files.get(path), held) ? before.get(under + path) : `${read}`, fixed: true })),
     };
   }
 }
@@ -114,7 +129,7 @@ async function look(file: OpenBytes, kinds: readonly FolderFile[], under: string
 export function filesInside(source: FileSource, path: string, kinds: readonly FolderFile[] = folderFiles): FileSource {
   let folder: Promise<Folder> | undefined;
   const open = () => folder ??= OpenBytes.open(source, path).then(async file => {
-    const found = await look(file, kinds, "").finally(() => file.close());
+    const found = await look(source, file, kinds, "").finally(() => file.close());
     if (!found) throw new FileError("unreadable", `${path} holds no files.`);
     return found;
   }).catch((error: unknown) => { folder = undefined; throw error; });
@@ -131,7 +146,7 @@ export function withFolders(outer: FileSource, kinds: readonly FolderFile[] = fo
     if (holding(path)) return false;
     const file = open ?? await OpenBytes.open(outer, path);
     try {
-      const last = folders.get(path), next = await look(file, kinds, `${path}/`, last);
+      const last = folders.get(path), next = await look(outer, file, kinds, `${path}/`, last);
       if (!next) {
         // It was a folder until it was written again as something else.
         if (last) { folders.delete(path); tell({ type: "changed", entries: [{ path, size: file.size }], removed: last.entries.map(entry => entry.path) }); }

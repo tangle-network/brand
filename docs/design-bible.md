@@ -223,5 +223,6 @@ They do not follow these rules yet. Fix the part, then delete its row.
 
 | Rule | Today | Until then |
 |---|---|---|
-| 15 px floor | Without `foundation.css`, controls have 12 and 14 px text and a chat has 18 | Load `foundation.css` |
+| 15 px floor | Some parts of `ui` still write 13 and 14 px themselves | Do not copy those sizes |
+| 16 px for reading | A chat has 18 | Set `--transcript-font-size` |
 | The staged scene, a map with results and a plus on each line | Prototypes only | The real screen; `WorkflowGraphLazy` |

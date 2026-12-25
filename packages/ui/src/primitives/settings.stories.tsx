@@ -59,7 +59,7 @@ const members = [
 
 const roles = [
   { value: "owner", label: "Owner" },
-  { value: "admin", label: "Can manage settings and people" },
+  { value: "admin", label: "Can manage people" },
   { value: "editor", label: "Can edit and chat" },
   { value: "viewer", label: "Can only view" },
 ];
