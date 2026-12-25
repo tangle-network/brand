@@ -142,6 +142,26 @@ export function documentsSource(): FileSource {
   };
 }
 
+/** A paper of 400 pages and several megabytes, made here. `took` hears how much of it was read. */
+export function longPaperSource(took: (bytes: number) => void): FileSource {
+  const pages = 400, objects: string[] = [], at: number[] = [];
+  const filler = `%${"x".repeat(12_000)}\n`;
+  for (let page = 1; page <= pages; page++) {
+    const text = page === 390 ? "The heron waits here" : "A long paper goes on";
+    const words = `BT /F1 24 Tf 72 700 Td (Page ${page}) Tj 0 -40 Td (${text}) Tj ET\n${filler}`;
+    objects.push(`<< /Length ${words.length} >>\nstream\n${words}endstream`);
+  }
+  const first = pages + 1, font = pages * 2 + 1, tree = font + 1, top = tree + 1;
+  for (let page = 0; page < pages; page++) objects.push(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 612 792] /Contents ${page + 1} 0 R /Resources << /Font << /F1 ${font} 0 R >> >> >>`);
+  objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>", `<< /Type /Pages /Count ${pages} /Kids [${Array.from({ length: pages }, (_, page) => `${first + page} 0 R`).join(" ")}] >>`, `<< /Type /Catalog /Pages ${tree} 0 R >>`);
+  let file = "%PDF-1.4\n%\u0080\u0080\u0080\u0080\n";
+  objects.forEach((object, index) => { at.push(file.length); file += `${index + 1} 0 obj\n${object}\nendobj\n`; });
+  const table = file.length;
+  file += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${at.map(place => `${String(place).padStart(10, "0")} 00000 n \n`).join("")}trailer\n<< /Size ${objects.length + 1} /Root ${top} 0 R >>\nstartxref\n${table}\n%%EOF\n`;
+  const bytes = Uint8Array.from(file, letter => letter.charCodeAt(0));
+  return { id: "long-paper", list: async () => [{ path: "long-paper.pdf", size: bytes.length }], read: async (_path, { from, to }) => { took(Math.min(to, bytes.length) - from); return { bytes: bytes.slice(from, to), size: bytes.length }; } };
+}
+
 /** Linux 6.12: 86,680 files. The names are here; each file is read from GitHub when it is opened. */
 export function linuxSource(): FileSource {
   return {
