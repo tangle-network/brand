@@ -22,9 +22,8 @@ describe("work pictures", () => {
   it("replaces a decorative cell in place and names standalone artwork", () => {
     const { container, rerender, getByRole } = render(<Sprite name="printer" size={40} />);
     expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
-    rerender(<Sprite name="clock" size={96} label="Clock" idle />);
+    rerender(<Sprite name="clock" size={96} label="Clock" />);
     expect(container.querySelectorAll("[data-work-sprite]")).toHaveLength(1);
     expect(getByRole("img", { name: "Clock" })).toHaveStyle({ width: "96px", height: "96px" });
-    expect(container.querySelector("[data-work-sprite=clock]")).toHaveAttribute("data-idle");
   });
 });

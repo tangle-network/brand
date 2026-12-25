@@ -33,23 +33,23 @@ export function spriteFor(source: WorkKind | { filename: string; mimeType?: stri
 export interface SpriteProps {
   name: SpriteName;
   size?: 24 | 40 | 64 | 96;
-  /** A softly raised mount for a featured file or handoff. */
+  /** A quiet tile behind a featured file or handoff. */
   plate?: boolean;
-  /** Breathe the painted light while waiting. Reduced motion keeps the original still. */
+  /** @deprecated The icons have no light to breathe. Draws nothing extra. */
   idle?: boolean;
   /** Omit beside the work's visible name. */
   label?: string;
   className?: string;
 }
 
-export function Sprite({ name, size = 40, plate, idle, label, className }: SpriteProps) {
+export function Sprite({ name, size = 40, plate, label, className }: SpriteProps) {
   return (
     <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}
       className={cn("relative isolate inline-grid shrink-0 place-items-center align-middle", className)}
       style={{ width: size, height: size }}>
-      {plate && <span aria-hidden="true" className="absolute inset-0 rounded-[20%] border border-[var(--border-subtle)] bg-[var(--chat-field)] shadow-[inset_0_1px_0_var(--border-subtle),0_3px_6px_-3px_hsl(var(--shadow-color)/.35)]" />}
-      <span data-work-sprite={name} data-idle={idle || undefined}
-        className={cn("relative block size-full", plate && "-rotate-3")} />
+      {plate && <span aria-hidden="true" className="absolute inset-0 rounded-[20%] border border-[var(--border-subtle)] bg-[var(--chat-field)]" />}
+      <span data-work-sprite={name}
+        className="relative block size-full" />
     </span>
   );
 }
