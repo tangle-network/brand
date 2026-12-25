@@ -157,8 +157,8 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
         {one ? <div className={cn(row, "flex-1 px-2")}>{name}</div>
           : !narrow && (reviewing ? <div className={cn(row, "flex-1 px-2")}>{points}<span className={cn("px-1 whitespace-nowrap text-muted-foreground tabular-nums", !alone && "@max-[900px]/files:hidden")}>{changes.length ? `${passed.size} of ${changes.length} seen` : ""}</span></div>
             : <FileTabs className="h-auto min-w-32 flex-1 self-stretch shadow-none" activeId={active} onSelect={open} onClose={store.close} icon={tab => <FileIcon path={tab.path} />} tabs={tabs.map(path => ({ id: path, path, name: path.slice(path.lastIndexOf("/") + 1), dirty: files.drafts.has(path) }))} />)}
-        {/* The open file's own name comes before any button. */}
-        <div className={cn(row, "ml-auto px-1.5 @max-[560px]/bar:[&:has([role=search])_[aria-label=View]]:hidden", narrow && "shrink-0", narrow && bare && "hidden")}>
+        {/* The open file's own name comes before any button. In a narrow bar an open search takes the place of the others; Save keeps its key. */}
+        <div className={cn(row, "ml-auto px-1.5 @max-[560px]/bar:[&:has([role=search])_:is([aria-label=View],[data-yields])]:hidden", narrow && "shrink-0", narrow && bare && "hidden")}>
           {agent}
           <div ref={setControls} className={cn(row, "gap-0.5")} />
           {actions && <span aria-hidden className="mx-1 h-5 w-px bg-border @max-[640px]/files:hidden" />}{actions}

@@ -111,8 +111,8 @@ export default function CodeReader({ file, path, target, place, onPlace, onLines
       {conflict ? <><Button variant="outline" size="sm" onClick={() => void save(true)}>Keep mine</Button><Button variant="outline" size="sm" onClick={drop}>Take theirs</Button></> : <Button variant="outline" size="sm" onClick={() => void save()}>Try again</Button>}
     </div>}
     <FileControls>
-      {edit && (editing ? <><Button variant="ghost" size="sm" onClick={drop}>{held ? "Discard" : "Done"}</Button><Button size="sm" disabled={!held || conflict} loading={saving === "busy"} onClick={() => void save()}>Save</Button></>
-        : <Button variant="ghost" size="sm" onClick={() => setPen(true)}>Edit</Button>)}
+      {edit && <span data-yields className="flex items-center gap-0.5">{editing ? <><Button variant="ghost" size="sm" onClick={drop}>{held ? "Discard" : "Done"}</Button><Button size="sm" disabled={!held || conflict} loading={saving === "busy"} onClick={() => void save()}>Save</Button></>
+        : <Button variant="ghost" size="sm" onClick={() => setPen(true)}>Edit</Button>}</span>}
       {going && <GoToLine onGo={go} onClose={() => setGoing(false)} />}
       {!going && !finding && <FindAndWrap onFind={() => find.current?.()} wrap={wrap} onWrap={onWrap} />}
     </FileControls>

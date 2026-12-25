@@ -325,13 +325,15 @@ for (const width of [690, 780]) test(`the open file's tab stays readable beside 
     await expect(active).toHaveAttribute("aria-selected", "true")
     await expect.poll(() => active.evaluate(tab => {
       const name = tab.querySelector("span").getBoundingClientRect(), strip = tab.closest("[role=tablist]").getBoundingClientRect()
-      return name.left >= strip.left && name.right <= strip.right + 1 && name.width > 50
+      return name.left >= strip.left && name.right <= strip.right + 1 && name.width > 70
     })).toBe(true)
-    const bar = await page.locator("[data-files]").evaluate(files => {
-      const strip = files.querySelector("[role=tablist]").getBoundingClientRect(), edge = files.getBoundingClientRect().right
-      return [...files.firstElementChild.querySelectorAll("button:not([role=tab]), [role=combobox]")].map(button => button.getBoundingClientRect()).filter(box => box.width && box.left > strip.left + 60 && !(box.right <= strip.right)).every(box => box.left >= strip.right - 1 && box.right <= edge)
+    // Every button beside the tabs stands clear of them and inside the panel.
+    const clear = await page.locator("[data-files]").evaluate(files => {
+      const list = files.querySelector("[role=tablist]"), strip = list.getBoundingClientRect(), edge = files.getBoundingClientRect().right
+      return [...files.firstElementChild.querySelectorAll("button, input")].filter(button => !list.contains(button)).map(button => button.getBoundingClientRect())
+        .filter(box => box.width && box.left > strip.left).every(box => box.left >= strip.right - 1 && box.right <= edge)
     })
-    expect(bar).toBe(true)
+    expect(clear).toBe(true)
   }
   await row(page, "package.json").click()
   await shown("package.json")

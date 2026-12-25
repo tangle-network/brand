@@ -29,8 +29,8 @@ export function FindInFile({ words, onWords, count, at, busy, onNext, onPrevious
     }}>
     <Input ref={inputRef} size="sm" aria-label="Find in this file" placeholder="Find in this file" value={words} onChange={event => onWords(event.target.value)} className="w-44 max-w-full @max-[560px]/bar:w-28 text-[length:var(--type-secondary,15px)]" autoFocus />
     <span role="status" className="min-w-20 shrink-0 px-2 text-center @max-[560px]/bar:min-w-14 @max-[560px]/bar:px-1 tabular-nums text-muted-foreground">{say}{busy && <span>{say ? ", " : ""}{busy}</span>}</span>
-    <Button variant="ghost" size="icon-sm" aria-label="Previous match" onClick={onPrevious} disabled={!count}><ArrowUp aria-hidden /></Button>
-    <Button variant="ghost" size="icon-sm" aria-label="Next match" onClick={onNext} disabled={!count}><ArrowDown aria-hidden /></Button>
+    <Button variant="ghost" size="icon-sm" className="@max-[450px]/bar:hidden" aria-label="Previous match" onClick={onPrevious} disabled={!count}><ArrowUp aria-hidden /></Button>
+    <Button variant="ghost" size="icon-sm" className="@max-[450px]/bar:hidden" aria-label="Next match" onClick={onNext} disabled={!count}><ArrowDown aria-hidden /></Button>
     <Button variant="ghost" size="icon-sm" aria-label="Close find" onClick={onClose}><X aria-hidden /></Button>
   </div>;
 }
