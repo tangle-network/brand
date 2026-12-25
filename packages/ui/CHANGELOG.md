@@ -1,3 +1,15 @@
+## 12.0.50
+
+### Patch Changes
+
+- e9a7d98: A chosen option has a violet outline and a pale fill, and a chosen tab has a dark line under heavier text.
+- 4908095: In a narrow panel and on a phone the file browser shows the list first, until someone chooses a file. `path` or `start` still opens one at once, and `onOpen` hears only files that were chosen or read.
+- 82d20eb: On a hand-over card, the empty circle beside a step that comes next can be seen in the light theme.
+- 3b0916a: The file browser opens a JSON pack as a folder in its own tree, and reads JSON as a tree and JSON lines as a table. `folders` adds other kinds, `filesInside` shows the files of one pack on their own, `zipFiles` puts every file of a source in one zip, and `FileEntry.fixed` marks a file that can only be read.
+- a13c981: An agent's question and plan steps read "Asked" with the question, and "Proposed a plan", instead of the name of the tool that carried them.
+- 224737e: A table row with a status is as tall as the other rows and as its placeholder, so a table no longer moves by a pixel a row when its rows arrive.
+- 1d31a73: An app that gives a table's headings their own padding no longer gets a taller heading row when the table's rows open.
+
 ## 12.0.49
 
 ### Patch Changes
