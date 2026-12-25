@@ -5,4 +5,4 @@
 
 A chat reads at 16px instead of 18. Set `--transcript-font-size` to keep another size.
 
-Disco sets its own size for chat, but its play report still reads the shared one. To keep the report as it is, add `--transcript-font-size: var(--font-size-lg);` to `.play-report` when Disco takes this version.
+Disco sets its own size for its chat, but its play report and play transcripts read the shared one. To keep them as they are, add `body { --transcript-font-size: var(--font-size-lg); }` to Disco's styles when it takes this version. Its chat page still sets its own size.
