@@ -252,8 +252,8 @@
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-empty { display: block; padding: 0; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-empty > td { display: block; padding: 2rem var(--tangle-dt-pad-x); text-align: center; }
   /* A row that opens keeps its toggle beside its title, and every value under the title. */
-  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr:where([role="row"], .tangle-data-loading):has(> [data-toggle]) { grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: 0.5rem; }
-  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr:where([role="row"], .tangle-data-loading):has(> [data-toggle]) > * { grid-column: 2; }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr[data-opens] { grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: 0.5rem; }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr[data-opens] > * { grid-column: 2; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr > [data-toggle] { grid-area: 1 / 1; width: auto; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-detail > td { text-align: start; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-detail:is(tr):has(> td > .tangle-data-table[data-surface="none"]) { padding: 0; background: none; }
