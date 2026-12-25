@@ -5,7 +5,7 @@ import { SegmentedControl } from "../../primitives/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../primitives/select";
 import { cn } from "../../lib/utils";
 import { FileTabs } from "../file-tabs";
-import { BarContext } from "./file-controls";
+import { BarContext, useBar } from "./file-controls";
 import { FileBrowserTree, type FileBrowserTreeProps } from "./file-browser-tree";
 import { FileIcon, FileName } from "./file-icon";
 import { FileView, Trouble } from "./file-view";
@@ -51,8 +51,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   const root = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false), [browse, setBrowsing] = useState<boolean>(), [finding, setFinding] = useState(false);
   const [controls, setControls] = useState<HTMLElement | null>(null);
-  const find = useRef<(() => void) | undefined>(undefined), line = useRef<(() => void) | undefined>(undefined), save = useRef<(() => void) | undefined>(undefined);
-  const bar = useMemo(() => ({ controls, find, line, save }), [controls]);
+  const { bar, press } = useBar(controls);
   const { active, tabs, fresh, reviewing, changes, since, writing, following, folded, wide } = files;
   // A file nobody asked for does not hide the list from someone who came to see it.
   const browsing = browse ?? (files.guessed && !reviewing);
@@ -93,11 +92,8 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
     const command = event.metaKey || event.ctrlKey, key = event.key.toLowerCase();
     if (command && !event.altKey && !event.shiftKey) {
       if (key === findKey && !one) setFinding(true);
-      else if (key === "f" && find.current) find.current();
       else if (key === "b" && !one) { if (narrow) setBrowsing(!browsing); else store.fold(); }
-      else if (key === "s" && save.current) save.current();
-      else if (event.ctrlKey && key === "g" && line.current) line.current();
-      else return;
+      else { press(event); return; }
       event.preventDefault();
       event.stopPropagation();
     } else if (reviewing && !command && !(event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]"))) {

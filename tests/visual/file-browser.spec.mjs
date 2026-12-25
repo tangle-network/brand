@@ -318,6 +318,17 @@ test("finding in the changes goes through all of a long line, on both sides", as
   await expect.poll(() => code.locator("[data-code]").evaluateAll(codes => Math.max(...codes.map(code => code.scrollLeft)))).toBeGreaterThan(100_000)
 })
 
+test("a page's own bar holds the file's buttons and hears its keys", async ({ page }) => {
+  await open(page, "one-file-in-its-own-bar")
+  await expect(page.locator(".files-code").getByText("@tangle-network/ui").first()).toBeVisible()
+  await expect(page.getByRole("button", { name: "Wrap long lines" })).toBeVisible()
+  await expect(page.getByLabel("View")).toHaveCount(0)
+  await page.keyboard.press("ControlOrMeta+f")
+  await expect(page.getByRole("textbox", { name: "Find in this file" })).toBeFocused()
+  await page.keyboard.type("version")
+  await expect(page.getByRole("search").getByRole("status")).toContainText("1 of 1")
+})
+
 for (const width of [690, 780]) test(`the open file's tab stays readable beside its buttons at ${width}`, async ({ page }) => {
   await open(page, "repository", { width })
   const shown = async name => {
