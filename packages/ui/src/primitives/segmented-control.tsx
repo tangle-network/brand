@@ -21,6 +21,11 @@ const rowThumb = [
   "forced-colors:aria-checked:before:border-2 forced-colors:aria-checked:before:border-current",
 ]
 
+// The keyboard's ring stands 3px off the choice's outline, so a chosen option still shows that it has focus.
+const rowFocus = "focus-visible:outline-hidden focus-visible:z-10 after:pointer-events-none focus-visible:after:absolute focus-visible:after:rounded-[10px] focus-visible:after:border-2 focus-visible:after:border-[var(--focus-border)]"
+// A strip that scrolls clips what leaves it, so there the ring stays 1px off.
+const rowFocusGap = { open: "focus-visible:after:-inset-x-[5px] focus-visible:after:-inset-y-[2px]", clipped: "focus-visible:after:-inset-x-[3px] focus-visible:after:inset-y-0" }
+
 const segmentSize: Record<ControlSize, string> = {
   sm: "rounded-sm px-2.5",
   md: "rounded-md px-3",
@@ -284,7 +289,8 @@ export function SegmentedControl<T extends string = string>({
                 filledRow && "px-2",
                 controlMinHeight[size],
                 touchTarget,
-                focusRingInset,
+                rowFocus,
+                overflow.start || overflow.end ? rowFocusGap.clipped : rowFocusGap.open,
                 rowThumb,
               ],
               // The strip scrolls horizontally, which would clip an outer ring.

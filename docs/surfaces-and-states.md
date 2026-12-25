@@ -139,7 +139,7 @@ Measured on the canonical spine, a hover steps 1.11 to 1.18:1 off every plane (4
 
 ### Tabs
 
-An underline tab strip is one rule. Every label keeps one weight (semibold); the selected label is the primary ink over a 3px accent bar the width of the label, the others are muted ink, and a hover lays `--state-hover` on the cell. There is no tinted box. `TabsList variant="underline" fill` spans the container in equal cells, as a feed's tabs do.
+An underline tab strip is one rule. The selected label is the primary ink over a 3px ink bar the width of the label, drawn a little heavier without changing its width, so nothing moves; the others are muted ink at medium weight, and a hover lays `--state-hover` on the cell. There is no tinted box. `TabsList variant="underline" fill` spans the container in equal cells, as a feed's tabs do.
 
 ### Which helper each primitive takes
 
