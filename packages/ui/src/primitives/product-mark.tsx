@@ -73,6 +73,12 @@ export function modelMaker(model: string): string {
   return model;
 }
 
+/** A model's name without its maker, which the logo beside it says: "DeepSeek V4.1" for "DeepSeek: DeepSeek V4.1". */
+export function modelName(label: string): string {
+  const [, maker = "", name] = label.match(/^([^:]+):\s+(.+)$/) ?? [];
+  return name && artworkByName.get(keyOf(maker))?.category === "maker" ? name : label;
+}
+
 /** The product's artwork, or a seeded creature for an unknown product. */
 export function ProductMark({ name, seed, productId, src, size = 20, decorative, className }: ProductMarkProps) {
   const [failedSrc, setFailedSrc] = useState<string>();
