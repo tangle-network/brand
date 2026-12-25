@@ -13,11 +13,13 @@ import {
   TiptapEditor,
   type TiptapEditorProps,
 } from "./tiptap-editor";
-import {
-  EditorProvider,
-  type ConnectionState,
-  type EditorProviderProps,
-} from "./editor-provider";
+import { EditorProvider } from "./editor-provider";
+import type {
+  ConnectionState,
+  DocumentEditorBackend,
+  DocumentEditorMode,
+  DocumentEditorPaneCollaborationConfig,
+} from "./editor-types";
 import { MarkdownDocumentEditor } from "./markdown-document-editor";
 import {
   htmlToMarkdown,
@@ -26,11 +28,7 @@ import {
 } from "./markdown-conversion";
 import { useCollaborators, useEditorConnection } from "./use-editor";
 
-export type DocumentEditorMode = "preview" | "edit";
-export type DocumentEditorBackend = "local" | "collaborative";
-
-export interface DocumentEditorPaneCollaborationConfig
-  extends Omit<EditorProviderProps, "children"> {}
+export type { DocumentEditorBackend, DocumentEditorMode, DocumentEditorPaneCollaborationConfig } from "./editor-types";
 
 export interface DocumentEditorPaneProps
   extends Omit<ArtifactPaneProps, "children" | "tabs" | "toolbar" | "emptyState"> {

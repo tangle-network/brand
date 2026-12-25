@@ -288,6 +288,31 @@ if (unscopedRules.length > 0) {
   process.exit(1);
 }
 
+// The same promise for types: an app that checks the packages it installs needs an optional peer only for the entry that
+// is about it. Each entry's declarations are followed to every file they reach.
+const entriesAboutPeers = { "./editor": deferredPeersBySource["src/editor/editor-peers.ts"] };
+const peerTypes = new Set();
+for (const [subpath, value] of Object.entries(manifest.exports)) {
+  if (typeof value?.types !== "string") continue;
+  const own = entriesAboutPeers[subpath] ?? [];
+  const reached = new Set([resolve(packageDirectory, value.types)]);
+  for (const file of reached) {
+    for (const [, name] of readFileSync(file, "utf8").matchAll(/(?:\bfrom|\bimport|import\()\s*["']([^"']+)["']/g)) {
+      if (name.startsWith(".")) {
+        const next = [name.replace(/\.js$/, ".d.ts"), `${name}.d.ts`].map((path) => resolve(dirname(file), path)).find((path) => path.endsWith(".d.ts") && existsSync(path));
+        if (next) reached.add(next);
+      } else if (deferredOptionalPeers.some((peer) => !own.includes(peer) && (name === peer || name.startsWith(`${peer}/`)))) {
+        peerTypes.add(`${subpath}: ${relative(distDirectory, file)} names ${name}`);
+      }
+    }
+  }
+}
+if (peerTypes.size > 0) {
+  console.error("validate-dist: these entries' types ask an app for an optional peer:");
+  for (const entry of peerTypes) console.error(`  ${entry}`);
+  process.exit(1);
+}
+
 const forbiddenCss = ["tokens.css", "globals.css", "styles.css"].filter((name) =>
   existsSync(join(distDirectory, name)),
 );
