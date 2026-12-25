@@ -1,0 +1,80 @@
+/* `framed` on ChatSidebar: Disco's sidebar, and the page as one rounded sheet on its plane. It stands on chat-sidebar.css
+   and changes nothing for an app that leaves `framed` out. */
+
+/* The width, open and folded. Between the two only the edge travels: the page has its final width from the first frame,
+   so nothing in it is resized on the way. */
+@property --rail { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.tangle-chat-layout[data-rail] { --rail-rest: clamp(288px, 22vw, 320px); }
+.tangle-chat-layout[data-rail=folded] { --rail-rest: 64px; }
+.tangle-chat-layout[data-rail] > * { --rail: var(--rail-rest); }
+.tangle-chat-layout[data-rail] > .tangle-chat-rail { position: relative; z-index: 11; width: var(--rail); overflow: clip; }
+:where(.tangle-chat-layout[data-rail] > .tangle-chat-rail) > * { box-sizing: border-box; width: calc(var(--rail-rest) - 2 * var(--rail-inset) - 1px); }
+.tangle-chat-layout[data-rail] > .tangle-sidebar-destination { margin-inline-start: calc(var(--rail-rest) - var(--rail)); }
+@media (prefers-reduced-motion: no-preference) {
+  .tangle-chat-layout[data-rail] > * { transition: --rail var(--duration-base, 240ms) var(--ease-standard, cubic-bezier(.2, .8, .2, 1)); }
+}
+@media (min-width: 64rem) {
+  .tangle-chat-layout[data-framed] { background: var(--chat-rail); }
+  .tangle-chat-layout[data-rail] > .tangle-chat-rail { border-inline-end-color: transparent; }
+  .tangle-chat-layout[data-rail] > .tangle-sidebar-destination {
+    margin-block: var(--space-2, 8px);
+    margin-inline-end: var(--space-2, 8px);
+    border-radius: var(--radius-dialog, 16px);
+    background: var(--chat-panel);
+  }
+}
+
+/* --place is the height of a destination. One text size runs through the list: weight and shade do the rest. */
+.tangle-chat-rail[data-framed] { --place: 44px; --rail-inset: 8px; padding-inline: var(--rail-inset); }
+.tangle-sidebar-drawer .tangle-chat-rail[data-framed] { --place: 50px; }
+
+/* No scrollbar. A list that goes on under the edge fades into it, and one that ends there has no fade. */
+.tangle-chat-rail[data-framed] > nav { scrollbar-width: none; }
+@property --more { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  .tangle-chat-rail[data-framed] > nav {
+    mask: linear-gradient(black calc(100% - var(--more)), transparent);
+    animation: tangle-more linear;
+    animation-timeline: scroll(self);
+  }
+}
+@keyframes tangle-more { from, 80% { --more: 32px; } }
+
+.tangle-chat-rail[data-framed] .tangle-chat-row { gap: 12px; }
+.tangle-chat-rail[data-framed] .tangle-chat-row:not([data-compact-row=true]) { padding-inline: calc(12px * var(--sheet-density, 1)); }
+/* Every picture takes one column, so the words beside an icon and beside a face start on the same line. */
+.tangle-chat-rail[data-framed] .tangle-chat-row-icon { flex-basis: 36px; }
+.tangle-chat-rail[data-framed] .tangle-chat-row-icon svg { width: 27px; height: 27px; }
+.tangle-chat-rail[data-framed] .tangle-chat-row-icon > svg { stroke-width: 1.75; }
+.tangle-chat-rail[data-framed] .tangle-chat-row[data-place=true] { min-height: var(--place); font-size: var(--type-secondary, 15px); }
+.tangle-chat-rail[data-framed] .tangle-chat-row[data-place=true]:not([data-primary=true]) { color: var(--chat-ink); }
+.tangle-chat-rail[data-framed] .tangle-chat-row[data-place=true] .tangle-chat-row-label { font-weight: 550; }
+/* The place you are in keeps its colour when a row below it holds the highlight. */
+.tangle-chat-rail[data-framed] .tangle-chat-row[data-place=true][aria-current] .tangle-chat-row-label { font-weight: 650; }
+.tangle-chat-rail[data-framed] .tangle-chat-row[aria-current]:not([data-primary=true]) .tangle-chat-row-icon { color: var(--accent-text); }
+.tangle-chat-rail[data-framed] :is(.tangle-chat-row-meta, .tangle-chat-row-date, .tangle-chat-row-status) { font-size: var(--type-secondary, 15px); }
+.tangle-chat-rail[data-framed] .tangle-chat-row-meta { min-height: 20px; line-height: var(--type-secondary-lh, 20px); }
+.tangle-chat-rail[data-framed] .tangle-chat-group-heading {
+  padding: 4px calc(12px * var(--sheet-density, 1)) 5px;
+  font-size: var(--type-secondary, 15px);
+  font-weight: 550;
+  line-height: var(--type-secondary-lh, 20px);
+}
+.tangle-chat-rail[data-framed] .tangle-chat-section-trigger { min-height: 44px; color: var(--chat-ink); font-size: var(--type-secondary, 15px); }
+
+/* Folded, a place is its icon, and pointing at it or focusing it shows its name. */
+.tangle-chat-rail[data-framed][data-compact=true] > footer { display: grid; justify-items: center; }
+.tangle-chat-rail[data-framed][data-compact=true] .tangle-rail-button > svg { width: 24px; height: 24px; stroke-width: 1.75; }
+.tangle-chat-rail[data-framed][data-compact=true] > nav > .tangle-rail-button { width: 100%; height: var(--place); }
+/* The mark gives way to what the button does, under a pointer or the keyboard. A touch screen has neither, so it always
+   shows the button's own icon. */
+.tangle-rail-button[data-marked=true] > * { grid-area: 1 / 1; }
+.tangle-rail-mark { display: none; }
+@media (hover: hover) {
+  .tangle-rail-button[data-marked=true]:not(:hover, :focus-visible) > .tangle-rail-mark { display: grid; place-items: center; }
+  .tangle-rail-button[data-marked=true]:not(:hover, :focus-visible) > svg { opacity: 0; }
+}
+
+/* A row beside the account stands next to it as its icon in a phone's top bar. */
+.tangle-phone-rail-header > .tangle-chat-row { flex: none; width: 44px; margin-inline-start: auto; }
+.tangle-phone-rail-header > .tangle-chat-row ~ :last-child { margin-inline-start: 0; }

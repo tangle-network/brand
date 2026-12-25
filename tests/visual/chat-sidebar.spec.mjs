@@ -65,12 +65,8 @@ for (const width of [1440, 390]) {
           text => page.getByRole("complementary").getByText(text, { exact: true }).boundingBox()
         ))
         const navIcon = await page.getByRole("button", { name: "New chat" }).locator("svg").boundingBox()
-        // Titles start at the row's inset. An icon sits in the middle of a 36px column that starts there too.
-        for (const box of bounds) expect(box.x).toBeCloseTo(20, 1)
-        expect(navIcon.x).toBeCloseTo(20 + (36 - 27) / 2, 1)
-        const place = await page.getByRole("button", { name: "Field notebook" }).boundingBox()
-        expect(place.height).toBeCloseTo(phone ? 50 : 44, 1)
-        await expect(page.getByRole("complementary").getByRole("navigation")).toHaveCSS("scrollbar-width", "none")
+        for (const box of bounds) expect(box.x).toBeCloseTo(navIcon.x, 1)
+        expect(navIcon.x).toBeCloseTo(23, 1)
         await expect(recent).toHaveCSS("font-weight", "600")
         const rail = page.getByRole("complementary")
         const ink = await rail.evaluate(node => getComputedStyle(node).color)
@@ -127,12 +123,24 @@ for (const width of [1440, 390]) {
   }
 }
 
-for (const theme of ["dark", "light"]) {
-  test(`retains the selected destination and draft across rail modes in ${theme}`, async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto(`/iframe.html?id=chat-sidebar--${theme}-desktop&viewMode=story&args=disclosure:true`)
-    const draft = page.getByRole("textbox", { name: "Draft note" })
-    await draft.fill("Check the eastern station")
+for (const phone of [false, true]) {
+  test(`a framed sidebar keeps one column for its icons${phone ? " in the phone's drawer" : " and folds without resizing the page"}`, async ({ page }) => {
+    await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1440, height: 900 })
+    await page.goto("/iframe.html?id=chat-sidebar--framed&viewMode=story")
+    const rail = page.getByRole("complementary")
+    const place = rail.getByRole("button", { name: "Field notebook" })
+    await expect(place).toBeVisible()
+    if (phone) await expect.poll(async () => (await page.getByRole("dialog").boundingBox())?.x).toBe(0)
+    await page.evaluate(() => document.fonts.ready)
+    expect((await place.boundingBox()).height).toBeCloseTo(phone ? 50 : 44, 1)
+    // An icon and a coding agent's picture share a column, so the words beside them start on one line.
+    const words = await Promise.all(["Field notebook", "Claude Code"].map(name =>
+      rail.getByRole("button", { name, exact: true }).locator(".tangle-chat-row-label").boundingBox()))
+    expect(words[0].x).toBeCloseTo(words[1].x, 1)
+    await expect(rail.getByRole("navigation")).toHaveCSS("scrollbar-width", "none")
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(phone ? 390 : 1440)
+    if (phone) return
+
     // Only the sidebar's edge travels: the page has its final width from the first frame.
     const widths = page.getByRole("main").evaluate(async main => {
       const seen = new Set()
@@ -145,7 +153,22 @@ for (const theme of ["dark", "light"]) {
     })
     await page.getByRole("button", { name: "Collapse sidebar" }).click()
     expect((await widths).length).toBeLessThanOrEqual(2)
-    await expect.poll(async () => (await page.getByRole("complementary").boundingBox()).width).toBe(64)
+    await expect.poll(async () => (await rail.boundingBox()).width).toBe(64)
+    await place.hover()
+    await expect(page.getByRole("tooltip")).toHaveText("Field notebook")
+    await page.getByRole("button", { name: "Expand sidebar" }).click()
+    await expect.poll(async () => (await rail.boundingBox()).width).toBeGreaterThanOrEqual(288)
+  })
+}
+
+for (const theme of ["dark", "light"]) {
+  test(`retains the selected destination and draft across rail modes in ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(`/iframe.html?id=chat-sidebar--${theme}-desktop&viewMode=story&args=disclosure:true`)
+    const draft = page.getByRole("textbox", { name: "Draft note" })
+    await draft.fill("Check the eastern station")
+    await page.getByRole("button", { name: "Collapse sidebar" }).click()
+    expect((await page.getByRole("complementary").boundingBox()).width).toBe(64)
     const account = page.getByRole("button", { name: /Account for/ })
     await account.focus()
     await page.keyboard.press("Enter")
