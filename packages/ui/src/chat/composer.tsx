@@ -2,32 +2,28 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, ComponentProps, MouseEvent, ReactNode } from "react";
-import { ArrowUp, ChevronDown, FileText, Paperclip, Plus, X } from "lucide-react";
+import { ArrowUp, FileText, Paperclip, Plus, X } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger,
 } from "../primitives/dropdown-menu";
 import { ProductMark } from "../primitives/product-mark";
 import { Textarea } from "../primitives/input";
-import { usePhone } from "../hooks/use-phone";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
-import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
-import { SegmentedControl } from "../primitives/segmented-control";
 import { Wire } from "../story/run/wire";
 import { inertAttribute } from "./inert-attribute";
 import type { HarnessType } from "@tangle-network/agent-interface/harness";
-import { ChoiceMark, CloseAround, ComposerChoicePicker, type ComposerChoice, type ComposerChoicePickerProps } from "./choice-list";
-import { AnswerControl, ModeRow, TwoRows } from "./choice-panel";
-import { type ThinkingModel, ThinkingScale, useThinking } from "./thinking";
+import type { ComposerChoice } from "./choice-list";
+import { TwoRows } from "./choice-panel";
+import type { ThinkingModel } from "./thinking";
 
 export {
-  ChoiceField, ChoiceList, ComposerChoicePicker, ComposerModelPicker,
-  type ChoiceFieldProps, type ChoiceKind, type ChoiceListProps, type ChoicePrice, type ComposerChoice, type ComposerChoiceGroup, type ComposerChoicePickerProps, type ComposerModelPickerProps,
+  ChoiceField, ChoiceList,
+  type ChoiceFieldProps, type ChoiceKind, type ChoiceListProps, type ChoicePrice, type ComposerChoice, type ComposerChoiceGroup,
 } from "./choice-list";
 export { ChoicePanel, type ChoicePanelProps, type PanelChoices } from "./choice-panel";
 
 // The pointer press is CSS-driven. Start the release at activation, including keyboard activation.
 function popControl(event: MouseEvent<HTMLElement>) {
-  const button = (event.target as Element).closest<HTMLElement>('button, [role^="menuitem"], [role="slider"]');
+  const button = (event.target as Element).closest<HTMLElement>('button, [role^="menuitem"]');
   if (!button || !event.currentTarget.contains(button) || !button.animate ||
       button.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const previous = button.getAnimations().find(animation => animation.id === "composer-release");
@@ -75,9 +71,6 @@ export function ComposerAttachMenu({ actions, recent, label = "Add to chat" }: {
   </DropdownMenu>;
 }
 
-/** The coding agents that can run this model. */
-export type ComposerHarnessPickerProps = Omit<ComposerChoicePickerProps, "kind">;
-
 /** A way of working that one coding agent has beside its thinking levels, such as Codex's Persistent. */
 export interface ComposerMode {
   id: string;
@@ -90,12 +83,6 @@ export interface ComposerMode {
   /** The agent sets its own thinking while this is on. */
   setsThinking?: boolean;
 }
-
-const legacyStops = ["off", "low", "medium", "high", "xhigh"] as const;
-/** @deprecated Pass `thinking`, which names the levels the agent and model take. */
-export const composerEffortLabels = ["Off", "Low", "Medium", "High", "Extra high"] as const;
-/** @deprecated Pass `thinking`. */
-export type ComposerEffort = 0 | 1 | 2 | 3 | 4;
 
 export interface ComposerThinking {
   /** The levels to offer, in order: `thinkingStops({ harness, model })`, with "auto" first if the host can send no level. */
@@ -112,80 +99,6 @@ export interface ComposerThinking {
   onWishChange?: (wish: string) => void;
   /** Reports the effective ID, including automatic changes and a model without thinking. */
   onChange?: (stop: string | undefined) => void;
-}
-
-export interface ComposerControlsProps {
-  agent?: ComposerChoice | null;
-  modelLabel: string;
-  modelProvider?: string;
-  /** The host's own logo for the model's maker. */
-  modelIcon?: ReactNode;
-  /** Retained for existing callers. Both layouts use the shared settings control. */
-  layout?: "strip" | "grouped";
-  settingsSummary?: ReactNode;
-  /** @deprecated A host's own control in the place of `thinking`, or null for none. */
-  effortPicker?: ReactNode;
-  /** @deprecated The name shown beside `effortPicker`. */
-  effortLabel?: string;
-  /** @deprecated Pass `thinking`. */
-  effort?: ComposerEffort;
-  /** @deprecated Pass `thinking`. */
-  onEffortChange?: (value: ComposerEffort) => void;
-  /** The levels this agent and model take. The control says what runs when a wish is not one of them. */
-  thinking?: ComposerThinking;
-  agentPicker?: ReactNode;
-  modelPicker: ReactNode;
-  harness?: ComposerHarnessPickerProps;
-  /** @deprecated Pass `harness`, which draws the agent in the same row as the model. */
-  runsOnPicker?: ReactNode;
-  /** Ways of working beside the thinking levels. One that another agent has names that agent. */
-  modes?: readonly ComposerMode[];
-  estimate?: ReactNode;
-}
-
-/** @deprecated Use {@link ChoicePanel}. */
-export function ComposerAgentTiles({ agents, value, onChange, onNew }: {
-  agents: readonly Omit<ComposerChoice, "disabled">[];
-  value: string;
-  onChange: (value: string) => void;
-  onNew?: () => void;
-}) {
-  return <div className="tc-tile-row"><SegmentedControl aria-label="Agent" size="lg" className="tc-agents" value={value} onValueChange={onChange}
-    options={agents.map(agent => ({ value: agent.value, label: <span className="tc-tile" title={agent.label}><ChoiceMark choice={agent} kind="agent" /><span className="tc-tile-name">{agent.label}</span></span> }))} />
-    {onNew && <button type="button" className="tc-tile tc-new" onClick={onNew}><span><Plus size={18} aria-hidden /></span>New</button>}
-  </div>;
-}
-
-/** @deprecated Use {@link ChoicePanel}. */
-export function ComposerControls({
-  agent, modelLabel, modelProvider, modelIcon, settingsSummary, effortPicker, effortLabel, effort, thinking,
-  agentPicker, modelPicker, harness, runsOnPicker, modes = [], estimate, onEffortChange,
-}: ComposerControlsProps) {
-  const phone = usePhone("(max-width: 560px)");
-  const state = useThinking(thinking ?? (effort === undefined ? undefined : {
-    stops: legacyStops, wish: legacyStops[effort], onWishChange: id => onEffortChange?.(legacyStops.findIndex(stop => stop === id) as ComposerEffort),
-  }), modelLabel);
-  const [open, setOpen] = useState(false);
-  const own = effortPicker !== undefined;
-  const running = modes.filter(mode => mode.on && !mode.agent);
-  const setsThinking = running.find(mode => mode.setsThinking);
-  const currentEffort = effortPicker === null ? undefined : effortLabel ?? (own ? undefined : state.label);
-  const panelLabel = agent && currentEffort ? "Agent, model and thinking" : "Session settings";
-  const trigger = <AnswerControl agent={agent} modelLabel={modelLabel} modelProvider={modelProvider} modelIcon={modelIcon}
-    runsOn={harness?.options?.find(option => option.value === harness.value)} summary={settingsSummary} meter={own ? undefined : state}
-    level={setsThinking ? undefined : currentEffort} running={running} />;
-  const reasoning = own ? effortPicker : (thinking || effort !== undefined) &&
-    <ThinkingScale {...state} estimate={estimate} disabled={!thinking && !onEffortChange} setBy={setsThinking?.label} />;
-  const content = <CloseAround.Provider value={() => setOpen(false)}>{agentPicker}{modelPicker}{runsOnPicker ?? (harness && <ComposerChoicePicker {...harness} kind="agent" />)}{reasoning}
-    {modes.length > 0 && <div className="tc-modes">{modes.map(mode => <ModeRow key={mode.id} {...mode} />)}</div>}</CloseAround.Provider>;
-  if (phone) return <Sheet open={open} onOpenChange={setOpen}><SheetTrigger asChild>{trigger}</SheetTrigger>
-    <SheetContent side="bottom" aria-describedby={undefined} className="tc-settings tc-settings-sheet" onClickCapture={popControl}>
-      <SheetTitle className="sr-only">{panelLabel}</SheetTitle>{content}
-    </SheetContent>
-  </Sheet>;
-  return <Popover open={open} onOpenChange={setOpen}><PopoverTrigger asChild>{trigger}</PopoverTrigger>
-    <PopoverContent align="end" sideOffset={8} collisionPadding={8} className="tc-settings" onClickCapture={popControl} aria-label={panelLabel}>{content}</PopoverContent>
-  </Popover>;
 }
 
 /** Spring, Desk and Lamp light the edge. Orbit traces the Ink arc. Still keeps both rings stationary. */

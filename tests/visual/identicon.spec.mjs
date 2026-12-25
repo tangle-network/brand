@@ -51,38 +51,8 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     });
 
-    test("selects an agent by keyboard and respects reduced motion", async ({ page }) => {
-      await story(page, "agent-tiles", theme);
-      const group = page.getByRole("radiogroup", { name: "Agent" });
-      await expect(group.locator("[data-identicon]")).toHaveCount(4);
-      await page.evaluate(() => document.fonts.ready);
-      await page.evaluate(() => document.getAnimations().forEach(animation => animation.finish()));
-      await capture(page.locator(".tc-settings"), `tiles-${suffix}`, 14);
-      await page.keyboard.press("Tab");
-      await expect(group.getByRole("radio", { name: "Disco" })).toBeFocused();
-      await page.keyboard.press("ArrowRight");
-      const lead = group.getByRole("radio", { name: "Lead" });
-      await expect(lead).toBeChecked();
-      await expect(lead).toBeFocused();
-      await group.locator("xpath=ancestor::div[contains(@class,'tc-settings')]").evaluate(node => {
-        node.removeAttribute("data-state");
-        void node.offsetWidth;
-        node.dataset.state = "open";
-        const entrance = node.getAnimations().find(animation => animation.animationName === "tc-grow");
-        entrance.pause();
-        entrance.currentTime = 180;
-      });
-      await capture(page.locator(".tc-settings"), `spring-focus-${suffix}`, 14);
-      await lead.hover();
-      await page.mouse.down();
-      await expect(lead).toHaveCSS("scale", "0.96");
-      await capture(page.locator(".tc-settings"), `press-${suffix}`, 14);
-      await page.mouse.up();
-      await page.keyboard.press("ArrowRight");
+    test("blinks, and holds still under reduced motion", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await expect(group.locator("[aria-checked=true] .tc-choice-mark")).toHaveCSS("animation-name", "none");
-      await capture(page.locator(".tc-settings"), `reduced-focus-${suffix}`, 14);
-
       await story(page, "blink", theme);
       const avatar = page.getByRole("img", { name: "Research lead" });
       const eyes = avatar.locator(".tangle-identicon-eyes");

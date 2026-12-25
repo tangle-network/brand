@@ -5,8 +5,7 @@ import { TerminalInput } from "../primitives/terminal-display";
 import { Button } from "../primitives/button";
 import { thinkingStops } from "./thinking";
 import {
-  type ChatWorkMotion, type ComposerChoice, ChatComposer, ChatSuggestionRow, ComposerAgentTiles, ComposerAttachMenu, ComposerControls,
-  ChoiceList, ComposerChoicePicker, ComposerModelPicker, RunningWorkStrip,
+  type ChatWorkMotion, type ComposerChoice, ChatComposer, ChatSuggestionRow, ChoiceField, ChoiceList, ChoicePanel, ComposerAttachMenu, RunningWorkStrip,
 } from "./composer";
 
 // Story fixtures only. Products supply their agents, models, prices and dates. The levels come from the agent and model.
@@ -18,9 +17,6 @@ const harnesses = [
 const runners = [...harnesses, { value: "kimi-code", label: "Kimi Code" }, { value: "openclaw", label: "OpenClaw" }] as const;
 type Runner = (typeof runners)[number]["value"];
 const crew = ["Disco", "Lead", "Critic", "Scout"].map(label => ({ label, value: label.toLowerCase() }));
-/** A long list, with a one-word name, a long name and a name with no space to break at. */
-export const manyAgents = ["Disco", "Matinee", "Shoreline survey lead", "Counterexamplehunter", "Critic", "Scout", "Proof reader", "Archivist", "Night watch", "Figures", "Second opinion", "Editor", "Translator", "Bookkeeper"]
-  .map(label => ({ label, value: label.toLowerCase().replaceAll(" ", "-") }));
 const glm = { value: "zai/glm-5.3", label: "GLM 5.3", provider: "zai", makerLabel: "Z.ai", price: "$0.60/M" };
 const gpt = { value: "openai/gpt-5.2", label: "GPT-5.2", provider: "openai", makerLabel: "OpenAI", price: "$10/M" };
 const astra = { ...gpt, value: "openai/gpt-6.3-astra", label: "GPT-6.3 Astra" };
@@ -29,6 +25,7 @@ const llama = { value: "meta/llama-3.3-70b-instruct", label: "Llama 3.3 70B", pr
 const sonnet = { value: "anthropic/claude-sonnet-4-5", label: "Claude Sonnet 4.5", provider: "anthropic", makerLabel: "Anthropic", price: "$3/M" };
 const kimi = { value: "moonshot/kimi-k3", label: "Kimi K3", provider: "moonshot", makerLabel: "Moonshot AI", price: "$0.90/M" };
 const deepseek = { value: "deepseek/v4", label: "DeepSeek V4", provider: "deepseek", makerLabel: "DeepSeek", price: "$0.40/M" };
+const archived = { value: "archived", label: "Archived coastal observation model", disabled: true, trouble: "Unavailable for this workspace" };
 const older = [
   { ...glm, value: "zai/glm-5.1", label: "GLM 5.1", leaving: "23 Dec" },
   { ...kimi, value: "moonshot/kimi-k2.5", label: "Kimi K2.5" },
@@ -79,7 +76,7 @@ function ProofDraft({ value, onChange, onSend }: { value: string; onChange: (tex
     }} />;
 }
 
-export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialHarness = "opencode", initialThinking = "medium", failFirstUpload = false, started = false, twoRows = false, initialAgents }: {
+export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialHarness = "opencode", initialThinking = "medium", failFirstUpload = false, started = false, twoRows = false, initialAgents = crew }: {
   /** The chat has messages, so another agent starts a new chat. */
   started?: boolean;
   /** The words above, larger controls below, and joined logos for who answers. */
@@ -95,7 +92,6 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
   initialDraft?: string;
   controlState?: "default" | "none" | "custom" | "empty-recents" | "unavailable";
   motion?: ChatWorkMotion;
-  layout?: "strip" | "grouped";
   initialFile?: string;
   initiallyWorking?: boolean;
 }) {
@@ -114,8 +110,8 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
   };
   const [working, setWorking] = useState(initiallyWorking);
   const [workOpen, setWorkOpen] = useState(false);
-  const [agents, setAgents] = useState<ComposerChoice[]>([...(initialAgents ?? (showcase ? crew : harnesses))]);
-  const [agentId, setAgent] = useState(showcase ? "disco" : "opencode");
+  const [agents, setAgents] = useState<readonly ComposerChoice[]>(initialAgents);
+  const [agentId, setAgent] = useState("disco");
   const [harnessId, setHarness] = useState<Runner>(initialHarness);
   const [modelId, setModel] = useState(initialModel);
   const [mode, setMode] = useState<string>();
@@ -125,7 +121,6 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
   const agent = agents.find(option => option.value === agentId)!;
   const models = modelsByHarness[harnessId];
   const olderModels = harnessId === "opencode" ? older : [];
-  const model = [...models, ...olderModels].find(option => option.value === modelId)!;
   const pair = { harness: harnessId, model: { id: modelId, supportsReasoning: thinks(modelId) } };
   const send = () => { setWorking(true); setFiles([]); setDraft(""); };
   const suggest = (text: string) => { setDraft(text); input.current?.focus(); };
@@ -134,13 +129,6 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
     setHarness(id);
     const available = modelsByHarness[id];
     if (!available.some(option => option.value === modelId)) setModel(available[0]!.value);
-  };
-  const changeAgent = (id: string) => {
-    setAgent(id);
-    if (!showcase && isRunner(id)) {
-      setHarness(id);
-      setModel(modelsByHarness[id][0]!.value);
-    }
   };
   const newAgent = () => {
     const number = agents.length + 1;
@@ -173,11 +161,14 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
       attachMenu={controlState !== "none" && <ComposerAttachMenu actions={[
         { id: "upload", icon: <Paperclip size={18} />, label: "Files and photos", description: "Pictures, spreadsheets, recordings and documents from your computer", onSelect: () => upload.current?.click() },
       ] } recent={controlState === "empty-recents" ? [] : [{ id: "notes", label: "notes.md", description: "Yesterday", onSelect: () => attach(["notes.md"]) }]} />}
-      controls={controlState !== "none" && <ComposerControls
-        layout={layout} agent={agent} modelLabel={controlState === "unavailable" ? "Archived coastal observation model · unavailable" : model.label} modelProvider={model.provider}
+      controls={controlState !== "none" && <ChoicePanel
+        agent={{ value: agentId, options: agents, onChange: setAgent }} onNewAgent={newAgent}
+        model={{ value: controlState === "unavailable" ? archived.value : modelId, onChange: setModel, groups: [
+          { key: "models", options: controlState === "unavailable" ? [archived, ...models] : models },
+          { key: "older", label: "Older models", options: olderModels },
+        ] }}
+        program={{ value: harnessId, options: runners, onChange: changeHarness, note: started ? "Another program starts a new chat. This one stays as it is." : undefined }}
         thinking={{ wish, onWishChange: setWish, ...pair, stops: thinkingStops(pair), harnessLabel: runners.find(runner => runner.value === harnessId)?.label }}
-        estimate={<>About <span>40s</span> and <span>$0.04</span> a reply</>}
-        harness={{ value: harnessId, options: [...runners], onChange: changeHarness, note: started ? "Another agent starts a new chat. This one stays as it is." : undefined }}
         modes={modes.filter(row => row.models.some(id => id === modelId) && !(row.id === "ultra" && harnessId === "codex")).map(row => ({
           ...row, on: mode === row.id && harnessId === row.harness, onChange: on => {
             if (row.id === "ultra") setWish(row.level);
@@ -186,9 +177,7 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
           },
           description: started && row.harness !== harnessId ? `${row.description}. Starts a new chat.` : row.description,
           agent: row.harness === harnessId ? undefined : runners.find(runner => runner.value === row.harness),
-        }))}
-        agentPicker={<ComposerAgentTiles agents={agents} value={agentId} onChange={changeAgent} onNew={newAgent} />}
-        modelPicker={<ComposerModelPicker options={controlState === "unavailable" ? [...models, { value: "archived", label: "Archived coastal observation model", disabled: true, description: "Unavailable for this workspace" }] : models} olderModels={olderModels} value={controlState === "unavailable" ? "archived" : modelId} onChange={setModel} />} />} />
+        }))} />} />
     {openingWork && <><div className="tc-suggestions">
       <ChatSuggestionRow app="github" time="≈ 20 min" cost="$0.12" onClick={() => suggest("Review the latest changes to the field report on GitHub.")}>
         Review the changes to <b>the field report</b> on GitHub
@@ -210,27 +199,25 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
 }
 
 /** The list by itself, in each state it can be in. */
-export function ChoiceListExample({ state = "ready", kind = "model" }: { state?: "ready" | "loading" | "failed" | "empty"; kind?: "agent" | "model" }) {
+export function ChoiceListExample({ state = "ready", kind = "model" }: { state?: "ready" | "loading" | "failed" | "empty"; kind?: "model" | "program" }) {
   const [value, setValue] = useState(kind === "model" ? deepseek.value : "opencode");
   const [failed, setFailed] = useState(state === "failed");
-  const recommended = [deepseek, glm, kimi].map(model => ({ ...model, description: "Available" }));
   return <div className="tc-choices-panel w-[424px] max-w-full"><ChoiceList kind={kind} value={value} onChange={setValue}
-    options={state === "empty" ? [] : kind === "agent" ? [...runners] : recommended}
-    groups={state === "empty" || kind === "agent" ? [] : [
-      { key: "openai", label: "OpenAI", options: [{ ...gpt, description: "Available" }, { ...astra, description: "Not available right now", disabled: true }] },
-      { key: "anthropic", label: "Anthropic", options: [{ ...opus, label: "Claude Opus 5.5 for long and careful reading", description: "Available" }, sonnet] },
-      { key: "meta", label: "Meta", options: [{ ...llama, description: "Not available right now", disabled: true }] },
-    ]} loading={state === "loading"} error={failed ? "" : null} onRetry={() => setFailed(false)}
-    footer={kind === "model" ? <>Paid from your balance</> : undefined} /></div>;
+    options={state === "empty" ? [] : kind === "program" ? runners : [deepseek, glm, kimi]}
+    groups={state === "empty" || kind === "program" ? [] : [
+      { key: "openai", label: "OpenAI", options: [gpt, { ...astra, trouble: "Not available right now", disabled: true }] },
+      { key: "anthropic", label: "Anthropic", options: [{ ...opus, label: "Claude Opus 5.5 for long and careful reading" }, sonnet] },
+      { key: "meta", label: "Meta", options: [{ ...llama, trouble: "Not available right now", disabled: true }] },
+    ]} loading={state === "loading"} error={failed ? "" : null} onRetry={() => setFailed(false)} /></div>;
 }
 
 /** The same list behind a form's fields. */
 export function ChoiceFieldsExample() {
   const [model, setModel] = useState(deepseek.value);
-  const [agent, setAgent] = useState("opencode");
+  const [program, setProgram] = useState("opencode");
   return <div className="grid gap-4">
-    <ComposerModelPicker appearance="field" aria-label="Model" value={model} onChange={setModel} options={[deepseek, glm, kimi, gpt].map(choice => ({ ...choice, description: "Available" }))} />
-    <ComposerChoicePicker kind="agent" appearance="field" aria-label="Runs on" value={agent} onChange={setAgent} options={[...runners]} />
+    <ChoiceField aria-label="Model" value={model} onChange={setModel} options={[deepseek, glm, kimi, gpt]} />
+    <ChoiceField kind="program" aria-label="Works in" value={program} onChange={setProgram} options={runners} />
   </div>;
 }
 

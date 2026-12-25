@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ChatSidebarRow } from "../chat/chat-sidebar";
 import { UserMessage } from "../chat/user-message";
 import { SpeakerHeader } from "../chat/speaker";
-import { ComposerAgentTiles, RunningWorkStrip } from "../chat/composer";
+import { RunningWorkStrip } from "../chat/composer";
 import { IconTile } from "./icon-tile";
 import { Identicon } from "./identicon";
 import { ProductMark } from "./product-mark";
@@ -50,21 +50,6 @@ function AgentList({ before = false }: { before?: boolean }) {
 
 export const AgentListBefore: Story = { render: () => <AgentList before /> };
 export const AgentListAfter: Story = { render: () => <AgentList /> };
-
-const referenceTeam = ["Disco", "Lead", "Critic", "Scout"].map(name => ({ label: name, value: name }));
-function TileRow() {
-  const [agents, setAgents] = useState(referenceTeam);
-  const [value, setValue] = useState(agents[0].value);
-  function addAgent() {
-    const name = `Agent ${agents.length + 1}`;
-    setAgents([...agents, { label: name, value: name }]);
-    setValue(name);
-  }
-  return <div className="tc-settings max-w-full" data-state="open">
-    <ComposerAgentTiles agents={agents} value={value} onChange={setValue} onNew={addAgent} />
-  </div>;
-}
-export const AgentTiles: Story = { render: () => <TileRow /> };
 
 export const UnknownMaker: Story = {
   render: () => <div className="flex w-fit items-center gap-3 rounded-xl bg-[var(--chat-popover)] p-4 text-[var(--chat-ink)] shadow-[var(--chat-shadow)]">

@@ -72,12 +72,12 @@
 .tc-toolbar { justify-content: flex-end; }
 .tc-choice-mark { --tc-mark: 24px; display: inline-grid; place-items: center; }
 .tc-agent-name { display: inline-flex; align-items: center; gap: 8px; }
-.tc-choice-mark, .tc-control > svg, .tc-model > svg { flex: none; }
+.tc-choice-mark, .tc-control > svg { flex: none; }
 .tc-agent-name, .tc-model-name { min-width: 0; }
 .tc-model-name { flex-shrink: 9; }
 /* A long agent's name leaves the model's name room to be read. */
 .tc-agent-name:has(+ .tc-model-name) { max-width: calc(100% - 10em); }
-.tc-agent-name .tc-choice-mark, .tc-tile .tc-choice-mark {
+.tc-agent-name .tc-choice-mark {
   display: grid; place-items: center; width: 32px; height: 32px; overflow: hidden;
   border-radius: 10px; background: var(--composer-picture-base); color: var(--chat-ink);
 }
@@ -92,7 +92,7 @@
 .tc-plus:disabled { opacity: .5; cursor: default; }
 .tc-control[data-state="open"] { background: var(--chat-menu-hover); }
 .tc-control { max-width: min(100%, 30rem); gap: 8px; padding: 0 10px 0 6px; font-size: calc(15px * var(--sheet-type, 1)); }
-.tc-control strong, .tc-model-name, .tc-row-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tc-control strong, .tc-model-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tc-control strong { color: var(--chat-ink); font-weight: 600; }
 .tc-meter { display: flex; flex: none; align-items: flex-end; gap: 2px; margin-inline: 2px; }
 .tc-meter i { width: 3px; border-radius: 1.5px; background: var(--chat-dim); opacity: .45; }
@@ -103,20 +103,15 @@
 }
 .tc-send:disabled { cursor: default; }
 .tc-stop-square { width: 12px; height: 12px; border-radius: 3px; background: var(--chat-ink); }
-.tc-composer button:focus-visible, .tc-tile-row button:focus-visible, .tc-settings :is(button, [role="slider"]):focus-visible,
-.tc-suggestion:focus-visible, .tc-running :is(a, button):focus-visible {
+.tc-composer button:focus-visible, .tc-suggestion:focus-visible, .tc-running :is(a, button):focus-visible {
   outline: 2px solid var(--chat-focus); outline-offset: 2px;
 }
-.tc-settings { width: 368px; max-height: min(80dvh, var(--radix-popover-content-available-height, 80dvh)); overflow-y: auto; padding: 8px; }
-.tc-settings, .tc-attach-menu, .tc-choices-panel, .tc-choices-sheet, .tc-panel { background: var(--chat-popover); color: var(--chat-ink); box-shadow: var(--chat-shadow); border-radius: var(--radius-container, 16px); }
+.tc-attach-menu, .tc-choices-panel, .tc-choices-sheet, .tc-panel { background: var(--chat-popover); color: var(--chat-ink); box-shadow: var(--chat-shadow); border-radius: var(--radius-container, 16px); }
 .tc-attach-menu { width: 420px; max-width: calc(100vw - 16px); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; }
 /* An action's description is the only place that says what it does, so it is never cut. */
 .tc-attach-menu .tc-option-title small { display: block; }
 /* Icons keep one width beside a long description, so every row's words start on one line. */
 .tc-attach-menu [role="menuitem"] > :first-child:not(.tc-option-title) { flex: none; width: 20px; }
-.tc-single-stop { height: 44px; display: flex; align-items: center; }
-.tc-single-stop [data-slot="slider-track"] { width: 100%; }
-.tc-single-stop [role="slider"] { position: absolute; z-index: 1; }
 .tc-option-title { min-width: 0; overflow-wrap: normal; }
 .tc-option-title small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: calc(15px * var(--sheet-type, 1)); font-weight: 400; color: var(--chat-muted); }
 .tc-tickets { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px; }
@@ -124,31 +119,8 @@
 .tc-ticket[data-highlighted] { outline: 2px solid var(--chat-focus); outline-offset: 1px; background: var(--composer-paper); color: var(--composer-paper-ink); }
 .tc-ticket b { font: 500 calc(15px * var(--sheet-type, 1))/1.4 var(--font-mono); }
 .tc-ticket small { color: var(--composer-paper-meta); }
-/* Every agent's face is in view, four to a row. A long list scrolls in place, with New at its end: three whole rows and the top of the next. */
-.tc-tile-row { display: flex; flex-wrap: wrap; align-items: start; gap: 4px 6px; max-height: min(22.5rem, 45dvh); padding: 4px 4px 10px; overflow: hidden auto; }
-/* The agents and New share one wrapping row. */
-.tc-agents { display: contents; }
-.tc-agents [role="radio"], .tc-new {
-  flex: 0 0 calc((100% - 18px) / 4); width: auto; min-width: 0; padding: 8px 0 6px; color: var(--chat-secondary); border-radius: 14px;
-}
-/* A tile draws its own choice and its own focus ring. The control's ring would be a second one, cut off by the row. */
-.tc-agents [role="radio"]::before, .tc-agents [role="radio"]::after { content: none; }
-.tc-agents [role="radio"]:is(:hover, [aria-checked="true"]), .tc-new:hover { background: var(--chat-menu-hover); color: var(--chat-ink); }
-.tc-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(15px * var(--sheet-type, 1)); line-height: calc(18px * var(--sheet-type, 1)); text-align: center; white-space: normal; overflow-wrap: anywhere; }
-/* Two lines of name, then an ellipsis. */
-.tc-tile-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.tc-tile .tc-choice-mark { --tc-mark: 36px; }
-.tc-tile .tc-choice-mark, .tc-new > span { width: 52px; height: 52px; border-radius: 14px; }
-.tc-agents [aria-checked="true"] .tc-choice-mark { box-shadow: 0 0 0 2px var(--chat-menu-hover), 0 0 0 4px var(--composer-ring-a); }
 /* The creature includes its own two-cell inset. Fill the existing logo plate. */
-:is(.tc-agent-name, .tc-joined, .tc-tile) .tc-choice-mark { --product-mark-picture-size: 100%; }
-.tc-new > span { display: grid; place-items: center; background: var(--chat-menu-nested); border: 1.5px dashed var(--chat-chip); }
-.tc-model { --tc-text: calc(var(--font-size-sm, 15px) * var(--sheet-type, 1)); position: relative; display: flex; align-items: center; width: 100%; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: var(--tc-text); text-align: start; }
-.tc-model > .tc-choice-mark { --tc-mark: 30px; }
-.tc-model small { color: var(--chat-muted); font-size: var(--tc-text); }
-.tc-model .tc-row-name { flex: 1 1 auto; min-width: 0; }
-.tc-model > svg:last-child { color: var(--chat-muted); }
-.tc-model:is(button, label):not(.tc-field):hover, .tc-model[data-state="open"]:not(.tc-field) { background: var(--chat-menu-hover); }
+:is(.tc-agent-name, .tc-joined) .tc-choice-mark { --product-mark-picture-size: 100%; }
 /* The one list an agent, a model or a program is chosen from. A row is as tall as its logo: a name over one more line, and the price across both. */
 .tc-choices-panel { width: 424px; max-width: calc(100vw - 16px); min-height: min(var(--tc-held, 0px), var(--tc-room, 100dvh)); padding: 0; }
 .tc-choices { display: flex; flex-direction: column; min-width: 0; max-height: var(--tc-room, calc(100dvh - 16px)); padding: 8px; outline: none; color: var(--chat-ink); font-size: calc(var(--font-size-sm, 15px) * var(--sheet-type, 1)); }
@@ -170,7 +142,7 @@
 .tc-choices-search + .tc-choices-rows { margin-top: 4px; }
 .tc-choices-note, .tc-choices-say { margin: 0; padding: 14px 12px; color: var(--chat-muted); line-height: 1.4; }
 .tc-choices-note { padding-block: 8px; }
-.tc-choices :is([cmdk-group-heading], .tc-choice-price > small, .tc-choices-foot), .tc-choice-detail { font-size: calc(var(--font-size-xs, 15px) * var(--sheet-type, 1)); font-weight: 400; letter-spacing: 0; color: var(--chat-muted); }
+.tc-choices :is([cmdk-group-heading], .tc-choice-price > small), .tc-choice-detail { font-size: calc(var(--font-size-xs, 15px) * var(--sheet-type, 1)); font-weight: 400; letter-spacing: 0; color: var(--chat-muted); }
 .tc-choices [cmdk-group-heading] { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; padding: 8px 12px 2px; line-height: 1.35; }
 .tc-choices [cmdk-group-heading][data-trouble] { padding-block: 6px; color: var(--surface-warning-text); font-weight: 600; }
 .tc-choice { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-auto-flow: column; column-gap: 12px; align-items: center; width: 100%; min-height: 62px; padding: 6px 12px 6px 10px; border-radius: var(--radius-card, 12px); font-size: calc(var(--font-size-sm, 15px) * var(--sheet-type, 1)); text-align: start; cursor: pointer; user-select: none; outline: none; }
@@ -184,8 +156,6 @@
 .tc-choice[data-trouble] .tc-choice-detail { color: var(--surface-warning-text); }
 .tc-choice-price { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .tc-choice-price > small { margin-inline-start: 1px; }
-/* In the settings the row has room for the whole name. The list it opens has the price. */
-.tc-settings .tc-model .tc-choice-price { display: none; }
 .tc-choice .tc-choice-price { font-size: calc(var(--font-size-xl, 20px) * var(--sheet-type, 1)); line-height: 1; letter-spacing: -.02em; }
 /* The lit row is a layer over the shared look of what is chosen, so one row can be both. */
 .tc-choice[data-selected="true"], .tc-panel button.tc-choice:hover { background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
@@ -219,46 +189,14 @@
 .tc-choices-say > p { margin: 0 0 10px; }
 .tc-choices-say > button { min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--chat-menu-nested); color: var(--chat-ink); font-weight: 600; cursor: pointer; }
 .tc-choices-say > button:hover { background: var(--chat-menu-hover); }
-.tc-choices-foot { flex: none; margin-top: 4px; padding: 8px 12px 4px; border-top: 1px solid hsl(var(--border)); line-height: 1.4; }
-.tc-model:focus-visible { outline: 2px solid var(--chat-focus); outline-offset: 2px; }
-.tc-moved { position: absolute; inset: 0; border-radius: inherit; background: var(--composer-accent-ink); opacity: 0; pointer-events: none; }
 .tc-row-note { margin-inline-start: auto; text-align: end; }
 .tc-modes { display: grid; gap: 2px; padding-top: 6px; }
-.tc-mode { justify-content: space-between; min-height: 56px; padding-block: 8px; cursor: pointer; }
-.tc-mode .tc-option-title small { display: block; }
+.tc-mode { --tc-text: calc(var(--font-size-sm, 15px) * var(--sheet-type, 1)); display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px; border-radius: 10px; font-size: var(--tc-text); text-align: start; cursor: pointer; }
+.tc-mode:hover { background: var(--chat-menu-hover); }
+.tc-mode .tc-option-title small { display: block; font-size: var(--tc-text); }
 .tc-mode-agent { display: inline-flex; flex: none; align-items: center; gap: 8px; }
 .tc-running-mode { flex: none; color: var(--composer-accent-ink); font-weight: 600; }
-.tc-fader[data-set-by] .tc-fader-scale { opacity: .45; }
-.tc-fader[data-set-by] .tc-fader-scale > * { opacity: 1; }
-.tc-fader[data-set-by] .tc-stops span:nth-child(n) { opacity: .6; }
-.tc-fader { padding: 12px 12px 6px; }
-.tc-fader-title { display: flex; align-items: baseline; justify-content: space-between; font-size: calc(15px * var(--sheet-type, 1)); font-weight: 500; margin-bottom: 8px; }
-.tc-fader-title strong, .tc-stop-labels [data-chosen="true"] { color: var(--composer-accent-ink); font-weight: 650; }
-.tc-fader-scale { position: relative; }
-.tc-fader-scale > [data-orientation] { height: 44px; }
-.tc-fader [data-slot="slider-track"] { height: 32px; border-radius: 12px; background: var(--composer-track); box-shadow: none; }
-.tc-fader [data-slot="slider-range"] { width: var(--tc-fill); border-radius: 12px; background: linear-gradient(90deg, var(--composer-track-start), var(--composer-primary)); }
-.tc-stops { position: absolute; pointer-events: none; inset: 0 0 auto; height: 44px; }
-.tc-stops span { position: absolute; top: 19px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--chat-dim); opacity: .6; }
-.tc-stops [data-filled="true"] { background: var(--on-media); opacity: .7; }
-.tc-fader-scale span[style*="var(--radix-slider-thumb-transform)"] { z-index: 1; }
-.tc-fader [role="slider"] {
-  display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid transparent;
-  border-radius: 15px; background: linear-gradient(var(--composer-knob), var(--composer-knob)) padding-box, var(--composer-ring) border-box;
-  box-shadow: var(--composer-knob-shadow);
-}
-.tc-settings .tc-fader [role="slider"]:focus-visible { outline-offset: 3px; }
-.tc-fader [role="slider"]::after { content: ""; width: 2px; height: 14px; border-radius: 1px; background: var(--chat-muted); box-shadow: -5px 0 var(--chat-muted), 5px 0 var(--chat-muted); }
-.tc-stop-labels { position: relative; height: calc(20px * var(--sheet-type, 1)); margin-top: 8px; font-size: calc(15px * var(--sheet-type, 1)); color: var(--chat-muted); }
-.tc-stop-labels button { cursor: pointer; position: absolute; translate: -50%; white-space: nowrap; }
-/* The outer labels stay inside the track, which reaches 22px past the outer stops. */
-.tc-stop-labels button:first-child { translate: max(-50%, -22px); }
-.tc-stop-labels button:last-child:not(:first-child) { translate: min(-50%, 22px - 100%); }
-.tc-fader-scale[data-many="true"] .tc-stop-labels { height: 42px; }
-.tc-fader-scale[data-many="true"] .tc-stop-labels button:nth-child(even) { top: 21px; }
-.tc-fader small { display: block; margin-top: 12px; padding-inline: 2px; }
-.tc-fader small:empty { margin: 0; }
-.tc-fader small, .tc-work-info small, .tc-suggestion small { color: var(--chat-muted); font-size: calc(15px * var(--sheet-type, 1)); }
+.tc-work-info small, .tc-suggestion small { color: var(--chat-muted); font-size: calc(15px * var(--sheet-type, 1)); }
 .tc-suggestion { display: flex; align-items: center; gap: 12px; width: 100%; max-width: var(--composer-max-width, 760px); min-height: 48px; padding: 6px 14px; border-radius: 14px; color: var(--chat-secondary); text-align: start; font-size: calc(16px * var(--sheet-type, 1)); }
 .tc-suggestion:hover { background: light-dark(var(--chat-menu-hover), var(--chat-row-selected)); }
 .tc-suggestion > [aria-hidden] { flex: none; width: 38px; display: grid; place-items: center; color: var(--chat-secondary); }
@@ -347,8 +285,6 @@
   .tc-full-detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .tc-compact-detail { display: inline; }
   .tc-running .tc-team { gap: 2px; }
-  .tc-settings-sheet::before { content: ""; width: 40px; height: 5px; background: var(--chat-chip); border-radius: 3px; margin: 0 auto 12px; }
-  .tc-settings-sheet .tc-model { min-height: 52px; }
   .tc-choices-sheet { display: flex; max-height: min(85dvh, 640px); padding: 0 0 env(safe-area-inset-bottom); gap: 0; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; }
   /* A search that shortens the list leaves the sheet where it is. */
   .tc-choices-sheet:has(.tc-choices-search) { height: min(85dvh, 640px); }
@@ -358,14 +294,9 @@
   .tc-panel.tc-panel-sheet { --tc-most: min(calc(var(--visible-height, 100dvh) * .88), 744px); width: 100%; max-width: none; max-height: var(--tc-most); gap: 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; }
   .tc-panel-sheet .tc-choices-aside { height: 44px; margin-inline-end: 1px; }
   .tc-panel-sheet .tc-levels { padding: 4px; }
-  .tc-settings.tc-settings-sheet { width: 100%; max-height: 90dvh; gap: 0; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); }
 }
 /* iOS zooms the page to a field with smaller text. */
 @media (pointer: coarse) { .tc-choices-search input { font-size: max(var(--font-size-base, 16px), 1em); } }
-@media (max-width: 340px) {
-  .tc-tile-row { gap: 4px 2px; padding-inline: 0; }
-  .tc-agents [role="radio"], .tc-new { flex-basis: calc((100% - 6px) / 4); }
-}
 @media (prefers-reduced-motion: reduce) {
   .tc-plus, .tc-send, .tc-control, .tc-plus svg { transition: none; }
 }
@@ -391,26 +322,18 @@
   .tc-composer[data-working="true"][data-motion="spring"] { animation: tc-light calc(2.6s / var(--sheet-speed, 1)) linear infinite; }
   .tc-orbit rect { animation: tc-orbit calc(3.2s / var(--sheet-speed, 1)) linear -1.25s infinite; }
   .tc-composer:not([data-motion="still"]) .tc-stop-orbit rect { animation: tc-stop-lap calc(1.6s / var(--sheet-speed, 1)) linear infinite; }
-  :is(.tc-composer, .tc-settings) :is(button, [role^="menuitem"], [role="slider"]) {
+  .tc-composer :is(button, [role^="menuitem"]) {
     transition: scale var(--duration-settle, 420ms) var(--composer-spring), background-color var(--duration-fast, 150ms) var(--composer-ease);
   }
-  :is(.tc-composer, .tc-settings) :is(button:enabled, [role^="menuitem"], [role="slider"]):active {
+  .tc-composer :is(button:enabled, [role^="menuitem"]):active {
     scale: .96; transition-duration: var(--duration-press, 140ms);
   }
   .tc-composer[data-working="false"] .tc-send:enabled { animation: tc-pop var(--duration-settle, 420ms) var(--composer-spring); }
-  .tc-settings:not(.tc-settings-sheet)[data-state="open"] {
-    animation: tc-grow var(--duration-settle, 420ms) var(--composer-spring);
-  }
-  .tc-moved { animation: tc-moved 1.2s var(--composer-ease); }
-  .tc-fader-scale span[style*="var(--radix-slider-thumb-transform)"] { transition: left var(--duration-settle, 420ms) var(--composer-spring); }
-  .tc-fader [data-slot="slider-range"] { transition: width var(--duration-settle, 420ms) var(--composer-spring); }
 }
-@keyframes tc-moved { from { opacity: .16; } }
 @keyframes tc-light { to { --tc-orbit-angle: 560deg; } }
 @keyframes tc-orbit { to { stroke-dashoffset: -100; } }
 @keyframes tc-stop-lap { to { stroke-dashoffset: -176; } }
 @keyframes tc-pop { 0% { transform: scale(.9); } 43% { transform: scale(1.06); } 100% { transform: scale(1); } }
-@keyframes tc-grow { from { scale: .86; opacity: 0; } to { scale: 1; opacity: 1; } }
 .tc-example { display: flex; flex-direction: column; min-width: 0; gap: 18px; }
 .tc-composer[data-variant="command"] .tc-editor > input {
   width: 100%; color: inherit; background: transparent; border: 0; outline: 0;
@@ -424,7 +347,6 @@
 .tc-editor [contenteditable="false"] { padding-inline: 4px; background: var(--chat-control-hover); border-radius: 6px; }
 
 .tc-choice-mark > svg { width: 100%; height: 100%; }
-.tc-fader small > span { font-family: var(--font-mono); color: var(--chat-secondary); }
 .tc-status { font-size: calc(15px * var(--sheet-type, 1)); color: var(--chat-ink); }
 .tc-work-detail { color: var(--chat-muted); }
 .tc-work-elapsed { margin-inline-start: auto; font: calc(15px * var(--sheet-type, 1)) var(--font-mono); color: var(--composer-accent-ink); }

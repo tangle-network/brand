@@ -4,6 +4,10 @@ import { expect, test } from "playwright/test"
 
 const media = process.env.CHAT_SHELL_EVIDENCE ? path.resolve("test-results/chat-shell-media") : null
 const mark = (parent, id) => parent.locator(`[data-product-mark="${id}"]`)
+/** The button for who answers, and the panel's row for the agent or the model. */
+const who = page => page.getByRole("button", { name: /^Agent / })
+const row = (page, kind) => page.locator(`[data-opens="${kind}"]`)
+const levels = page => page.getByRole("radiogroup", { name: "Thinking" })
 
 async function updateStoryArgs(page, storyId, updatedArgs) {
   await page.evaluate(args => {
@@ -16,7 +20,7 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
     const phone = width === 390
     const suffix = `${theme}-${phone ? "phone" : "desktop"}`
     test.use({ viewport: { width, height: phone ? 844 : 900 }, colorScheme: theme })
-    test("chooses an agent, model and effort, attaches a file and stops work", async ({ page }) => {
+    test("chooses an agent, a model and a level, attaches a file and stops work", async ({ page }) => {
       await page.goto(`/iframe.html?id=chat-composer--${suffix}&viewMode=story`)
       const send = page.getByRole("button", { name: "Send message" })
       await expect(send).toBeDisabled()
@@ -44,17 +48,16 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
       await page.getByRole("button", { name: "Remove survey.csv" }).click()
       await expect(send).toBeDisabled()
 
-      const agentTrigger = page.getByRole("button", { name: /^Agent OpenCode/ })
-      await expect(mark(agentTrigger, "opencode")).toBeVisible()
-      await agentTrigger.click()
-      const codex = page.getByRole("radio", { name: "Codex", exact: true })
-      await expect(mark(codex, "codex")).toBeVisible()
-      await codex.click()
-      await expect(codex).toHaveAttribute("aria-checked", "true")
-      await codex.press("Home")
-      await expect(page.getByRole("radio", { name: "OpenCode" })).toHaveAttribute("aria-checked", "true")
+      const message = page.getByRole("textbox", { name: "Message" })
+      await who(page).click()
+      await row(page, "agent").click()
+      await page.getByRole("option", { name: "Critic" }).click()
+      // A choice closes the panel, and the message can be typed.
+      await expect(who(page)).toHaveAccessibleName(/^Agent Critic/)
+      await expect(phone ? who(page) : message).toBeFocused()
 
-      await page.getByRole("button", { name: "Model GLM 5.3", exact: true }).click()
+      await who(page).click()
+      await row(page, "model").click()
       await expect(mark(page.getByRole("option", { name: /^GPT-5.2/ }), "openai")).toBeVisible()
       await expect(mark(page.getByRole("option", { name: /^Claude Sonnet 4.5/ }), "anthropic")).toBeVisible()
       if (media) {
@@ -80,27 +83,25 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
       await search.fill("sol openai")
       await expect(page.getByRole("option", { name: /GPT-6.2 Sol/ })).toHaveAttribute("aria-selected", "true")
       await search.press("Enter")
-      await expect(page.getByRole("button", { name: "Model GPT-6.2 Sol", exact: true })).toBeVisible()
-      const slider = page.getByRole("slider", { name: "Thinking" })
-      await slider.focus()
-      await page.keyboard.press("End")
-      await expect(slider).toHaveAttribute("aria-valuetext", /^(Extra high|Max)$/)
+      await expect(who(page)).toHaveAccessibleName(/model GPT-6.2 Sol/)
+      await who(page).click()
+      await levels(page).getByRole("radio", { checked: true }).press("End")
+      await expect(levels(page).getByRole("radio").last()).toBeChecked()
       if (media) {
         await mkdir(media, { recursive: true })
         await page.evaluate(() => document.fonts.ready)
         await page.screenshot({ path: path.join(media, `composer-settings-${theme}-${width}.png`) })
       }
       await page.keyboard.press("Escape")
-      await expect(agentTrigger).toBeFocused()
+      await expect(who(page)).toBeFocused()
       const suggestion = page.getByRole("button", { name: /Summarize yesterday/ })
       await expect(mark(suggestion, "google-drive")).toBeVisible()
       await suggestion.click()
-      const message = page.getByRole("textbox", { name: "Message" })
       await expect(message).toBeFocused()
       await message.press("Shift+Enter")
       await expect(send).toBeEnabled()
       await message.press("Enter")
-      await expect(page.getByRole("status")).toHaveText("OpenCode is working")
+      await expect(page.getByRole("status")).toHaveText("Critic is working")
       await message.fill("Follow up")
       await page.getByRole("button", { name: "Stop" }).click()
       await expect(message).toHaveValue("Follow up")
@@ -123,8 +124,8 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
         await page.evaluate(() => document.fonts.ready)
         await page.screenshot({ path: path.join(media, `composer-resumed-${theme}-${width}.png`) })
       }
-      await page.getByRole("button", { name: /^Agent OpenCode/ }).click()
-      await expect(page.getByRole("slider", { name: "Thinking" })).toBeVisible()
+      await who(page).click()
+      await expect(levels(page)).toBeVisible()
       await page.keyboard.press("Escape")
       await stop.click()
       const send = page.getByRole("button", { name: "Send message" })
@@ -136,28 +137,25 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
 }
 
 for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
-  test(`Escape gives the keyboard back to the button at any moment at ${width}`, async ({ page }) => {
+  test(`Escape goes back to the panel, then gives the keyboard back to the button, at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
     await page.goto(`/iframe.html?id=chat-composer--${theme}-${width === 390 ? "phone" : "desktop"}&viewMode=story`)
-    // The list takes a second to come and go, so each key below lands while it does.
-    await page.addStyleTag({ content: ".tc-choices-panel, .tc-choices-sheet { animation-duration: 1s !important; }" })
-    const trigger = page.getByRole("button", { name: /^Agent OpenCode/ })
+    // The panel takes a second to come and go, so each key below lands while it does.
+    await page.addStyleTag({ content: ".tc-panel { animation-duration: 1s !important; }" })
     const closed = async () => {
-      await expect(trigger).toBeFocused()
-      await expect(page.locator(".tc-settings")).toHaveCount(0)
+      await expect(who(page)).toBeFocused()
+      await expect(page.getByRole("dialog")).toHaveCount(0)
     }
-    await trigger.click()
+    await who(page).click()
     await page.keyboard.press("Escape")
     await closed()
-    // Choosing a model closes the list, and so does Escape. The next Escape closes the settings.
-    for (const key of ["Enter", "Escape"]) {
-      await trigger.click()
-      await page.getByRole("button", { name: /^Model / }).click()
-      await expect(page.getByRole("option", { selected: true })).toBeVisible()
-      await page.keyboard.press(key)
-      await page.keyboard.press("Escape")
-      await closed()
-    }
+    await who(page).click()
+    await row(page, "model").click()
+    await expect(page.getByRole("option", { selected: true })).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(row(page, "model")).toBeFocused()
+    await page.keyboard.press("Escape")
+    await closed()
   })
 }
 
@@ -271,14 +269,14 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
             await field.fill(Array(24).fill("Compare shoreline observations.").join("\n"))
             expect((await field.boundingBox()).height).toBeLessThanOrEqual(844 * 0.3 + 1)
           }
-          await page.getByRole("button", { name: /^Agent OpenCode/ }).click()
+          await who(page).click()
           if (phone) {
             const sheet = page.getByRole("dialog")
             await expect(sheet).toBeVisible()
             await expect.poll(() => sheet.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(845)
             expect(await sheet.evaluate(el => parseFloat(getComputedStyle(el).paddingBottom))).toBeGreaterThanOrEqual(12)
           }
-          await page.getByRole("button", { name: /^Model Archived/ }).click()
+          await row(page, "model").click()
           await expect(page.getByRole("option", { name: /Archived/ })).toBeDisabled()
         }
         if (media) await page.screenshot({ path: path.join(media, `options-${state}-${theme}-${width}.png`) })
@@ -305,19 +303,18 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
 }
 
 for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
-  test.describe(`Effort and motion at ${width} in ${theme}`, () => {
+  test.describe(`Thinking and motion at ${width} in ${theme}`, () => {
     const phone = width === 390
     test.use({ viewport: { width, height: phone ? 844 : 900 }, colorScheme: theme })
-    test("opens at each saved effort and keeps reduced motion stationary", async ({ page }) => {
+    test("opens at each saved level and keeps reduced motion stationary", async ({ page }) => {
       const storyId = "chat-composer--settings"
       await page.goto(`/iframe.html?id=${storyId}&globals=theme:${theme}&args=initialHarness:claude-code;initialModel:anthropic/claude-opus-5-5`)
       const composer = page.locator(".tc-composer")
       await expect(composer).toBeVisible()
       for (const [level, label] of [["low", "Low"], ["medium", "Medium"], ["high", "High"], ["ultracode", "Max"]]) {
         await updateStoryArgs(page, storyId, { initialThinking: level, initialHarness: "claude-code", initialModel: "anthropic/claude-opus-5-5" })
-        const trigger = new RegExp(`^Agent OpenCode, .*thinking ${label}$`)
-        await composer.getByRole("button", { name: trigger }).click()
-        await expect(page.getByRole("slider", { name: "Thinking" })).toHaveAttribute("aria-valuetext", label)
+        await composer.getByRole("button", { name: new RegExp(`^Agent Disco, .*thinking ${label}$`) }).click()
+        await expect(levels(page).getByRole("radio", { name: label, exact: true })).toBeChecked()
         if (media) await page.screenshot({ path: path.join(media, `effort-${level}-${theme}-${width}.png`) })
       }
       await page.emulateMedia({ reducedMotion: "reduce" })
@@ -330,90 +327,60 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
 }
 
 for (const width of [1440, 390]) {
-  test(`thinking follows the model and harness at ${width}`, async ({ page }) => {
+  test(`thinking follows the model and the program at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
     await page.goto("/iframe.html?id=chat-composer--thinking-follows-the-model&globals=theme:light")
-    const slider = page.getByRole("slider", { name: "Thinking" })
-    await slider.press("End")
-    await expect(slider).toHaveAttribute("aria-valuetext", "Max")
+    const level = levels(page).getByRole("radio", { checked: true })
+    await level.press("End")
+    await expect(level).toHaveText("Max")
     if (media) await page.screenshot({ path: path.join(media, `thinking-claude-code-opus-${width}.png`) })
-    const runOn = async (from, to) => {
-      await page.getByRole("button", { name: `Runs on ${from}` }).click()
-      await page.getByRole("option", { name: to }).click()
-      if (media) await page.screenshot({ path: path.join(media, `thinking-${to.toLowerCase().replaceAll(" ", "-")}-${width}.png`) })
+    // A choice closes the panel. It opens again to read what the choice left.
+    const workIn = async program => {
+      await row(page, "model").click()
+      await page.getByRole("button", { name: /^Works in / }).click()
+      await page.getByRole("option", { name: program }).click()
+      await expect(page.getByRole("dialog")).toHaveCount(0)
+      await who(page).click()
+      await expect(row(page, "model")).toContainText(program)
+      if (media) await page.screenshot({ path: path.join(media, `thinking-${program.toLowerCase().replaceAll(" ", "-")}-${width}.png`) })
     }
-    await runOn("Claude Code", "Kimi Code")
-    await expect(slider).toHaveAttribute("aria-valuetext", "Max")
-    await runOn("Kimi Code", "OpenClaw")
-    await expect(slider).toHaveAttribute("aria-valuetext", "Max")
-    await runOn("OpenClaw", "Codex")
-    await expect(slider).toHaveAttribute("aria-valuetext", "Extra high")
-    await expect(page.getByText("Max is not available on GPT-5.2. Using Extra high.")).toBeVisible()
-    await slider.press("ArrowLeft")
-    await expect(slider).toHaveAttribute("aria-valuetext", "High")
-    await runOn("Codex", "OpenCode")
-    await page.getByRole("button", { name: "Model GPT-5.2", exact: true }).click()
     const search = page.getByRole("combobox", { name: "Find a model" })
-    await search.fill("missing")
-    await expect(page.getByText("No model matches. Try a maker, such as DeepSeek.")).toBeVisible()
-    await search.fill("moonshot/kimi-k3")
-    await expect(page.getByRole("option")).toHaveCount(1)
-    await expect(page.getByRole("option", { name: /Kimi K3/ })).toHaveAttribute("aria-selected", "true")
-    await page.keyboard.press("Enter")
-    await expect(slider).toHaveAttribute("aria-valuetext", "High")
-    await page.getByRole("button", { name: "Model Kimi K3", exact: true }).click()
-    await page.getByRole("option", { name: /Llama 3.3 70B/ }).click()
-    await expect(slider).toHaveCount(0)
-    await expect(page.getByText("Llama 3.3 70B has no thinking levels.")).toBeVisible()
+    const use = async (query, name) => {
+      await row(page, "model").click()
+      await search.fill(query)
+      await expect(page.getByRole("option")).toHaveCount(1)
+      await page.keyboard.press("Enter")
+      await expect(who(page)).toHaveAccessibleName(new RegExp(`model ${name}`))
+      await expect(page.getByRole("dialog")).toHaveCount(0)
+      await who(page).click()
+    }
+    await workIn("Kimi Code")
+    await expect(level).toHaveText("Max")
+    await workIn("OpenClaw")
+    await expect(level).toHaveText("Max")
+    await workIn("Codex")
+    await expect(level).toHaveText("Extra high")
+    await level.press("ArrowLeft")
+    await expect(level).toHaveText("High")
+    await workIn("OpenCode")
+    await use("moonshot/kimi-k3", "Kimi K3")
+    await expect(level).toHaveText("High")
+    await use("llama", "Llama 3.3 70B")
+    await expect(levels(page)).toHaveCount(0)
     if (media) await page.screenshot({ path: path.join(media, `thinking-none-${width}.png`) })
     // A model without levels does not forget the one that was chosen.
-    await page.getByRole("button", { name: "Model Llama 3.3 70B", exact: true }).click()
-    await page.getByRole("option", { name: /Kimi K3/ }).click()
-    await expect(slider).toHaveAttribute("aria-valuetext", "High")
-    await page.getByRole("button", { name: "New", exact: true }).click()
-    await expect(page.getByRole("radio", { name: "Agent 5" })).toBeChecked()
-  })
-}
-
-for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
-  test(`every agent is a face in rows of four at ${width} in ${theme}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
-    await page.goto(`/iframe.html?id=chat-composer--many-agents&globals=theme:${theme}`)
-    await page.waitForFunction(() => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === "finished")
-    const row = page.locator(".tc-tile-row")
-    const tiles = row.getByRole("radio")
-    await expect(tiles).toHaveCount(14)
-    if (media) {
-      await mkdir(media, { recursive: true })
-      await page.screenshot({ path: path.join(media, `many-agents-${theme}-${width}.png`) })
-    }
-    const read = await row.evaluate(node => {
-      const box = element => element.getBoundingClientRect()
-      const every = [...node.querySelectorAll('[role="radio"], .tc-new')]
-      return {
-        perRow: Object.values(Object.groupBy(every, tile => Math.round(box(tile).top))).map(tiles => tiles.length),
-        sideways: node.scrollWidth - node.clientWidth,
-        faces: [...new Set(every.map(tile => Math.round(box(tile.querySelector(".tc-choice-mark, .tc-new > span")).width)))],
-        wider: every.filter(tile => tile.scrollWidth > tile.clientWidth + 1).map(tile => tile.textContent),
-        tall: [...node.querySelectorAll(".tc-tile-name")].filter(name => box(name).height > 2 * parseFloat(getComputedStyle(name).lineHeight) + 1).map(name => name.textContent),
-        cutShort: [...node.querySelectorAll(".tc-tile-name")].filter(name => name.scrollHeight > name.clientHeight + 1).map(name => name.closest("[title]").title),
-      }
-    })
-    const { cutShort, ...layout } = read
-    expect(layout).toEqual({ perRow: [4, 4, 4, 3], sideways: 0, faces: [52], wider: [], tall: [] })
-    // Only a name too long for two lines ends early, and its whole name is in the tooltip.
-    for (const name of cutShort) expect(["Shoreline survey lead", "Counterexamplehunter"]).toContain(name)
-    const added = row.getByRole("button", { name: "New", exact: true })
-    await added.click()
-    await expect(tiles).toHaveCount(15)
-    await expect(added).toBeInViewport({ ratio: 1 })
+    await use("moonshot/kimi-k3", "Kimi K3")
+    await expect(level).toHaveText("High")
+    await row(page, "agent").click()
+    await page.getByRole("button", { name: "New agent" }).click()
+    await expect(who(page)).toHaveAccessibleName(/^Agent Agent 5/)
   })
 }
 
 test("a settings form offers every level the catalog lists, by the agent's own name", async ({ page }) => {
   await page.goto("/iframe.html?id=chat-composer--thinking-field&globals=theme:light")
   await page.waitForFunction(() => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === "finished")
-  await expect(page.getByRole("slider").nth(2)).toHaveAttribute("aria-valuetext", "Ultra")
+  await expect(levels(page).nth(2).getByRole("radio", { name: "Ultra" })).toBeChecked()
 })
 
 // The row's centre line, read from the layout and from the drawn letters.
@@ -502,9 +469,9 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"], [320, "dark"]]) {
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 })
     await page.goto(`/iframe.html?id=chat-composer--two-rows-with-text&globals=theme:${theme}`)
     const composer = page.locator(".tc-composer")
-    const who = composer.getByRole("button", { name: "Agent Keeper of the quarterly harbour survey notes, model DeepSeek V4, runs on OpenCode, thinking Medium", exact: true })
-    await expect(who).toHaveAttribute("title", "Keeper of the quarterly harbour survey notes · DeepSeek V4 · OpenCode · Medium thinking")
-    for (const id of ["deepseek", "opencode"]) await expect(mark(who, id)).toBeVisible()
+    const answers = composer.getByRole("button", { name: "Agent Keeper of the quarterly harbour survey notes, model DeepSeek V4, runs on OpenCode, thinking Medium", exact: true })
+    await expect(answers).toHaveAttribute("title", "Keeper of the quarterly harbour survey notes · DeepSeek V4 · OpenCode · Medium thinking")
+    for (const id of ["deepseek", "opencode"]) await expect(mark(answers, id)).toBeVisible()
     // Measured once the send button has finished moving.
     const read = () => composer.evaluate(async node => {
       await Promise.all(node.getAnimations({ subtree: true }).filter(move => move.effect?.getComputedTiming().endTime !== Infinity).map(move => move.finished.catch(() => {})))
@@ -526,9 +493,10 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"], [320, "dark"]]) {
     expect(await read()).toEqual({ rowBelow: true, wide: true, tall: [48], inside: true, apart: true, sideways: 0 })
     if (media) {
       await page.screenshot({ path: path.join(media, `two-rows-rest-${theme}-${width}.png`) })
-      await composer.getByRole("button", { name: /^Agent Disco/ }).click()
-      await page.getByRole("button", { name: /^Runs on / }).click()
-      await expect(page.getByRole("listbox", { name: "Agents" })).toBeVisible()
+      await who(page).click()
+      await row(page, "model").click()
+      await page.getByRole("button", { name: /^Works in / }).click()
+      await expect(page.getByRole("listbox")).toBeVisible()
       await page.waitForTimeout(500)
       await page.screenshot({ path: path.join(media, `runs-on-${theme}-${width}.png`) })
       await page.goto(`/iframe.html?id=chat-composer--choice-states&globals=theme:${theme}`)

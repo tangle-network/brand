@@ -25,10 +25,8 @@ export interface AnswerControlProps extends Omit<ButtonHTMLAttributes<HTMLButton
   modelProvider?: string;
   modelIcon?: ReactNode;
   runsOn?: ComposerChoice;
-  summary?: ReactNode;
-  /** The level as bars. */
-  meter?: ThinkingState;
-  /** The level's name. Without a meter it is read as text. */
+  thinking: ThinkingState;
+  /** The level's name, read out beside its bars. Without it neither shows. */
   level?: string;
   /** Ways of working that are on, by name. */
   running?: readonly ComposerMode[];
@@ -36,25 +34,22 @@ export interface AnswerControlProps extends Omit<ButtonHTMLAttributes<HTMLButton
 
 /** The button that says who answers and opens the panel. */
 export const AnswerControl = forwardRef<HTMLButtonElement, AnswerControlProps>(function AnswerControl({
-  agent, modelLabel, modelProvider, modelIcon, runsOn: program, summary, meter, level, running = [], ...button
+  agent, modelLabel, modelProvider, modelIcon, runsOn: program, thinking, level, running = [], ...button
 }, ref) {
-  const summaryId = useId();
-  const levelId = useId();
   const joined = useContext(TwoRows);
   const runsOn = joined ? program : undefined;
   const maker = joined && Boolean(modelIcon || modelProvider);
   const name = modelName(modelLabel);
   return <button type="button" {...button} ref={ref} className="tc-control"
-    aria-label={summary == null ? [agent && `Agent ${agent.label}`, modelLabel && `model ${modelLabel}`, runsOn && `runs on ${runsOn.label}`,
-      level && `thinking ${level}`, ...running.map(mode => mode.label)].filter(Boolean).join(", ") : undefined}
-    title={[agent?.label, modelLabel, runsOn?.label, level && `${level} thinking`].filter(Boolean).join(" · ")}
-    aria-labelledby={summary != null ? [summaryId, level && levelId].filter(Boolean).join(" ") : undefined}>
+    aria-label={[agent && `Agent ${agent.label}`, modelLabel && `model ${modelLabel}`, runsOn && `runs on ${runsOn.label}`,
+      level && `thinking ${level}`, ...running.map(mode => mode.label)].filter(Boolean).join(", ")}
+    title={[agent?.label, modelLabel, runsOn?.label, level && `${level} thinking`].filter(Boolean).join(" · ")}>
     {joined && <span className="tc-joined">
       {agent && <ChoiceMark choice={agent} kind="agent" />}
       {maker && <ChoiceMark choice={{ value: modelLabel, label: modelLabel, provider: modelProvider, icon: modelIcon }} kind="model" />}
       {runsOn && <ChoiceMark choice={runsOn} kind="program" />}
     </span>}
-    {summary != null ? <span id={summaryId}>{summary}</span> : joined ? <>
+    {joined ? <>
       <strong>{agent?.label ?? name}</strong>
       {agent && !maker && modelLabel && <span className="tc-model-name">{name}</span>}
     </> : <>
@@ -62,7 +57,7 @@ export const AnswerControl = forwardRef<HTMLButtonElement, AnswerControlProps>(f
       {!agent && <ProductMark name={modelProvider ?? modelMaker(modelLabel)} size={24} decorative />}
       <span className="tc-model-name">{name}</span>
     </>}
-    {meter && level ? <><ThinkingMeter {...meter} /><span className="sr-only" id={levelId}>{level}</span></> : level && <span id={levelId}>{level}</span>}
+    {level && <><ThinkingMeter {...thinking} /><span className="sr-only">{level}</span></>}
     {running.map(mode => <span key={mode.id} className="tc-running-mode">{mode.label}</span>)}
     <ChevronDown size={16} aria-hidden />
   </button>;
@@ -72,11 +67,11 @@ export const AnswerControl = forwardRef<HTMLButtonElement, AnswerControlProps>(f
 export function ModeRow({ label, description, on, onChange, agent }: ComposerMode) {
   const id = useId();
   const text = <span className="tc-option-title"><span id={id}>{label}</span><small id={`${id}-does`}>{description}</small></span>;
-  if (agent) return <button type="button" className="tc-model tc-mode" aria-label={`${label} on ${agent.label}`} aria-describedby={`${id}-does`}
+  if (agent) return <button type="button" className="tc-mode" aria-label={`${label} on ${agent.label}`} aria-describedby={`${id}-does`}
     onClick={() => onChange(true)}>
     {text}<span className="tc-mode-agent"><ChoiceMark choice={agent} kind="agent" />{agent.label}</span>
   </button>;
-  return <label className="tc-model tc-mode">
+  return <label className="tc-mode">
     {text}<Switch checked={on} onCheckedChange={onChange} aria-labelledby={id} aria-describedby={`${id}-does`} />
   </label>;
 }
@@ -218,7 +213,7 @@ export function ChoicePanel({ agent, model, program, thinking, modes = [], onNew
   const content = <div ref={body} className="tc-panel-body" onKeyDownCapture={keys}>{view === "rest" ? rest() : rows()}</div>;
   const title = crew ? "Agent, model and thinking" : "Model and thinking";
   const button = <AnswerControl ref={control} agent={who} modelLabel={quiet ? "" : what?.label ?? ""} modelProvider={quiet || !what ? undefined : what.provider ?? modelMaker(what.value)}
-    modelIcon={quiet ? undefined : what?.icon} runsOn={quiet ? undefined : gone ?? where} meter={state} level={quiet || gone || setBy ? undefined : state.label} running={running} />;
+    modelIcon={quiet ? undefined : what?.icon} runsOn={quiet ? undefined : gone ?? where} thinking={state} level={quiet || gone || setBy ? undefined : state.label} running={running} />;
   if (phone) return <Sheet open={open} onOpenChange={change}><SheetTrigger asChild>{button}</SheetTrigger>
     <SheetContent side="bottom" hideCloseButton aria-describedby={undefined} className="tc-panel tc-panel-sheet" onEscapeKeyDown={escape}>
       <SheetTitle className="sr-only">{title}</SheetTitle>{content}

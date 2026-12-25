@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithRef, KeyboardEvent, PointerEvent, ReactElement, ReactNode, RefObject } from "react";
 import { Command } from "cmdk";
-import { ArrowLeft, ChevronDown, ChevronRight, Plus, Search } from "lucide-react";
+import { ArrowLeft, ChevronDown, Plus, Search } from "lucide-react";
 import { usePhone } from "../hooks/use-phone";
 import { fieldPresentation } from "../lib/control-presentation";
 import { cn } from "../lib/utils";
@@ -103,9 +103,6 @@ export function ChoiceWords({ choice, kind, detail = detailOf(choice, kind), nam
 
 /** Punctuation is not part of a name here: "gpt 5" finds "GPT-5". */
 const searchText = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-const offerable = (choice: ComposerChoice) => Number(!choice.disabled);
-/** What can be used comes first. Otherwise the host's order stands. */
-const usableFirst = (choices: readonly ComposerChoice[]) => [...choices].sort((a, b) => offerable(b) - offerable(a));
 
 /** A line that does not fit says the rest in its tooltip. One that fits has none. */
 function nameCutText(event: PointerEvent<HTMLElement>) {
@@ -155,7 +152,6 @@ export interface ChoiceRowsProps {
   error?: string | null;
   onRetry?: () => void;
   noMatches?: (query: string) => ReactNode;
-  footer?: ReactNode;
   aside?: ReactNode;
   onBack?: () => void;
   onQuery?: (query: string) => void;
@@ -170,7 +166,7 @@ export interface ChoiceRowsProps {
 }
 
 /** The rows and their search field. {@link ChoiceList} and the composer's panel both draw this. */
-export function ChoiceRows({ kind, sections, find = nouns[kind].find, searchable: search, note, loading, error, onRetry, noMatches, footer, aside, onBack, typed = "", onCleared, onDone, onQuery, hold }: ChoiceRowsProps) {
+export function ChoiceRows({ kind, sections, find = nouns[kind].find, searchable: search, note, loading, error, onRetry, noMatches, aside, onBack, typed = "", onCleared, onDone, onQuery, hold }: ChoiceRowsProps) {
   const [query, setQuery] = useState(typed);
   const input = useRef<HTMLInputElement>(null);
   const choose = ({ section, choice }: Pick<Usable, "section" | "choice">) => { onDone?.(); section.onChoose(choice); };
@@ -275,7 +271,6 @@ export function ChoiceRows({ kind, sections, find = nouns[kind].find, searchable
           : noMatches?.(query.trim()) ?? (kind === "model" ? "No model matches. Try a maker, such as DeepSeek." : kind === "agent" ? "No agent matches." : "No program matches.")}</p>}
       </Rows>
     </Command.List>
-    {footer && <div className="tc-choices-foot">{footer}</div>}
   </Command>;
 }
 
@@ -333,8 +328,6 @@ export interface ChoiceListProps {
   onRetry?: () => void;
   /** Replaces the line a search without a match shows. */
   noMatches?: (query: string) => ReactNode;
-  /** One line below the list: how it is paid, and the product's own link. */
-  footer?: ReactNode;
   /** One control at the end of the search field, such as "New agent". */
   aside?: ReactNode;
   /** The list stands in the place of what opened it, and this returns there. */
@@ -360,33 +353,23 @@ export function useSections(kind: ChoiceKind, { value, options = NONE, groups = 
 }
 
 const GAP = 8;
-/** One more line of a footer, which often waits for an account to be read. */
-const FOOTER_LINE = 36;
 
-/** Keeps the list on the screen: beside its row when there is room, else under its trigger, moved up over it until it
- *  fits. Its top is fixed on opening, so nothing moves under a hand: a search may shorten the list, and a footer may
- *  grow by a line. One that grows by more takes its room from the rows (`--tc-room`). */
-function Place({ anchor, beside, state, onPlace }: {
-  anchor: RefObject<HTMLElement | null>; beside: boolean; state: string; onPlace: (place: ListPlace) => void;
-}) {
+/** Keeps the list on the screen: under its field, moved up over it until it fits. Its top is fixed on opening, so nothing
+ *  moves under a hand: a search may shorten the list, and one that grows takes its room from the rows (`--tc-room`). */
+function Place({ anchor, state, onPlace }: { anchor: RefObject<HTMLElement | null>; state: string; onPlace: (offset: number) => void }) {
   const here = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
-    const trigger = anchor.current, list = here.current?.parentElement;
-    const view = trigger?.ownerDocument.defaultView;
-    if (!trigger || !list || !view) return;
-    const at = trigger.getBoundingClientRect();
+    const field = anchor.current, list = here.current?.parentElement;
+    const view = field?.ownerDocument.defaultView;
+    if (!field || !list || !view) return;
+    const { bottom } = field.getBoundingClientRect();
     list.style.removeProperty("--tc-room");
-    const lowest = Math.max(GAP, view.innerHeight - GAP - list.offsetHeight - (list.querySelector(".tc-choices-foot") ? FOOTER_LINE : 0));
-    const side = beside && at.right + list.offsetWidth + 2 * GAP <= view.innerWidth ? "right"
-      : beside && at.left - list.offsetWidth - 2 * GAP >= 0 ? "left" : "bottom";
-    const top = Math.min(side === "bottom" ? at.bottom + GAP : at.top, lowest);
+    const top = Math.min(bottom + GAP, Math.max(GAP, view.innerHeight - GAP - list.offsetHeight));
     list.style.setProperty("--tc-room", `${view.innerHeight - GAP - top}px`);
-    onPlace(side === "bottom" ? { side, sideOffset: top - at.bottom, alignOffset: 0 }
-      : { side, sideOffset: GAP, alignOffset: top - at.top });
-  }, [anchor, beside, state, onPlace]);
+    onPlace(top - bottom);
+  }, [anchor, state, onPlace]);
   return <span ref={here} hidden />;
 }
-type ListPlace = { side: "right" | "left" | "bottom"; sideOffset: number; alignOffset: number };
 
 /** What one more list opened from this one holds. */
 export type InnerChoices = Pick<ChoiceListProps, "value" | "options" | "groups" | "onChange" | "note" | "onQuery">;
@@ -421,56 +404,20 @@ export interface ChoiceFieldProps extends Omit<ChoiceListProps, "kind" | "onBack
   "aria-describedby"?: string;
 }
 
-export interface ComposerChoicePickerProps extends ChoiceFieldProps {
-  /** Models beside the recommended ones. They follow under their makers' names. */
-  olderModels?: readonly ComposerChoice[];
-  /** `row` stands in a settings panel, `field` among a form's inputs. */
-  appearance?: "row" | "field";
-}
-
-function byMaker(models: readonly ComposerChoice[]): ComposerChoiceGroup[] {
-  const makers = new Map<string, ComposerChoice[]>();
-  for (const choice of models) {
-    const maker = productMarkLabel(choice.makerLabel ?? choice.provider ?? modelMaker(choice.value));
-    const group = makers.get(maker);
-    if (group) group.push(choice);
-    else makers.set(maker, [choice]);
-  }
-  return [...makers].map(([label, options]) => ({ key: `maker:${label}`, label, options }));
-}
-
-/** Closes the panel a list opened from. A list fades out for a moment after a choice, and Escape still reaches the list
- *  during it. That Escape is meant for the panel under it. */
-export const CloseAround = createContext<(() => void) | undefined>(undefined);
-
-/** A choice in a form: the row of the list, closed. It opens the list under it, or as a sheet on a phone. */
-export const ChoiceField = (props: ChoiceFieldProps) => <ChoiceControl {...props} appearance="field" />;
-
-/** The control that opens {@link ChoiceList}: beside it on a large screen, as a sheet on a phone.
- *  @deprecated A form uses {@link ChoiceField}, and a composer {@link ChoicePanel}. */
-export function ComposerChoicePicker({ olderModels, options = NONE, groups, appearance = "row", ...rest }: ComposerChoicePickerProps) {
-  // What can be used comes first, and a maker with nothing to offer here goes after the ones that can be used.
-  const sections = useMemo(() => [...groups ?? [], ...byMaker(olderModels ?? [])].filter(group => group.options.length)
-    .map(group => ({ ...group, options: usableFirst(group.options) }))
-    .sort((a, b) => offerable(b.options[0]!) - offerable(a.options[0]!)), [groups, olderModels]);
-  const sorted = useMemo(() => usableFirst(options), [options]);
-  return <ChoiceControl {...rest} options={sorted} groups={sections} appearance={appearance} />;
-}
-
-function ChoiceControl({
-  kind = "model", lockReason, appearance, trigger, placeholder, disabled = false, defaultOpen = false, onOpenChange,
+/** A choice in a form: the row of the list, closed. It opens {@link ChoiceList} under it, or as a sheet on a phone. */
+export function ChoiceField({
+  kind = "model", lockReason, trigger, placeholder, disabled = false, defaultOpen = false, onOpenChange,
   program, id, "aria-label": ariaLabel, "aria-labelledby": labelledBy, "aria-describedby": describedBy, ...list
-}: ChoiceFieldProps & { appearance: "row" | "field" }) {
+}: ChoiceFieldProps) {
   const { value, options = NONE, groups = NONE, onChange, ...rows } = list;
   const sections = useSections(kind, { value, options, groups, onChange });
   const programs = useSections("program", program ?? NO_PROGRAM);
   const [inner, setInner] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   const phone = usePhone("(max-width: 560px)");
-  const closeAround = useContext(CloseAround);
   const anchor = useRef<HTMLButtonElement>(null);
   const [wanted, setWanted] = useState(defaultOpen);
-  const [place, setPlace] = useState<ListPlace>({ side: "bottom", sideOffset: GAP, alignOffset: 0 });
+  const [offset, setOffset] = useState(GAP);
   // A dialog has locked the page's scrolling to itself. The list joins that lock, or it could not scroll. A native
   // dialog is drawn above the page, so the list opens inside it.
   const [locked, setLocked] = useState(false);
@@ -492,59 +439,36 @@ function ChoiceControl({
     within.current = inner;
     if (open) (!phone && body.current?.querySelector("input") || body.current?.querySelector<HTMLElement>(".tc-choices-rows"))?.focus({ preventScroll: true });
   }, [inner, open, phone]);
-  // A choice elsewhere, such as a mode another agent has, can change this row. It lights once, so the change is seen.
-  const [shown, setShown] = useState({ value, moves: 0 });
-  if (shown.value !== value) setShown({ value, moves: shown.moves + 1 });
   const selected = [...options, ...groups.flatMap(group => group.options)].find(choice => choice.value === value);
   const chosenId = useId();
-  const field = appearance === "field";
   const title = { model: "Choose a model", agent: "Choose an agent", program: "Choose a program" }[kind];
-  const nothing = placeholder ?? title;
   const where = program && chosen(program);
   const detail = selected && !selected.trouble && selected.value !== "" && where ? `Works in ${where.label}` : undefined;
-  const words = field ? <ChoiceWords nameId={chosenId} kind={kind} choice={selected ?? { value: "", label: nothing }} detail={detail} /> : <>
-    {selected && <ChoiceMark choice={selected} kind={kind} />}
-    <span className="tc-row-name" id={chosenId} title={selected?.label}>{selected ? kind === "model" ? modelName(selected.label) : selected.label : nothing}</span>
-  </>;
-  const shape = field ? cn(fieldPresentation, "tc-choice tc-field") : "tc-model";
-  const trouble = field && selected?.trouble ? "" : undefined;
+  const words = <ChoiceWords nameId={chosenId} kind={kind} choice={selected ?? { value: "", label: placeholder ?? title }} detail={detail} />;
+  const shape = cn(fieldPresentation, "tc-choice");
   if (lockReason !== undefined) return <div className={shape} data-locked id={id}>{words}<small className="tc-row-note">{lockReason}</small></div>;
-  const name = ariaLabel ?? (field || labelledBy ? undefined : kind === "model" ? `Model ${selected?.label ?? "selection"}` : `Runs on ${selected?.label ?? "choose harness"}`);
-  const button = trigger ?? <button type="button" id={id} disabled={disabled} className={shape} aria-label={name} aria-labelledby={labelledBy} data-trouble={trouble}
-    aria-describedby={[describedBy, (field || ariaLabel || labelledBy) && chosenId].filter(Boolean).join(" ") || undefined}>
-    {shown.moves > 0 && <i key={shown.moves} className="tc-moved" aria-hidden />}{words}
-    {field ? <>{selected?.price && <Price price={selected.price} />}<ChevronDown size={18} aria-hidden /></> : <ChevronRight size={16} aria-hidden />}
+  const button = trigger ?? <button type="button" id={id} disabled={disabled} className={shape} aria-label={ariaLabel} aria-labelledby={labelledBy}
+    data-trouble={selected?.trouble ? "" : undefined} aria-describedby={[describedBy, chosenId].filter(Boolean).join(" ")}>
+    {words}{selected?.price && <Price price={selected.price} />}<ChevronDown size={18} aria-hidden />
   </button>;
-  const passEscape = (event: Event) => {
-    if (open && inner) { event.preventDefault(); return setInner(false); }
-    if (open || !closeAround) return;
-    event.preventDefault();
-    closeAround();
-  };
+  const escape = (event: Event) => { if (open && inner) { event.preventDefault(); setInner(false); } };
   const content = <div className="contents" ref={body}>{inner && program
     ? <ChoiceRows key="program" kind="program" sections={programs} note={program.note} onBack={() => setInner(false)} onDone={() => change(false)} />
     : <ChoiceRows key={kind} {...rows} aside={rows.aside ?? programAside(program, () => setInner(true))} kind={kind} sections={sections} onDone={() => change(false)} />}</div>;
   if (phone) return <Sheet open={open} onOpenChange={change}>
     <SheetTrigger asChild ref={anchor}>{button}</SheetTrigger>
     {/* Focus stays off the search on a phone: its keyboard would cover the rows. */}
-    <SheetContent side="bottom" hideCloseButton aria-describedby={undefined} className="tc-choices-sheet" onEscapeKeyDown={passEscape} onOpenAutoFocus={event => {
+    <SheetContent side="bottom" hideCloseButton aria-describedby={undefined} className="tc-choices-sheet" onEscapeKeyDown={escape} onOpenAutoFocus={event => {
       event.preventDefault();
       (event.currentTarget as HTMLElement).querySelector<HTMLElement>(".tc-choices-rows")?.focus({ preventScroll: true });
     }}><SheetTitle className="sr-only">{title}</SheetTitle>{content}</SheetContent>
   </Sheet>;
   return <Popover open={open} onOpenChange={change} modal={locked}>
     <PopoverTrigger asChild ref={anchor}>{button}</PopoverTrigger>
-    <PopoverContent {...place} container={container} align="start" collisionPadding={GAP} aria-label={title} className="tc-choices-panel" onEscapeKeyDown={passEscape} onOpenAutoFocus={event => {
+    <PopoverContent side="bottom" sideOffset={offset} container={container} align="start" collisionPadding={GAP} aria-label={title} className="tc-choices-panel" onEscapeKeyDown={escape} onOpenAutoFocus={event => {
       event.preventDefault();
       const panel = event.currentTarget as HTMLElement;
       (panel.querySelector<HTMLElement>("input") ?? panel.querySelector<HTMLElement>(".tc-choices-rows"))?.focus({ preventScroll: true });
-    }}><Place anchor={anchor} beside={!trigger && !field} state={list.loading ? "loading" : list.error != null ? "failed" : "ready"} onPlace={setPlace} />{content}</PopoverContent>
+    }}><Place anchor={anchor} state={list.loading ? "loading" : list.error != null ? "failed" : "ready"} onPlace={setOffset} />{content}</PopoverContent>
   </Popover>;
-}
-
-export type ComposerModelPickerProps = Omit<ComposerChoicePickerProps, "kind">;
-
-/** @deprecated Use {@link ChoiceField}. */
-export function ComposerModelPicker(props: ComposerModelPickerProps) {
-  return <ComposerChoicePicker {...props} kind="model" />;
 }

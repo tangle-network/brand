@@ -6,9 +6,8 @@ import {
 } from "@tangle-network/agent-interface/harness-capabilities";
 import type { HarnessType } from "@tangle-network/agent-interface/harness";
 import type { ReasoningEffort } from "@tangle-network/agent-interface/profile";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SegmentedControl } from "../primitives/segmented-control";
-import { Slider } from "../primitives/slider";
 import type { ComposerThinking } from "./composer";
 import { inertAttribute } from "./inert-attribute";
 
@@ -131,33 +130,6 @@ export function ThinkingMeter({ stops, effective }: Pick<ThinkingState, "stops" 
     <i key={id} data-lit={index <= level} style={{ height: `calc(6px + (var(--tc-bars, 14px) - 6px) * ${index / Math.max(1, depths.length - 1)})` }} />)}</span>;
 }
 
-export function ThinkingScale({ stops, effective, label, notice, name, choose, disabled: off = false, setBy, estimate, id, "aria-describedby": describedBy }: ThinkingState & {
-  /** The mode that sets the thinking for now, such as "Persistent": the levels wait until it is off. */
-  setBy?: string;
-  disabled?: boolean; estimate?: ReactNode; id?: string; "aria-describedby"?: string;
-}) {
-  const disabled = off || setBy !== undefined;
-  const level = stops.indexOf(effective ?? "");
-  const position = (index: number) => `calc(22px + (100% - 44px) * ${index / Math.max(1, stops.length - 1)})`;
-  return <div className="tc-fader" data-set-by={setBy}>
-    <div className="tc-fader-title">Thinking{setBy ? <strong>Set by {setBy}</strong> : label && <strong>{label}</strong>}</div>
-    {level >= 0 && <div className="tc-fader-scale" data-many={stops.length > 5} style={{ "--tc-fill": position(level) } as CSSProperties}>
-      {stops.length === 1 ? <div className="tc-single-stop"><span data-slot="slider-track" />
-        <span id={id} role="slider" aria-label="Thinking" aria-disabled="true" tabIndex={0} aria-valuemin={0} aria-valuemax={0}
-          aria-valuenow={0} aria-valuetext={label} /></div> : <Slider id={id} aria-label="Thinking" aria-describedby={describedBy}
-        min={0} max={stops.length - 1} step={1} value={[level]} formatValue={index => name(stops[index]!)} disabled={disabled}
-        onValueChange={([next]) => choose(stops[next!]!)} />}
-      <div className="tc-stops" aria-hidden>{stops.map((stop, i) =>
-        <span key={stop} style={{ left: position(i) }} data-filled={i < level} />)}</div>
-      <div className="tc-stop-labels">{stops.map((stop, i) =>
-        <button key={stop} type="button" tabIndex={-1} style={{ left: position(i) }} disabled={stops.length === 1 || disabled}
-          data-chosen={i === level} onClick={() => choose(stop)}>{name(stop)}</button>)}</div>
-    </div>}
-    {estimate && <small>{estimate}</small>}
-    <small role="status">{setBy ? undefined : notice}</small>
-  </div>;
-}
-
 /** The levels as words on one line. Many of them, or long ones, take the line under the word "Thinking". */
 export function ThinkingLevels({ stops, effective, notice, name, choose, setBy, disabled, id, "aria-describedby": describedBy }: ThinkingState & {
   /** The mode that sets the thinking for now, such as "Persistent". The levels come back when it is off. */
@@ -173,7 +145,7 @@ export function ThinkingLevels({ stops, effective, notice, name, choose, setBy, 
   </div>;
 }
 
-export type ThinkingPickerProps = ThinkingChoice & {
+export type ThinkingLineProps = ThinkingChoice & {
   modelLabel: string;
   disabled?: boolean;
   id?: string;
@@ -181,11 +153,6 @@ export type ThinkingPickerProps = ThinkingChoice & {
 };
 
 /** How hard an agent thinks, in a form: the line the composer's panel has. It is not there for a model without levels. */
-export function ThinkingLine({ modelLabel, disabled, id, "aria-describedby": describedBy, ...thinking }: ThinkingPickerProps) {
+export function ThinkingLine({ modelLabel, disabled, id, "aria-describedby": describedBy, ...thinking }: ThinkingLineProps) {
   return <ThinkingLevels {...useThinking(thinking, modelLabel)} disabled={disabled} id={id} aria-describedby={describedBy} />;
-}
-
-/** @deprecated Use {@link ThinkingLine}. */
-export function ThinkingPicker({ modelLabel, disabled, id, "aria-describedby": describedBy, ...thinking }: ThinkingPickerProps) {
-  return <ThinkingScale {...useThinking(thinking, modelLabel)} disabled={disabled} id={id} aria-describedby={describedBy} />;
 }

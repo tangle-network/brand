@@ -155,7 +155,7 @@ For a stream of complete JSON snapshots, pass decoded text chunks to `readOpenUI
 
 ### Composer
 
-`ChatComposer`, `ComposerAttachMenu` and `ComposerControls` come from `@tangle-network/ui/chat`; the [example](src/chat/composer.example.tsx) puts them together. The app supplies the draft, the choices and the commands. Keep a rich editor, paste and mentions in `editor`, and use `actions` for dictation or a queue.
+`ChatComposer`, `ComposerAttachMenu` and `ChoicePanel` come from `@tangle-network/ui/chat`; the [example](src/chat/composer.example.tsx) puts them together. The app supplies the draft, the choices and the commands. Keep a rich editor, paste and mentions in `editor`, and use `actions` for dictation or a queue.
 
 Turn on `twoRows` for a composer that is the page's main control. The words then use the whole width, and the controls under them are larger. The button for who answers joins three logos, the agent, the model's maker and the coding agent, beside the agent's name. The exact model is in its tooltip and accessible name.
 
@@ -163,13 +163,11 @@ Put `ChoicePanel` in `controls`. It is the button for who answers and the one pa
 
 An agent, a model or a program is chosen from one list everywhere. `ChoiceList` is the list, and `ChoiceField` is its row closed in a form. Give each choice a `label`, a `description` that is true of it and not of every other one, and its `price` as `{ in, out }`: the list writes the price for reading large and the price for answers under the name. Say `trouble` only when something is wrong, never that a choice is available. The order is yours, and the one in use leads its group. A group has a `label`, the `unit` of its prices, and an `action` when its label names a trouble. An entry with `onOpen` opens something, and one with `searchOnly` appears when a search finds it. Do not build another list of models.
 
-`ComposerControls`, `ComposerAgentTiles`, `ComposerModelPicker`, `ComposerChoicePicker` and `ThinkingPicker` are the older parts. They draw the same rows, and leave with the next major version.
-
 A way of working that only one agent has goes in `modes` with its `agent`, and choosing it switches to that agent. When a choice does more than change a setting, such as starting a new chat, say so in the list’s `note`.
 
 For the thinking control, name the coding agent and model in `thinking.harness` and `thinking.model`, and pass `thinkingStops({ harness, model })` as `thinking.stops`. It shows the agent’s own names for each level. Put the catalog’s accepted values in `model.efforts`, the levels a server admits in the second argument of `thinkingStops`, and `auto` first when the host can send no level. The control keeps the last deliberate choice, says which level runs when the pair does not take it, and reports it through `thinking.onChange`. To save the preference, store `thinking.onWishChange` and pass it back as `thinking.wish`. `ThinkingLine` is the same control for a form. Do not draw another one or keep a list of level names.
 
-At 540px of its own width or less the field moves above the controls. At 560px of window width or less the settings open as a sheet. Enter confirms an active input method before it sends, and Shift+Enter adds a line.
+At 540px of its own width or less the field moves above the controls. At 560px of window width or less the panel opens as a sheet. Enter confirms an active input method before it sends, and Shift+Enter adds a line.
 
 ### Transcript text and colours
 
