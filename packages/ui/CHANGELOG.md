@@ -1,3 +1,13 @@
+## 12.0.43
+
+### Patch Changes
+
+- 94413e1: Show a piece of work in its app's own colour. Spread `appColor("slack")` on an element, then use `--app-fill` with `--app-on-fill` text, `--app-frame` for an item at rest and `--app-row` for a pale row. Each app has the one official colour it is best known by. A black-and-white brand, or an app with no official colour, gets the neutral frame and row. The shades come with `styles/presentation.css`. Linq WhatsApp, Telegram Bot and more names for the bundled apps now find their logo.
+- 36627df: `FileBrowser` on `/files`: one browser for every place that shows files. A source of three functions (list, read a range, watch) feeds a tree, tabs, a reader for each kind of file loaded when needed, one review of every change, and a finder. Files are read in ranges, so one of any size opens and searches.
+  
+  A code block's language and copy button no longer cover a long first line or leave an empty row above it.
+- 9703edd: Recognise Zoom, Typeform and Zapier at small sizes. Zoom and Typeform use their official square icons in place of a tiny word, and Zoom now shows on a dark page. Zapier's only icon is its name, so `IntegrationMark` shows a "Z" on Zapier's orange below 40px, and the full logo above. The letter needs `styles/presentation.css`.
+
 ## 12.0.42
 
 ### Patch Changes

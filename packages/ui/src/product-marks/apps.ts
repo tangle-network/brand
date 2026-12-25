@@ -68,7 +68,7 @@ export const appArtwork: readonly ProductArtwork[] = [
   { id: "figma", label: "Figma", category: "app", src: figmaArt, color: "#ff3737" },
   { id: "github", label: "GitHub", category: "app", src: githubArt, mono: true, color: "ink" },
   { id: "gitlab", label: "GitLab", category: "app", src: gitlabArt, color: "#fc6d26" },
-  { id: "gmail", label: "Gmail", category: "app", src: gmailArt, color: "#ea4335" },
+  { id: "gmail", label: "Gmail", category: "app", src: gmailArt, color: "#1a73e8" },
   { id: "google-calendar", label: "Google Calendar", category: "app", src: googleCalendarArt, color: "#4285f4" },
   { id: "google-drive", label: "Google Drive", category: "app", src: googleDriveArt, color: "#4285f4" },
   { id: "google-sheets", label: "Google Sheets", category: "app", src: googleSheetsArt, color: "#34a853" },

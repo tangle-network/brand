@@ -1,4 +1,5 @@
-/* An app's colour on a frame, a fill or a row. appColor(id) sets the attribute and the one official colour; every shade is worked out here. */
+/* An app's colour on a frame, a fill or a row. appColor(id) sets the attribute and the one official colour; every shade is worked out here.
+   Red means a fault. When something from a red app, such as Asana or YouTube, waits for a person, use --app-frame, not --app-fill. */
 [data-app-color] {
   --app-fill: hsl(var(--border));
   --app-on-fill: hsl(var(--foreground));

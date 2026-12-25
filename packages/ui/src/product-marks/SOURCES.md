@@ -137,7 +137,7 @@ Use these marks to identify the named product. Product names and trademarks belo
 | Dropbox | Dropbox Blue `#0061FE` | [Brand site](https://brand.dropbox.com/color) |
 | Figma | Red `#FF3737` | [Logo on the brand page](https://www.figma.com/using-the-figma-brand/) |
 | GitLab | Orange 02p `#FC6D26` | [Brand colours](https://design.gitlab.com/brand-design/color/) |
-| Gmail | Red `#EA4335` | [Product logo](https://fonts.gstatic.com/s/i/productlogos/gmail_2020q4/v8/192px.svg) |
+| Gmail | Blue `#1A73E8`, the blue of Gmail's own buttons | The button on [Gmail's product page](https://workspace.google.com/products/gmail/), and Google's [Calendar logo](https://fonts.gstatic.com/s/i/productlogos/calendar_2020q4/v13/192px.svg). The logo's red reads as a fault around a message. |
 | Google Calendar | Blue `#4285F4` | [Product logo](https://fonts.gstatic.com/s/i/productlogos/calendar_2020q4/v13/192px.svg) |
 | Google Drive | Blue `#4285F4` | [Product logo](https://fonts.gstatic.com/s/i/productlogos/drive_2020q4/v8/192px.svg) |
 | Google Sheets | Green `#34A853` | [Product logo](https://fonts.gstatic.com/s/i/productlogos/sheets_2020q4/v8/192px.svg) |
