@@ -4,7 +4,7 @@ import {
   Fragment,
   isValidElement,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -77,6 +77,8 @@ export function numericColumns(body: string[][]): boolean[] {
 const LONG_TEXT = 32;
 /** Longer words, such as file paths, may break. */
 const LONG_WORD = 14;
+/** A line this many characters wide reads well. A cell keeps it as `min-w-[20ch]`. */
+const READABLE_TEXT = 20;
 
 interface Column {
   /** Every non-empty body cell is a figure. */
@@ -109,11 +111,13 @@ function columnsOf(header: string[][], body: string[][], aligns: (Align | undefi
  * The grid tracks that share a table's width. No column is narrower than its
  * longest word. Short text stays on one line while that takes no more than an
  * equal share, and long text gets the rest, by its length. More than four
- * columns scroll on a phone anyway, so their text keeps a readable width.
+ * columns scroll on a phone anyway, so their text keeps a readable width. In a
+ * table that `scrolls`, the cells say how wide their text stays (`readable`).
  */
-function gridTracks(columns: Column[]): string {
+function gridTracks(columns: Column[], scrolls: boolean): string {
   const isLong = ({ breaks, text }: Column) => breaks || text > LONG_TEXT;
   return columns.map((column) => {
+    if (scrolls && !column.figure) return `minmax(min-content, ${Math.min(column.text, 80) + 3}fr)`;
     if (columns.some(isLong) && !isLong(column)) return `fit-content(${100 / columns.length}%)`;
     const least = column.breaks || (columns.length > 4 && column.text > 16) ? "12ch" : "min-content";
     return `minmax(${least}, ${Math.min(column.text, 80) + 3}fr)`;
@@ -147,20 +151,31 @@ const GRID = [
   "[&[data-markdown-table]_:is(th,td)]:border-b-0! [&[data-markdown-table]_:is(th,td)]:px-0! [&_code]:[overflow-wrap:inherit]",
 ].join(" ");
 
-const TableColumns = createContext<Column[]>([]);
+const TableColumns = createContext<{ columns: Column[]; scrolls: boolean }>({ columns: [], scrolls: false });
 const CellColumn = createContext(-1);
 
-/** On which sides a sideways scroller holds more than it shows. */
+/**
+ * On which sides a sideways scroller holds more than it shows, and whether it
+ * `scrolls` at all: whether its columns at their narrowest, `least`, are wider
+ * than it is. That width is kept from before the columns widened, so they
+ * narrow again once there is room.
+ */
 function useScrollEdges() {
   const ref = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ start: false, end: false });
+  const [edges, setEdges] = useState({ start: false, end: false, scrolls: false, least: 0 });
   const measure = () => {
     const box = ref.current;
     if (!box) return;
     const start = box.scrollLeft > 1, end = box.scrollLeft + box.clientWidth < box.scrollWidth - 1;
-    setEdges((seen) => (seen.start === start && seen.end === end ? seen : { start, end }));
+    const over = box.scrollWidth > box.clientWidth + 1 ? box.scrollWidth : 0, room = box.clientWidth;
+    setEdges((seen) => {
+      const least = seen.scrolls ? seen.least : over, scrolls = room < least - 1;
+      return seen.start === start && seen.end === end && seen.scrolls === scrolls && seen.least === least ? seen : { start, end, scrolls, least };
+    });
   };
-  useEffect(() => {
+  // Before the first paint, and again once the columns have changed width.
+  useLayoutEffect(measure, [edges.scrolls]);
+  useLayoutEffect(() => {
     const box = ref.current;
     if (!box || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
@@ -184,6 +199,7 @@ export function MarkdownTable({ node, className, children, ...props }: Component
     const { header, body, aligns } = node ? rowsOf(node) : { header: [], body: [], aligns: [] };
     return { csv: tableCsv([...header, ...body]), columns: columnsOf(header, body, aligns), rowCount: body.length };
   }, [node]);
+  const table = useMemo(() => ({ columns, scrolls: edges.scrolls }), [columns, edges.scrolls]);
   return (
     // `relative` makes the card the containing block of the copy control's
     // screen-reader status line. Without it that absolutely positioned line
@@ -209,13 +225,13 @@ export function MarkdownTable({ node, className, children, ...props }: Component
           focusRingInset,
         )}
       >
-        <TableColumns.Provider value={columns}>
+        <TableColumns.Provider value={table}>
           <table
             {...props}
             role="table"
             data-markdown-table=""
             className={cn(GRID, "text-sm text-foreground", PROSE_TABLE, className)}
-            style={{ ...props.style, gridTemplateColumns: gridTracks(columns) }}
+            style={{ ...props.style, gridTemplateColumns: gridTracks(columns, edges.scrolls) }}
           >
             {children}
           </table>
@@ -252,12 +268,19 @@ const SIDE: Record<Align, string> = {
   right: "text-right [.tangle-prose_&]:text-right!",
 };
 
-/** How a cell wraps, and the side it stands on. In a consumer's own table it stays on one line. */
-function useCell(): { figure?: boolean; side: string; wrap: string } {
-  const columns = useContext(TableColumns);
+const ONE_LINE = "whitespace-nowrap [.tangle-prose_&]:whitespace-nowrap!";
+
+/**
+ * How a cell wraps, and the side it stands on. In a consumer's own table it stays on one line.
+ * In a table that scrolls anyway, narrow text gains nothing and makes its row tall: a short
+ * column stays on one line, and a longer one keeps a `readable` width.
+ */
+function useCell(): { figure?: boolean; side: string; wrap: string; readable?: string } {
+  const { columns, scrolls } = useContext(TableColumns);
   const column = columns[useContext(CellColumn)];
   if (!column) return { side: "text-left", wrap: "whitespace-nowrap" };
-  return { figure: column.figure, side: SIDE[column.align], wrap: column.breaks ? "[overflow-wrap:anywhere]" : "[.tangle-prose_&]:whitespace-normal!" };
+  const readable = scrolls && !column.figure ? (column.text > READABLE_TEXT ? "min-w-[20ch]" : ONE_LINE) : undefined;
+  return { figure: column.figure, side: SIDE[column.align], readable, wrap: column.breaks ? "[overflow-wrap:anywhere]" : "[.tangle-prose_&]:whitespace-normal!" };
 }
 
 export function MarkdownTableHeaderCell({ node: _node, className, ...props }: ComponentProps<"th"> & ExtraProps) {
@@ -290,7 +313,7 @@ function cellText(text: ReactNode): ReactNode {
 }
 
 export function MarkdownTableCell({ node: _node, className, children, ...props }: ComponentProps<"td"> & ExtraProps) {
-  const { figure, side, wrap } = useCell();
+  const { figure, side, wrap, readable } = useCell();
   const several = typeof children === "string" && children.split(MEASURE).length > 3;
   return (
     <td
@@ -301,7 +324,8 @@ export function MarkdownTableCell({ node: _node, className, children, ...props }
         PROSE_CELL,
         side,
         figure && "tabular-nums",
-        figure && !several ? "whitespace-nowrap [.tangle-prose_&]:whitespace-nowrap!" : wrap,
+        figure && !several ? ONE_LINE : wrap,
+        readable,
         className,
       )}
     >
