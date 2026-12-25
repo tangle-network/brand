@@ -84,11 +84,11 @@ describe("the one list", () => {
     Element.prototype.scrollIntoView = () => {};
   });
 
-  it("puts what can be used first, marks the chosen row and says why another cannot be", () => {
+  it("puts the one in use first and what cannot be used last, marks the chosen row and says why another cannot be", () => {
     const onChange = vi.fn();
     render(picker({ onChange }));
     fireEvent.click(screen.getByRole("button", { name: "Model GLM 5.3" }));
-    expect(names()).toEqual(["GPT-5.2", "GLM 5.3", "Claude Opus 5.5"]);
+    expect(names()).toEqual(["GLM 5.3", "GPT-5.2", "Claude Opus 5.5"]);
     expect(screen.getByRole("option", { name: /GLM 5.3/ })).toHaveAttribute("aria-checked", "true");
     // A model with nothing to say about its use names its maker.
     expect(screen.getByRole("option", { name: /GPT-5.2/ })).toHaveTextContent("GPT-5.2OpenAI$10/M");

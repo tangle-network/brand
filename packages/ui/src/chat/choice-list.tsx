@@ -1,16 +1,25 @@
 "use client";
 
-import { createContext, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent, ReactElement, ReactNode, RefObject } from "react";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ComponentPropsWithRef, KeyboardEvent, PointerEvent, ReactElement, ReactNode, RefObject } from "react";
 import { Command } from "cmdk";
-import { ChevronDown, ChevronRight, Search } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Plus, Search } from "lucide-react";
 import { usePhone } from "../hooks/use-phone";
 import { fieldPresentation } from "../lib/control-presentation";
+import { cn } from "../lib/utils";
+import { ixSelected } from "../presentation";
+import { Button } from "../primitives/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
 import { ProductMark, modelMaker, modelName, productMarkId, productMarkLabel } from "../primitives/product-mark";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
 import { moveTarget } from "../primitives/virtual-command";
 import { VirtualList } from "../primitives/virtual-list";
+
+/** Who answers, which model it uses, or the coding agent the model works in. */
+export type ChoiceKind = "agent" | "model" | "program";
+
+/** Dollars for a million tokens: `in` for what the model reads, `out` for what it writes. */
+export interface ChoicePrice { in: number; out?: number }
 
 export interface ComposerChoice {
   /** Maker ID for a model whose catalog key or display name is ambiguous. */
@@ -18,16 +27,22 @@ export interface ComposerChoice {
   /** Catalog product for a separately named agent record. */
   productId?: string;
   makerLabel?: string;
-  /** The amount and its unit, such as "$0.30/M". */
-  price?: string;
+  /** Both numbers of a model paid by the token, or an amount with its own unit, such as "$0.04/image". */
+  price?: string | ChoicePrice;
   /** Host-formatted leaving date, e.g. "23 Dec". */
   leaving?: string;
   value: string;
   label: string;
   icon?: ReactNode;
-  /** The row's second line: whether the choice can be used, or why not. A few words, said once. */
+  /** The row's second line: something true of this row and not of every other one. A few words, said once. */
   description?: string;
+  /** What is wrong with it now. It replaces the second line, in the warning colour. */
+  trouble?: string;
   disabled?: boolean;
+  /** It opens something in place of being chosen, such as the form that adds a key. Without an icon or a maker it wears a plus. */
+  onOpen?: () => void;
+  /** The list leaves it out until a search finds it. */
+  searchOnly?: boolean;
   /** More words a search finds the row by. */
   keywords?: string;
 }
@@ -36,29 +51,54 @@ export interface ComposerChoice {
 export interface ComposerChoiceGroup {
   key: string;
   label?: string;
+  /** The unit of the prices below it, at the other end of the heading. */
+  unit?: string;
+  /** What settles the trouble its heading names, such as "Add balance". */
+  action?: { label: string; onPress: () => void };
   options: readonly ComposerChoice[];
 }
 
 /** The product's logo in the square the surrounding class gives it. A host's own icon fills the same square. */
-export function ChoiceMark({ choice, kind }: { choice: ComposerChoice; kind: "agent" | "model" }) {
-  const name = kind === "agent"
+export function ChoiceMark({ choice, kind }: { choice: ComposerChoice; kind: ChoiceKind }) {
+  const name = kind !== "model"
     ? choice.label
     : choice.provider ?? productMarkId(modelMaker(choice.value)) ?? modelMaker(choice.label);
-  return <span className="tc-choice-mark" data-kind={kind} aria-hidden="true">{choice.icon ?? (choice.value !== "" &&
-    <ProductMark name={name} seed={kind === "agent" ? choice.value : undefined} productId={choice.productId} size="var(--tc-mark)" decorative />)}</span>;
+  const plus = choice.onOpen && !choice.icon && !choice.provider;
+  return <span className="tc-choice-mark" data-kind={plus ? "add" : kind} aria-hidden="true">{plus ? <Plus size={20} /> : choice.icon ?? (choice.value !== "" &&
+    <ProductMark name={name} seed={kind !== "model" ? choice.value : undefined} productId={choice.productId} size="var(--tc-mark)" decorative />)}</span>;
 }
 
-/** The second line. A model with nothing to say about its use names its maker. */
-function detailOf(choice: ComposerChoice, kind: "agent" | "model") {
+// Whole dollars stand alone. A price below a cent keeps the digits that tell it from another.
+const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 4 });
+export const choiceDollars = (amount: number) => dollars.format(amount).replace(/\.00$/, "");
+
+/** The second line. A model with nothing to say about its use says what its answers cost, or names its maker. */
+export function detailOf(choice: ComposerChoice, kind: ChoiceKind) {
+  if (choice.trouble) return choice.trouble;
   if (choice.leaving) return `Leaving ${choice.leaving}`;
-  if (choice.description || kind === "agent" || choice.value === "") return choice.description;
+  if (choice.description || kind !== "model" || choice.value === "") return choice.description;
+  if (typeof choice.price === "object" && choice.price.out) return `${choiceDollars(choice.price.out)} for answers`;
   const maker = productMarkLabel(choice.makerLabel ?? choice.provider ?? modelMaker(choice.value));
   return maker === choice.value ? undefined : maker;
 }
 
-function Price({ price }: { price: string }) {
+export function Price({ price }: { price: string | ChoicePrice }) {
+  if (typeof price === "object") {
+    const read = choiceDollars(price.in);
+    return <span className="tc-choice-price" title={`${read} for what it reads${price.out ? ` and ${choiceDollars(price.out)} for what it writes` : ""}, per million tokens. That is about 750,000 words.`}>
+      {read}<span className="sr-only"> for reading</span></span>;
+  }
   const unit = price.indexOf("/");
   return <span className="tc-choice-price">{unit < 0 ? price : <>{price.slice(0, unit)}<small>{price.slice(unit)}</small></>}</span>;
+}
+
+/** The logo and the two lines every row has, in a list or closed over one. */
+export function ChoiceWords({ choice, kind, detail = detailOf(choice, kind), nameId }: { choice: ComposerChoice; kind: ChoiceKind; detail?: string; nameId?: string }) {
+  return <>
+    <ChoiceMark choice={choice} kind={kind} />
+    <span className="tc-choice-words"><span className="tc-choice-name" id={nameId} title={choice.label}>{kind === "model" ? modelName(choice.label) : choice.label}</span>
+      {detail && <small className="tc-choice-detail">{detail}</small>}</span>
+  </>;
 }
 
 /** Punctuation is not part of a name here: "gpt 5" finds "GPT-5". */
@@ -73,11 +113,215 @@ function nameCutText(event: PointerEvent<HTMLElement>) {
   if (line) line.title = line.scrollWidth > line.clientWidth || line.scrollHeight > line.clientHeight + 4 ? line.textContent ?? "" : "";
 }
 
+/** Enter chooses the lit row. On a button beside the rows it presses that button. */
+function keepPress(event: KeyboardEvent) {
+  if ((event.key === "Enter" || event.key === " ") && (event.target as Element).closest("button, a")) event.stopPropagation();
+}
+
+const nouns = {
+  model: { find: "Find a model", many: "models", title: "Models" },
+  agent: { find: "Find an agent", many: "agents", title: "Who answers" },
+  program: { find: "Find a program", many: "programs", title: "The program it works in" },
+} as const;
+/** Fewer than this are read faster than a name is typed. */
+const SEARCHED_FROM = 8;
+
+/** One group of rows with the choice in use there. One list can hold agents, models and programs together. */
+export interface ChoiceSection extends ComposerChoiceGroup { kind: ChoiceKind; inUse: string; onChoose: (choice: ComposerChoice) => void }
+
+type Row = { key: string; group: string; heading?: ChoiceSection; choice?: ComposerChoice; section?: ChoiceSection; position?: number };
+type Usable = { value: string; choice: ComposerChoice; section: ChoiceSection; group?: { value: string; label: string } };
+const keyOf = (row: Row) => row.key;
+const heightOf = (row: Row) => row.choice ? 62 : row.heading?.action ? 48 : 36;
+const itemOf = (kind: ChoiceKind, value: string) => `choice:${kind}:${value}`;
+/** A list that fills a few screens is drawn whole. A longer one draws the rows in view. */
+const DRAWN_WHOLE = 40;
+// cmdk gives its list no tab stop. A list without a search field needs one.
+const Rows = (props: ComponentPropsWithRef<"div">) => <div {...props} />;
+
+/** How well a name answers what was typed: it starts with it, a word in it does, it holds it, or only the row's other words do. */
+function nearness(choice: ComposerChoice, term: string) {
+  const name = searchText(choice.label);
+  return name.startsWith(term) ? 0 : name.includes(" " + term) ? 1 : name.includes(term) ? 2 : 3;
+}
+
+export interface ChoiceRowsProps {
+  kind: ChoiceKind;
+  sections: readonly ChoiceSection[];
+  find?: string;
+  searchable?: boolean;
+  note?: string;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
+  noMatches?: (query: string) => ReactNode;
+  footer?: ReactNode;
+  aside?: ReactNode;
+  onBack?: () => void;
+  onQuery?: (query: string) => void;
+  /** What was already typed when the list opened. */
+  typed?: string;
+  /** What was typed is empty again. */
+  onCleared?: () => void;
+  /** Runs before a choice does, so what the list stands in can close first. */
+  onDone?: () => void;
+  /** The least height a panel with a search keeps while the rows change under it. */
+  hold?: number;
+}
+
+/** The rows and their search field. {@link ChoiceList} and the composer's panel both draw this. */
+export function ChoiceRows({ kind, sections, find = nouns[kind].find, searchable: search, note, loading, error, onRetry, noMatches, footer, aside, onBack, typed = "", onCleared, onDone, onQuery, hold }: ChoiceRowsProps) {
+  const [query, setQuery] = useState(typed);
+  const input = useRef<HTMLInputElement>(null);
+  const choose = ({ section, choice }: Pick<Usable, "section" | "choice">) => { onDone?.(); section.onChoose(choice); };
+  const { many, title } = nouns[kind];
+  const all = useMemo(() => sections.flatMap(section => section.options.map(choice => ({ section, choice }))), [sections]);
+  const words = useMemo(() => new Map(all.map(({ choice }) => [choice,
+    searchText([choice.label, choice.value, choice.provider, choice.makerLabel, choice.description, choice.keywords].join(" "))])), [all]);
+  const { rows, count, usable } = useMemo(() => {
+    const terms = searchText(query).split(" ").filter(Boolean);
+    const rows: Row[] = [], usable: Usable[] = [];
+    let count = 0;
+    const add = (group: string, { section, choice }: { section: ChoiceSection; choice: ComposerChoice }) => {
+      const item = itemOf(section.kind, choice.value);
+      rows.push({ key: `${group}:${item}`, group, choice, section, position: ++count });
+      if (!choice.disabled) usable.push({ value: item, choice, section, group: group ? { value: group, label: section.label! } : undefined });
+    };
+    if (terms.length) {
+      // A search answers in one list without headings. What cannot be used, or needs something first, comes last.
+      const rank = (choice: ComposerChoice) => nearness(choice, terms[0]!) + (choice.disabled || choice.onOpen ? 4 : 0);
+      for (const found of all.filter(({ choice }) => terms.every(term => words.get(choice)!.includes(term)))
+        .sort((a, b) => rank(a.choice) - rank(b.choice))) add("", found);
+      return { rows, count, usable };
+    }
+    for (const section of sections) {
+      const listed = section.options.filter(choice => !choice.searchOnly);
+      if (!listed.length) continue;
+      if (section.label) rows.push({ key: `heading:${section.key}`, group: section.key, heading: section });
+      const inUse = listed.filter(choice => choice.value === section.inUse && !choice.onOpen);
+      for (const choice of [...inUse, ...listed.filter(choice => !inUse.includes(choice))]) add(section.label ? section.key : "", { section, choice });
+    }
+    return { rows, count, usable };
+  }, [sections, all, words, query]);
+  const searchable = search ?? (kind === "model" || all.length >= SEARCHED_FROM);
+  const failed = error != null;
+  // It opens at the choice in use, or at the top when that one cannot be used and another is wanted.
+  const inUse = typed ? undefined : sections.find(section => section.options.some(choice => choice.value === section.inUse));
+  const [highlight, setHighlight] = useState<string | undefined>(inUse && itemOf(inUse.kind, inUse.inUse));
+  const [moves, setMoves] = useState(0);
+  const lit = usable.find(item => item.value === highlight) ?? usable[0];
+  const active = lit?.value;
+  const target = rows.find(row => row.choice && itemOf(row.section!.kind, row.choice.value) === active)?.key;
+  const scroller = useRef<HTMLDivElement>(null);
+  const prefix = useId();
+  const idOf = (item: string) => `${prefix}-${encodeURIComponent(item)}`;
+  const activeId = active && idOf(active);
+  const move = (event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (onBack && event.key === "Backspace" && !query) { event.preventDefault(); onBack(); return; }
+    if (event.key === " " && !searchable && lit) { event.preventDefault(); choose(lit); return; }
+    const next = moveTarget(usable, active, event, true);
+    if (!next) return;
+    event.preventDefault();
+    setMoves(count => count + 1);
+    setHighlight(next);
+  };
+  const searchFor = (next: string) => {
+    if (!next && onCleared) return onCleared();
+    setQuery(next);
+    onQuery?.(next.trim());
+    setHighlight(next || !inUse ? undefined : itemOf(inUse.kind, inUse.inUse));
+    setMoves(count => count + 1);
+  };
+  const state = loading ? "loading" : failed ? "failed" : "ready";
+  useSteady(scroller, state, searchable, hold);
+  return <Command className="tc-choices" shouldFilter={false} vimBindings={false} label={searchable ? find : title} data-state={state}
+    value={active ?? ""} onValueChange={next => { if (usable.some(item => item.value === next)) setHighlight(next); }} onKeyDown={move}>
+    {(searchable || onBack || aside) && <div className="tc-choices-search" data-title={!searchable || undefined} onKeyDown={keepPress}>
+      {onBack && <button type="button" className="tc-choices-back" aria-label="Back" onClick={onBack}><ArrowLeft size={20} aria-hidden /></button>}
+      {searchable ? <label>{!onBack && <Search size={18} aria-hidden />}
+        <Command.Input asChild ref={input} placeholder={find} value={query} onValueChange={searchFor}>
+          <input aria-activedescendant={activeId} />
+        </Command.Input></label> : <h2>{title}</h2>}
+      {aside}
+    </div>}
+    {note && <p className="tc-choices-note">{note}</p>}
+    <Command.List asChild ref={scroller} label={title}>
+      <Rows className="tc-choices-rows" tabIndex={searchable ? -1 : 0} aria-activedescendant={activeId} onPointerOver={nameCutText} onKeyDown={keepPress}>
+        {loading ? <>
+          <p role="status" className="sr-only">Loading {many}…</p>
+          {Array.from({ length: 6 }, (_, row) => <WaitingRow key={row} />)}
+        </> : failed ? <div role="alert" className="tc-choices-say">
+          <p>{error || `Couldn’t load the ${many}.`}</p>
+          {onRetry && <button type="button" onClick={() => { input.current?.focus(); onRetry(); }}>Retry</button>}
+        </div> : count ? <VirtualList items={rows} keyOf={keyOf} estimate={heightOf} overscan={240} scroller={scroller} virtualize={count > DRAWN_WHOLE}
+          target={target} targetRevision={moves} targetAlign="nearest" keepMounted={target}
+          groups={{ keyOf: row => row.group, render: (key, children) => key
+            ? <div role="group" aria-label={rows.find(row => row.group === key && row.heading)?.heading?.label}>{children}</div> : children }}
+          render={({ heading, choice, section, position }) => {
+            if (!choice) return <div cmdk-group-heading="" aria-hidden={!heading!.action || undefined} data-trouble={heading!.action ? "" : undefined}>
+              <span>{heading!.label}</span>{heading!.action ? <Button onClick={() => { onDone?.(); heading!.action!.onPress(); }}>{heading!.action.label}</Button>
+                : heading!.unit && <span>{heading!.unit}</span>}</div>;
+            const item = itemOf(section!.kind, choice.value), chosen = !choice.onOpen && choice.value === section!.inUse;
+            return <Command.Item asChild value={item} disabled={choice.disabled} onSelect={() => choose({ section: section!, choice })}>
+              <div id={idOf(item)} className={cn("tc-choice", ixSelected)} data-choice={choice.value} aria-checked={chosen}
+                data-trouble={choice.trouble || (choice.disabled && choice.description) ? "" : undefined} aria-posinset={position} aria-setsize={count}>
+                <ChoiceWords choice={choice} kind={section!.kind} />
+                {choice.price && <Price price={choice.price} />}
+              </div>
+            </Command.Item>;
+          }} />
+        : <p role="status" className="tc-choices-say">{!all.length ? `No ${many} available.`
+          : noMatches?.(query.trim()) ?? (kind === "model" ? "No model matches. Try a maker, such as DeepSeek." : kind === "agent" ? "No agent matches." : "No program matches.")}</p>}
+      </Rows>
+    </Command.List>
+    {footer && <div className="tc-choices-foot">{footer}</div>}
+  </Command>;
+}
+
+/** A row whose choice is still being read. */
+export const WaitingRow = () => <div className="tc-choice tc-choice-waiting" aria-hidden><i /><span><i /><i /></span></div>;
+
+/** A list that goes on ends part-way through a row, and fades there, so the eye sees that there is more. Once it is open a
+ *  search may shorten it, and the panel around it keeps its height: the search field stays under the hand. */
+function useSteady(scroller: RefObject<HTMLDivElement | null>, state: string, searchable: boolean, hold = 0) {
+  useLayoutEffect(() => {
+    const list = scroller.current, panel = list?.closest<HTMLElement>('[role="dialog"]');
+    if (!list) return;
+    const shown = list.clientHeight;
+    if (state === "ready" && list.scrollHeight > shown + 6) {
+      // The layout says where each row lies. A panel that is still growing into place is drawn smaller than it is.
+      const cut = [...list.querySelectorAll<HTMLElement>(".tc-choice")].find(row => row.offsetTop + row.offsetHeight - list.scrollTop > shown + 1);
+      const seen = cut ? shown - (cut.offsetTop - list.scrollTop) : 42;
+      if (seen < 34) list.style.maxHeight = `${shown - seen - 20}px`;
+      else if (seen > 50) list.style.maxHeight = `${shown - seen + 42}px`;
+    }
+    if (panel && searchable) panel.style.setProperty("--tc-held", `${Math.max(panel.offsetHeight, hold)}px`);
+    return () => { list.style.removeProperty("max-height"); panel?.style.removeProperty("--tc-held"); };
+  }, [scroller, state, searchable, hold]);
+  useEffect(() => {
+    const list = scroller.current;
+    if (!list || typeof ResizeObserver === "undefined") return;
+    const more = () => list.toggleAttribute("data-more", list.scrollTop + list.clientHeight < list.scrollHeight - 6);
+    const view = window.visualViewport;
+    // An on-screen keyboard takes the room the last row was cut for.
+    const full = () => { list.style.removeProperty("max-height"); more(); };
+    const sizes = new ResizeObserver(more);
+    sizes.observe(list);
+    const rows = new MutationObserver(more);
+    rows.observe(list, { childList: true, subtree: true });
+    list.addEventListener("scroll", more, { passive: true });
+    view?.addEventListener("resize", full);
+    more();
+    return () => { sizes.disconnect(); rows.disconnect(); list.removeEventListener("scroll", more); view?.removeEventListener("resize", full); };
+  }, [scroller]);
+}
+
 export interface ChoiceListProps {
-  kind: "agent" | "model";
+  kind: ChoiceKind;
   value: string;
   options?: readonly ComposerChoice[];
-  /** Shown after `options`, each under its label. */
+  /** Shown after `options`, each under its label, in the host's order. The one in use leads its group. */
   groups?: readonly ComposerChoiceGroup[];
   onChange: (value: string) => void;
   /** Heads the list: what a choice does beyond the change itself, such as "Another agent starts a new chat". */
@@ -91,105 +335,27 @@ export interface ChoiceListProps {
   noMatches?: (query: string) => ReactNode;
   /** One line below the list: how it is paid, and the product's own link. */
   footer?: ReactNode;
+  /** One control at the end of the search field, such as "New agent". */
+  aside?: ReactNode;
+  /** The list stands in the place of what opened it, and this returns there. */
+  onBack?: () => void;
+  /** What the search field holds, for a host whose server knows more rows than it sent. */
+  onQuery?: (query: string) => void;
 }
 
-type Row = { key: string; group: string; heading?: string; choice?: ComposerChoice; position?: number };
-const keyOf = (row: Row) => row.key;
-const heightOf = (row: Row) => row.choice ? 62 : 34;
-const itemOf = (choice: ComposerChoice) => `choice:${choice.value}`;
-/** A list that fills a few screens is drawn whole. A longer one draws the rows in view. */
-const DRAWN_WHOLE = 40;
+/** The one list an agent, a model or a coding agent is chosen from. Each row is two lines tall: the logo as tall as both, the
+ *  name over one thing that is true of this row, and the price. The composer, forms and settings all open it. */
+export function ChoiceList({ kind, value, options, groups, onChange, ...rest }: ChoiceListProps) {
+  return <ChoiceRows {...rest} kind={kind} sections={useSections(kind, { value, options, groups, onChange })} />;
+}
 
-const nouns = { model: ["Find a model", "models"], agent: ["Find an agent", "agents"] } as const;
-
-/** The one list a model or a coding agent is chosen from. Each row is two lines tall: the logo as tall as both, the name
- *  over whether it can be used, and the price. The composer, forms and settings all open it. */
-export function ChoiceList({ kind, value, options = [], groups = [], onChange, note, loading, error, onRetry, noMatches, footer }: ChoiceListProps) {
-  const [query, setQuery] = useState("");
-  const input = useRef<HTMLInputElement>(null);
-  const [find, many] = nouns[kind];
-  const sections = useMemo(() => {
-    const listed = [{ key: "", label: undefined, options }, ...groups].filter(group => group.options.length)
-      .map(group => ({ ...group, options: usableFirst(group.options) }));
-    // A maker with nothing to offer here goes after the ones that can be used.
-    return listed.sort((a, b) => offerable(b.options[0]!) - offerable(a.options[0]!));
-  }, [options, groups]);
-  const all = useMemo(() => sections.flatMap(group => group.options), [sections]);
-  const words = useMemo(() => new Map(all.map(choice => [choice,
-    searchText([choice.label, choice.value, choice.provider, choice.makerLabel, choice.description, choice.keywords].join(" "))])), [all]);
-  const { rows, count, usable } = useMemo(() => {
-    const terms = searchText(query).split(" ").filter(Boolean);
-    // A search answers in one list without headings.
-    const shown: readonly ComposerChoiceGroup[] = !terms.length ? sections
-      : [{ key: "found", options: usableFirst(all.filter(choice => terms.every(term => words.get(choice)!.includes(term)))) }];
-    const rows: Row[] = [], usable: { value: string; group?: { value: string; label: string } }[] = [];
-    let count = 0;
-    for (const group of shown) {
-      if (group.label) rows.push({ key: `heading:${group.key}`, group: group.key, heading: group.label });
-      for (const choice of group.options) {
-        rows.push({ key: `${group.key}:${itemOf(choice)}`, group: group.label ? group.key : "", choice, position: ++count });
-        if (!choice.disabled) usable.push({ value: itemOf(choice), group: group.label ? { value: group.key, label: group.label } : undefined });
-      }
-    }
-    return { rows, count, usable };
-  }, [sections, all, words, query]);
-  const searchable = kind === "model" || all.length > 8;
-  const failed = error != null;
-  // It opens at the choice in use, or at the top when that one cannot be used and another is wanted.
-  const [highlight, setHighlight] = useState<string | undefined>(`choice:${value}`);
-  const [moves, setMoves] = useState(0);
-  const active = usable.some(item => item.value === highlight) ? highlight : usable[0]?.value;
-  const target = rows.find(row => row.choice && itemOf(row.choice) === active)?.key;
-  const scroller = useRef<HTMLDivElement>(null);
-  const prefix = useId();
-  const idOf = (item: string) => `${prefix}-${encodeURIComponent(item)}`;
-  const activeId = active && idOf(active);
-  const move = (event: KeyboardEvent) => {
-    if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
-    const next = moveTarget(usable, active, event, true);
-    if (!next) return;
-    event.preventDefault();
-    setMoves(count => count + 1);
-    setHighlight(next);
-  };
-  const search = (next: string) => { setQuery(next); setHighlight(next ? undefined : `choice:${value}`); setMoves(count => count + 1); };
-  const state = loading ? "loading" : failed ? "failed" : "ready";
-  return <Command className="tc-choices" shouldFilter={false} vimBindings={false} label={find} data-state={state}
-    value={active ?? ""} onValueChange={next => { if (usable.some(item => item.value === next)) setHighlight(next); }} onKeyDown={move}>
-    {searchable && <label className="tc-choices-search"><Search size={18} aria-hidden />
-      <Command.Input asChild ref={input} placeholder={find} value={query} onValueChange={search}>
-        <input aria-activedescendant={activeId} />
-      </Command.Input></label>}
-    {note && <p className="tc-choices-note">{note}</p>}
-    <Command.List ref={scroller} className="tc-choices-rows" label={kind === "model" ? "Models" : "Agents"} onPointerOver={nameCutText}>
-      {loading ? <>
-        <p role="status" className="sr-only">Loading {many}…</p>
-        {Array.from({ length: 6 }, (_, row) => <div key={row} className="tc-choice tc-choice-waiting" aria-hidden><i /><span><i /><i /></span></div>)}
-      </> : failed ? <div role="alert" className="tc-choices-say">
-        <p>{error || `Couldn’t load the ${many}.`}</p>
-        {onRetry && <button type="button" onClick={() => { input.current?.focus(); onRetry(); }}>Retry</button>}
-      </div> : count ? <VirtualList items={rows} keyOf={keyOf} estimate={heightOf} overscan={240} scroller={scroller} virtualize={count > DRAWN_WHOLE}
-        target={target} targetRevision={moves} targetAlign="nearest" keepMounted={target}
-        groups={{ keyOf: row => row.group, render: (key, children) => key
-          ? <div role="group" aria-label={rows.find(row => row.group === key && row.heading)?.heading}>{children}</div> : children }}
-        render={({ heading, choice, position }) => {
-          if (!choice) return <div cmdk-group-heading="" aria-hidden>{heading}</div>;
-          const detail = detailOf(choice, kind);
-          return <Command.Item asChild value={itemOf(choice)} disabled={choice.disabled} onSelect={() => onChange(choice.value)}>
-            <div id={idOf(itemOf(choice))} className="tc-choice" data-choice={choice.value} aria-checked={choice.value === value}
-              aria-posinset={position} aria-setsize={count}>
-              <ChoiceMark choice={choice} kind={kind} />
-              <span className="tc-choice-words"><span className="tc-choice-name" title={choice.label}>{kind === "model" ? modelName(choice.label) : choice.label}</span>
-                {detail && <small className="tc-choice-detail">{detail}</small>}</span>
-              {choice.price && <Price price={choice.price} />}
-            </div>
-          </Command.Item>;
-        }} />
-      : <p role="status" className="tc-choices-say">{!all.length ? `No ${many} available.`
-        : noMatches?.(query.trim()) ?? (kind === "model" ? "No model matches. Try a maker, such as DeepSeek." : "No agent matches.")}</p>}
-    </Command.List>
-    {footer && <div className="tc-choices-foot">{footer}</div>}
-  </Command>;
+const NONE: readonly never[] = [];
+/** A host's choices as the sections of a list. */
+export function useSections(kind: ChoiceKind, { value, options = NONE, groups = NONE, onChange }: Pick<ChoiceListProps, "value" | "options" | "groups" | "onChange">) {
+  const change = useRef(onChange);
+  change.current = onChange;
+  return useMemo((): ChoiceSection[] => [{ key: "", options }, ...groups].map(group => ({ ...group, kind, inUse: value,
+    onChoose: choice => choice.onOpen ? choice.onOpen() : change.current(choice.value) })), [options, groups, kind, value]);
 }
 
 const GAP = 8;
@@ -221,14 +387,10 @@ function Place({ anchor, beside, state, onPlace }: {
 }
 type ListPlace = { side: "right" | "left" | "bottom"; sideOffset: number; alignOffset: number };
 
-export interface ComposerChoicePickerProps extends Omit<ChoiceListProps, "kind"> {
-  kind?: "agent" | "model";
-  /** Models beside the recommended ones. They follow under their makers' names. */
-  olderModels?: readonly ComposerChoice[];
+export interface ChoiceFieldProps extends Omit<ChoiceListProps, "kind" | "onBack"> {
+  kind?: ChoiceKind;
   /** Why the choice cannot change here. The control stays, without its list. */
   lockReason?: string;
-  /** `row` stands in a settings panel, `field` among a form's inputs. */
-  appearance?: "row" | "field";
   /** The host's own button, such as "Switch model". */
   trigger?: ReactElement;
   /** Shown while nothing is chosen. */
@@ -240,6 +402,13 @@ export interface ComposerChoicePickerProps extends Omit<ChoiceListProps, "kind">
   "aria-label"?: string;
   "aria-labelledby"?: string;
   "aria-describedby"?: string;
+}
+
+export interface ComposerChoicePickerProps extends ChoiceFieldProps {
+  /** Models beside the recommended ones. They follow under their makers' names. */
+  olderModels?: readonly ComposerChoice[];
+  /** `row` stands in a settings panel, `field` among a form's inputs. */
+  appearance?: "row" | "field";
 }
 
 function byMaker(models: readonly ComposerChoice[]): ComposerChoiceGroup[] {
@@ -257,12 +426,26 @@ function byMaker(models: readonly ComposerChoice[]): ComposerChoiceGroup[] {
  *  during it. That Escape is meant for the panel under it. */
 export const CloseAround = createContext<(() => void) | undefined>(undefined);
 
-/** The control that opens {@link ChoiceList}: beside it on a large screen, as a sheet on a phone. */
-export function ComposerChoicePicker({
-  kind = "model", olderModels, lockReason, appearance = "row", trigger, placeholder, disabled = false, defaultOpen = false, onOpenChange,
+/** A choice in a form: the row of the list, closed. It opens the list under it, or as a sheet on a phone. */
+export const ChoiceField = (props: ChoiceFieldProps) => <ChoiceControl {...props} appearance="field" />;
+
+/** The control that opens {@link ChoiceList}: beside it on a large screen, as a sheet on a phone.
+ *  @deprecated A form uses {@link ChoiceField}, and a composer {@link ChoicePanel}. */
+export function ComposerChoicePicker({ olderModels, options = NONE, groups, appearance = "row", ...rest }: ComposerChoicePickerProps) {
+  // What can be used comes first, and a maker with nothing to offer here goes after the ones that can be used.
+  const sections = useMemo(() => [...groups ?? [], ...byMaker(olderModels ?? [])].filter(group => group.options.length)
+    .map(group => ({ ...group, options: usableFirst(group.options) }))
+    .sort((a, b) => offerable(b.options[0]!) - offerable(a.options[0]!)), [groups, olderModels]);
+  const sorted = useMemo(() => usableFirst(options), [options]);
+  return <ChoiceControl {...rest} options={sorted} groups={sections} appearance={appearance} />;
+}
+
+function ChoiceControl({
+  kind = "model", lockReason, appearance, trigger, placeholder, disabled = false, defaultOpen = false, onOpenChange,
   id, "aria-label": ariaLabel, "aria-labelledby": labelledBy, "aria-describedby": describedBy, ...list
-}: ComposerChoicePickerProps) {
-  const { value, options = [], groups, onChange } = list;
+}: ChoiceFieldProps & { appearance: "row" | "field" }) {
+  const { value, options = NONE, groups = NONE, onChange, ...rows } = list;
+  const sections = useSections(kind, { value, options, groups, onChange });
   const phone = usePhone("(max-width: 560px)");
   const closeAround = useContext(CloseAround);
   const anchor = useRef<HTMLButtonElement>(null);
@@ -284,39 +467,36 @@ export function ComposerChoicePicker({
   // A choice elsewhere, such as a mode another agent has, can change this row. It lights once, so the change is seen.
   const [shown, setShown] = useState({ value, moves: 0 });
   if (shown.value !== value) setShown({ value, moves: shown.moves + 1 });
-  const sections = useMemo(() => [...groups ?? [], ...byMaker(olderModels ?? [])], [groups, olderModels]);
-  const selected = [...options, ...sections.flatMap(group => group.options)].find(choice => choice.value === value);
+  const selected = [...options, ...groups.flatMap(group => group.options)].find(choice => choice.value === value);
   const chosenId = useId();
   const field = appearance === "field";
-  const model = kind === "model";
-  const nothing = placeholder ?? (model ? "Choose a model" : "Choose an agent");
-  const detail = selected && detailOf(selected, kind);
-  const words = <>
+  const nothing = placeholder ?? { model: "Choose a model", agent: "Choose an agent", program: "Choose a program" }[kind];
+  const words = field ? <ChoiceWords nameId={chosenId} kind={kind} choice={selected ?? { value: "", label: nothing }} /> : <>
     {selected && <ChoiceMark choice={selected} kind={kind} />}
-    <span className="tc-row-name" id={chosenId} title={selected?.label}>{selected ? model ? modelName(selected.label) : selected.label : nothing}{field && detail && <small>{detail}</small>}</span>
-    {selected?.price && <Price price={selected.price} />}
+    <span className="tc-row-name" id={chosenId} title={selected?.label}>{selected ? kind === "model" ? modelName(selected.label) : selected.label : nothing}</span>
   </>;
-  const shape = ["tc-model", field && fieldPresentation, field && "tc-field"].filter(Boolean).join(" ");
+  const shape = field ? cn(fieldPresentation, "tc-choice tc-field") : "tc-model";
+  const trouble = field && selected?.trouble ? "" : undefined;
   if (lockReason !== undefined) return <div className={shape} data-locked id={id}>{words}<small className="tc-row-note">{lockReason}</small></div>;
-  const name = ariaLabel ?? (field || labelledBy ? undefined : model ? `Model ${selected?.label ?? "selection"}` : `Runs on ${selected?.label ?? "choose harness"}`);
-  const button = trigger ?? <button type="button" id={id} disabled={disabled} className={shape} aria-label={name} aria-labelledby={labelledBy}
+  const name = ariaLabel ?? (field || labelledBy ? undefined : kind === "model" ? `Model ${selected?.label ?? "selection"}` : `Runs on ${selected?.label ?? "choose harness"}`);
+  const button = trigger ?? <button type="button" id={id} disabled={disabled} className={shape} aria-label={name} aria-labelledby={labelledBy} data-trouble={trouble}
     aria-describedby={[describedBy, (field || ariaLabel || labelledBy) && chosenId].filter(Boolean).join(" ") || undefined}>
     {shown.moves > 0 && <i key={shown.moves} className="tc-moved" aria-hidden />}{words}
-    {field ? <ChevronDown size={16} aria-hidden /> : <ChevronRight size={16} aria-hidden />}
+    {field ? <>{selected?.price && <Price price={selected.price} />}<ChevronDown size={18} aria-hidden /></> : <ChevronRight size={16} aria-hidden />}
   </button>;
-  const title = model ? "Choose a model" : "Choose an agent";
+  const title = nouns[kind].title;
   const passEscape = (event: Event) => {
     if (open || !closeAround) return;
     event.preventDefault();
     closeAround();
   };
-  const content = <ChoiceList {...list} kind={kind} groups={sections} onChange={next => { change(false); onChange(next); }} />;
+  const content = <ChoiceRows {...rows} kind={kind} sections={sections} onDone={() => change(false)} />;
   if (phone) return <Sheet open={open} onOpenChange={change}>
     <SheetTrigger asChild ref={anchor}>{button}</SheetTrigger>
     {/* Focus stays off the search on a phone: its keyboard would cover the rows. */}
     <SheetContent side="bottom" hideCloseButton aria-describedby={undefined} className="tc-choices-sheet" onEscapeKeyDown={passEscape} onOpenAutoFocus={event => {
       event.preventDefault();
-      (event.currentTarget as HTMLElement).querySelector<HTMLElement>("[cmdk-root]")?.focus({ preventScroll: true });
+      (event.currentTarget as HTMLElement).querySelector<HTMLElement>(".tc-choices-rows")?.focus({ preventScroll: true });
     }}><SheetTitle className="sr-only">{title}</SheetTitle>{content}</SheetContent>
   </Sheet>;
   return <Popover open={open} onOpenChange={change} modal={locked}>
@@ -324,13 +504,14 @@ export function ComposerChoicePicker({
     <PopoverContent {...place} container={container} align="start" collisionPadding={GAP} aria-label={title} className="tc-choices-panel" onEscapeKeyDown={passEscape} onOpenAutoFocus={event => {
       event.preventDefault();
       const panel = event.currentTarget as HTMLElement;
-      (panel.querySelector<HTMLElement>("input") ?? panel.querySelector<HTMLElement>("[cmdk-root]"))?.focus({ preventScroll: true });
+      (panel.querySelector<HTMLElement>("input") ?? panel.querySelector<HTMLElement>(".tc-choices-rows"))?.focus({ preventScroll: true });
     }}><Place anchor={anchor} beside={!trigger && !field} state={list.loading ? "loading" : list.error != null ? "failed" : "ready"} onPlace={setPlace} />{content}</PopoverContent>
   </Popover>;
 }
 
 export type ComposerModelPickerProps = Omit<ComposerChoicePickerProps, "kind">;
 
+/** @deprecated Use {@link ChoiceField}. */
 export function ComposerModelPicker(props: ComposerModelPickerProps) {
   return <ComposerChoicePicker {...props} kind="model" />;
 }
