@@ -47,7 +47,7 @@ test("word changes remain marked when a reader switches to split view", async ({
 
 test("tree keyboard navigation survives a change in motion preference", async ({ page }) => {
   await page.goto("/iframe.html?id=files-richfiletree--ink&viewMode=story")
-  const folder = page.getByRole("treeitem", { name: "personas", exact: true })
+  const folder = page.getByRole("treeitem", { name: /^personas/ })
   await folder.focus()
   await page.keyboard.press("ArrowDown")
   await expect(page.getByRole("treeitem", { name: "domain-saas-founder.md" })).toBeFocused()
