@@ -4,7 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, ComponentProps, MouseEvent, ReactNode } from "react";
 import { ArrowUp, Check, ChevronDown, ChevronRight, Clock, FileText, Plus, Search, X } from "lucide-react";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuDetail, DropdownMenuItem, DropdownMenuPortal,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal,
   DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuShortcut, DropdownMenuSub,
   DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
 } from "../primitives/dropdown-menu";
@@ -54,8 +54,8 @@ export function ComposerAttachMenu({ actions, recent, label = "Add to chat" }: {
     </DropdownMenuTrigger>
     <DropdownMenuContent align="start" collisionPadding={8} aria-label={label} className="tc-attach-menu" onClickCapture={popControl}>
       {actions.map(action => <DropdownMenuItem key={action.id} disabled={action.disabled} onSelect={action.onSelect}>
-        {action.icon}{action.label}
-        {action.description && <DropdownMenuDetail>{action.description}</DropdownMenuDetail>}
+        {action.icon}
+        <span className="tc-option-title">{action.label}{action.description && <small>{action.description}</small>}</span>
         {action.shortcut && <DropdownMenuShortcut>{action.shortcut}</DropdownMenuShortcut>}
       </DropdownMenuItem>)}
       {recent && recent.length > 0 && <div role="group" aria-label="Recent files" className="tc-tickets">

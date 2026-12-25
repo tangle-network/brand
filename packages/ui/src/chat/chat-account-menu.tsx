@@ -135,7 +135,7 @@ export function ChatAccountMenu({
           {avatar}
           {compact && balance && <span id={summaryId} className="sr-only">{balance.summary}</span>}
           {!compact && <>
-            <span className="flex min-w-0 flex-col leading-[calc(18px*var(--sheet-type,1))]">
+            <span className="flex min-w-0 flex-col leading-[1.4]">
               <span className="truncate text-[length:var(--type-secondary,15px)] font-[550]">{name}</span>
               {balance && <span id={summaryId} className="truncate font-mono text-[length:calc(13px*var(--sheet-type,1))] text-[color:var(--chat-muted)]">{balance.summary}</span>}
             </span>
