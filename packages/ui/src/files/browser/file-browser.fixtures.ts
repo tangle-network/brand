@@ -1,0 +1,190 @@
+import { FileError, memorySource, readHttp, type FileChange, type FileEntry, type FileEvent, type FileSource } from "./source";
+
+/** Real public files the stories read. `.storybook/fixtures/files` holds them; a page that carries its own files sets `window.__files`. */
+type Packed = string | { b64: string };
+interface Pack { files: Record<string, Packed>; versions?: Record<string, { date: string; files: Record<string, Packed | null> }> }
+const encoder = new TextEncoder();
+const unpack = (file: Packed) => typeof file === "string" ? encoder.encode(file) : Uint8Array.from(atob(file.b64), letter => letter.charCodeAt(0));
+
+async function fixture(name: string, url: string): Promise<Uint8Array> {
+  const carried = (window as { __files?: Record<string, string> }).__files?.[name];
+  return carried ? Uint8Array.from(atob(carried), letter => letter.charCodeAt(0)) : new Uint8Array(await (await fetch(url)).arrayBuffer());
+}
+export async function packed(name: string): Promise<string> {
+  const bytes = await fixture(name, `/fixtures/files/${name}`);
+  if (bytes[0] !== 0x1f) return new TextDecoder().decode(bytes);
+  return new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
+const packs = new Map<string, Promise<Pack>>();
+const load = (name: string) => { let pack = packs.get(name); if (!pack) packs.set(name, pack = packed(name).then(text => JSON.parse(text) as Pack)); return pack; };
+
+const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((done, fail) => { const timer = setTimeout(done, ms); signal?.addEventListener("abort", () => { clearTimeout(timer); fail(signal.reason); }); });
+const mark = (text: Uint8Array) => { let hash = 5381; for (const byte of text) hash = (hash * 33 ^ byte) >>> 0; return `${hash.toString(36)}-${text.length}`; };
+
+/** This package's own public code, three of its releases to compare with, and a replay of that work arriving line by line. */
+export function repositorySource(id = "repository"): FileSource & { replay: () => () => void; setOnline: (online: boolean) => void } {
+  const now = new Map<string, Uint8Array>(), old = new Map<string, Uint8Array>(), releases = new Map<string, Map<string, Uint8Array | null>>();
+  const listeners = new Set<(event: FileEvent) => void>();
+  const tell = (event: FileEvent) => { for (const listen of listeners) listen(event); };
+  const entry = (path: string): FileEntry => { const bytes = now.get(path)!, version = mark(bytes); old.set(`${path}@${version}`, bytes); return { path, size: bytes.length, version }; };
+  let online = true;
+  const ready = load("repository.pack").then(pack => {
+    for (const [path, file] of Object.entries(pack.files)) now.set(path, unpack(file));
+    for (const [version, { files }] of Object.entries(pack.versions ?? {})) releases.set(version, new Map(Object.entries(files).map(([path, file]) => [path, file === null ? null : unpack(file)])));
+  });
+  return {
+    id,
+    versions: [{ id: "v12.0.40", label: "Since 12.0.40" }, { id: "v12.0.30", label: "Since 12.0.30" }, { id: "v12.0.0", label: "Since 12.0.0" }],
+    async list() { await ready; if (!online) throw new FileError("offline"); return [...now.keys()].map(entry); },
+    async read(path, { from, to, version, signal }) {
+      await ready;
+      if (!online) { await wait(150, signal); throw new FileError("offline"); }
+      const release = version === undefined ? undefined : releases.get(version);
+      const bytes = version === undefined ? now.get(path) : release ? release.has(path) ? release.get(path) : now.get(path) : old.get(`${path}@${version}`);
+      if (!bytes) throw new FileError("gone");
+      return { bytes: bytes.subarray(from, to), size: bytes.length };
+    },
+    async changes(since) {
+      await ready;
+      const out: FileChange[] = [];
+      for (const [path, before] of releases.get(since) ?? []) {
+        const after = now.get(path);
+        if (before && after && mark(before) === mark(after)) continue;
+        out.push({ path, kind: !before ? "added" : !after ? "deleted" : "modified", ...countLines(before, after) });
+      }
+      return out.sort((a, b) => a.path.localeCompare(b.path));
+    },
+    watch(listen) { listeners.add(listen); return () => { listeners.delete(listen); }; },
+    async write(path, text, { version }) {
+      if (version && version !== mark(now.get(path) ?? new Uint8Array())) throw new FileError("conflict");
+      now.set(path, encoder.encode(text));
+      tell({ type: "changed", entries: [entry(path)] });
+    },
+    setOnline(value) { online = value; tell({ type: "connection", online }); },
+    /** Puts back three files as they were in 12.0.0, then writes the real new version of each, a few lines at a time. */
+    replay() {
+      let stopped = false;
+      void (async () => {
+        await ready;
+        const paths = ["src/chat/thinking.tsx", "src/chat/chat-container.tsx", "README.md"].filter(path => releases.get("v12.0.0")?.get(path));
+        const goal = new Map(paths.map(path => [path, new TextDecoder().decode(now.get(path)).split("\n")]));
+        for (const path of paths) now.set(path, releases.get("v12.0.0")!.get(path)!);
+        tell({ type: "changed", entries: paths.map(entry) });
+        for (const path of paths) {
+          let lines = new TextDecoder().decode(now.get(path)).split("\n");
+          const want = goal.get(path)!;
+          for (let at = 0; at < want.length && !stopped; at++) {
+            if (lines[at] === want[at]) continue;
+            // A line that comes back later was pushed down by new ones; otherwise it was rewritten.
+            const later = want.indexOf(lines[at]!, at);
+            lines = later > at && later - at < 80 ? [...lines.slice(0, at), want[at]!, ...lines.slice(at)] : [...lines.slice(0, at), want[at]!, ...lines.slice(at + 1)];
+            now.set(path, encoder.encode(lines.join("\n")));
+            tell({ type: "changed", entries: [entry(path)] });
+            tell({ type: "writing", path, line: at + 1 });
+            await wait(90);
+          }
+          now.set(path, encoder.encode(want.join("\n")));
+          tell({ type: "changed", entries: [entry(path)] });
+          if (stopped) break;
+        }
+        tell({ type: "writing" });
+      })();
+      return () => { stopped = true; };
+    },
+  };
+}
+
+function countLines(before: Uint8Array | null | undefined, after: Uint8Array | undefined) {
+  if ([before, after].some(bytes => bytes?.subarray(0, 8000).includes(0))) return {};
+  const lines = (bytes?: Uint8Array | null) => bytes ? new TextDecoder().decode(bytes).split("\n") : [];
+  const a = lines(before), b = lines(after), held = new Map<string, number>();
+  for (const line of a) held.set(line, (held.get(line) ?? 0) + 1);
+  let added = 0;
+  for (const line of b) { const n = held.get(line) ?? 0; if (n) held.set(line, n - 1); else added++; }
+  return { added, removed: [...held.values()].reduce((sum, n) => sum + n, 0) };
+}
+
+/** The files a finished play posted in public: a page, its data, its code and its notes. */
+export function playSource(): FileSource {
+  const files = load("play.pack").then(pack => memorySource("play", Object.fromEntries(Object.entries(pack.files).map(([path, file]) => [path, unpack(file)]))));
+  return { id: "play", list: async options => (await files).list(options), read: async (path, options) => (await files).read(path, options) };
+}
+const DOCUMENTS = ["interview-notes.pdf", "summons-ao440.pdf", "wide-plot.pdf", "summons-ao440-page-1.png", "delivery-bell.wav", "ledger.xlsx"];
+/** Documents, a picture, a sound, and a spreadsheet that can only be downloaded. */
+export function documentsSource(): FileSource {
+  const read = new Map<string, Promise<Uint8Array>>();
+  return {
+    id: "documents",
+    list: async () => DOCUMENTS.map(path => ({ path })),
+    async read(path, { from, to }) {
+      if (!read.has(path)) read.set(path, fixture(path, `/fixtures/${path}`));
+      const bytes = await read.get(path)!;
+      return { bytes: bytes.subarray(from, to), size: bytes.length };
+    },
+  };
+}
+
+/** Linux 6.12: 86,680 files. The names are here; each file is read from GitHub when it is opened. */
+export function linuxSource(): FileSource {
+  return {
+    id: "linux",
+    async list() {
+      let before = "";
+      return (await packed("linux.pack")).split("\n").map(row => { const tab = row.indexOf("\t"); before = before.slice(0, Number(row.slice(0, tab))) + row.slice(tab + 1); return { path: before }; });
+    },
+    read: (path, options) => readHttp(`https://raw.githubusercontent.com/torvalds/linux/v6.12/${path.split("/").map(encodeURIComponent).join("/")}`, options),
+  };
+}
+
+const MEGABYTE = 1 << 20, EVENTS = ["request", "retry", "upstream reset", "cache hit", "cache miss", "write", "checkpoint", "slow query"];
+const made = new Map<number, Uint8Array>();
+/** One megabyte of a server log. The same number always gives the same bytes, so the file never has to exist. */
+function logBlock(index: number, lastBlock: number): Uint8Array {
+  const held = made.get(index);
+  if (held) return held;
+  let seed = index * 2654435761 >>> 0 || 1;
+  const next = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed >>> 0; };
+  const lines: string[] = [];
+  let size = 0;
+  while (true) {
+    const at = new Date(1_766_000_000_000 + index * 9_400_000 + lines.length * 900).toISOString();
+    const event = index === lastBlock - 3 && lines.length === 4000 ? "disk is full, stopping" : EVENTS[next() % EVENTS.length];
+    const line = `${at} ${next() % 9 ? "info " : "warn "} worker-${next() % 64} ${event} path=/v1/items/${next().toString(16)} ms=${next() % 4000}\n`;
+    if (size + line.length > MEGABYTE - 200) break;
+    lines.push(line);
+    size += line.length;
+  }
+  lines.push(`${"-".repeat(MEGABYTE - size - 1)}\n`);
+  const bytes = encoder.encode(lines.join(""));
+  made.set(index, bytes);
+  if (made.size > 8) made.delete(made.keys().next().value!);
+  return bytes;
+}
+/** A log of one gigabyte. Its bytes are made for each range that is asked for. */
+export function gigabyteSource(blocks = 1024): FileSource {
+  const size = blocks * MEGABYTE;
+  return {
+    id: `gigabyte-${blocks}`,
+    list: async () => [{ path: "server.log", size }],
+    async read(_path, { from, to }) {
+      to = Math.min(to, size);
+      const out = new Uint8Array(Math.max(0, to - from));
+      for (let at = from; at < to;) { const index = Math.floor(at / MEGABYTE), end = Math.min(to, (index + 1) * MEGABYTE); out.set(logBlock(index, blocks).subarray(at - index * MEGABYTE, end - index * MEGABYTE), at - from); at = end; }
+      return { bytes: out, size };
+    },
+  };
+}
+
+/** A folder from the computer of whoever is looking. The files stay on it. */
+export function folderSource(picked: readonly File[]): FileSource {
+  const files = new Map(picked.map(file => [file.webkitRelativePath.split("/").slice(1).join("/") || file.name, file]));
+  return {
+    id: `folder:${picked[0]?.webkitRelativePath.split("/")[0] ?? ""}`,
+    list: async () => [...files].map(([path, file]) => ({ path, size: file.size, version: `${file.lastModified}-${file.size}` })),
+    async read(path, { from, to }) {
+      const file = files.get(path);
+      if (!file) throw new FileError("gone");
+      return { bytes: new Uint8Array(await file.slice(from, to).arrayBuffer()), size: file.size };
+    },
+  };
+}

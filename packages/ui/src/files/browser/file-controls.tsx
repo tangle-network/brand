@@ -1,0 +1,54 @@
+import { ArrowDown, ArrowUp, WrapText, X } from "lucide-react";
+import { createContext, useContext, useRef, useState, type ReactNode, type Ref } from "react";
+import { createPortal } from "react-dom";
+import { Button } from "../../primitives/button";
+import { Input } from "../../primitives/input";
+
+/** The place in the bar for the open file's own buttons, and how the bar's keys reach the reader. */
+export const BarContext = createContext<{ controls: HTMLElement | null; find: { current: (() => void) | undefined }; line: { current: (() => void) | undefined }; save: { current: (() => void) | undefined } }>({ controls: null, find: { current: undefined }, line: { current: undefined }, save: { current: undefined } });
+
+/** Buttons a reader puts in the one bar over the file. */
+export function FileControls({ children }: { children: ReactNode }) {
+  const { controls } = useContext(BarContext);
+  return controls ? createPortal(children, controls) : null;
+}
+
+/** Find in this file: the same box for a short file and for one of a gigabyte. */
+export function FindInFile({ words, onWords, count, at, busy, onNext, onPrevious, onClose, inputRef, boxRef }: {
+  words: string; onWords: (words: string) => void; count: number; at?: number;
+  /** How far the search has got, as a word, while it runs. */
+  busy?: string;
+  onNext: () => void; onPrevious: () => void; onClose: () => void; inputRef?: Ref<HTMLInputElement>; boxRef?: Ref<HTMLDivElement>;
+}) {
+  const say = !words ? "" : count ? `${at === undefined ? "" : (at + 1).toLocaleString() + " of "}${count.toLocaleString()}` : busy ? "" : "Not found";
+  return <div ref={boxRef} role="search" className="flex min-w-0 items-center gap-0.5"
+    onKeyDown={event => {
+      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onClose(); }
+      else if (event.key === "Enter") { event.preventDefault(); if (event.shiftKey) onPrevious(); else onNext(); }
+    }}>
+    <Input ref={inputRef} size="sm" aria-label="Find in this file" placeholder="Find in this file" value={words} onChange={event => onWords(event.target.value)} className="w-44 max-w-full text-[length:var(--type-secondary,15px)]" autoFocus />
+    <span role="status" className="min-w-20 shrink-0 px-2 text-center tabular-nums text-muted-foreground">{say}{busy && <span>{say ? ", " : ""}{busy}</span>}</span>
+    <Button variant="ghost" size="icon-sm" aria-label="Previous match" onClick={onPrevious} disabled={!count}><ArrowUp aria-hidden /></Button>
+    <Button variant="ghost" size="icon-sm" aria-label="Next match" onClick={onNext} disabled={!count}><ArrowDown aria-hidden /></Button>
+    <Button variant="ghost" size="icon-sm" aria-label="Close find" onClick={onClose}><X aria-hidden /></Button>
+  </div>;
+}
+
+export function GoToLine({ onGo, onClose, lines }: { onGo: (line: number) => void; onClose: () => void; lines?: number }) {
+  const [text, setText] = useState("");
+  const box = useRef<HTMLInputElement>(null);
+  return <Input ref={box} size="sm" inputMode="numeric" autoFocus aria-label="Go to line" placeholder={lines ? `Line 1 to ${lines.toLocaleString()}` : "Line"} value={text} className="w-44 text-[length:var(--type-secondary,15px)]"
+    onChange={event => setText(event.target.value.replace(/[^\d]/g, ""))} onBlur={onClose}
+    onKeyDown={event => {
+      if (event.key === "Escape") { event.stopPropagation(); onClose(); }
+      if (event.key === "Enter" && text) { onGo(Number(text)); onClose(); }
+    }} />;
+}
+
+const WRAP = "tangle-files-wrap";
+/** Long lines run on to the side, or wrap. One choice for every file, kept in this browser. A phone wraps and has no button for it. */
+export function useWrap(): [boolean, ReactNode] {
+  const [wrap, setWrap] = useState(() => { try { return matchMedia("(max-width: 640px)").matches || localStorage.getItem(WRAP) === "1"; } catch { return false; } });
+  return [wrap, <Button key="wrap" className="@max-[640px]/files:hidden" variant="ghost" size="icon-sm" aria-pressed={wrap} aria-label="Wrap long lines" title="Wrap long lines"
+    onClick={() => { setWrap(!wrap); try { localStorage.setItem(WRAP, wrap ? "0" : "1"); } catch { /* Kept until the page closes. */ } }}><WrapText aria-hidden /></Button>];
+}
