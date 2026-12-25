@@ -139,6 +139,7 @@ it("joins who answers in two rows, and leaves a composer that did not ask as it 
   rerender(box(true));
   const joined = screen.getByRole("button", { name: "Agent Disco, model DeepSeek V4, runs on OpenCode, thinking High" });
   expect(joined).toHaveAttribute("title", "Disco · DeepSeek V4 · OpenCode · High thinking");
-  expect(joined).toHaveTextContent(/^Disco$/);
+  expect(joined.querySelector("strong")).toHaveTextContent(/^Disco$/);
+  expect(joined).not.toHaveTextContent("DeepSeek");
   expect([...joined.querySelectorAll("[data-product-mark]")].map(mark => mark.getAttribute("data-product-mark"))).toEqual(["fallback", "deepseek", "opencode"]);
 });
