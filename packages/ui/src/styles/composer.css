@@ -157,7 +157,6 @@
 .tc-choices-search :is(label, button) > svg { flex: none; }
 .tc-choices-search input { width: 100%; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: var(--chat-ink); font: inherit; text-overflow: ellipsis; }
 .tc-choices-search input::placeholder { color: var(--chat-muted); opacity: 1; }
-.tc-choices-search:has(input:focus) { box-shadow: inset 0 0 0 2px var(--chat-focus); }
 .tc-choices-search[data-title] { background: none; }
 .tc-choices-search h2 { flex: 1; min-width: 0; margin: 0; padding-inline-start: 12px; font-size: inherit; font-weight: 600; color: var(--chat-ink); }
 .tc-choices-back { display: grid; flex: none; place-items: center; width: 44px; height: 100%; border-radius: inherit; color: var(--chat-secondary); cursor: pointer; }
@@ -165,7 +164,9 @@
 .tc-choices-aside { display: flex; flex: none; align-items: center; gap: 8px; max-width: 55%; height: 38px; margin-inline-end: 4px; padding: 0 8px; border-radius: var(--radius-control, 8px); color: var(--chat-ink); font-size: calc(var(--font-size-xs, 15px) * var(--sheet-type, 1)); white-space: nowrap; cursor: pointer; }
 .tc-choices-aside:hover { background: var(--chat-menu-hover); }
 .tc-choices-aside .tc-choice-mark { --tc-mark: 22px; width: 22px; height: 22px; }
-.tc-choices-rows { min-height: 0; max-height: 480px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-padding-block: 4px; border-radius: var(--radius-card, 12px); outline: none; }
+.tc-choices-rows { min-height: 0; max-height: 480px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-padding-block: 4px; border-radius: var(--radius-card, 12px); }
+/* The search has its caret and the list its lit row. A ring around either would be a second frame inside the panel's. */
+.tc-choices-rows:focus-visible, .tc-choices-search input:focus-visible { outline: none; box-shadow: none; }
 .tc-choices-rows[data-more] { mask-image: linear-gradient(#000 calc(100% - 28px), #0004); }
 .tc-choices-search + .tc-choices-rows { margin-top: 4px; }
 .tc-choices-note, .tc-choices-say { margin: 0; padding: 14px 12px; color: var(--chat-muted); line-height: 1.4; }
@@ -200,7 +201,7 @@
 .tc-panel-body > * { flex: none; }
 .tc-panel-body > .tc-choices { flex: 1 1 auto; min-height: 0; max-height: none; padding: 0; }
 .tc-panel .tc-choices-rows { flex: 1 1 auto; max-height: none; }
-.tc-panel :is(button, [role="radio"]):focus-visible, .tc-choices :is(a, button):focus-visible { outline: 2px solid var(--chat-focus); outline-offset: -2px; }
+.tc-panel :is(button, [role="radio"]):focus-visible, .tc-choices :is(a, button):focus-visible { outline: 2px solid var(--chat-focus); outline-offset: -2px; box-shadow: none; }
 .tc-panel .tc-choice[data-trouble]:not(button) { cursor: default; }
 .tc-panel-settle { justify-content: space-between; width: 100%; padding-inline: 14px; font-weight: 600; }
 .tc-panel-settle > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -212,6 +213,9 @@
 .tc-levels > strong { margin-inline-start: auto; padding-inline-end: 12px; font-weight: 600; }
 .tc-levels > [role="radiogroup"] { flex: 1 1 auto; width: auto; gap: 0; background: none; box-shadow: none; font-size: inherit; }
 .tc-levels [role="radio"] { padding-inline: 9px; white-space: nowrap; }
+/* Seven levels still fit on one line. What does not goes on under the first. */
+.tc-levels [role="radiogroup"]:has(> :nth-child(7)) { justify-content: space-between; }
+.tc-levels [role="radiogroup"]:has(> :nth-child(7)) > [role="radio"] { flex-grow: 0; padding-inline: 4px; }
 .tc-choice-waiting { cursor: default; }
 .tc-choice-waiting i { display: block; height: 12px; width: 44%; border-radius: 6px; background: var(--chat-menu-nested); }
 .tc-choice-waiting > i { width: 40px; height: 40px; border-radius: var(--radius-card, 12px); }
