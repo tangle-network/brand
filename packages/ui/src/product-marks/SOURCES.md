@@ -121,3 +121,42 @@ Use these marks to identify the named product. Product names and trademarks belo
 ## Remote pictures
 
 `integrations.ts` lists the integrations whose logo is not bundled. Each address is a connector catalog, an icon library or the owner's site icon. Check that a new address answers with an image before adding it. An id that no source has a logo for goes in `withoutPicture`, so pages do not request a missing file.
+
+## App colours
+
+`colors` in `apps.ts` holds an app's official colours for a frame or a filled tab. A fill keeps 3:1 against the page and cards of its theme, and its text keeps 4.5:1 on it. Where an app has several, use the first one its source gives that passes. Never adjust a shade. An app or theme without a passing official colour has none, and the caller uses its own quiet one. Checked 24 December 2026.
+
+| App | Official source | Colours, in the source's order |
+| --- | --- | --- |
+| Asana | [Brand guidelines FY27](https://asana.com/brand) | Coral `#FF584A`, Fuchsia `#FD3FFD`, Black `#0B0505` |
+| Calendly | [Media kit, brand guidelines](https://calendly.com/newsroom) | Calendly Blue `#006BFF` |
+| ClickUp | [Brand page](https://clickup.com/brand) | `#FF02F0`, `#FC6D2D`, `#6647F0`, `#0091FF` |
+| Cloudflare | [Logo file](https://www.cloudflare.com/logo/) | Cloud `#F78100` and `#FCAD32`, wordmark `#000000` |
+| Datadog | [Press resources](https://www.datadoghq.com/about/resources/) | Datadog Purple for Logo `#632CA6`, `#8000FF` |
+| Discord | [Branding](https://discord.com/branding) | Blurple `#5865F2` |
+| Dropbox | [Brand site logo](https://brand.dropbox.com/color) | Dropbox Blue `#0061FE` |
+| Figma | [Logo on the brand page](https://www.figma.com/using-the-figma-brand/) | `#00B6FF`, `#24CB71`, `#FF7237`, `#FF3737` |
+| GitHub, Notion, Vercel, X | [GitHub](https://brand.github.com/foundations/logo), [Notion](https://www.notion.com), [Vercel](https://vercel.com/geist/brands), [X](https://about.x.com/en/who-we-are/brand-toolkit) | One-colour marks in black or white |
+| GitLab | [Brand colours](https://design.gitlab.com/brand-design/color/) | Orange 01p `#FCA326`, 02p `#FC6D26`, 03p `#E24329` |
+| Gmail | [Product logo](https://fonts.gstatic.com/s/i/productlogos/gmail_2020q4/v8/192px.svg) | First in the file: `#C5221F` |
+| Google Calendar | [Product logo](https://fonts.gstatic.com/s/i/productlogos/calendar_2020q4/v13/192px.svg) | First in the file after white: `#1A73E8` |
+| Google Drive | [Product logo](https://fonts.gstatic.com/s/i/productlogos/drive_2020q4/v8/192px.svg) | First in the file: `#EA4335` |
+| Google Sheets | [Product logo](https://fonts.gstatic.com/s/i/productlogos/sheets_2020q4/v8/192px.svg) | First in the file: `#188038` |
+| HubSpot | [Brand site's named tokens](https://www.hubspot.com/csol) | `hubspot-brand-01` `#FF4800`, `hover-brand-01` `#C93700` |
+| Jira, Trello | [Atlassian's logo package](https://www.npmjs.com/package/@atlaskit/logo/v/23.4.1) | Icon tile `#1868DB` for Jira, `#1558BC` for Trello |
+| Linear | [Brand page](https://linear.app/brand) | Mercury White `#F7F8F8`, Nordic Gray `#232326` |
+| MailChimp | [Brand assets](https://mailchimp.com/about/brand-assets/) name them; [mailchimp.com](https://mailchimp.com) gives the values | Cavendish Yellow `#FFE01B`, Peppercorn `#241C15` |
+| PagerDuty | [Brand colours](https://brandguides.brandfolder.com/pagerduty/color) | PagerDuty Green `#048A24` |
+| Reddit | [Brand page](https://redditinc.com/brand) | OrangeRed `#FF4500` |
+| Sentry | [Logo tool](https://sentry.io/branding/) | Dark `#181225`, or white |
+| Shopify | [Shopping bag files](https://www.shopify.com/brand-assets) | `#95BF47`, `#5E8E3E` |
+| Slack | [Brand guidelines](https://a.slack-edge.com/4d5bb/marketing/img/media-kit/slack_brand_guidelines_september2020.pdf) | Aubergine `#4A154B`, blue `#36C5F0` |
+| Stripe | [Logo kit](https://stripe.com/newsroom/information) | Blurple `#533AFD`, Slate `#061B31`, white |
+| Supabase | [Brand page](https://supabase.com/brand) | Supabase green `#3ECF8E`, Dark gray `#1C1C1C` |
+| Telegram | [Site logo](https://telegram.org/img/t_logo.svg) | `#2AABEE`, `#229ED9` |
+| Twilio | [Site logo](https://www.twilio.com) | `#F22F46` |
+| WhatsApp | [Brand resource kit, 2026](https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/) | Digital green `#25D366`, digital black `#111B21` |
+| YouTube | [Brand colours](https://brand.youtube/color/) | YouTube Red `#FF0033` |
+| Zapier | [Brand page](https://brand.zapier.com) | Zapier Orange `#FF4F00`, Coal `#36342E` |
+
+No official value was found for Airtable, Intercom, Messages, Typeform, Zendesk or Zoom. Email is not a company.

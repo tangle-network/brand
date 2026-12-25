@@ -13,9 +13,11 @@ const words = (list: string) => list.trim().split(/\s+/);
 
 /** Other ids for an app whose artwork ships here. */
 const aliases: Readonly<Record<string, string>> = {
-  "apple-messages": "imessage", googlecalendar: "google-calendar", "google-gmail": "gmail", googlemail: "gmail",
-  "jira-cloud": "jira", "jira-data-center": "jira", "notion-database": "notion", "slack-inbound": "slack",
-  "twilio-sms": "twilio", twitter: "x", "whatsapp-business": "whatsapp",
+  "apple-messages": "imessage", "github-app": "github", "google-gmail": "gmail", "google-mail": "gmail",
+  googlecalendar: "google-calendar", googledrive: "google-drive", googlemail: "gmail", googlesheets: "google-sheets",
+  "jira-cloud": "jira", "jira-data-center": "jira", "jira-software": "jira", "linq-whatsapp": "whatsapp", messages: "imessage",
+  "notion-database": "notion", "pager-duty": "pagerduty", "slack-inbound": "slack", "stripe-pack": "stripe",
+  "telegram-bot": "telegram", "twilio-sms": "twilio", twitter: "x", "whatsapp-business": "whatsapp", "x-twitter": "x",
 };
 
 /** Integrations whose picture is not at the catalog's default `<id>.png`. */
@@ -56,7 +58,6 @@ const pictures: Readonly<Record<string, string>> = {
   scrapegraphai: catalog("scrapegraphai.jpg"),
   scrapegrapghai: catalog("scrapegraphai.jpg"),
   sharepoint: catalog("microsoft-sharepoint.png"),
-  "stripe-pack": catalog("stripe.png"),
   supadata: catalog("supadata.svg"),
   webhook: catalog("new-core/webhooks.svg"),
   webhooks: catalog("new-core/webhooks.svg"),
@@ -108,7 +109,7 @@ const withoutPicture = new Set(words(`
   adobe-sign ai amazon-eventbridge amplemarket amplitude autobound avalara aws-cloudwatch aws-lambda azure-event-grid
   azure-service-bus bettercontact bill-com brightdata builtwith cloudbeds cognism common-room contactout crustdata
   csv-files dialpad excel-files factors-ai findymail flow-helper fullenrich gong gravityforms gtm-agent heyreach
-  hightouch http-oauth2 inkbox justcall krisp-call lagrowthmachine leadfeeder leadmagic linq linq-whatsapp mailjet mcp
+  hightouch http-oauth2 inkbox justcall krisp-call lagrowthmachine leadfeeder leadmagic linq mailjet mcp
   modjo mycase nooks ocean-io onespan-sign parquet-files ping-identity plaid polytomic pricelabs queue ramp redshift
   respaid saleshandy scim seamless-ai sendblue serper seven signwell snov-io talkable tavily taxjar theirstack treg
   usergems warmly wedof wiza zenrows zoo zoominfo
@@ -123,7 +124,7 @@ export interface IntegrationArtwork {
   urls: readonly string[];
 }
 
-/** Find an integration's logo by its provider id, such as "google-drive". */
+/** Find an integration's logo, and its app's colours, by provider id, such as "google-drive". */
 export function integrationArtwork(id: string): IntegrationArtwork {
   const key = id.trim().toLowerCase().replace(/[_\s]+/g, "-");
   const mark = apps.get(aliases[key] ?? key);
