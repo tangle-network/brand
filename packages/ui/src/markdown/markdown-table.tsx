@@ -148,11 +148,13 @@ const PROSE_CELL = "[.tangle-prose_&]:px-3! [.tangle-prose_&]:py-2! [.tangle-pro
 // Every row takes the table's own tracks, and the gap between columns gives way
 // on a phone. Set here, so a consumer's own table around these rows is not a grid.
 const GRID = [
-  "grid w-full grid-cols-[var(--fitting)] data-[scrolls]:grid-cols-[var(--scrolling)] gap-x-[clamp(0.5rem,2.5%,1.5rem)]",
+  "grid w-full grid-cols-[var(--fitting)] data-[scrolls]:grid-cols-[var(--scrolling)]",
   "[&_:is(thead,tbody,tr)]:col-span-full [&_:is(thead,tbody,tr)]:grid [&_:is(thead,tbody,tr)]:grid-cols-subgrid",
   "[&_tr]:border-b [&_tr]:border-border/60 [&_tr]:px-3 [&_thead_tr]:border-border [&_tbody>tr:last-child]:border-b-0 [.tangle-prose_&_thead]:border-b-0!",
   "[&[data-markdown-table]_:is(th,td)]:border-b-0! [&[data-markdown-table]_:is(th,td)]:px-0! [&_code]:[overflow-wrap:inherit]",
 ].join(" ");
+/** Four columns or more stand a little closer on a phone. From 800px on, every table has the same gap. */
+const gap = (columns: number) => columns < 4 ? "gap-x-[clamp(0.5rem,2.5%,1.5rem)]" : "gap-x-[clamp(0.375rem,3%_-_4px,1.5rem)]";
 
 const TableColumns = createContext<Column[]>([]);
 const CellColumn = createContext(-1);
@@ -238,7 +240,7 @@ export function MarkdownTable({ node, className, children, ...props }: Component
             {...props}
             role="table"
             data-markdown-table=""
-            className={cn(GRID, "text-sm text-foreground", PROSE_TABLE, className)}
+            className={cn(GRID, gap(columns.length), "text-sm text-foreground", PROSE_TABLE, className)}
             style={{ ...props.style, "--fitting": gridTracks(columns), "--scrolling": gridTracks(columns, true) } as CSSProperties}
           >
             {children}
