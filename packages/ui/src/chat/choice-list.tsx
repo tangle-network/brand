@@ -362,9 +362,11 @@ export function useSections(kind: ChoiceKind, { value, options = NONE, groups = 
 const GAP = 8;
 /** One more line of a footer, which often waits for an account to be read. */
 const FOOTER_LINE = 36;
+/** Room for a search, a heading and three rows. */
+const LEAST = 290;
 
-/** Keeps the list on the screen: beside its row when there is room, else under its trigger, moved up over it until it
- *  fits. Its top is fixed on opening, so nothing moves under a hand: a search may shorten the list, and a footer may
+/** Keeps the list on the screen: beside its row when there is room, else under its trigger, where its rows scroll. With
+ *  less than a few rows' room there, it moves up over the trigger until it fits. Its top is fixed on opening, so nothing moves under a hand: a search may shorten the list, and a footer may
  *  grow by a line. One that grows by more takes its room from the rows (`--tc-room`). */
 function Place({ anchor, beside, state, onPlace }: {
   anchor: RefObject<HTMLElement | null>; beside: boolean; state: string; onPlace: (place: ListPlace) => void;
@@ -379,7 +381,8 @@ function Place({ anchor, beside, state, onPlace }: {
     const lowest = Math.max(GAP, view.innerHeight - GAP - list.offsetHeight - (list.querySelector(".tc-choices-foot") ? FOOTER_LINE : 0));
     const side = beside && at.right + list.offsetWidth + 2 * GAP <= view.innerWidth ? "right"
       : beside && at.left - list.offsetWidth - 2 * GAP >= 0 ? "left" : "bottom";
-    const top = Math.min(side === "bottom" ? at.bottom + GAP : at.top, lowest);
+    const under = at.bottom + GAP, below = side === "bottom" && view.innerHeight - GAP - under >= LEAST;
+    const top = below ? under : Math.min(side === "bottom" ? under : at.top, lowest);
     list.style.setProperty("--tc-room", `${view.innerHeight - GAP - top}px`);
     onPlace(side === "bottom" ? { side, sideOffset: top - at.bottom, alignOffset: 0 }
       : { side, sideOffset: GAP, alignOffset: top - at.top });
