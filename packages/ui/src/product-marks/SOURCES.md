@@ -118,6 +118,10 @@ Use these marks to identify the named product. Product names and trademarks belo
 
 ² The [website renderer](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/components/home/HubMark.astro) identifies its path collections as SVG Logos (Iconify 1.2.15) and Simple Icons 16.34.0. See the [SVG Logos licence](https://github.com/gilbarbara/logos/blob/main/LICENSE.txt) and [Simple Icons licence](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md).
 
+## File types
+
+A logo's file type can change when a better official file replaces it. Codex went from PNG to SVG in 12.0.39, and Zoom from SVG to PNG in 12.0.43. Code that saves these logos to files must read the type from the picture, never assume it.
+
 ## Remote pictures
 
 `integrations.ts` lists the integrations whose logo is not bundled. Each address is a connector catalog, an icon library or the owner's site icon. Check that a new address answers with an image before adding it. An id that no source has a logo for goes in `withoutPicture`, so pages do not request a missing file.
