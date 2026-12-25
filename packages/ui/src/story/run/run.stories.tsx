@@ -248,7 +248,7 @@ export const Interrupted: Story = { name: "Approval, failure and stop", render: 
     { ...packingRun, id: "stopped", agent: opencode, sandboxId: "juniper-06", status: "stopped", result: undefined, lastLine: "Stopped before writing the file." },
   ]
   return page(<><RunBoard task={packingTask} runs={runs} clockMs={5100}
-    wireFor={(_, state) => state.status === "needs-you" ? { color: "var(--chat-gold)", glow: "none", speed: "2s" } : {}} />
+    wireFor={(_, state) => state.status === "needs-you" ? { color: "var(--text-primary)", glow: "none", speed: "2s" } : {}} />
     <RunOutcomes rows={[{ ...packingOutcome, agent: claude, sandboxId: "juniper-05", outcome: "failed",
       tests: { before: 0, after: 7, total: 12 }, summary: "The total is missing.", files: [], patch: undefined }]} /></>)
 } }

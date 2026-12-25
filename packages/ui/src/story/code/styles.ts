@@ -134,7 +134,7 @@ export const STORY_CODE_CSS = `
 .sc-job h2 { margin: 0; font: 650 calc(clamp(20px, 2.4vw, 30px) * var(--sheet-type, 1))/1.17 var(--sc-sans); letter-spacing: -.03em; overflow-wrap: anywhere; }
 .sc-job p { margin: 5px 0 0; color: var(--chat-muted); font: var(--font-size-sm, 14px)/1.5 var(--sc-sans); overflow-wrap: anywhere; }
 .sc-route { display: inline-block; vertical-align: middle; position: relative; margin-inline: 9px; width: 30px; height: 4px; background: var(--accent-text); border: 1px solid var(--border-accent); border-radius: 4px; }
-.sc-route::after { content: ''; position: absolute; inset-block-start: -2px; inset-inline-end: 0; width: 6px; height: 6px; background: var(--chat-gold); border-radius: 50%; box-shadow: 0 0 6px var(--chat-gold); animation: sc-route-flow 1.8s ease-in-out infinite; }
+.sc-route::after { content: ''; position: absolute; inset-block-start: -2px; inset-inline-end: 0; width: 6px; height: 6px; background: var(--composer-pulse); border-radius: 50%; box-shadow: 0 0 0 1px var(--accent-text); animation: sc-route-flow 1.8s ease-in-out infinite; }
 @keyframes sc-route-flow { 0% { transform: translateX(-23px); opacity: .5; } 80%, 100% { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .sc-route::after { animation: none; } }
 .sc-job code { color: var(--chat-secondary); font-family: var(--sc-mono); }
