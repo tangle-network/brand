@@ -64,7 +64,7 @@ export function FileWorksheets({ sheets, renderFrame }: { sheets: readonly FileW
       ) : (
         <FileNotice>{term ? "No matching rows" : "No visible values on this sheet"}</FileNotice>
       )}
-      <p className="shrink-0 px-4 pb-3 text-[length:calc(13px*var(--sheet-type,1))] text-muted-foreground">
+      <p className="shrink-0 px-4 pb-3 text-[length:calc(15px*var(--sheet-type,1))] text-muted-foreground">
         {sheet.clipped && "Partial sheet · "}Saved values only. Open the original for formatting and formulas.
       </p>
     </div>, controls
