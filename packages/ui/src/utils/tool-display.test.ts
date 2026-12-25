@@ -57,6 +57,30 @@ describe("getToolDisplayMetadata", () => {
   it("falls back to the verb alone when the input carries no subject", () => {
     expect(getToolDisplayMetadata(part("read", {})).title).toBe("Read");
     expect(getToolDisplayMetadata(part("read", {})).description).toBeUndefined();
+    expect(getToolDisplayMetadata(part("todowrite", { todos: [] }))).toEqual({ title: "Plan" });
+  });
+
+  // Calls as an agent on a sandbox's desktop recorded them.
+  it.each([
+    ["tangle-sandbox_open_url", { url: "https://sandbox.tangle.tools/pricing" }, "opened https://sandbox.tangle.tools/pricing", "Opened", "https://sandbox.tangle.tools/pricing"],
+    ["tangle-sandbox_click_element", { ref: "le2a" }, 'clicked le2a (link "Snapshots and forks") via cdp', "Clicked Snapshots and forks", undefined],
+    ["tangle-sandbox_click_element", { ref: "b9" }, "clicked b9", "Clicked", undefined],
+    ["mcp__tangle-sandbox__click_element", { ref: "b2" }, [{ type: "text", text: 'clicked b2 (button "Say "yes"")\n\nnew: dialog "Done"' }], 'Clicked Say "yes"', undefined],
+    ["tangle-sandbox_type_into_element", { ref: "t4", text: "hunter2" }, 'typed into t4 (textbox "Password")', "Typed into Password", undefined],
+    ["tangle-sandbox_computer_use", { action: "scroll", scroll_direction: "down", scroll_amount: 5 }, "scroll ok", "Scrolled down", undefined],
+    ["tangle-sandbox_computer_use", { action: "type", text: "hunter2" }, "type ok", "Typed", undefined],
+    ["tangle-sandbox_computer_use", { action: "key", text: "Return" }, "keypress ok", "Pressed Return", undefined],
+    ["tangle-sandbox_computer_use", { action: "screenshot" }, "screenshot captured", "Looked at the screen", undefined],
+    ["tangle-sandbox_read_screen", {}, "# Browser (cdp)", "Read the screen", undefined],
+  ])("says what %s did on the desktop, and never what it typed", (tool, input, output, title, description) => {
+    const { state, ...rest } = part(tool, input);
+    const done = getToolDisplayMetadata({ ...rest, state: { ...state, output } });
+    expect(done).toEqual({ title, ...(description && { description }) });
+  });
+
+  it("says a desktop call is still under way", () => {
+    const { state, ...rest } = part("tangle-sandbox_click_element", { ref: "le2a" });
+    expect(getToolDisplayMetadata({ ...rest, state: { ...state, status: "running" } }).title).toBe("Clicking");
   });
 
   it("names unknown tools by their tool name", () => {
