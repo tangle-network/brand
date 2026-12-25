@@ -123,6 +123,18 @@ const genericPart: ToolPart = {
   },
 }
 
+const longTextPart: ToolPart = {
+  type: 'tool',
+  id: 'etd-long-text',
+  tool: 'github_create_issue',
+  state: {
+    status: 'completed',
+    input: { title: 'Broken link in the mocking guide', body: 'The link to the reference points at a page that moved last month, so people who follow it from the search results land on a page that is not there.' },
+    output: 'Created issue 214 and gave it to the person who wrote the guide: https://github.com/example/docs/issues/214#issue-with-a-long-address-that-has-no-spaces',
+    time: { start: NOW - 1500, end: NOW - 900 },
+  },
+}
+
 // --
 
 const meta: Meta<typeof ExpandedToolDetail> = {
@@ -148,6 +160,11 @@ export const BashCommand: Story = {
 
 export const BashError: Story = {
   args: { part: bashError },
+  render: (args) => wrap(<ExpandedToolDetail {...args} />),
+}
+
+export const LongText: Story = {
+  args: { part: longTextPart },
   render: (args) => wrap(<ExpandedToolDetail {...args} />),
 }
 

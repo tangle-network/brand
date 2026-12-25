@@ -25,3 +25,13 @@ for (const width of [1440, 390]) test(`the copy button never covers the end of a
   }
   if (process.env.CODE_SHOTS) { await page.mouse.move(0, 0); await blocks.nth(1).hover(); await page.screenshot({ path: `${process.env.CODE_SHOTS}/code-${width}.png` }) }
 })
+
+test("a tool's long input and output wrap on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 })
+  await page.goto("/iframe.html?id=run-expandedtooldetail--long-text&viewMode=story")
+  const blocks = page.locator(".tangle-tool-detail pre")
+  await expect(blocks).toHaveCount(2)
+  await page.evaluate(() => document.fonts.ready)
+  for (const block of await blocks.all()) expect(await block.evaluate((pre) => pre.scrollWidth - pre.clientWidth)).toBeLessThanOrEqual(1)
+  if (process.env.CODE_SHOTS) await page.screenshot({ path: `${process.env.CODE_SHOTS}/tool-text.png` })
+})
