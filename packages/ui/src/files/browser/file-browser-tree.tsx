@@ -14,8 +14,21 @@ export interface FileBrowserTreeProps {
   /** Open folders from last time. Without them the top folders of a small tree start open. */
   expanded?: readonly string[];
   onExpanded?: (paths: readonly string[]) => void;
+  /** Every folder open, as while filtering. What the person had open comes back after. */
+  unfolded?: boolean;
+  /** The person opened or closed a folder. */
+  onFolder?: (path: string, open: boolean) => void;
   onOpen: (path: string) => void;
+  /** What the tree is called for someone who cannot see it. */
+  label?: string;
 }
+
+/** Every folder above these files, and folders listed by themselves. */
+const foldersOf = (paths: readonly string[]) => {
+  const folders = new Set<string>();
+  for (const path of paths) for (let at = path.indexOf("/"); at >= 0; at = path.indexOf("/", at + 1)) folders.add(path.slice(0, at + 1));
+  return [...folders];
+};
 
 const style = {
   "--trees-bg-override": "transparent", "--trees-fg-override": "hsl(var(--foreground))", "--trees-fg-muted-override": "hsl(var(--muted-foreground))",
@@ -41,10 +54,10 @@ const rules = `
 `;
 
 /** Folders and files. Ninety thousand paths draw as fast as ninety. */
-export function FileBrowserTree({ entries, changes, active, writing, drafts, fresh, expanded, onExpanded, onOpen }: FileBrowserTreeProps) {
+export function FileBrowserTree({ entries, changes, active, writing, drafts, fresh, expanded, onExpanded, unfolded = false, onFolder, onOpen, label }: FileBrowserTreeProps) {
   const paths = useMemo(() => (changes ?? entries).map(entry => entry.path), [changes, entries]);
-  const now = useRef({ active, writing, drafts, fresh, onOpen, onExpanded, changes: new Map<string, FileChange>(), folders: new Map<string, number>() });
-  now.current = { ...now.current, active, writing, drafts, fresh, onOpen, onExpanded };
+  const now = useRef({ active, writing, drafts, fresh, onOpen, onExpanded, onFolder, unfolded, changes: new Map<string, FileChange>(), folders: new Map<string, number>() });
+  now.current = { ...now.current, active, writing, drafts, fresh, onOpen, onExpanded, onFolder, unfolded };
   useMemo(() => {
     now.current.changes = new Map((changes ?? []).map(change => [change.path, change]));
     const folders = new Map<string, number>();
@@ -54,7 +67,7 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
     }
     now.current.folders = folders;
   }, [changes, fresh]);
-  const syncing = useRef(false);
+  const syncing = useRef(false), drawing = useRef(false);
   const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   const { model } = useFileTree({
     paths, search: false, stickyFolders: true, flattenEmptyDirectories: true, nameTruncationPriority: "end",
@@ -78,18 +91,29 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
       const path = selected.at(-1);
       if (!syncing.current && path && !path.endsWith("/") && path !== now.current.active) now.current.onOpen(path);
     },
-    onExpandedChange: () => now.current.onExpanded?.(model.getExpandedPaths()),
+    onExpandedChange: (path, open) => {
+      const { onExpanded, onFolder, unfolded } = now.current;
+      if (!drawing.current && !unfolded) { mine.current = model.getExpandedPaths(); onExpanded?.(mine.current); }
+      if (!syncing.current) onFolder?.(path.replace(/\/$/, ""), open);
+    },
   });
 
-  const before = useRef(paths);
+  // The folders this person has open. Filtering and a new list draw over them and never change them.
+  const mine = useRef<readonly string[]>([]);
+  useEffect(() => { mine.current = model.getExpandedPaths(); }, [model]);
+  const before = useRef({ paths, unfolded: false });
   useEffect(() => {
     const old = before.current;
-    before.current = paths;
-    if (old === paths || (old.length === paths.length && old.every((path, i) => path === paths[i]))) return;
-    const open = model.getExpandedPaths();
-    model.resetPaths(paths);
-    if (old.length) model.setExpandedPaths(open);
-  }, [model, paths]);
+    before.current = { paths, unfolded };
+    const same = old.paths === paths || (old.paths.length === paths.length && old.paths.every((path, i) => path === paths[i]));
+    if (same && old.unfolded === unfolded) return;
+    drawing.current = syncing.current = true;
+    if (!same) model.resetPaths(paths);
+    if (unfolded) model.setExpandedPaths(foldersOf(paths));
+    else if (old.paths.length) model.setExpandedPaths(mine.current);
+    else mine.current = model.getExpandedPaths();
+    drawing.current = syncing.current = false;
+  }, [model, paths, unfolded]);
 
   // Words on the rows change without the paths changing.
   useEffect(() => {
@@ -123,5 +147,5 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
     // The open file's own row: on a phone that is the way back to it.
     const row = event.nativeEvent.composedPath().find((node): node is HTMLElement => node instanceof HTMLElement && node.dataset.itemPath !== undefined);
     if (row && row.dataset.itemPath === active) onOpen(active!);
-  }}><Tree model={model} style={style} aria-label={changes ? "Changed files" : "Files"} /></div>;
+  }}><Tree model={model} style={style} aria-label={label ?? (changes ? "Changed files" : "Files")} /></div>;
 }
