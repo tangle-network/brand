@@ -238,9 +238,9 @@
   --code-function: var(--syntax-function); --code-number: var(--syntax-number);
   --code-success: var(--surface-success-text); --code-comment: var(--syntax-comment);
   --code-error: var(--syntax-error);
-  --shadow-color: 0 0% 0%; /* #000000 */ --shadow-card: inset 0 1px 0 rgb(255 255 255 / .04);
+  --shadow-color: 0 0% 0%; /* #000000 */ --shadow-card: 0 0 0 0 rgb(0 0 0 / 0);
   --shadow-dropdown: var(--shadow-overlay); --shadow-glow: none;
-  --shadow-accent: var(--shadow-card); --shadow-overlay: 0 16px 40px rgb(0 0 0 / .5), 0 2px 8px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .06);
+  --shadow-accent: var(--shadow-card); --shadow-overlay: 0 16px 40px rgb(0 0 0 / .5), 0 2px 8px rgb(0 0 0 / .35);
   --scrim: rgb(0 0 0 / 0.4); --scrim-strong: rgb(0 0 0 / 0.72);
   --on-media: #ffffff; --shadow-status-running: none;
   --shadow-status-creating: none; --shadow-status-error: none;
@@ -520,7 +520,7 @@
   --field-edge: var(--field-border);
   --field-placeholder: var(--text-muted);
   --shadow-raised: var(--shadow-card); --shadow-well: 0 0 0 0 transparent;
-  --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --edge-highlight: 0 0 0 0 transparent;
   /* State layers: the ink at a fixed opacity, so a state is one step off any plane it lands on
      (1.11-1.25:1), and muted ink on a hovered or selected plane keeps 4.5:1. surfaces-and-states.md. */
   --state-hover: hsl(var(--hsl-foreground) / 0.06); --state-selected: hsl(var(--hsl-foreground) / 0.08);
