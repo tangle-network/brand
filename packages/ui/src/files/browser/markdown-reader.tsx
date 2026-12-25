@@ -49,7 +49,7 @@ export default function MarkdownReader({ file, path, source, place, onPlace, onO
       event.preventDefault(); event.stopPropagation();
       onOpen(to);
     }}>
-    <article className="mx-auto max-w-[76ch] px-6 py-8 text-[length:var(--type-secondary,15px)] [--code-font-size:var(--files-code,14px)] [--transcript-font-size:var(--files-code,14px)] [&_.tangle-prose]:text-[length:inherit] [&_.tangle-prose>:is(p,ul,ol,blockquote)+:is(p,ul,ol,blockquote)]:mt-[1em]! [&_>div>:first-child]:mt-0 @max-[640px]/files:px-4 @max-[640px]/files:py-5">
+    <article className="mx-auto max-w-[76ch] px-6 py-8 text-[length:var(--type-secondary,15px)] [--code-font-size:var(--files-code,15px)] [--transcript-font-size:var(--files-code,15px)] [&_.tangle-prose]:text-[length:inherit] [&_.tangle-prose>:is(p,ul,ol,blockquote)+:is(p,ul,ol,blockquote)]:mt-[1em]! [&_>div>:first-child]:mt-0 @max-[640px]/files:px-4 @max-[640px]/files:py-5">
       <Markdown urlTransform={(url, key) => key === "src" ? pictures.get(pathFrom(path, url) ?? "") ?? url : url}>{words}</Markdown>
     </article>
   </div>;

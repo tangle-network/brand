@@ -43,7 +43,7 @@ export function editingTheme(at: Element): string {
 export const LINE = 22;
 const card = "hsl(var(--card))";
 export const codeStyle = {
-  "--diffs-font-family": "var(--font-mono)", "--diffs-font-size": "var(--files-code, 14px)", "--diffs-line-height": `${LINE}px`, "--diffs-header-font-family": "var(--font-sans)",
+  "--diffs-font-family": "var(--font-mono)", "--diffs-font-size": "var(--files-code, 15px)", "--diffs-line-height": `${LINE}px`, "--diffs-header-font-family": "var(--font-sans)",
   "--diffs-bg": card, "--diffs-bg-context-override": card, "--diffs-bg-buffer-override": card, "--diffs-bg-context-gutter-override": card, "--diffs-bg-separator-override": `color-mix(in srgb, hsl(var(--foreground)) 6%, ${card})`,
   "--diffs-fg-number-override": "var(--code-dim)", "--diffs-selection-color-override": "var(--accent-text)",
   "--diffs-fg-search-match-override": "var(--code-text)", "--diffs-bg-search-match-override": `color-mix(in srgb, var(--accent-text) 28%, ${card})`,
