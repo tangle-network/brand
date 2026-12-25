@@ -20,7 +20,8 @@ for (const width of [1440, 390]) test(`the copy button never covers the end of a
       return { clear: text.right <= box.left || text.top >= box.bottom || text.bottom <= box.top, button: box.right <= pane.right + 1 && box.left >= pane.left && box.top >= pane.top }
     })
     expect(clear, `block ${at + 1} shows the end of its first line`).toBe(true)
-    expect(button, `block ${at + 1} keeps its tools inside`).toBe(true)
+    // A marked line and a file name let the pane scroll the tools away with their row.
+    if (position === "absolute") expect(button, `block ${at + 1} keeps its tools on the corner`).toBe(true)
   }
   if (process.env.CODE_SHOTS) { await page.mouse.move(0, 0); await blocks.nth(1).hover(); await page.screenshot({ path: `${process.env.CODE_SHOTS}/code-${width}.png` }) }
 })
