@@ -93,6 +93,9 @@ for (const theme of ["light", "dark"]) {
     const strip = page.getByTestId("overflow-row")
     const scrollLeft = () => strip.evaluate((node) => node.scrollLeft)
     expect(await strip.evaluate((node) => node.scrollWidth > node.clientWidth), "the row overflows").toBe(true)
+    // An empty ::after takes the row's gap: the words sit left of centre and every option is 8px wider.
+    const rings = await strip.locator('[role="radio"]').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node, "::after").content))
+    expect(new Set(rings), "an option without focus draws no ring").toEqual(new Set(["none"]))
     await shot(page, testInfo.outputPath(`row-${theme}.png`))
     await expectSelectedClear(strip)
 

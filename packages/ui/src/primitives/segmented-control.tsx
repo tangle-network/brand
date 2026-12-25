@@ -22,7 +22,7 @@ const rowThumb = [
 ]
 
 // The keyboard's ring stands 3px off the choice's outline, so a chosen option still shows that it has focus.
-const rowFocus = "focus-visible:outline-hidden focus-visible:z-10 after:pointer-events-none focus-visible:after:absolute focus-visible:after:rounded-[10px] focus-visible:after:border-2 focus-visible:after:border-[var(--focus-border)]"
+const rowFocus = "focus-visible:outline-hidden focus-visible:z-10 focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:rounded-[10px] focus-visible:after:border-2 focus-visible:after:border-[var(--focus-border)]"
 // A strip that scrolls clips what leaves it, so there the ring stays 1px off.
 const rowFocusGap = { open: "focus-visible:after:-inset-x-[5px] focus-visible:after:-inset-y-[2px]", clipped: "focus-visible:after:-inset-x-[3px] focus-visible:after:inset-y-0" }
 
