@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DataTable, DataTableBar, DataTableMoney, DataTableStatus, type DataTableColumn } from './data-table'
 import { ServerDataTable, type DataTableQuery } from './server-data-table'
 
@@ -48,3 +48,45 @@ function ServerRuns() {
   )
 }
 export const PagedByTheServer: Story = { render: () => <ServerRuns /> }
+
+interface Entry { id: string; what: string; amount: number; quantity?: string; within?: Entry[] }
+const entry = (id: string, what: string, quantity: string, within: Entry[]): Entry => ({ id, what, quantity, within, amount: within.reduce((sum, each) => sum + each.amount, 0) })
+const charges = (id: string, what: string, count: number, amount: number) => entry(id, what, `${count} charges`, Array.from({ length: count }, (_, index) => ({ id: `${id}-${index}`, what: `${9 + index}:00`, quantity: '1 h', amount })))
+const days = [
+  entry('aug-4', '4 August', '2 lines', [charges('box-7f', 'Sandbox 7f3a91 with a name long enough to wrap on a phone', 5, 0.24), charges('model', 'Model use', 3, 1.5)]),
+  entry('aug-3', '3 August', '1 line', [charges('box-9a', 'Sandbox 9a1b55', 4, 12.4)]),
+]
+const usd = (amount: number) => `$${amount.toFixed(2)}`
+
+// Each level is read when its row opens, as a statement whose charges run to thousands would be.
+function Level({ entries, names, label }: { entries: Entry[]; names: string[]; label: string }) {
+  const [rows, setRows] = useState<Entry[]>()
+  useEffect(() => { const read = setTimeout(() => setRows(entries), 400); return () => clearTimeout(read) }, [entries])
+  const [name = '', ...deeper] = names
+  return (
+    <DataTable label={label} surface="none" loading={!rows} loadingRows={2} rows={rows ?? []} rowKey={(row) => row.id}
+      columns={[
+        { key: 'what', header: name, primary: true, cell: (row) => row.what },
+        { key: 'quantity', header: deeper.length > 0 ? 'Holds' : 'Time', align: 'end', width: '8rem', cell: (row) => row.quantity },
+        { key: 'amount', header: 'Amount', align: 'end', width: '8rem', cell: (row) => usd(row.amount) },
+      ]}
+      expand={deeper.length > 0 ? { label: (row) => `Open ${row.what}`, render: (row) => <Level entries={row.within ?? []} names={deeper} label={row.what} /> } : undefined} />
+  )
+}
+export const ThreeLevels: Story = { render: () => <Level entries={days} names={['Day', 'Line', 'Charge']} label="Statement" /> }
+
+const lines = days.flatMap((day) => (day.within ?? []).flatMap((line) => (line.within ?? []).map((charge) => ({ ...charge, line: line.what, day }))))
+function GroupedStatement() {
+  const [query, setQuery] = useState<DataTableQuery>({ page: 2, pageSize: 5, filters: {} })
+  return (
+    <ServerDataTable label="Charges" title="Charges" query={query} onQueryChange={setQuery} pageSizes={[5, 10]} total={lines.length} rows={lines.slice((query.page - 1) * query.pageSize, query.page * query.pageSize)} rowKey={(row) => row.id}
+      group={{ by: (row) => row.day.id, heading: ({ day }) => ({ title: day.what, cells: { amount: usd(day.amount) }, count: lines.filter((row) => row.day === day).length }) }}
+      columns={[
+        { key: 'line', header: 'Line', primary: true, cell: (row) => row.line },
+        { key: 'at', header: 'Started', cell: (row) => row.what },
+        { key: 'amount', header: 'Amount', align: 'end', cell: (row) => usd(row.amount) },
+      ]} />
+  )
+}
+/** The second page begins in the middle of 4 August. */
+export const GroupedByDay: Story = { render: () => <GroupedStatement /> }

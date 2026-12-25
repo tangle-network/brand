@@ -145,6 +145,8 @@ export type {
   DataTableProps,
   DataTableColumn,
   DataTableExpand,
+  DataTableGroup,
+  DataTableGroupHeading,
   DataTableFrameProps,
   DataTableDensity,
   DataTableLayout,
