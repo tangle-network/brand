@@ -249,7 +249,7 @@ function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, expand,
     const id = `${detailId}-${index}`;
     return (
       <React.Fragment key={key}>
-        <tr role="row" {...rowProps?.(row, index)}>
+        <tr role="row" data-opens={expand ? "" : undefined} {...rowProps?.(row, index)}>
           {expand && (
             <td role="cell" data-toggle="">
               {canOpen && (
@@ -530,6 +530,7 @@ function DataTableLoading({ columns, rows = 5, as = "table", className, ...props
           key={row}
           aria-hidden="true"
           data-row={as === "grid" ? "" : undefined}
+          data-opens={shape.some((column) => column.toggle) ? "" : undefined}
           role={as === "grid" ? "row" : undefined}
           className={cn(part.loading, className)}
           {...props}
