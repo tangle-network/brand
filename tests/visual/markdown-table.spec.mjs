@@ -53,3 +53,26 @@ test("a heading stands on the side its column does", async ({ page }) => {
   expect(sides).toEqual([expected, expected, expected])
   await page.locator('[data-table="TIMES"]').screenshot({ path: "test-results/table-times.png" })
 })
+
+for (const width of [390, 760]) test(`a number keeps its unit beside it, and the page does not scroll sideways, at ${width}`, async ({ page }) => {
+  for (const story of ["tables-in-a-narrow-chat", "tables-at-full-width"]) {
+    await tables(page, story, "16px")
+    await page.setViewportSize({ width, height: 900 })
+    const parted = await page.locator('[data-table="TIMES"] td, [data-table="SPEEDS"] td').evaluateAll((cells) => cells.flatMap((cell) => {
+      const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT), places = []
+      while (texts.nextNode()) for (let i = 0; i < texts.currentNode.data.length; i++) places.push([texts.currentNode, i])
+      const text = places.map(([node, i]) => node.data[i]).join("")
+      return [...text.matchAll(/\d[\d.]* (?:tok\/s|min|MB|GB|days|s|h)\b/g)].filter(({ 0: figure, index }) => {
+        const range = document.createRange()
+        range.setStart(...places[index])
+        const [node, at] = places[index + figure.length - 1]
+        range.setEnd(node, at + 1)
+        return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1
+      }).map(({ 0: figure }) => figure)
+    }))
+    expect(parted).toEqual([])
+    const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    if (story === "tables-at-full-width") expect(sideways).toBe(0)
+  }
+  await page.locator('[data-table="SPEEDS"]').screenshot({ path: `test-results/table-speeds-${width}.png` })
+})
