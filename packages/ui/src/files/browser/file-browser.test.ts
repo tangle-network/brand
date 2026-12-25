@@ -4,10 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import { matchPath } from "./finder";
 import { Shelf, filesInside, withFolders } from "./folders";
 import { jsonRows, parseJson } from "./json-reader";
-import { LineIndex, type TextHit } from "./lines";
+import { LINE_PART, LineIndex, longLineLanguage, type TextHit } from "./lines";
 import { pathFrom } from "./markdown-reader";
 import { shownPaths } from "./shown-paths";
-import { FileError, OpenBytes, memorySource, readHttp, type FileEvent, type FileSource } from "./source";
+import { FileError, OpenBytes, memorySource, readHttp, type FileEntry, type FileEvent, type FileSource } from "./source";
 import { FilesStore, SINCE_SEEN, likeliest } from "./store";
 import { LongTable } from "./long-rows";
 import { recordRows } from "./table-reader";
@@ -29,10 +29,10 @@ describe("a file read in ranges", () => {
   });
   it("numbers every line and lands on any of them", async () => {
     const index = new LineIndex(await OpenBytes.open(ranged, "a.log"));
-    expect((await index.lines(0, 2)).rows).toEqual(long.split("\n").slice(0, 2));
+    expect((await index.lines(0, 2)).rows.map(row => row.text)).toEqual(long.split("\n").slice(0, 2));
     await index.build(new AbortController().signal, () => undefined);
     expect(index.count).toBe(400_000);
-    for (const line of [0, 1, 199_999, 399_998]) expect((await index.lines(line, 2)).rows).toEqual(long.split("\n").slice(line, line + 2));
+    for (const line of [0, 1, 199_999, 399_998]) expect((await index.lines(line, 2)).rows.map(row => row.text)).toEqual(long.split("\n").slice(line, line + 2));
   });
   it("finds words across the edges of its blocks", async () => {
     const index = new LineIndex(await OpenBytes.open(ranged, "a.log")), hits: TextHit[] = [];
@@ -45,7 +45,42 @@ describe("a file read in ranges", () => {
   });
   it("ends a file with a last empty line as an editor does", async () => {
     const index = new LineIndex(await OpenBytes.open(memorySource("x", { a: "one\r\ntwo\n" }), "a"));
-    expect((await index.lines(0, 5)).rows).toEqual(["one", "two", ""]);
+    expect((await index.lines(0, 5)).rows.map(row => row.text)).toEqual(["one", "two", ""]);
+  });
+});
+
+describe("a very long line", () => {
+  // Three bytes a letter, so a part can end inside one.
+  const long = "日本語".repeat(500_000) + "needle" + "x".repeat(5000), text = `first\n${long}\r\nlast`;
+  const read = async (counted: boolean) => {
+    const file = await OpenBytes.open(memorySource("x", { a: text }), "a"), index = new LineIndex(file);
+    if (counted) await index.build(new AbortController().signal, () => undefined);
+    return index;
+  };
+  it("is shown a part at a time, with every letter whole", async () => {
+    for (const counted of [true, false]) {
+      const index = await read(counted), { rows } = await index.lines(0, 5);
+      expect(rows.map(row => [row.text.length, row.more])).toEqual([[5, false], [Math.floor(LINE_PART / 3), true], [4, false]]);
+      let row = rows[1]!, all = row.text, parts = 1;
+      while (row.more) { row = await index.part(row, row.to); all += row.text; parts++; }
+      expect(all === long).toBe(true);
+      expect(parts).toBeGreaterThan(250);
+      expect(await index.whole(row) === long).toBe(true);
+    }
+  });
+  it("leaves the colours off when many lines are long, and on otherwise", () => {
+    expect(longLineLanguage(Array(60).fill("x".repeat(15_000)).join("\n"))).toBe("text");
+    expect(longLineLanguage(`${"const a = 1;\n".repeat(50_000)}${"x".repeat(80_000)}`)).toBeUndefined();
+    expect(longLineLanguage("", "x".repeat(200_000))).toBe("text");
+  });
+  it("gives a match its place in the line, also past the first megabyte", async () => {
+    const index = await read(true), hits: TextHit[] = [];
+    await index.search("needle", new AbortController().signal, found => hits.push(...found));
+    expect(hits).toEqual([{ line: 1, at: 6 + 4_500_000, column: 4_500_000 }]);
+    const row = (await index.lines(1, 1)).rows[0]!, part = await index.part(row, hits[0]!.column - 100);
+    expect(part.text).toContain("needle");
+    expect(part.text).not.toContain("\uFFFD");
+    expect(part.more).toBe(false);
   });
 });
 
@@ -92,7 +127,7 @@ it("reads the start and any part of a gigabyte over HTTP without fetching the re
     const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/server.log`;
     const file = await OpenBytes.open({ id: "http", list: async () => [], read: (_, options) => readHttp(url, options) }, "server.log"), index = new LineIndex(file);
     expect(file.size).toBe(size);
-    expect((await index.lines(0, 40)).rows[39]!.trim()).toBe("row 39");
+    expect((await index.lines(0, 40)).rows[39]!.text.trim()).toBe("row 39");
     expect(sent).toBeLessThan(2 << 20);
     const last = new TextDecoder().decode(await file.read(size - ROW, size));
     expect(last.trim()).toBe(`row ${size / ROW - 1}`);
@@ -170,6 +205,24 @@ describe("what a browser remembers", () => {
     expect(written).toEqual(["mine"]);
     expect(store.snapshot.drafts.size).toBe(0);
     expect(store.stale("a.ts")).toBe(false);
+  });
+  it("keeps what changed while the list was being read", async () => {
+    const { source, tell } = working(), answers: ((entries: FileEntry[]) => void)[] = [];
+    const store = new FilesStore({ ...source, list: () => new Promise(done => answers.push(done)) }, { remember: false });
+    const paths = () => store.snapshot.entries.map(entry => `${entry.path} ${entry.version}`).sort();
+    store.start();
+    tell({ type: "changed", entries: [{ path: "new.ts", version: "1" }, { path: "a.ts", version: "2" }], removed: ["b.ts"] });
+    answers[0]!([{ path: "a.ts", version: "1" }, { path: "b.ts", version: "1" }]);
+    await settled();
+    expect(paths()).toEqual(["a.ts 2", "new.ts 1"]);
+    expect(store.snapshot.state).toBe("ready");
+    // Asked twice, and the first answer comes last.
+    void store.load();
+    void store.load();
+    answers[2]!([{ path: "c.ts", version: "1" }]);
+    answers[1]!([{ path: "old.ts", version: "1" }]);
+    await settled();
+    expect(paths()).toEqual(["c.ts 1"]);
   });
   it("says why a list could not be read and reads it again", async () => {
     let up = false;

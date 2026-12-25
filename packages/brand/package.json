@@ -1,6 +1,6 @@
 {
   "name": "@tangle-network/brand",
-  "version": "1.31.39",
+  "version": "1.31.40",
   "description": "Tangle brand system — design tokens, logo, Tailwind v4 theme. Single source of truth for every Tangle app.",
   "type": "module",
   "license": "MIT",
@@ -65,6 +65,10 @@
     "./css-validation": {
       "types": "./src/css-validation.d.mts",
       "import": "./src/css-validation.mjs"
+    },
+    "./side-strips": {
+      "types": "./src/side-strips.d.mts",
+      "import": "./src/side-strips.mjs"
     },
     "./social": {
       "types": "./dist/social.d.ts",

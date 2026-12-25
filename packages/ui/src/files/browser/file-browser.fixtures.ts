@@ -249,3 +249,18 @@ export function folderSource(picked: readonly File[]): FileSource {
     },
   };
 }
+
+const RECORD = 160;
+/** Files whose text stands on a few very long lines, as a build or an export leaves them. */
+export function longLinesSource(): FileSource {
+  const code = (length: number) => { let text = "", at = 0; while (text.length < length) { text += `function t${at}(e,n){return e.map(r=>r.id===${at}?{...r,"label-${at}":n}:r)}`; at++; } return text; };
+  const data = (length: number) => `[${Array.from({ length: Math.floor(length / RECORD) }, (_, at) => JSON.stringify({ id: at, town: TOWNS[at % TOWNS.length], note: `reading-${at}`.padEnd(RECORD - 60, ".") })).join(",")}]`;
+  const files: Record<string, string> = {
+    "app.min.js": `/* one long line */\n${code(900_000)}\n// the end\n`,
+    "bundle.min.js": `/* one long line */\n${code(3 << 20)}\n// the end\n`,
+    "events.json": data(3 << 20),
+    "picture.ts": `${"const short = 1;\n".repeat(30)}const picture = "needle-first ${"iVBORw0KGgo".repeat(4000)} needle-middle ${"iVBORw0KGgo".repeat(4000)} needle-last";\n${"const shortAgain = 2;\n".repeat(200)}`,
+    "wide.min.js": Array.from({ length: 60 }, () => code(15_000)).join("\n"),
+  };
+  return memorySource("long-lines", files);
+}

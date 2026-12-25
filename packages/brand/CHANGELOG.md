@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.31.40
+
+### Patch Changes
+
+- debd6d0: No more strips down one side of a thing. A quotation is indented and quieter, a file ticket is plain paper, and the running line and printed output in a code example stand on a fill. An app can refuse new strips in its own build with `sideStrips` from `@tangle-network/brand/side-strips`.
+
 ## 1.31.39
 
 ### Patch Changes
