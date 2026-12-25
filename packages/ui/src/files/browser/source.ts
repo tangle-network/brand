@@ -34,7 +34,7 @@ export interface ReadOptions {
 }
 
 export type FileEvent =
-  /** Files that are new or different, and paths that are gone. */
+  /** Files that are new or different, and paths that are gone. With none, only the comparison is read again, as after a commit. */
   | { type: "changed"; entries: readonly FileEntry[]; removed?: readonly string[] }
   /** The file an agent is writing now, and the line it is on. No path: it stopped. */
   | { type: "writing"; path?: string; line?: number }
@@ -52,6 +52,8 @@ export interface FileSource {
   href?(path: string): string | undefined;
   /** Earlier points the files can be compared with, newest first. */
   versions?: ReadonlyArray<{ id: string; label: string }>;
+  /** False when `versions` are the only earlier content that can be read, as on a live disk. "Since you last looked" is then not offered. */
+  recalls?: false;
   changes?(since: string, options: { signal: AbortSignal }): Promise<readonly FileChange[]>;
   /** Saves a whole text file. `version` is what the person was editing, so a source can refuse to write over newer work. */
   write?(path: string, text: string, options: { version?: string }): Promise<{ version?: string } | void>;

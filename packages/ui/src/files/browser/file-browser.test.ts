@@ -174,3 +174,32 @@ describe("what a browser remembers", () => {
     expect(store.snapshot).toMatchObject({ state: "ready", active: "a" });
   });
 });
+
+describe("a source that is a live disk", () => {
+  const live = (changes: FileSource["changes"]) => { let tell: (event: FileEvent) => void = () => undefined; return { tell: (event: FileEvent) => tell(event), source: { ...memorySource("live", { "a.ts": "1", "b.ts": "2" }), recalls: false as const, versions: [{ id: "HEAD", label: "Since the last commit" }], changes, watch: (hear: typeof tell) => { tell = hear; return () => undefined; } } }; };
+  it("shows only the changes, and gives a chosen file to the page", async () => {
+    const onOpen = vi.fn(), { source } = live(async () => [{ path: "a.ts", kind: "modified" }]);
+    const store = new FilesStore(source, { remember: false, reviewing: true, onOpen });
+    store.start();
+    await vi.waitFor(() => expect(store.snapshot.compared).toBe("ready"));
+    expect(store.snapshot).toMatchObject({ reviewing: true, since: "HEAD", tabs: [], changes: [{ path: "a.ts" }] });
+    expect(onOpen).not.toHaveBeenCalled();
+    store.open("a.ts");
+    expect(onOpen).toHaveBeenCalledWith("a.ts");
+    expect(store.snapshot.reviewing).toBe(true);
+  });
+  it("says a comparison failed, keeps the last one, and reads it again after a commit", async () => {
+    const changes = vi.fn<NonNullable<FileSource["changes"]>>().mockRejectedValueOnce(new FileError("offline")).mockResolvedValueOnce([{ path: "a.ts", kind: "modified" }]).mockRejectedValueOnce(new FileError("busy")).mockResolvedValue([]);
+    const { source, tell } = live(changes), store = new FilesStore(source, { remember: false, reviewing: true });
+    store.start();
+    await vi.waitFor(() => expect(store.snapshot.compared).toBe("offline"));
+    const again = () => tell({ type: "changed", entries: [] });
+    again();
+    await vi.waitFor(() => expect(store.snapshot.changes).toHaveLength(1));
+    again();
+    await vi.waitFor(() => expect(store.snapshot.compared).toBe("busy"));
+    expect(store.snapshot.changes).toHaveLength(1);
+    again();
+    await vi.waitFor(() => expect(store.snapshot).toMatchObject({ compared: "ready", changes: [] }));
+  });
+});
