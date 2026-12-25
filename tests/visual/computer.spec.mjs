@@ -14,3 +14,14 @@ test("forty screens fetch only the pictures near the view", async ({ page }) => 
   await expect.poll(() => last.locator("img").evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440)
 })
+
+test("a frame's button stays under a press while the words beside it change", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/iframe.html?id=computer-computer--who-has-it&viewMode=story")
+  const tab = page.locator(".cf-tab").filter({ hasText: "OpenCode is working" })
+  const before = await tab.getByRole("button").boundingBox()
+  for (const words of ["Reading", "Comparing each row of the spring count with its photograph"]) {
+    await tab.locator("em").evaluate((detail, next) => { detail.textContent = next }, words)
+    expect(await tab.getByRole("button").boundingBox()).toEqual(before)
+  }
+})
