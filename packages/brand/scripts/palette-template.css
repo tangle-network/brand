@@ -464,7 +464,7 @@
   --chat-secondary: var(--text-secondary);
   --chat-muted: var(--text-muted);
   --chat-dim: var(--text-dim);
-  --chat-gold: light-dark(#3822f6, #ccc7fd); /* Work under way. Named for the colour it once was. */
+  --chat-gold: @working@; /* Work under way. Named for the colour it once was. */
   --chat-focus: hsl(var(--hsl-ring));
   --composer-primary: var(--btn-primary-bg);
   --composer-accent-ink: var(--accent-text);
