@@ -162,9 +162,15 @@ const FOUR = `| Business | Rent | Ends | Who pays for repairs |
 | Eskerdown Cider | £980 | September 2026 | Split between both |
 `
 
+const TIMES = `| Step | Took | Waited | Size | Next |
+|---|---|---:|:---|---|
+| Build | 12 min | 40 s | 1.4 GB | 2 days |
+| Check | 1 h 20 min | not at all | 310 MB | when someone asks |
+`
+
 const tables = (width?: number) => () => (
   <div style={{ width }}>
-    {Object.entries({ LEASES, FOUR, REGIONS, FILES }).map(([name, table]) => <div key={name} data-table={name}><Markdown>{table}</Markdown></div>)}
+    {Object.entries({ LEASES, FOUR, REGIONS, FILES, TIMES }).map(([name, table]) => <div key={name} data-table={name}><Markdown>{table}</Markdown></div>)}
   </div>
 )
 
