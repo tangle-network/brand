@@ -1,6 +1,7 @@
 export { FileBrowser, type FileBrowserProps } from "./file-browser";
 export { FileBrowserTree, type FileBrowserTreeProps } from "./file-browser-tree";
 export { FileView, saveFile, type FileViewProps } from "./file-view";
+export { filesInside, folderFiles, jsonPack, withFolders, type FolderFile } from "./folders";
 export { FileControls } from "./file-controls";
 export { fileReaders, type CompareProps, type FileReader, type ReaderProps } from "./readers";
 export { FilesStore, SINCE_SEEN, likeliest, useFiles, type Files, type FilesOptions } from "./store";

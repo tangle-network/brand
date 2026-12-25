@@ -2,10 +2,13 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { describe, expect, it, vi } from "vitest";
 import { matchPath } from "./finder";
+import { filesInside, withFolders } from "./folders";
+import { jsonRows, parseJson } from "./json-reader";
 import { LineIndex, type TextHit } from "./lines";
 import { pathFrom } from "./markdown-reader";
 import { FileError, OpenBytes, memorySource, readHttp, type FileEvent, type FileSource } from "./source";
 import { FilesStore, SINCE_SEEN, likeliest } from "./store";
+import { recordRows } from "./table-reader";
 
 const entries = (...paths: string[]) => paths.map(path => ({ path, version: "1" }));
 const text = (lines: number) => Array.from({ length: lines }, (_, i) => `line ${i + 1}${i % 7 ? "" : " ünusual".repeat(3)}`).join("\n");
@@ -204,5 +207,70 @@ describe("a source that is a live disk", () => {
     expect(store.snapshot.changes).toHaveLength(1);
     again();
     await vi.waitFor(() => expect(store.snapshot).toMatchObject({ compared: "ready", changes: [] }));
+  });
+});
+
+describe("a file that holds files", () => {
+  const signal = new AbortController().signal, read = async (source: FileSource, path: string) => new TextDecoder().decode((await source.read(path, { from: 0, to: 1 << 20 })).bytes);
+  const pack = (files: Record<string, string>, more: object = {}) => JSON.stringify({ what: "A small play.", how_to_unpack: "Write them out.", files, ...more });
+  const paths = async (source: FileSource) => (await source.list({ signal })).map(entry => entry.path);
+  const store = (source: FileSource, options = {}) => new FilesStore(withFolders(source), { remember: false, ...options });
+  const opened = async (files: FilesStore, path: string) => { files.open(path); return files.enter(path, await OpenBytes.open(files.source, path)); };
+
+  it("stands in the tree as a folder, and opens on the file that says most", async () => {
+    const picture = btoa("\x89PNG"), files = store(memorySource("post", { "notes.md": "n", "play.json": pack({ "src/a.ts": "a", "docs/guide.md": "g" }, { pictures: { "one.png": picture }, score: { best: 3 }, sessions: [{ agent: "Maker", steps: [{ said: "Done." }] }] }) }));
+    files.start();
+    await vi.waitFor(() => expect(files.snapshot.active).toBe("notes.md"));
+    expect(await opened(files, "play.json")).toBe(true);
+    expect(files.snapshot.entries.map(entry => entry.path).sort()).toEqual(["notes.md", "play.json/README.md", "play.json/conversations/Maker.json", "play.json/docs/guide.md", "play.json/one.png", "play.json/score.json", "play.json/src/a.ts"]);
+    expect(files.snapshot).toMatchObject({ active: "play.json/README.md", tabs: ["notes.md", "play.json/README.md"] });
+    expect(files.snapshot.fresh.size).toBe(0);
+    expect(await read(files.source, "play.json/src/a.ts")).toBe("a");
+    expect((await files.source.read("play.json/one.png", { from: 0, to: 9 })).bytes[0]).toBe(0x89);
+    expect(files.byPath.get("play.json/src/a.ts")?.fixed).toBe(true);
+  });
+  it("leaves ordinary JSON a file, and one that only looks like a pack", async () => {
+    const source = withFolders(memorySource("plain", { "package.json": '{"files":["dist"]}', "broken.json": '{"files": {', "list.json": '{"files":{"a":1}}' }));
+    for (const path of ["package.json", "broken.json", "list.json"]) expect(await source.enter!(path)).toBe(false);
+    expect(await paths(source)).toEqual(["package.json", "broken.json", "list.json"]);
+  });
+  it("keeps a stranger's paths inside the folder", async () => {
+    const source = withFolders(memorySource("odd", { "p.json": pack({ "../../up.md": "u", "/root.txt": "r", "__proto__": "p" }) }));
+    expect(await source.enter!("p.json")).toBe(true);
+    expect((await paths(source)).sort()).toEqual(["p.json/README.md", "p.json/__proto__", "p.json/root.txt", "p.json/up.md"]);
+  });
+  it("shows one pack's files on their own", async () => {
+    const outer = memorySource("post", { "p.json": pack({ "a.md": "a" }), "x.json": "[]" });
+    expect((await paths(filesInside(outer, "p.json"))).sort()).toEqual(["README.md", "a.md"]);
+    await expect(filesInside(outer, "x.json").list({ signal })).rejects.toMatchObject({ trouble: "unreadable" });
+  });
+  it("is read again when it is written again", async () => {
+    const files = { "p.json": pack({ "a.md": "a", "b.md": "b" }) };
+    let tell: (event: FileEvent) => void = () => undefined;
+    const source = withFolders({ ...memorySource("live", files), watch: hear => { tell = hear; return () => undefined; } }), heard = vi.fn();
+    source.watch!(heard);
+    await source.enter!("p.json");
+    files["p.json"] = pack({ "a.md": "a", "c.md": "c" });
+    heard.mockClear();
+    tell({ type: "changed", entries: [{ path: "p.json", version: "2" }] });
+    await vi.waitFor(() => expect(heard).toHaveBeenCalledWith(expect.objectContaining({ removed: ["p.json", "p.json/b.md"] })));
+    expect((await paths(source)).sort()).toEqual(["p.json/README.md", "p.json/a.md", "p.json/c.md"]);
+  });
+  it("still saves and compares through a source that is a class", async () => {
+    class Disk { id = "disk"; #written: string[] = []; async list() { return [{ path: "a.ts" }]; } async read() { return { bytes: new Uint8Array(), size: 0 }; } async write(_path: string, text: string) { this.#written.push(text); } get written() { return this.#written; } }
+    const disk = new Disk();
+    await withFolders(disk).write!("a.ts", "mine", {});
+    expect(disk.written).toEqual(["mine"]);
+  });
+});
+
+describe("JSON", () => {
+  it("shows what is open and keeps every digit", () => {
+    const root = parseJson('{"id":12345678901234567890,"a/b":[{"x":1},{}],"none":null}');
+    expect(jsonRows(root, new Set()).map(row => [row.name, row.inside])).toEqual([["id", undefined], ["a/b", 2], ["none", undefined]]);
+    expect(jsonRows(root, new Set(["/a~1b", "/a~1b/0"])).map(row => `${row.depth}${row.name}`)).toEqual(["0id", "0a/b", "10", "2x", "11", "0none"]);
+  });
+  it("puts lines of records in the columns they share", () => {
+    expect(recordRows(['{"a":1,"b":{"c":2}}', "", '{"b":"x","d":null}', "torn {"])).toEqual([["a", "b", "d", ""], ["1", '{"c":2}'], [undefined, "x", ""], [undefined, undefined, undefined, "torn {"]].map(row => Object.assign([], row)));
   });
 });
