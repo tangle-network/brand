@@ -433,12 +433,12 @@
 }
 .mk-harness-mark img { border-radius: 8px; }
 .mk-harness-mark > img { width: var(--harness-mark-size); height: var(--harness-mark-size); object-fit: contain; }
-.mk-harness-title { display: grid; gap: 4px; font: 400 var(--font-size-sm, 14px)/calc(20px * var(--sheet-type, 1)) var(--font-sans); color: var(--chat-secondary); }
+.mk-harness-title { display: grid; gap: 4px; font: 400 var(--font-size-sm, 15px)/calc(20px * var(--sheet-type, 1)) var(--font-sans); color: var(--chat-secondary); }
 .mk-harness-title b { font-size: calc(16px * var(--sheet-type, 1)); line-height: calc(20px * var(--sheet-type, 1)); font-weight: 600; color: var(--chat-ink); }
 .mk-harness code {
   grid-column: 1 / -1; display: block; min-width: 0; padding: 6px 32px 6px 10px;
   background: var(--chat-field); color: var(--chat-ink); border-radius: 8px;
-  font: 500 calc(13px * var(--sheet-type, 1))/calc(20px * var(--sheet-type, 1)) var(--font-mono); overflow-wrap: anywhere;
+  font: 500 calc(15px * var(--sheet-type, 1))/calc(20px * var(--sheet-type, 1)) var(--font-mono); overflow-wrap: anywhere;
 }
 .mk-harness code span, .mk-harness-chevron { color: var(--chat-focus); }
 .mk-harness-chevron { position: absolute; right: 26px; bottom: 22px; transition: transform 420ms var(--harness-spring); }

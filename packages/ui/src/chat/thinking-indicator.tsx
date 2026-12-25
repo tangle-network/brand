@@ -16,7 +16,7 @@ function Elapsed() {
   }, []);
 
   return elapsed > 3 ? (
-    <span className="text-[length:calc(13px*var(--sheet-type,1))] tabular-nums text-muted-foreground">
+    <span className="text-[length:calc(15px*var(--sheet-type,1))] tabular-nums text-muted-foreground">
       {elapsed}s
     </span>
   ) : null;

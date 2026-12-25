@@ -397,7 +397,7 @@ function PdfDocument({ doc, TextLayer, filename, initialPage, renderFrame }: {
       >
         <Button type="button" variant="ghost" size="icon" aria-label="Find in this file" title="Find in this file" onClick={find.open}><Search /></Button>
         {pageCount === 1 ? (
-          <span className="whitespace-nowrap px-1 text-[length:calc(13px*var(--sheet-type,1))] tabular-nums text-muted-foreground" aria-label="Page 1 of 1">1 / 1</span>
+          <span className="whitespace-nowrap px-1 text-[length:calc(15px*var(--sheet-type,1))] tabular-nums text-muted-foreground" aria-label="Page 1 of 1">1 / 1</span>
         ) : (
           <>
             <Button

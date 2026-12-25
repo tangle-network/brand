@@ -52,14 +52,14 @@ export function ArtifactPane({
     <section data-artifact-pane className={cn("flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--work-page,var(--chat-panel))] text-foreground", className)}>
       {hasHeader && (
         <header data-artifact-header className={cn(
-          "flex min-h-12 shrink-0 items-center gap-2 overflow-x-auto bg-[var(--work-surface,var(--chat-field))] px-3 py-1 text-[length:calc(13px*var(--sheet-type,1))] [scrollbar-width:thin]",
+          "flex min-h-12 shrink-0 items-center gap-2 overflow-x-auto bg-[var(--work-surface,var(--chat-field))] px-3 py-1 text-[length:calc(15px*var(--sheet-type,1))] [scrollbar-width:thin]",
           headerClassName,
         )}>
           {!hideTitleBlock && <>
             {eyebrow && <span className="shrink-0 text-muted-foreground">{eyebrow}</span>}
             <div className="flex min-w-0 shrink-0 items-center gap-2 font-semibold text-[length:var(--type-secondary,15px)]">{title}</div>
-            {subtitle && <span title={typeof subtitle === "string" ? subtitle : undefined} className="min-w-[4ch] truncate font-mono text-[length:calc(13px*var(--sheet-type,1))] text-[var(--chat-muted)]">{subtitle}</span>}
-            {meta && <span className="shrink-0 rounded-full bg-[var(--chat-chip)] px-2 py-1 text-[length:calc(13px*var(--sheet-type,1))]">{meta}</span>}
+            {subtitle && <span title={typeof subtitle === "string" ? subtitle : undefined} className="min-w-[4ch] truncate font-mono text-[length:calc(15px*var(--sheet-type,1))] text-[var(--chat-muted)]">{subtitle}</span>}
+            {meta && <span className="shrink-0 rounded-full bg-[var(--chat-chip)] px-2 py-1 text-[length:calc(15px*var(--sheet-type,1))]">{meta}</span>}
           </>}
           {tabs}
           {(toolbar || headerActions) && <div className="ml-auto flex shrink-0 items-center gap-1">

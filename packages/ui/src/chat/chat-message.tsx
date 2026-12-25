@@ -80,12 +80,12 @@ export function ChatMessage({
           {shownAuthor ? (
             <MessageAuthor agent={isAssistant} author={shownAuthor} />
           ) : (
-            <span className="font-medium text-foreground text-[length:calc(13px*var(--sheet-type,1))]">
+            <span className="font-medium text-foreground text-[length:calc(15px*var(--sheet-type,1))]">
               {isUser ? userLabel : assistantLabel}
             </span>
           )}
           {timestamp && (
-            <span className="text-muted-foreground text-[length:calc(13px*var(--sheet-type,1))]">
+            <span className="text-muted-foreground text-[length:calc(15px*var(--sheet-type,1))]">
               {formatUtcTime(timestamp)}
             </span>
           )}

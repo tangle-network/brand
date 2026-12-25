@@ -178,7 +178,7 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
           <span role="status" className="px-2 whitespace-nowrap text-muted-foreground tabular-nums @max-[640px]/files:hidden">{wanted.current !== undefined ? `Finding line ${(wanted.current + 1).toLocaleString()}` : counting ?? `${count.toLocaleString()} lines, ${formatBytes(file.size)}`}</span>
           <Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={() => setWords("")}><Search aria-hidden /></Button>{wrapButton}</>}
     </FileControls>
-    <div ref={box} tabIndex={0} role="region" aria-label={path} onScroll={onScroll} className="files-long relative min-h-0 flex-1 overflow-auto bg-card font-mono text-[length:var(--files-code,14px)] text-[var(--code-text)] outline-hidden [overflow-anchor:none]"
+    <div ref={box} tabIndex={0} role="region" aria-label={path} onScroll={onScroll} className="files-long relative min-h-0 flex-1 overflow-auto bg-card font-mono text-[length:var(--files-code,15px)] text-[var(--code-text)] outline-hidden [overflow-anchor:none]"
       onKeyDown={event => {
         if (event.target !== event.currentTarget) return;
         const by = { ArrowDown: LINE, ArrowUp: -LINE, PageDown: high - LINE * 2, PageUp: LINE * 2 - high, " ": event.shiftKey ? LINE * 2 - high : high - LINE * 2 }[event.key];
