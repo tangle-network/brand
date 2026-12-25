@@ -85,6 +85,17 @@ describe("getToolDisplayMetadata", () => {
     expect(getToolDisplayMetadata({ ...rest, state: { ...state, status: "running" } }).title).toBe("Clicking");
   });
 
+  const asked = { questions: [{ question: "May I delete the old exports?", options: [{ label: "Yes" }] }] };
+  it.each([
+    ["tangle-interaction-b3c84849d863_ask_user", asked, "Asked", "May I delete the old exports?"],
+    ["mcp__tangle-interaction-b3c84849d863__ask_user", asked, "Asked", "May I delete the old exports?"],
+    ["AskUserQuestion", asked, "Asked", "May I delete the old exports?"],
+    ["ask_user", { question: "Which branch?" }, "Asked", "Which branch?"],
+    ["tangle-interaction-b3c84849d863_request_plan", { plan: "1. Read" }, "Proposed a plan", undefined],
+  ])("says that %s reached the person, not the tool's name", (tool, input, title, description) => {
+    expect(getToolDisplayMetadata(part(tool, input))).toEqual({ title, description });
+  });
+
   it("names unknown tools by their tool name", () => {
     const meta = getToolDisplayMetadata(part("custom_probe", { pattern: "p" }));
     expect(meta.title).toBe("custom_probe");
