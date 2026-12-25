@@ -194,6 +194,10 @@
 .sr-tl-play { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .sr-tl-play .sr-tl-track { height: 100%; }
 .sr-tl-head-line { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--sr-primary); opacity: .75; }
+/* When the times would run together, name every other one. */
+@container (max-width: 859px) {
+  .sr-tl-axis span:nth-last-child(even):not(:first-child) { display: none; }
+}
 /* A phone: each run takes two lines, the agent and its numbers on top and a track the full width below. */
 @container (max-width: 639px) {
   .sr-tl-grid, .sr-tl[data-scored] .sr-tl-grid { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; row-gap: 6px; padding: 0 12px; }
@@ -202,7 +206,6 @@
   .sr-tl-grid > .sr-tl-cost { grid-column: 3; grid-row: 1; }
   .sr-tl-head { height: auto; padding-top: 10px; padding-bottom: 8px; }
   .sr-tl-head > .sr-tl-axis { height: 16px; }
-  .sr-tl-axis span:nth-last-child(even):not(:first-child) { display: none; }
   .sr-tl-row { padding-top: 8px; padding-bottom: 6px; }
   .sr-tl-play { display: block; }
   .sr-tl-play > span { display: none; }
