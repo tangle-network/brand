@@ -263,9 +263,11 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
         if (state === "none") await expect(composer.getByRole("button")).toHaveCount(1)
         if (state === "custom") await expect(composer.getByRole("button", { name: "Publish note" })).toBeVisible()
         if (state === "empty-recents") {
-          await page.getByRole("button", { name: "Add to chat" }).click()
-          await expect(page.getByRole("menu")).toBeVisible()
-          await expect(page.getByRole("group", { name: "Recent files" })).toHaveCount(0)
+          // With one thing to add and no recent files, the button does it without a menu.
+          await expect(composer.getByRole("button", { name: "Add to chat" })).toHaveCount(0)
+          const chooser = page.waitForEvent("filechooser")
+          await composer.getByRole("button", { name: "Files and photos" }).click()
+          await chooser
         }
         if (state === "unavailable") {
           if (phone) {
