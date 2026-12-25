@@ -7,11 +7,6 @@
     border-color: hsl(var(--border));
   }
 
-  /* A native radio, checkbox or slider is violet, not the browser's blue. */
-  input {
-    accent-color: var(--brand-primary);
-  }
-
   /* The rounded composite owns the focus line, not its inner editor. */
   .focus-field-within :is(input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=reset],[type=image],[type=range],[type=color],[type=file]),textarea,select,[contenteditable]:not([contenteditable=false])):focus-visible {
     outline: none;
