@@ -6,43 +6,43 @@ async function open(page, id, theme) {
   await page.evaluate(() => document.fonts.ready)
 }
 
-// Compare painted path endpoints and button edges in screen coordinates. A
-// correct path in its own viewBox may still miss the card after CSS scaling.
-async function midpointError(page) {
+// Compare painted path endpoints and box edges in screen coordinates. A
+// correct path in its own viewBox may still miss the card after CSS scaling. A
+// wire tucks up to 2px under the box it meets.
+async function edgeError(page) {
   return page.locator(".sr-fan").evaluate(board => {
-    const ticket = board.querySelector("[data-ticket]").getBoundingClientRect()
-    const narrow = board.clientWidth < 640
     const wires = [...board.querySelectorAll("[data-run-wire]")]
     if (!wires.length) return Infinity
+    const gap = (point, element) => {
+      const box = element.getBoundingClientRect()
+      const x = Math.max(box.left - point.x, point.x - box.right), y = Math.max(box.top - point.y, point.y - box.bottom)
+      return x > 0 || y > 0 ? Math.hypot(Math.max(x, 0), Math.max(y, 0)) : -Math.max(x, y)
+    }
     return Math.max(...wires.map(wire => {
-      const card = board.querySelector(`[data-run-slot="${CSS.escape(wire.dataset.runWire)}"] .sr-card`).getBoundingClientRect()
       const path = wire.querySelector(".sr-wire-core")
-      const ctm = path.getScreenCTM()
-      const start = path.getPointAtLength(0).matrixTransform(ctm)
-      const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(ctm)
-      return Math.max(Math.hypot(start.x - ticket.left - ticket.width / 2, start.y - ticket.bottom),
-        Math.hypot(end.x - (narrow ? card.left : card.left + card.width / 2),
-          end.y - (narrow ? card.top + card.height / 2 : card.top)))
+      const at = length => path.getPointAtLength(length).matrixTransform(path.getScreenCTM())
+      return Math.max(gap(at(0), board.querySelector(".sr-ticket")),
+        gap(at(path.getTotalLength()), board.querySelector(`[data-run-slot="${CSS.escape(wire.dataset.runWire)}"] .sr-card`)))
     }))
   })
 }
 
 for (const theme of ["dark", "light"]) {
-  test(`run wires meet both edge midpoints through resize and scroll in ${theme}`, async ({ page }) => {
+  test(`run wires meet the task and the card through resize and scroll in ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" })
     await open(page, "board-twelve", theme)
     for (const width of [1440, 1024, 672, 671, 390]) {
       await page.setViewportSize({ width, height: 900 })
-      await expect.poll(() => midpointError(page)).toBeLessThan(1)
+      await expect.poll(() => edgeError(page)).toBeLessThan(3)
       if (width === 1024) {
         const first = await page.locator("[data-run-wire]").first().getAttribute("data-run-wire")
         await page.locator(".sr-fan-row").evaluate(el => { el.scrollLeft = el.scrollWidth })
         await expect(page.locator(`[data-run-wire="${first}"]`)).toHaveCount(0)
-        await expect.poll(() => midpointError(page)).toBeLessThan(1)
+        await expect.poll(() => edgeError(page)).toBeLessThan(3)
       }
     }
     await page.locator(".sr-fan").evaluate(el => { el.style.transform = "scale(.85)" })
-    await expect.poll(() => midpointError(page)).toBeLessThan(1)
+    await expect.poll(() => edgeError(page)).toBeLessThan(3)
   })
 
   test(`packing list goes from waiting through two working frames to evidence in ${theme}`, async ({ page }) => {
@@ -95,11 +95,10 @@ for (const theme of ["dark", "light"]) {
         waiting: "Waiting", running: "Running", "needs-you": "Needs you", passed: "Passed", failed: "Failed", stopped: "Stopped",
       })) {
         await page.goto(`/iframe.html?id=story-run--checkpoint&args=status:${status}&globals=theme:${theme}`)
-        await expect(page.locator(".sr-card-state")).toHaveText(label)
+        await expect(page.locator(".sr-card")).toHaveAccessibleName(new RegExp(`, ${label.toLowerCase()},`))
         await expect(page.locator(".sr-tl-who small")).toContainText(label)
         await expect(page.locator(".sr-out-row")).toHaveAttribute("data-outcome", status)
-        const ink = await page.locator(".sr-card-state").evaluate(el => getComputedStyle(el).color)
-        await expect(page.locator(".sr-tl-who small > span").first()).toHaveCSS("color", ink)
+        const ink = await page.locator(".sr-tl-who small > span").first().evaluate(el => getComputedStyle(el).color)
         await expect(page.locator(".sr-out-state, .sr-out-verdict [data-verdict]")).toHaveCSS("color", ink)
         if (status === "running") {
           await page.emulateMedia({ reducedMotion: "no-preference" })

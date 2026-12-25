@@ -67,12 +67,14 @@ export interface FileViewProps {
   onLines?: ReaderProps["onLines"];
   edit?: ReaderProps["edit"];
   onOpen?: (path: string) => void;
+  /** Hears of a file before it is drawn, and answers whether it was opened as a folder instead. */
+  onFolder?: (path: string, file: OpenBytes) => Promise<boolean>;
   /** One more way to see the file, such as its changes. */
   extra?: { label: string; first?: boolean; children: ReactNode };
 }
 
 /** One file, read by whatever reads its kind. It works alone, in a chat or a card, and as the page of a browser. */
-export function FileView({ source, path, version, readers, target, tail, places, onLines, onOpen, edit, extra }: FileViewProps) {
+export function FileView({ source, path, version, readers, target, tail, places, onLines, onOpen, onFolder, edit, extra }: FileViewProps) {
   const [open, setOpen] = useState<{ file: OpenBytes; binary: boolean; path: string }>(), [trouble, setTrouble] = useState<FileTrouble>(), [again, setAgain] = useState(0);
   const reading = useRef<OpenBytes>(undefined);
   const [picked, setPicked] = useState<{ path: string; label: string }>();
@@ -80,6 +82,7 @@ export function FileView({ source, path, version, readers, target, tail, places,
     let current = true;
     OpenBytes.open(source, path).then(async file => {
       const binary = await file.binary();
+      if (!binary && onFolder && await onFolder(path, file).catch(() => false)) { file.close(); return; }
       if (!current) { file.close(); return; }
       // The old words are read until the new ones take their place.
       reading.current?.close();

@@ -10,6 +10,7 @@ import { FileBrowserTree } from "./file-browser-tree";
 import { FileIcon, FileName } from "./file-icon";
 import { FileView, Trouble } from "./file-view";
 import { Finder } from "./finder";
+import { folderFiles, withFolders, type FolderFile } from "./folders";
 import type { FileReader } from "./readers";
 import type { FileSource } from "./source";
 import { SINCE_SEEN, useFiles, type FilesOptions } from "./store";
@@ -22,6 +23,8 @@ export interface FileBrowserProps extends Omit<FilesOptions, "overview"> {
   show?: "all" | "file" | "changes";
   /** Readers for kinds the host draws itself. They come before the built-in ones. */
   readers?: readonly FileReader[];
+  /** Files that open as a folder in the tree. The library's own when it is left out. */
+  folders?: readonly FolderFile[];
   /** Whose files these are, over the tree. */
   title?: ReactNode;
   /** What stands where a file would before one is open: a wall of pictures, a summary. The title goes back to it. */
@@ -38,14 +41,17 @@ export interface FileBrowserProps extends Omit<FilesOptions, "overview"> {
 }
 
 /** Files, from anywhere, of any size: a tree, tabs, a reader for each kind, and one review of every change. */
-export function FileBrowser({ source, show = "all", readers, title, overview, actions, onLines, page, findKey = "p", className, style, ...options }: FileBrowserProps) {
+export function FileBrowser({ source: given, folders = folderFiles, show = "all", readers, title, overview, actions, onLines, page, findKey = "p", className, style, ...options }: FileBrowserProps) {
+  const source = useMemo(() => show === "all" ? withFolders(given, folders) : given, [given, folders, show]);
   const files = useFiles(source, { ...options, overview: Boolean(overview), reviewing: show === "changes" }), { store } = files;
   const root = useRef<HTMLDivElement>(null);
-  const [narrow, setNarrow] = useState(false), [browsing, setBrowsing] = useState(false), [finding, setFinding] = useState(false);
+  const [narrow, setNarrow] = useState(false), [browse, setBrowsing] = useState<boolean>(), [finding, setFinding] = useState(false);
   const [controls, setControls] = useState<HTMLElement | null>(null);
   const find = useRef<(() => void) | undefined>(undefined), line = useRef<(() => void) | undefined>(undefined), save = useRef<(() => void) | undefined>(undefined);
   const bar = useMemo(() => ({ controls, find, line, save }), [controls]);
   const { active, tabs, fresh, reviewing, changes, since, writing, following, folded, wide } = files;
+  // A file nobody asked for does not hide the list from someone who came to see it.
+  const browsing = browse ?? (files.guessed && !reviewing);
   const one = show === "file", only = show === "changes", compares = Boolean(source.changes) && !one, side = !one && (narrow ? browsing : !folded);
   /** On a phone, the bar stands over the tree or the overview rather than over a file. */
   const bare = browsing || !active && !reviewing;
@@ -76,7 +82,7 @@ export function FileBrowser({ source, show = "all", readers, title, overview, ac
   // The open file's own changes: against the chosen point, or since this person last read it.
   const entry = active === undefined ? undefined : store.byPath.get(active);
   const point = since && since !== SINCE_SEEN ? since : undefined;
-  const was = active === undefined || !compares ? undefined : point ? changes.some(change => change.path === active) ? point : undefined : source.recalls === false ? undefined : store.seenVersion(active) !== entry?.version ? store.seenVersion(active) : undefined;
+  const was = active === undefined || !compares ? undefined : point ? changes.some(change => change.path === active) ? point : undefined : source.recalls === false || entry?.fixed ? undefined : store.seenVersion(active) !== entry?.version ? store.seenVersion(active) : undefined;
   const own = useMemo(() => active === undefined ? [] : [{ path: active, kind: changes.find(change => change.path === active)?.kind ?? "modified" as const }], [active, changes]);
 
   const keys = (event: KeyboardEvent | globalThis.KeyboardEvent) => {
@@ -107,12 +113,12 @@ export function FileBrowser({ source, show = "all", readers, title, overview, ac
   }, [page]);
 
   // Reading on by hand stops the page from being moved by the agent.
-  const stay = () => { if (following) store.follow(false); };
+  const stay = () => { if (following) store.follow(false); store.settle(); };
   const places = useMemo(() => ({ get: (key: string) => store.places.get(key), set: (key: string, top: number) => store.keepPlace(key, top) }), [store]);
   const count = changes.length;
   const target = files.target?.path === active ? files.target : undefined;
 
-  const edit = useMemo(() => !source.write || active === undefined ? undefined : { draft: files.drafts.get(active), stale: store.stale(active), change: (text?: string) => store.draft(active, text), save: (over?: boolean) => store.save(active, over) }, [source, store, active, files.drafts, files.entries]);
+  const edit = useMemo(() => !source.write || active === undefined || store.byPath.get(active)?.fixed ? undefined : { draft: files.drafts.get(active), stale: store.stale(active), change: (text?: string) => store.draft(active, text), save: (over?: boolean) => store.save(active, over) }, [source, store, active, files.drafts, files.entries]);
 
   const switcher = compares && !only && <SegmentedControl size="sm" aria-label="Show" value={reviewing ? "changes" : "files"} onValueChange={value => review(value === "changes")}
     options={[{ value: "files", label: "Files" }, { value: "changes", label: "Changes", adornment: reviewing && count ? <span className="tabular-nums text-muted-foreground">{count}</span> : undefined }]} />;
@@ -165,7 +171,7 @@ export function FileBrowser({ source, show = "all", readers, title, overview, ac
             : reviewing && files.compared !== "ready" && !changes.length ? files.compared === "loading" ? <Slow /> : <Trouble trouble={files.compared} retry={() => { if (since) void store.compare(since); }} />
             : reviewing ? <Suspense fallback={<Slow />}><ChangesReview readers={readers} source={source} changes={changes} earlier={earlier} versionOf={versionOf} seen={passed} onSeen={pass} onOpen={open} active={reviewed} onActive={setReached} /></Suspense>
             : active === undefined ? overview ?? <p className="grid h-full place-items-center p-6 text-muted-foreground">{files.entries.length ? "Choose a file." : "No files yet."}</p>
-            : <FileView source={source} path={active} version={entry?.version} readers={readers} target={target} tail={following} edit={edit} places={places} onOpen={open} onLines={onLines && (lines => onLines(active, lines))}
+            : <FileView source={source} path={active} version={entry?.version} readers={readers} target={target} tail={following} onFolder={source.enter && store.enter} edit={edit} places={places} onOpen={open} onLines={onLines && (lines => onLines(active, lines))}
                 extra={was && compares ? { label: "Changes", children: <Suspense fallback={<Slow />}><ChangesReview single readers={readers} source={source} changes={own} earlier={() => was} versionOf={versionOf} /></Suspense> } : undefined} />}
         </div>
       </div>
