@@ -1,10 +1,15 @@
 import {
   Children,
   createContext,
+  Fragment,
   isValidElement,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
+  useState,
   type ComponentProps,
+  type ReactNode,
 } from "react";
 import type { ExtraProps } from "react-markdown";
 import { CopyButton } from "./code-block";
@@ -46,24 +51,50 @@ function rowsOf(table: Element): { header: string[][]; body: string[][] } {
 
 /** A column is numeric when every non-empty body cell is a figure. */
 export function numericColumns(body: string[][]): boolean[] {
-  return columnKinds(body).map((kind) => kind === "figure");
+  return columnsOf([], body).map(({ figure }) => figure);
 }
 
-/** Text this long wraps; shorter text keeps its column on one line. */
+/** Text this long wraps, and its column takes the width the others leave. */
 const LONG_TEXT = 32;
+/** Longer words, such as file paths, may break. */
+const LONG_WORD = 14;
+
+interface Column {
+  /** Every non-empty body cell is a figure. */
+  figure: boolean;
+  /** A word is too long to hold a column open for. */
+  breaks: boolean;
+  /** The length of its longest cell. */
+  text: number;
+}
+
+const longest = (texts: string[]) => texts.reduce((most, text) => Math.max(most, text.length), 0);
+
+function columnsOf(header: string[][], body: string[][]): Column[] {
+  const count = [...header, ...body].reduce((most, row) => Math.max(most, row.length), 0);
+  return Array.from({ length: count }, (_, column) => {
+    const cells = body.map((row) => row[column] ?? "").filter(Boolean);
+    return {
+      figure: cells.length > 0 && cells.every((cell) => NUMERIC_CELL.test(cell)),
+      breaks: longest(cells.flatMap((cell) => cell.split(/[\s/-]+/))) > LONG_WORD,
+      text: longest(cells),
+    };
+  });
+}
 
 /**
- * How each column lays out: figures right-aligned, short text on one line,
- * long text wrapping at a readable width, so a phone scrolls the table instead
- * of crushing every column into a narrow stack.
+ * The grid tracks that share a table's width. No column is narrower than its
+ * longest word. Short text stays on one line while that takes no more than an
+ * equal share, and long text gets the rest, by its length. More than four
+ * columns scroll on a phone anyway, so their text keeps a readable width.
  */
-export function columnKinds(body: string[][]): Array<"figure" | "short" | "long"> {
-  const width = Math.max(0, ...body.map((row) => row.length));
-  return Array.from({ length: width }, (_, column) => {
-    const cells = body.map((row) => row[column] ?? "").filter(Boolean);
-    if (cells.length > 0 && cells.every((cell) => NUMERIC_CELL.test(cell))) return "figure";
-    return cells.some((cell) => cell.length > LONG_TEXT) ? "long" : "short";
-  });
+function gridTracks(columns: Column[]): string {
+  const isLong = ({ breaks, text }: Column) => breaks || text > LONG_TEXT;
+  return columns.map((column) => {
+    if (columns.some(isLong) && !isLong(column)) return `fit-content(${100 / columns.length}%)`;
+    const least = column.breaks || (columns.length > 4 && column.text > 16) ? "12ch" : "min-content";
+    return `minmax(${least}, ${Math.min(column.text, 80) + 3}fr)`;
+  }).join(" ");
 }
 
 function csvCell(value: string): string {
@@ -81,21 +112,54 @@ export function tableCsv(rows: string[][]): string {
 // older, unlayered copy of those rules (display: block on tables, cell
 // borders, left-aligned headers). Unlayered rules beat layered utilities at
 // any specificity, so these scoped overrides are important.
-const PROSE_TABLE = "[.tangle-prose_&]:table! [.tangle-prose_&]:m-0! [.tangle-prose_&]:overflow-visible! [.tangle-prose_&]:text-sm!";
+const PROSE_TABLE = "[.tangle-prose_&]:grid! [.tangle-prose_&]:m-0! [.tangle-prose_&]:overflow-visible! [.tangle-prose_&]:text-sm!";
 const PROSE_CELL = "[.tangle-prose_&]:px-3! [.tangle-prose_&]:py-2! [.tangle-prose_&]:border-t-0! [.tangle-prose_&]:border-l-0!";
 
-const TableColumns = createContext<Array<"figure" | "short" | "long">>([]);
+// Every row takes the table's own tracks, and the gap between columns gives way
+// on a phone. Set here, so a consumer's own table around these rows is not a grid.
+const GRID = [
+  "grid w-full gap-x-[clamp(0.5rem,2.5%,1.5rem)]",
+  "[&_:is(thead,tbody,tr)]:col-span-full [&_:is(thead,tbody,tr)]:grid [&_:is(thead,tbody,tr)]:grid-cols-subgrid",
+  "[&_tr]:border-b [&_tr]:border-border/60 [&_tr]:px-3 [&_thead_tr]:border-border [&_tbody>tr:last-child]:border-b-0",
+  "[&[data-markdown-table]_:is(th,td)]:border-b-0! [&[data-markdown-table]_:is(th,td)]:px-0! [&_code]:[overflow-wrap:inherit]",
+].join(" ");
+
+const TableColumns = createContext<Column[]>([]);
 const CellColumn = createContext(-1);
+
+/** On which sides a sideways scroller holds more than it shows. */
+function useScrollEdges() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
+  const measure = () => {
+    const box = ref.current;
+    if (!box) return;
+    const start = box.scrollLeft > 1, end = box.scrollLeft + box.clientWidth < box.scrollWidth - 1;
+    setEdges((seen) => (seen.start === start && seen.end === end ? seen : { start, end }));
+  };
+  useEffect(() => {
+    const box = ref.current;
+    if (!box || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    // A streamed row can widen the table inside a scroller that stays as it is.
+    for (const child of box.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, []);
+  return { ref, edges, measure };
+}
 
 /**
  * A Markdown table as a card: a header row, subtle row lines, figures
- * right-aligned in tabular numerals, a copy-as-CSV control, and horizontal
- * scrolling inside the card when the columns outgrow a phone.
+ * right-aligned in tabular numerals, a copy-as-CSV control, and text that wraps
+ * so the columns share the width. A table too wide even then scrolls inside the
+ * card, and fades on the side that holds more.
  */
 export function MarkdownTable({ node, className, children, ...props }: ComponentProps<"table"> & ExtraProps) {
-  const { csv, kinds, rowCount } = useMemo(() => {
+  const { ref, edges, measure } = useScrollEdges();
+  const { csv, columns, rowCount } = useMemo(() => {
     const { header, body } = node ? rowsOf(node) : { header: [], body: [] };
-    return { csv: tableCsv([...header, ...body]), kinds: columnKinds(body), rowCount: body.length };
+    return { csv: tableCsv([...header, ...body]), columns: columnsOf(header, body), rowCount: body.length };
   }, [node]);
   return (
     // `relative` makes the card the containing block of the copy control's
@@ -108,9 +172,28 @@ export function MarkdownTable({ node, className, children, ...props }: Component
         <CopyButton text={csv} label="Copy CSV" />
       </div>
       {/* A keyboard reaches a sideways-scrolling table only when it can take focus. */}
-      <div tabIndex={0} role="region" aria-label="Table" className={cn("overflow-x-auto", focusRingInset)}>
-        <TableColumns.Provider value={kinds}>
-          <table {...props} data-markdown-table="" className={cn("w-full border-collapse text-sm text-foreground", PROSE_TABLE, className)}>
+      <div
+        ref={ref}
+        onScroll={measure}
+        tabIndex={0}
+        role="region"
+        aria-label="Table"
+        className={cn(
+          "overflow-x-auto",
+          (edges.start || edges.end) && "[mask-image:linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]",
+          edges.start ? "[--fade-start:2.5rem]" : "[--fade-start:0px]",
+          edges.end ? "[--fade-end:2.5rem]" : "[--fade-end:0px]",
+          focusRingInset,
+        )}
+      >
+        <TableColumns.Provider value={columns}>
+          <table
+            {...props}
+            role="table"
+            data-markdown-table=""
+            className={cn(GRID, "text-sm text-foreground", PROSE_TABLE, className)}
+            style={{ ...props.style, gridTemplateColumns: gridTracks(columns) }}
+          >
             {children}
           </table>
         </TableColumns.Provider>
@@ -120,17 +203,17 @@ export function MarkdownTable({ node, className, children, ...props }: Component
 }
 
 export function MarkdownTableHead({ node: _node, className, ...props }: ComponentProps<"thead"> & ExtraProps) {
-  return <thead {...props} className={cn("bg-muted/50", className)} />;
+  return <thead {...props} role="rowgroup" className={cn("bg-muted/50", className)} />;
 }
 
 export function MarkdownTableBody({ node: _node, className, ...props }: ComponentProps<"tbody"> & ExtraProps) {
-  return <tbody {...props} className={cn("[&>tr:last-child>td]:border-b-0", className)} />;
+  return <tbody {...props} role="rowgroup" className={cn("[&>tr:last-child>td]:border-b-0", className)} />;
 }
 
 export function MarkdownTableRow({ node: _node, children, ...props }: ComponentProps<"tr"> & ExtraProps) {
   let column = 0;
   return (
-    <tr {...props}>
+    <tr {...props} role="row">
       {Children.map(children, (child) =>
         isValidElement(child)
           ? <CellColumn.Provider value={column++}>{child}</CellColumn.Provider>
@@ -140,39 +223,51 @@ export function MarkdownTableRow({ node: _node, children, ...props }: ComponentP
   );
 }
 
-function useColumnKind(): "figure" | "short" | "long" {
-  const kinds = useContext(TableColumns);
-  const column = useContext(CellColumn);
-  return (column >= 0 ? kinds[column] : undefined) ?? "short";
+/** How a cell wraps. In a consumer's own table it stays on one line. */
+function useCellWrap(): { figure?: boolean; wrap: string } {
+  const columns = useContext(TableColumns);
+  const column = columns[useContext(CellColumn)];
+  if (!column) return { wrap: "whitespace-nowrap" };
+  return { figure: column.figure, wrap: column.breaks ? "[overflow-wrap:anywhere]" : "[.tangle-prose_&]:whitespace-normal!" };
 }
 
 export function MarkdownTableHeaderCell({ node: _node, className, ...props }: ComponentProps<"th"> & ExtraProps) {
-  const numeric = useColumnKind() === "figure";
+  const { figure, wrap } = useCellWrap();
   return (
     <th
       {...props}
+      role="columnheader"
       className={cn(
-        "whitespace-nowrap border-b border-border px-3 py-2 text-left font-semibold text-foreground",
+        "border-b border-border px-3 py-2 text-left font-semibold text-foreground",
         PROSE_CELL,
-        numeric ? "text-right [.tangle-prose_&]:text-right!" : "[.tangle-prose_&]:text-left!",
+        figure ? "text-right [.tangle-prose_&]:text-right!" : "[.tangle-prose_&]:text-left!",
+        wrap,
         className,
       )}
     />
   );
 }
 
-export function MarkdownTableCell({ node: _node, className, ...props }: ComponentProps<"td"> & ExtraProps) {
-  const kind = useColumnKind();
+/** A path that has to wrap does so after a slash, before it breaks a name. */
+export function breakAfterSlashes(text: ReactNode): ReactNode {
+  if (typeof text !== "string" || !text.includes("/")) return text;
+  return text.split("/").map((part, i) => i ? <Fragment key={i}>/<wbr />{part}</Fragment> : part);
+}
+
+export function MarkdownTableCell({ node: _node, className, children, ...props }: ComponentProps<"td"> & ExtraProps) {
+  const { figure, wrap } = useCellWrap();
   return (
     <td
       {...props}
+      role="cell"
       className={cn(
         "border-b border-border/60 px-3 py-2 align-top",
         PROSE_CELL,
-        kind === "figure" ? "whitespace-nowrap text-right tabular-nums"
-          : kind === "long" ? "min-w-[14rem]" : "whitespace-nowrap",
+        figure ? "whitespace-nowrap text-right tabular-nums" : wrap,
         className,
       )}
-    />
+    >
+      {Children.map(children, breakAfterSlashes)}
+    </td>
   );
 }
