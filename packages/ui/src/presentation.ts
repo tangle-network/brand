@@ -1,5 +1,5 @@
 /** React-free presentation. Consumers scan this published source with Tailwind. */
-import { fitsWindow } from "./lib/fit-window";
+import { fitWindow, fitsWindow } from "./lib/fit-window";
 import { surfaceMotion } from "./lib/motion";
 import { cva } from "class-variance-authority";
 import { controlHeight, controlMotion, controlRadius, controlSizes, controlSquare, controlText, fieldPresentation, fieldSizes, fieldTouchText, touchTarget } from "./lib/control-presentation";
@@ -224,10 +224,19 @@ export function bindDialog(dialog: HTMLDialogElement, trigger: HTMLElement): () 
       event.preventDefault(); (event.shiftKey ? last! : first).focus();
     }
   };
+  // The heading that names the dialog and the row of its last close button stay in sight when the dialog scrolls.
+  const mark = (element: Element | null | undefined, part: string) => {
+    if (element && element !== dialog && dialog.contains(element) && !element.hasAttribute("data-dialog-part")) element.setAttribute("data-dialog-part", part);
+  };
+  const title = document.getElementById(dialog.getAttribute("aria-labelledby")?.split(/\s+/)[0] ?? "");
+  mark(title, "title");
+  mark(title?.parentElement, "header");
+  mark([...dialog.querySelectorAll("[data-dialog-close]")].at(-1)?.parentElement, "footer");
+  const unfit = fitWindow(dialog);
   trigger.setAttribute("aria-haspopup", "dialog");
   if (dialog.id) trigger.setAttribute("aria-controls", dialog.id);
   sync();trigger.addEventListener("click",show);dialog.addEventListener("close",close);dialog.addEventListener("click",click);dialog.addEventListener("keydown",key);
-  return () => {trigger.removeEventListener("click",show);dialog.removeEventListener("close",close);dialog.removeEventListener("click",click);dialog.removeEventListener("keydown",key);};
+  return () => {unfit();trigger.removeEventListener("click",show);dialog.removeEventListener("close",close);dialog.removeEventListener("click",click);dialog.removeEventListener("keydown",key);};
 }
 
 /**

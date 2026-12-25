@@ -70,6 +70,7 @@ for (const theme of ["light", "dark"]) for (const [width, height] of [[1440, 900
       { open: "Edit the post", role: "dialog", title: "Edit the post", buttons: ["Keep the old text", "Save", "Close"] },
       { open: "Withdraw the post", role: "alertdialog", title: "Withdraw this post?", buttons: ["Keep it", "Withdraw"] },
       { open: "Open the sheet", role: "dialog", title: "Weekday measurements", buttons: ["Use these", "Close"] },
+      { open: "Browse the sections", role: "dialog", title: "All sections", buttons: ["Close sections"] },
       { open: "Read the notes", role: "dialog", buttons: [], end: "Copy the notes" },
       { open: "Show the summary", role: "dialog", buttons: [] },
     ]
@@ -128,6 +129,19 @@ for (const theme of ["light", "dark"]) for (const [width, height] of [[1440, 900
       await page.keyboard.press("Escape")
       await expect(box).toHaveCount(0)
     }
+
+    // A title can be too long to stay. It scrolls then, and never takes the buttons with it.
+    await page.getByRole("button", { name: "Delete the project" }).click()
+    const box = page.getByRole("alertdialog")
+    await settled(box)
+    const buttons = ["Keep the project", "Delete"].map((name) => box.getByRole("button", { name, exact: true }))
+    for (const button of buttons) expect(await inSight(button), "a very long title leaves the buttons").toBe(true)
+    await page.screenshot({ path: testInfo.outputPath("Long-title-open.png") })
+    const rect = await box.boundingBox()
+    await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 3)
+    await page.mouse.wheel(0, 100_000)
+    await expect.poll(() => box.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop)).toBeLessThan(2)
+    for (const button of buttons) expect(await inSight(button), "also at its end").toBe(true)
   })
 }
 

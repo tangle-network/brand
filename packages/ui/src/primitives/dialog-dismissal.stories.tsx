@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "./alert-dialog";
 import { Button } from "./button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./dialog";
+import { bindDialog, buttonVariants, dialogPresentation } from "../presentation";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "./sheet";
 
@@ -72,6 +73,20 @@ export const OpenedByParent: Story = { render: () => <OpenedByParentExample /> }
 const PARAGRAPH = "The route was measured again on a weekday morning, with the same stops and the same drivers. Two of the changes held, and the third made the evening line slower than before. ";
 const longText = Array.from({ length: 24 }, (_, index) => <p key={index}>{index + 1}. {PARAGRAPH}{index === 11 && <a href="#measurements" className="inline-block underline">Read the measurements</a>}</p>);
 
+/** The same dialog without React, as a server-rendered page writes it. */
+function NativeDialog() {
+  const dialog = useRef<HTMLDialogElement>(null), trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => bindDialog(dialog.current!, trigger.current!), []);
+  return <>
+    <button ref={trigger} type="button" className={buttonVariants({ variant: "outline" })}>Browse the sections</button>
+    <dialog ref={dialog} id="sections" className="tangle-native-dialog" aria-labelledby="sections-title">
+      <div className={dialogPresentation.header}><h2 id="sections-title" className={dialogPresentation.title}>All sections</h2></div>
+      <div className="space-y-3 py-4 text-sm">{longText}</div>
+      <div className={dialogPresentation.footer}><button type="button" data-dialog-close className={buttonVariants({ variant: "secondary" })}>Close sections</button></div>
+    </dialog>
+  </>;
+}
+
 /** Every surface with more text than any window has room for. The title and the buttons stay in sight. */
 export const LongText: Story = {
   render: () => (
@@ -124,6 +139,17 @@ export const LongText: Story = {
           <SheetFooter><Button>Use these</Button></SheetFooter>
         </SheetContent>
       </Sheet>
+      <NativeDialog />
+      <AlertDialog>
+        <AlertDialogTrigger asChild><Button variant="destructive">Delete the project</Button></AlertDialogTrigger>
+        <AlertDialogContent aria-describedby={undefined}>
+          <AlertDialogHeader><AlertDialogTitle>Delete {PARAGRAPH.repeat(6)}?</AlertDialogTitle></AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep the project</AlertDialogCancel>
+            <AlertDialogAction tone="destructive">Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <Popover>
         <PopoverTrigger asChild><Button variant="outline">Show the summary</Button></PopoverTrigger>
         <PopoverContent aria-label="Summary"><div className="space-y-3 text-sm">{longText}</div></PopoverContent>
