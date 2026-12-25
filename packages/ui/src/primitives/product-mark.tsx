@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { productArtwork, type ProductArtwork } from "../product-marks/registry";
+import { ArtworkMark } from "./artwork-mark";
 import { Identicon } from "./identicon";
 
 export interface ProductMarkProps {
@@ -79,30 +80,24 @@ export function ProductMark({ name, seed, productId, src, size = 20, decorative,
   const art = artworkByName.get(keyOf(productId ?? "")) ?? artworkByName.get(keyOf(seed ?? ""))
     ?? artworkByName.get(keyOf(displayName));
   const label = art?.label ?? (name.trim() || "Unknown product");
-  // A creature includes its own inset. A logo plate can let it fill the box
-  // while keeping the regular inset for catalog artwork.
-  const boxSize = art ? size : `var(--product-mark-picture-size, ${typeof size === "number" ? size + "px" : size})`;
-  const style: CSSProperties = {
-    width: boxSize, height: boxSize, flex: "0 0 auto", display: "inline-grid", placeItems: "center",
-    verticalAlign: "middle",
-  };
   if (src && src !== failedSrc) {
     return <img className={className} src={src} width={size} height={size}
       alt={decorative ? "" : label} draggable={false} onError={() => setFailedSrc(src)}
       ref={node => { if (node?.complete && !node.naturalWidth) setFailedSrc(src); }}
       style={{ width: size, height: size, objectFit: "contain" }} />;
   }
-  if (art?.mono) {
-    // The package loader can retain literal SVG attribute quotes in a data URL.
-    const mask = `url("${art.src.replaceAll('"', "%22")}") center / contain no-repeat`;
-    Object.assign(style, { mask, WebkitMask: mask, backgroundColor: "currentColor" });
-  }
+  const labelling = { role: decorative ? undefined : "img", "aria-label": decorative ? undefined : label, "aria-hidden": decorative || undefined };
+  if (art) return <ArtworkMark art={art} className={className} style={{ width: size, height: size }} {...labelling} />;
+  // A creature includes its own inset. A logo plate can let it fill the box
+  // while keeping the regular inset for catalog artwork.
+  const boxSize = `var(--product-mark-picture-size, ${typeof size === "number" ? size + "px" : size})`;
+  const style: CSSProperties = {
+    width: boxSize, height: boxSize, flex: "0 0 auto", display: "inline-grid", placeItems: "center",
+    verticalAlign: "middle",
+  };
   return (
-    <span className={className} style={style} role={decorative ? undefined : "img"}
-      aria-label={decorative ? undefined : label} aria-hidden={decorative || undefined}
-      data-product-mark={art?.id ?? "fallback"}>
-      {art ? !art.mono && <img src={art.src} width={size} height={size} alt="" draggable={false}
-        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", borderRadius: art.plate }} /> : <Identicon seed={seed || displayName} size="100%" />}
+    <span className={className} style={style} {...labelling} data-product-mark="fallback">
+      <Identicon seed={seed || displayName} size="100%" />
     </span>
   );
 }

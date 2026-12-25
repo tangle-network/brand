@@ -1,6 +1,6 @@
 # Brand guidelines
 
-Read the [Tangle design bible](design-bible.md) first for shared principles, visual direction, copy, graphics, motion, interaction and acceptance. This page retains implementation contracts.
+The [design bible](design-bible.md) says how to decide. This page says which package owns each part, which document owns each rule, and how themes and colour roles are written in code.
 
 ## Package boundary
 
@@ -13,14 +13,14 @@ This is the one table of which package owns which piece. Other documents link he
 | Type, control sizes, radius, shadow and motion | Brand tokens and its typography entry | Sizes: [control scale](control-scale.md). Motion: `--motion-*` |
 | Logo, knot, brand assets (atmospheres, the SOC 2 badge) and named themes | Brand (`named-themes.css`, `src/assets`) | A customer preset is a named theme, never a consumer stylesheet |
 | Primitives: Button, Input, Select, Checkbox, RadioGroup, Switch, DatePicker, Field, Dialog, AlertDialog, Sheet, Popover, DropdownMenu, Command, Table, DataTable, Pagination, StatusPill, Chip, Avatar, Progress, CopyButton, ItemActions, EmptyState, PageHeader, Heading | `@tangle-network/ui/primitives` | One primary fill: `buttonVariants` `default` |
-| Class helpers for pages rendered on the server (Hono) | `@tangle-network/ui/presentation` and `/code-presentation` | [Shared React and Hono presentation](framework-neutral-presentation.md) |
+| Class helpers for pages rendered on the server (Hono) | `@tangle-network/ui/presentation` and `/code-presentation` | [Pages rendered on the server](../packages/ui/README.md#pages-rendered-on-the-server) |
 | Code block, command row, terminal frame and the xterm theme (`terminalTheme`) | `@tangle-network/ui` | The live terminal socket stays in Sandbox UI `TerminalView` |
 | Chat shell rows, sections, account menu, composer and controls, the thinking control (`ThinkingPicker`), chat transcript and run rendering, files, editor, auth, markdown and tool previews | `@tangle-network/ui` (`/chat`, `/run`, `/files`, `/editor`, `/auth`, `/markdown`, `/tool-previews`) | |
 | A computer on screen: `ComputerFrame`, `ControlTab`, `ComputerChip`, `AgentPointer`, `PaneSwitcher` | `@tangle-network/ui/computer` | It knows nothing about a sandbox: the app passes the screen, the words and the pictures |
 | Marketing shell, 404 page and story components | `@tangle-network/ui` (`/marketing`, `/story`) | |
 | Picker catalogs, harness capabilities, composer commands and chat shell integration | `@tangle-network/agent-app` (`web-react`) | [Picker canon](https://github.com/tangle-network/agent-app/blob/main/docs/ui-picker-canon.md). |
 | Settings sections: members, invites, workspace switcher, typed confirmation | `@tangle-network/agent-app` (`settings-react`, `web-react`) | [Product surfaces](https://github.com/tangle-network/agent-app/blob/main/docs/product-surfaces.md) |
-| Provider, model, harness and integration logos | `ProductMark` from `@tangle-network/ui/chat` | Pass the product name or catalog ID. Agent App and Sandbox UI can retire their local logo tables when they adopt this export |
+| Provider, model, harness and integration logos | `ProductMark` and `IntegrationMark` from `@tangle-network/ui/primitives` | `ProductMark` takes a product name or catalog ID. `IntegrationMark` takes a connector's provider id and also finds logos that are not bundled, from the one list in `product-marks/integrations.ts`. A logo or address is added there, never in a product |
 | Sandbox dashboard pieces (resource snapshot, activity feed, sandbox status), the live terminal, the workspace layout and the run viewers (`LiveRun`, `TraceWorkspace`, `AgentRecord`) | `@tangle-network/sandbox-ui` | [Sandbox UI direction](https://github.com/tangle-network/sandbox-ui/blob/main/UI-DIRECTION.md) |
 | Composition, page copy, navigation, positioning, screenshots and demos with real data | Each product | Positioning lives in the [gtm product hubs](https://github.com/tangle-network/gtm/tree/master/products) |
 
@@ -33,13 +33,11 @@ A piece missing from its owner is added there, with a story and a consumer, befo
 | Token values, planes, ink, state layers, field wells | [Surfaces and states](surfaces-and-states.md) |
 | Control sizes, type sizes, page title, shell header | [Control scale](control-scale.md) |
 | Which package owns which piece | This section |
-| Visual identity, art direction, action priority, logos and motion | [Design bible](design-bible.md#visual-grammar) |
-| Design terms and the token or component to inspect | [Design lexicon](design-lexicon.md) |
-| Parts, measurements and behaviour of recurring compositions | [Component anatomy](component-anatomy.md) |
-| Briefs, competing directions, revisions and the review walk | [Design climb](design-climb.md) |
+| How a page looks, moves and reads, on a phone and in dark | [Design bible](design-bible.md) |
 | Words: voice, headlines, product UI words, vocabulary, rejected lines, rivals | [Copy bible](copy-bible.md) |
 | Posts | [Post bible](post-bible.md) |
-| Evidence a UI change needs | [Design evidence contract](design-evidence-contract.md) |
+| What to check before a changed screen ships | [Design evidence contract](design-evidence-contract.md) |
+| Colours and values of an installed look | [Design sheets](../packages/brand/looks/README.md) |
 | Product hierarchy and positioning | [gtm product hubs](https://github.com/tangle-network/gtm/tree/master/products) |
 
 ## Theme contract and authoring
@@ -60,7 +58,7 @@ Product UI uses color for three separate jobs. A component picks one role and ne
 
 | Role | Job | Source | Rule |
 | --- | --- | --- | --- |
-| Brand | Identity and the primary action | The accent (`--brand-primary`) | See [action priority](design-bible.md#theory). |
+| Brand | Identity and the primary action | The accent (`--brand-primary`) | See [colour](design-bible.md#colour) and [what comes first](design-bible.md#what-comes-first). |
 | Category | Tell kinds of things apart: file types, entities, capabilities, chart series | Categorical tone families | Always paired with a label or icon. A category color never means success, failure, or progress. |
 | Status | Report a state the product observed | Success, warning, danger, info, and neutral tones | Unknown or unrecorded states stay neutral. |
 
@@ -74,35 +72,3 @@ Dim the page behind a modal or sheet, or a photo under its caption, with `--scri
 Products do not paint states or categories with Tailwind palette utilities such as `bg-amber-500` or with hex literals. The consumer drift check counts both, and a consumer's count may only fall.
 
 A customer or co-brand preset is a named theme in `named-themes.css`. It may change the logo, display name, and accent. It may not change what a status or category color means, and it is never a consumer-side stylesheet override.
-
-## Policy index
-
-### Visual direction
-
-See the [design bible](design-bible.md#visual-grammar).
-
-### Theme roles
-
-See the [design bible](design-bible.md#theme-roles).
-
-### Product hierarchy
-
-See the [gtm product hubs](https://github.com/tangle-network/gtm/tree/master/products).
-
-<a name="copy-standard"></a>
-
-### Product language
-
-See the [copy bible](copy-bible.md#product-ui-words).
-
-### Graphic standard
-
-See the [design bible](design-bible.md#graphic-standard).
-
-### Component standard
-
-See the [design bible](design-bible.md#component-standard).
-
-### Review checklist
-
-See the [design bible](design-bible.md#shared-review-requirements).

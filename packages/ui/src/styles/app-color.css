@@ -1,0 +1,32 @@
+/* An app's colour on a frame, a fill or a row. appColor(id) sets the attribute and the one official colour; every shade is worked out here.
+   Red means a fault. When something from a red app, such as Asana or YouTube, waits for a person, use --app-frame, not --app-fill. */
+[data-app-color] {
+  --app-fill: hsl(var(--border));
+  --app-on-fill: hsl(var(--foreground));
+  --app-frame: hsl(var(--border));
+  --app-row: hsl(var(--muted));
+}
+[data-app-color="ink"] {
+  --app-fill: light-dark(#000000, #ffffff);
+  --app-on-fill: light-dark(#ffffff, #000000);
+}
+/* On light, oklch keeps the hue: mixed with white, a deep purple turns greyish pink. On dark, the shades sink into the surface,
+   and the frame of a very deep colour is lifted first so it still shows. */
+[data-app-color="own"] {
+  --app-fill: var(--app-color);
+  --app-on-fill: var(--app-on-color);
+  --app-frame: light-dark(oklch(from var(--app-color) max(l, 0.86) min(c, 0.08) h), color-mix(in oklab, oklch(from var(--app-color) max(l, 0.5) c h) 45%, hsl(var(--card))));
+  --app-row: light-dark(oklch(from var(--app-color) 0.97 min(c, 0.02) h), color-mix(in oklab, var(--app-color) 12%, hsl(var(--card))));
+}
+
+/* A logo that is only a word: its first letter on the app's colour, until there is room to read the word. */
+.tangle-wordmark { display: grid; flex: 0 0 auto; container-type: size; }
+.tangle-wordmark > span { display: none; }
+.tangle-wordmark::before {
+  content: attr(data-letter); display: grid; place-items: center; border-radius: 17%;
+  background: var(--app-fill); color: var(--app-on-fill); font: 700 62cqmin/1 var(--font-sans);
+}
+@container (min-width: 40px) {
+  .tangle-wordmark > span { display: grid; }
+  .tangle-wordmark::before { content: none; }
+}

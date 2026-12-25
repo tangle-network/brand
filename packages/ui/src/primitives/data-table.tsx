@@ -172,8 +172,9 @@ export interface DataTableGroup<Row> {
 
 export interface DataTableGroupHeading {
   title: React.ReactNode;
-  /** Values under their columns, by column key, such as the group's total; the title has the first column. They describe the whole group: the table adds
-   * nothing up, and a page can hold only part of a group, so a server-paged total comes from the server. */
+  /** Values under their columns, by column key, such as the group's total; the title has the first column. They describe
+   * the whole group. The table adds nothing up, and a page can hold only part of a group, so a server-paged total comes
+   * from the server. */
   cells?: Readonly<Record<string, React.ReactNode>>;
   /** How many rows the whole group has. When fewer are shown the heading says so ("3 of 12 shown"), so its total is not
    * read as theirs. */

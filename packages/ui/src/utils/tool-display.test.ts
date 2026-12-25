@@ -72,6 +72,8 @@ describe("getToolDisplayMetadata", () => {
     ["tangle-sandbox_computer_use", { action: "key", text: "Return" }, "keypress ok", "Pressed Return", undefined],
     ["tangle-sandbox_computer_use", { action: "screenshot" }, "screenshot captured", "Looked at the screen", undefined],
     ["tangle-sandbox_read_screen", {}, "# Browser (cdp)", "Read the screen", undefined],
+    ["tangle-sandbox_do_steps", { steps: [{ ref: "t1", text: "64.15" }, { ref: "t2", text: "hunter2" }] }, "did all 2 steps", "Filled in 2 fields", undefined],
+    ["tangle-sandbox_do_steps", { steps: [{ ref: "t1", text: "64.15" }, { ref: "b2" }, { ref: "b3" }] }, "did 1 of 3 steps. Step 2: b2 is gone", "Did 1 of 3 steps", undefined],
   ])("says what %s did on the desktop, and never what it typed", (tool, input, output, title, description) => {
     const { state, ...rest } = part(tool, input);
     const done = getToolDisplayMetadata({ ...rest, state: { ...state, output } });

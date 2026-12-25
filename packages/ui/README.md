@@ -153,6 +153,69 @@ For a stream of complete JSON snapshots, pass decoded text chunks to `readOpenUI
 
 `PaneSwitcher` moves between panes or between many computers. Give each option a `picture` address: it is fetched and drawn once it is on screen or close to it, and the component starts no request or timer of its own, so the app decides when a newer picture arrives. Set `tileWidth` when there are more than fit in the row. The colours follow the theme; set `--pc-agent`, `--pc-needs`, `--pc-you` or `--pc-idle` on `:root` to change one.
 
+### Composer
+
+`ChatComposer`, `ComposerAttachMenu` and `ComposerControls` come from `@tangle-network/ui/chat`; the [example](src/chat/composer.example.tsx) puts them together. The app supplies the draft, the choices and the commands. Keep a rich editor, paste and mentions in `editor`, and use `actions` for dictation or a queue.
+
+`ComposerAgentTiles` with `onNew` picks or makes an agent. `ComposerModelPicker` covers model search, prices and leaving dates. Pass the available agents in `harness`; a way of working that only one agent has goes in `modes` with its `agent`, and choosing it switches to that agent. When a choice does more than change a setting, such as starting a new chat, say so in the menu’s `note`.
+
+For the thinking control, name the coding agent and model in `thinking.harness` and `thinking.model`, and pass `thinkingStops({ harness, model })` as `thinking.stops`. It shows the agent’s own names for each level. Put the catalog’s accepted values in `model.efforts`, the levels a server admits in the second argument of `thinkingStops`, and `auto` first when the host can send no level. The control keeps the last deliberate choice, says which level runs when the pair does not take it, and reports it through `thinking.onChange`. To save the preference, store `thinking.onWishChange` and pass it back as `thinking.wish`. `ThinkingPicker` is the same control for a settings form. Do not draw another one or keep a list of level names.
+
+At 540px of its own width or less the field moves above the controls. At 560px of window width or less the settings open as a sheet. Enter confirms an active input method before it sends, and Shift+Enter adds a line.
+
+### Transcript text and colours
+
+`TextPart.synthetic: true` marks text the app wrote. `ChatContainer` shows it as an **Application note**, in order, as plain text, and does not count it as an agent’s reply.
+
+Load `@tangle-network/ui/styles/presentation.css` after Brand, then set these properties on `ChatContainer`, `AgentTimeline` or an ancestor.
+
+| Property | Default |
+| --- | --- |
+| `--transcript-font-size` | `--font-size-lg` for messages and thoughts. Code uses 15/16 of it, at least 15px. |
+| `--transcript-tool-surface` | `--chat-field` |
+| `--transcript-tool-border` | `--border-subtle` |
+| `--transcript-tool-accent` | `--accent-text` |
+| `--transcript-thinking-surface` | `--bg-card` |
+| `--transcript-thinking-text` | `--text-primary` |
+| `--transcript-code-surface` | `--bg-card`. Inside a tool, code shares the row’s surface. |
+| `--transcript-code-highlight` | `--accent-text` for the line named by `highlightLine` |
+
+When you send events through `useSdkSession`, give each thought a stable part ID and reuse it for that thought’s updates.
+
+### Pages rendered on the server
+
+A Hono or static page uses the same classes as the React components. Import `@tangle-network/ui/styles/presentation.css` after Brand, let Tailwind scan `@tangle-network/ui/src`, and take the classes from `@tangle-network/ui/presentation`, which has no React in it.
+
+| Part | React, from `/primitives` | Server, from `/presentation` |
+| --- | --- | --- |
+| Heading | `Heading`, `PageHeader` with `presentation` | `tangle-display`, `tangle-heading`, `tangle-page-header` |
+| Large call to action | `Button size="display"` | `buttonVariants({ size: "display" })` with the matching `data-variant` |
+| Reading page | `PageShell` with `navigation`, `article`, `outline` | `tangle-reading-shell`, `-nav`, `-article`, `-outline` |
+| Field, native select | `Input`, `Textarea`, `SelectTrigger` | `inputVariants`, `labelVariants`, `helpPresentation`, `fieldPresentation`, `fieldSizes`, `fieldTouchText` |
+| Table | `Table` family | `tablePresentation` |
+| Data table on a card | `DataTable` (`group` heads each group's rows with its total, `expand` opens a row), `ServerDataTable` (the server pages, sorts and filters), `DataTableFrame`, `DataTableStatus`, `DataTableNote`, `DataTableBar`, `DataTableMoney`, `DataTableEmpty`, `DataTableLoading` | `dataTablePresentation` and its `data-*` attributes |
+| Dialog | `Dialog`, `Sheet` | `dialogPresentation`; `tangle-native-dialog` with `bindDialog` |
+| Tabs | `TabsList`, `TabsTrigger` | `tabsPresentation.list`, `.trigger`, with `data-state="active"` or `"inactive"` |
+| Metrics | `MetricStrip`, `Metric` | `metricPresentation`, `metricLayouts` |
+| Nothing to show | `EmptyState` | `emptyStatePresentation` |
+| Code, copy and API blocks | `CodeBlock` from `/markdown` | `@tangle-network/ui/code-presentation` |
+
+For a dialog, render a native `dialog` with `class="tangle-native-dialog"`, an ID and `aria-labelledby`. Call `bindDialog(dialog, trigger)` once and keep the cleanup it returns. Put `data-dialog-close` on close actions.
+
+A button group without panels uses `aria-pressed` with `ixSelected` and `ixControlSoft`. Section links use `aria-current`.
+
+A Tailwind app with `.btn`, `.input`, `.card`, `.stat-card` or `.table-header` classes can import `@tangle-network/ui/styles/compat.css` after Brand and delete its own definitions. Put `data-slot="card"` on cards that hold other cards.
+
+### Code blocks and copying
+
+`@tangle-network/ui/code-presentation` has no React in it and exports `highlightCode`, `codePresentation`, `codePreStyle`, `codeTextStyle`, `bindCopyButton`, `bindCodeTabs`, `schemaRows` and `apiMetadataText`. Render what `highlightCode(code, language)` returns as escaped text. An unknown language or a failed download leaves readable plain text.
+
+Make the scrolling `pre` a named `role="region"` with `tabindex="0"`. Give `bindCopyButton(button, status, getExactText)` a `role="status"` element. For language tabs, call `bindCodeTabs(tablist)`. Keep the cleanup each returns. In React, pass `examples` to `CodeBlock` for tabs, `metadata` for a request or response, and use `ApiSchema` from `/markdown`.
+
+A command row and a terminal are always dark. A code block, inline code and the copy icon follow their section. `data-code-scheme="dark"` or `"light"` fixes one part. React has `CommandRow` and `CopyChip` in `/primitives`; elsewhere use `codeSurfacePresentation` with `bindCommandRow(row)`. The control sets `data-copy-state` to `idle`, `done` or `failed`.
+
+Copying takes one write at a time and shows success only when the browser confirms it. A refused permission stays visible as a failure. The waiting times come from Brand’s `--interaction-*` values. `CopyButton` takes a visible `label`, `copiedLabel` and `failedLabel`.
+
 ### Marketing
 
 `@tangle-network/ui/marketing` holds the components the public sites share. `ExampleEditor` is the tangle.tools example editor: pass `subjects` (each with its ideas' source, install line and optional recorded-run `url`) and an optional `initial` key; it fetches each run record from its `url` and replays it. Import `@tangle-network/ui/styles/marketing.css` beside Brand styles, and set `class="dark" data-theme="website"` on an ancestor for the tangle.tools look.
@@ -192,6 +255,24 @@ A TypeScript consumer resolves these entries through the emitted declarations, a
 `pnpm test:package` builds a packed consumer that installs none of the peers, under both Vite and esbuild, and type-checks it. `scripts/validate-dist.mjs` rejects a static import of any of them, and rejects a dynamic import that lost its `.catch()`.
 
 Because the peers now resolve at first render rather than at build time, a missing one surfaces as a thrown error while React renders. Wrap the editors in an error boundary, so the install list reaches a surface you control instead of unmounting the tree.
+
+### Browse files
+
+`FileBrowser` shows any set of files: a tree, tabs, a reader for each kind, changes since an earlier version, and a finder. Give it a source, which is a set of functions, and a height.
+
+```tsx
+import { FileBrowser, readHttp, type FileSource } from "@tangle-network/ui/files";
+
+const source: FileSource = {
+  id: "report",
+  list: async () => (await fetch("/api/files")).json(),
+  read: (path, { from, to, signal }) => readHttp(`/api/files/${encodeURIComponent(path)}`, { from, to, signal }),
+};
+
+export const Files = () => <div className="h-dvh"><FileBrowser source={source} /></div>;
+```
+
+`read` is asked for a range, so a file of any size opens. Add `watch` for files still being written, `versions` and `changes` to compare, and `write` to let people edit. `show="file"` draws one file for a card in a chat. `show="changes"` draws only the changes. `readers` adds a kind the app draws itself.
 
 ### PDF pages
 
@@ -284,6 +365,12 @@ export function Reply({ text, pending }: { text: string; pending: boolean }) {
   return <Markdown streaming={pending}>{text}</Markdown>;
 }
 ```
+
+### Integration logos
+
+Use `<IntegrationMark id="google-drive" className="size-5" fallback={<PlugIcon />} />` next to a connector's name. It draws the bundled logo, or loads the picture the shared list names and shows the fallback until it arrives. `integrationArtwork(id)` returns the same choice as data.
+
+Spread `appColor("slack")` on an element to colour it for that app, and use `--app-fill` with `--app-on-fill` text, `--app-frame` at rest and `--app-row` for a pale row. An app with no official colour gets the neutral ones. The shades need `@tangle-network/ui/styles/presentation.css`.
 
 ### Agent pictures
 

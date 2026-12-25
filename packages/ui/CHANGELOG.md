@@ -1,3 +1,38 @@
+## 12.0.46
+
+### Patch Changes
+
+- 3290e1f: A chat says how many fields or steps an agent did in one go on a sandbox's desktop, instead of the tool's name.
+
+## 12.0.45
+
+### Patch Changes
+
+- c34ace3: `FileBrowser` can show only the changes (`show="changes"`), for a page that already has its own place for files. A source on a live disk sets `recalls: false`, so only the points it can read are offered. A comparison that failed says so instead of "Nothing has changed.", and a commit refreshes the open diffs.
+
+## 12.0.44
+
+### Patch Changes
+
+- 45e61a1: Gmail is blue, not red. `appColor("gmail")` uses the blue of Gmail's own buttons with white text, because a red frame around a message waiting for you read as a failure.
+
+## 12.0.43
+
+### Patch Changes
+
+- 94413e1: Show a piece of work in its app's own colour. Spread `appColor("slack")` on an element, then use `--app-fill` with `--app-on-fill` text, `--app-frame` for an item at rest and `--app-row` for a pale row. Each app has the one official colour it is best known by. A black-and-white brand, or an app with no official colour, gets the neutral frame and row. The shades come with `styles/presentation.css`. Linq WhatsApp, Telegram Bot and more names for the bundled apps now find their logo.
+- 36627df: `FileBrowser` on `/files`: one browser for every place that shows files. A source of three functions (list, read a range, watch) feeds a tree, tabs, a reader for each kind of file loaded when needed, one review of every change, and a finder. Files are read in ranges, so one of any size opens and searches.
+  
+  A code block's language and copy button no longer cover a long first line or leave an empty row above it.
+- 9703edd: Recognise Zoom, Typeform and Zapier at small sizes. Zoom and Typeform use their official square icons in place of a tiny word, and Zoom now shows on a dark page. Zapier's only icon is its name, so `IntegrationMark` shows a "Z" on Zapier's orange below 40px, and the full logo above. The letter needs `styles/presentation.css`.
+
+## 12.0.42
+
+### Patch Changes
+
+- b6677b2: Show a connector's own logo from one shared list. `IntegrationMark` draws an integration by provider id, with your fallback while a remote picture loads or when there is none, and `integrationArtwork` returns the same choice as data. Discord, Email, Messages, PagerDuty, Reddit and Shopify join the bundled marks.
+- 20fc884: Every row of the composer's Add menu starts its words on the same line. A long description used to squeeze the icon beside it.
+
 ## 12.0.41
 
 ### Patch Changes

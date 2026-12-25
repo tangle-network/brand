@@ -109,6 +109,8 @@
 .tc-attach-menu { width: 420px; }
 /* An action's description is the only place that says what it does, so it is never cut. */
 .tc-attach-menu .tc-option-title small { display: block; }
+/* Icons keep one width beside a long description, so every row's words start on one line. */
+.tc-attach-menu [role="menuitem"] > :first-child:not(.tc-option-title) { flex: none; width: 20px; }
 .tc-model-menu { position: relative; direction: ltr; width: 380px; padding: 6px; transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
 .tc-older-menu { width: 300px; }
 .tc-single-stop { height: 44px; display: flex; align-items: center; }

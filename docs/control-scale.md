@@ -1,6 +1,6 @@
 # Control and type scale
 
-Shared principles and craft/runtime acceptance live in the [design bible](design-bible.md). This document owns the implementation contract.
+These are the sizes the code has today. The [design bible](design-bible.md#size-and-space) sets a 15 px floor, which the 12 and 14 px steps below do not meet; `@tangle-network/brand/styles/foundation.css` raises them.
 
 One scale sizes every control and form text in Tangle products.
 Owners are in the [package boundary](brand-guidelines.md#package-boundary).
@@ -22,7 +22,7 @@ Use the same `size` for `Button`, `Input`, `SelectTrigger`, horizontal `Slider` 
 - `md` reads `--control-height`, the density knob; set it on a subtree to make that region denser or roomier.
 - Fields, their labels and their value readouts use 16px on a coarse pointer to prevent zoom on focus in iOS Safari.
 - `compact` and `touch` remain for existing callers: `compact` is `md` with tighter padding; `touch` is at least 44px with 16px text.
-- A display call to action sits outside the scale. In a product view it is `Button size="display"` (`--display-control-height`, 46px), as the [framework-neutral table](framework-neutral-presentation.md) says. On a marketing page styled by `@tangle-network/ui/styles/marketing.css` it is `.mk-btn`, 48px, the same height as the `.mk-install` command box beside it. `Button` keeps `xl` (52px) for existing callers; new code does not use it. These are three heights today: a row never mixes them, and making them one is a token change.
+- A display call to action sits outside the scale. In a product view it is `Button size="display"` (`--display-control-height`, 46px), as [pages rendered on the server](../packages/ui/README.md#pages-rendered-on-the-server) do too. On a marketing page styled by `@tangle-network/ui/styles/marketing.css` it is `.mk-btn`, 48px, the same height as the `.mk-install` command box beside it. `Button` keeps `xl` (52px) for existing callers; new code does not use it. These are three heights today: a row never mixes them, and making them one is a token change.
 - A `Textarea` keeps its 120px minimum height; its size sets text, padding and corner.
 
 ## Shell header
@@ -85,7 +85,7 @@ Brand's Tailwind theme registers the scale for product code that is not a primit
 
 Body and supporting text use Tailwind's steps: `text-xs` 12px, `text-sm` 14px, `text-base` 16px and up.
 Each `--font-size-<step>` token is the same size as `text-<step>`, so `sm` is 14px in CSS and in a class.
-12px is the floor.
+12px is the smallest step without `foundation.css`, and 15px with it.
 
 ## Enforcement
 

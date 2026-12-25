@@ -1,6 +1,6 @@
 # Surfaces and interaction states
 
-Shared principles and craft/runtime acceptance live in the [design bible](design-bible.md). This document owns the implementation contract.
+The [design bible](design-bible.md) says how to decide. This document describes the planes and states the code has today.
 
 A page reads as a hierarchy only when each plane steps off the one it sits on, and every interactive thing answers the pointer the same way.
 Owners are in the [package boundary](brand-guidelines.md#package-boundary); the primitives apply these values through `lib/interaction.ts`.
@@ -49,7 +49,7 @@ The [palette template](../packages/brand/scripts/palette-template.css) defines r
 | Menu | `--chat-popover` and `--chat-shadow` lift the menu over the field. | Check `--chat-menu-hover` beside `--chat-menu-nested`. Both resolve to the same shade in dark mode, so keep a visible group boundary or a label. |
 | Current chat | `--chat-row-selected` keeps the row visible after the pointer leaves. | `--chat-ink` at weight 600 identifies the current title. The navigation icon inherits its colour. `--chat-focus` follows the keyboard independently. |
 
-Use the [shared chat row](component-anatomy.md#sidebar-row) for history. A running dot uses `--chat-activity`. Reply uses `--chat-attention`. Keep status at the trailing edge and check the title and status against their selected, hovered and resting fills in each theme.
+Use the [shared chat row](../packages/ui/src/chat/chat-sidebar.tsx) for history. A running dot uses `--chat-activity`. Reply uses `--chat-attention`. Keep status at the trailing edge and check the title and status against their selected, hovered and resting fills in each theme.
 
 ### Surface context
 
