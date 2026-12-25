@@ -58,7 +58,8 @@
   font-size: var(--type-composer, 20px);
   line-height: calc(28px * var(--sheet-type, 1));
 }
-.tc-composer textarea::placeholder { color: var(--chat-muted); overflow: hidden; text-overflow: ellipsis; }
+/* The clip margin keeps the first letter whole: some reach a fraction of a pixel left of the text. */
+.tc-composer textarea::placeholder { color: var(--chat-muted); overflow: clip; overflow-clip-margin: 2px; text-overflow: ellipsis; }
 /* A placeholder too long for the buttons' row keeps one line above them. */
 .tc-composer > textarea:placeholder-shown { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .tc-context, .tc-error, .tc-status, .tc-attachments { grid-column: 1 / -1; }
