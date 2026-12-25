@@ -10,7 +10,6 @@ import type { ToolPart } from "../types/parts";
 import type { ToolCategory } from "../types/run";
 import type { CustomToolRenderer } from "../types/tool-display";
 import { TextShimmer } from "../primitives/text-shimmer";
-import { InToolRow } from "../tool-previews/preview-primitives";
 import { ExpandedToolDetail } from "./expanded-tool-detail";
 import { RunRowShell, type RunRowStatus } from "./run-row-shell";
 
@@ -96,7 +95,7 @@ export const InlineToolItem = memo(
         className={className}
         contentClassName={contentClassName}
       >
-        <InToolRow.Provider value>{renderToolDetail?.(part) ?? <ExpandedToolDetail part={part} />}</InToolRow.Provider>
+        {renderToolDetail?.(part) ?? <ExpandedToolDetail part={part} />}
       </RunRowShell>
     );
   },

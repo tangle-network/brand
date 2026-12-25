@@ -337,12 +337,10 @@
   box-shadow: 0 5px 20px -10px var(--focus-halo), var(--shadow-card);
 }
 .tangle-run-row:has(> button:focus-visible) {
-  box-shadow: 0 0 0 4px var(--focus-halo), 0 10px 32px color-mix(in srgb, var(--row-accent) 18%, transparent);
+  outline: 2px solid var(--focus-border); outline-offset: -2px;
+  box-shadow: 0 0 0 4px var(--focus-halo);
 }
-.tangle-run-icon {
-  background: color-mix(in srgb, var(--row-accent) 14%, transparent);
-}
-.tangle-run-icon:has([data-work-sprite], [data-app-logo]) { width: 40px; height: 40px; background: none; box-shadow: none; }
+.tangle-run-icon:has([data-work-sprite], [data-app-logo]) { width: 40px; height: 40px; }
 .tangle-run-row[data-running] > button .tangle-run-icon::after {
   content: ""; position: absolute; inset: -2px; border-radius: 50%;
   border: 1.5px solid color-mix(in srgb, var(--row-accent) 24%, transparent);
@@ -358,8 +356,7 @@
   border: 0; border-radius: 0; background: transparent; box-shadow: none;
   --code-padding-x: 0px; --code-padding-y: .5rem;
 }
-.tangle-run-body:has(.tangle-code-block) { background: var(--transcript-code-surface, transparent); }
-.tangle-run-body .tangle-code-tools { background: var(--transcript-code-surface, var(--row-fill)); }
+.tangle-run-body .tangle-code-tools { background: var(--row-fill); }
 .tangle-run-fold[data-state=open] { border-color: transparent; background: transparent; box-shadow: none; }
 .tangle-run-fold > div > .tangle-run-body { padding-inline: 0; }
 @keyframes tangle-run-orbit { to { transform: rotate(1turn); } }
