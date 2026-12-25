@@ -366,8 +366,9 @@ const FOOTER_LINE = 36;
 const LEAST = 290;
 
 /** Keeps the list on the screen: beside its row when there is room, else under its trigger, where its rows scroll. With
- *  less than a few rows' room there, it moves up over the trigger until it fits. Its top is fixed on opening, so nothing moves under a hand: a search may shorten the list, and a footer may
- *  grow by a line. One that grows by more takes its room from the rows (`--tc-room`). */
+ *  less than a few rows' room there, it moves up over the trigger until it fits. Its top is fixed on opening, so nothing
+ *  moves under a hand: a search may shorten the list, and a footer may grow by a line. One that grows by more takes its
+ *  room from the rows (`--tc-room`). */
 function Place({ anchor, beside, state, onPlace }: {
   anchor: RefObject<HTMLElement | null>; beside: boolean; state: string; onPlace: (place: ListPlace) => void;
 }) {
