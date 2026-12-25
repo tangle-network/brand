@@ -1,25 +1,30 @@
-import { Hand } from "lucide-react";
+import { Hand, type LucideIcon } from "lucide-react";
+import { forwardRef } from "react";
 import { cn } from "../lib/utils";
 
-export interface NeedsYouProps {
-  /** The disc's width in pixels. */
-  size?: number;
-  className?: string;
-}
-
 /**
- * A raised hand on an ink disc, beside whatever waits for a person: a heading, a row, a card, a menu entry.
- * It is hidden from a screen reader, so the words next to it say what is wanted.
+ * The raised hand: something waits for a person. It stands beside the heading
+ * that counts what waits and on each thing that does, and it is the glyph of
+ * the "Needs you" state. The words beside it say what is wanted, so a screen
+ * reader skips it unless it is given a label.
  */
-export function NeedsYou({ size = 22, className }: NeedsYouProps) {
+export const NeedsYou: LucideIcon = forwardRef(function NeedsYou(
+  { size = 22, className, strokeWidth: _, absoluteStrokeWidth: __, ...props },
+  ref,
+) {
   return (
-    <span
-      aria-hidden="true"
+    <svg
+      ref={ref}
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      aria-hidden={props["aria-label"] ? undefined : true}
       data-needs-you=""
-      className={cn("inline-grid shrink-0 place-items-center rounded-full bg-foreground text-background", className)}
-      style={{ width: size, height: size }}
+      className={cn("shrink-0 rounded-full text-foreground", className)}
+      {...props}
     >
-      <Hand size={Math.round(size * 0.64)} strokeWidth={2.4} />
-    </span>
+      <circle cx="12" cy="12" r="12" fill="currentColor" />
+      <Hand x="4.3" y="4.3" size={15.4} strokeWidth={2.4} color="hsl(var(--background))" />
+    </svg>
   );
-}
+});
