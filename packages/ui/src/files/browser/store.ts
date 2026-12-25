@@ -84,6 +84,8 @@ export class FilesStore {
   private seen: Map<string, string>;
   private stop = new AbortController();
   private saving?: ReturnType<typeof setTimeout>;
+  /** What changed since the list being read was asked for. Its answer may be older. */
+  private news?: { changed: readonly FileEntry[]; removed: readonly string[] }[];
   /** Scroll positions by path and view. */
   readonly places: Map<string, number>;
   byPath: ReadonlyMap<string, FileEntry> = new Map();
@@ -139,6 +141,7 @@ export class FilesStore {
   load = async () => {
     const { signal } = this.stop;
     if (!this.snapshot.entries.length) this.set({ state: "loading" });
+    const news: NonNullable<typeof this.news> = this.news = [];
     try {
       let entries = await this.source.list({ signal });
       // A file that was open as a folder last time is one again.
@@ -147,8 +150,12 @@ export class FilesStore {
         await Promise.all(folders.map(({ path }) => this.source.enter!(path).catch(() => false)));
         entries = await this.source.list({ signal });
       }
-      if (signal.aborted) return;
+      // Asked again since, so a newer answer is on its way.
+      if (signal.aborted || this.news !== news) return;
+      this.news = undefined;
       this.index(entries);
+      for (const { changed, removed } of news) this.lay(changed, removed);
+      entries = [...this.byPath.values()];
       // On a first visit everything is new, which says nothing. From then on a file is new when it was not here before.
       if (!this.kept.seen) for (const entry of entries) if (entry.version) this.seen.set(entry.path, entry.version);
       const first = !this.snapshot.tabs.length;
@@ -166,6 +173,8 @@ export class FilesStore {
     } catch (error) {
       // The person is told what they can do about it; this tells the developer why.
       if (!(error instanceof FileError)) console.error("The files could not be listed.", error);
+      if (this.news !== news) return;
+      this.news = undefined;
       if (!signal.aborted) this.set(this.snapshot.entries.length ? { online: false } : { state: troubleOf(error) });
     }
   };
@@ -182,11 +191,16 @@ export class FilesStore {
     return fresh;
   }
 
-  private merge(changed: readonly FileEntry[], removed: readonly string[] = []) {
+  private lay(changed: readonly FileEntry[], removed: readonly string[]) {
     const next = new Map(this.byPath);
     for (const path of removed) next.delete(path);
     for (const entry of changed) next.set(entry.path, entry);
     this.byPath = next;
+  }
+
+  private merge(changed: readonly FileEntry[], removed: readonly string[] = []) {
+    this.news?.push({ changed, removed });
+    this.lay(changed, removed);
     const { active, reviewing } = this.snapshot;
     // What someone is reading as it changes is not news to them.
     const open = !reviewing && active !== undefined ? changed.find(entry => entry.path === active) : undefined;
@@ -195,7 +209,7 @@ export class FilesStore {
       if (previous && previous !== open.version && !this.before.has(open.path)) this.before.set(open.path, previous);
       this.seen.set(open.path, open.version);
     }
-    const entries = [...next.values()];
+    const entries = [...this.byPath.values()];
     this.set({ entries, fresh: this.freshness(entries) });
     this.keep();
     if (this.snapshot.since) void this.compare(this.snapshot.since);

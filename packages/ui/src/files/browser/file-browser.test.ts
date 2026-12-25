@@ -7,7 +7,7 @@ import { jsonRows, parseJson } from "./json-reader";
 import { LINE_PART, LineIndex, longLineLanguage, type TextHit } from "./lines";
 import { pathFrom } from "./markdown-reader";
 import { shownPaths } from "./shown-paths";
-import { FileError, OpenBytes, memorySource, readHttp, type FileEvent, type FileSource } from "./source";
+import { FileError, OpenBytes, memorySource, readHttp, type FileEntry, type FileEvent, type FileSource } from "./source";
 import { FilesStore, SINCE_SEEN, likeliest } from "./store";
 import { LongTable } from "./long-rows";
 import { recordRows } from "./table-reader";
@@ -205,6 +205,24 @@ describe("what a browser remembers", () => {
     expect(written).toEqual(["mine"]);
     expect(store.snapshot.drafts.size).toBe(0);
     expect(store.stale("a.ts")).toBe(false);
+  });
+  it("keeps what changed while the list was being read", async () => {
+    const { source, tell } = working(), answers: ((entries: FileEntry[]) => void)[] = [];
+    const store = new FilesStore({ ...source, list: () => new Promise(done => answers.push(done)) }, { remember: false });
+    const paths = () => store.snapshot.entries.map(entry => `${entry.path} ${entry.version}`).sort();
+    store.start();
+    tell({ type: "changed", entries: [{ path: "new.ts", version: "1" }, { path: "a.ts", version: "2" }], removed: ["b.ts"] });
+    answers[0]!([{ path: "a.ts", version: "1" }, { path: "b.ts", version: "1" }]);
+    await settled();
+    expect(paths()).toEqual(["a.ts 2", "new.ts 1"]);
+    expect(store.snapshot.state).toBe("ready");
+    // Asked twice, and the first answer comes last.
+    void store.load();
+    void store.load();
+    answers[2]!([{ path: "c.ts", version: "1" }]);
+    answers[1]!([{ path: "old.ts", version: "1" }]);
+    await settled();
+    expect(paths()).toEqual(["c.ts 1"]);
   });
   it("says why a list could not be read and reads it again", async () => {
     let up = false;
