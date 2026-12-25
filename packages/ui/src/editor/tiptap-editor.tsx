@@ -210,7 +210,7 @@ export function createTiptapEditor(
 
         .collaboration-cursor {
           position: relative;
-          border-left: 2px solid;
+          border-left: 2px solid; /* edge: keep (another writer's text cursor) */
           margin-left: -1px;
           margin-right: -1px;
           pointer-events: none;

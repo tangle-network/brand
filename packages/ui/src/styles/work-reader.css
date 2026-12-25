@@ -91,15 +91,11 @@
 [data-work-handoff]:has(:focus-visible) { outline: 2px solid var(--chat-focus); outline-offset: 2px; box-shadow: var(--work-focus-shadow); }
 [data-work-secondary] { position: relative; z-index: 1; }
 [data-work-handoff][data-ticket] {
-  min-height: 56px; padding: 8px 8px 8px 16px; gap: 10px; border-radius: 10px;
+  min-height: 56px; padding: 8px; gap: 10px; border-radius: 10px;
   background: var(--ticket-paper); color: var(--ticket-ink);
   box-shadow: 0 1px 0 var(--ticket-edge), inset 0 0 0 1px var(--ticket-edge), var(--shadow-card);
 }
 [data-ticket] [data-work-picture] { width: 40px; }
-[data-ticket]::before {
-  content: ""; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 3px;
-  background: radial-gradient(circle,var(--ticket-edge) 1.2px,transparent 1.6px) 0 0 / 3px 6px;
-}
 [data-ticket] [data-work-title] { font: 500 var(--type-secondary, 15px)/calc(20px * var(--sheet-type, 1)) var(--font-mono); }
 [data-ticket] :is([data-work-description],[data-work-meta]) { color: var(--ticket-muted); }
 [data-ticket] [data-work-face], [data-ticket] [data-work-secondary] a { background: var(--ticket-paper); color: var(--ticket-ink); box-shadow: inset 0 0 0 1px var(--ticket-edge); }

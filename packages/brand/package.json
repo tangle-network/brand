@@ -66,6 +66,10 @@
       "types": "./src/css-validation.d.mts",
       "import": "./src/css-validation.mjs"
     },
+    "./side-strips": {
+      "types": "./src/side-strips.d.mts",
+      "import": "./src/side-strips.mjs"
+    },
     "./social": {
       "types": "./dist/social.d.ts",
       "import": "./dist/social.js",
