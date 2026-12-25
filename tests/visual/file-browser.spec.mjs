@@ -302,6 +302,68 @@ test("a long line opens whole, and finding goes through all of it", async ({ pag
   expect(await page.evaluate(() => window.longest)).toBeLessThan(1500)
 })
 
+test("finding in the changes goes through all of a long line, on both sides", async ({ page }) => {
+  await open(page, "long-lines")
+  await page.getByRole("radio", { name: /^Changes/ }).or(page.getByRole("tab", { name: /^Changes/ })).click()
+  const code = page.locator(".files-code"), search = page.getByRole("search").getByRole("status")
+  await expect(code.getByText("const picture = ").first()).toBeVisible()
+  await page.keyboard.press("ControlOrMeta+f")
+  await page.keyboard.type("needle")
+  // Three in the line as it was and three as it is.
+  await expect(search).toContainText("1 of 6")
+  for (const at of [2, 3, 4, 5, 6]) { await page.keyboard.press("Enter"); await expect(search).toContainText(`${at} of 6`) }
+  await page.keyboard.press("ControlOrMeta+a")
+  await page.keyboard.type("needle-before")
+  await expect(search).toContainText("1 of 1")
+  await expect.poll(() => code.locator("[data-code]").evaluateAll(codes => Math.max(...codes.map(code => code.scrollLeft)))).toBeGreaterThan(100_000)
+})
+
+for (const width of [690, 780]) test(`the open file's tab stays readable beside its buttons at ${width}`, async ({ page }) => {
+  await open(page, "repository", { width })
+  const shown = async name => {
+    const active = tab(page, name)
+    await expect(active).toHaveAttribute("aria-selected", "true")
+    await expect.poll(() => active.evaluate(tab => {
+      const name = tab.querySelector("span").getBoundingClientRect(), strip = tab.closest("[role=tablist]").getBoundingClientRect()
+      return name.left >= strip.left && name.right <= strip.right + 1 && name.width > 70
+    })).toBe(true)
+    // Every button beside the tabs stands clear of them and inside the panel.
+    const clear = await page.locator("[data-files]").evaluate(files => {
+      const list = files.querySelector("[role=tablist]"), strip = list.getBoundingClientRect(), edge = files.getBoundingClientRect().right
+      return [...files.firstElementChild.querySelectorAll("button, input")].filter(button => !list.contains(button)).map(button => button.getBoundingClientRect())
+        .filter(box => box.width && box.left > strip.left).every(box => box.left >= strip.right - 1 && box.right <= edge)
+    })
+    expect(clear).toBe(true)
+  }
+  await row(page, "package.json").click()
+  await shown("package.json")
+  await row(page, "README.md").click()
+  await shown("README.md")
+  await page.screenshot({ path: `test-results/bar-${width}.png` })
+  await row(page, "package.json").click()
+  await page.getByRole("button", { name: "Edit" }).click()
+  await expect(page.locator(".files-code [contenteditable=true]")).toBeFocused()
+  await page.keyboard.type("x")
+  await shown("package.json")
+  await page.screenshot({ path: `test-results/bar-editing-${width}.png` })
+  await page.getByRole("button", { name: "More" }).click()
+  await page.getByRole("menuitemcheckbox", { name: "Wrap long lines" }).click()
+  await page.getByRole("button", { name: "More" }).click()
+  await expect(page.getByRole("menuitemcheckbox", { name: "Wrap long lines" })).toBeChecked()
+  await page.getByRole("menuitem", { name: "Find in this file" }).click()
+  await expect(page.getByRole("textbox", { name: "Find in this file" })).toBeFocused()
+  await page.keyboard.type("version")
+  await expect(page.getByRole("search").getByRole("status")).toContainText("1 of")
+  await shown("package.json")
+  await page.screenshot({ path: `test-results/bar-finding-${width}.png` })
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "More" }).click()
+  await page.screenshot({ path: `test-results/bar-more-${width}.png` })
+  await page.getByRole("menuitem", { name: "Discard" }).click()
+  await expect(tab(page, "package.json")).toHaveAccessibleName("package.json")
+  await shown("package.json")
+})
+
 test("a line of three million characters is read, found in and copied whole", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   await open(page, "long-lines")

@@ -1,7 +1,8 @@
-import { ArrowDown, ArrowUp, WrapText, X } from "lucide-react";
+import { ArrowDown, ArrowUp, MoreHorizontal, Search, WrapText, X } from "lucide-react";
 import { createContext, useContext, useRef, useState, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../primitives/button";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../primitives/dropdown-menu";
 import { Input } from "../../primitives/input";
 
 /** The place in the bar for the open file's own buttons, and how the bar's keys reach the reader. */
@@ -26,10 +27,10 @@ export function FindInFile({ words, onWords, count, at, busy, onNext, onPrevious
       if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onClose(); }
       else if (event.key === "Enter") { event.preventDefault(); if (event.shiftKey) onPrevious(); else onNext(); }
     }}>
-    <Input ref={inputRef} size="sm" aria-label="Find in this file" placeholder="Find in this file" value={words} onChange={event => onWords(event.target.value)} className="w-44 max-w-full text-[length:var(--type-secondary,15px)]" autoFocus />
-    <span role="status" className="min-w-20 shrink-0 px-2 text-center tabular-nums text-muted-foreground">{say}{busy && <span>{say ? ", " : ""}{busy}</span>}</span>
-    <Button variant="ghost" size="icon-sm" aria-label="Previous match" onClick={onPrevious} disabled={!count}><ArrowUp aria-hidden /></Button>
-    <Button variant="ghost" size="icon-sm" aria-label="Next match" onClick={onNext} disabled={!count}><ArrowDown aria-hidden /></Button>
+    <Input ref={inputRef} size="sm" aria-label="Find in this file" placeholder="Find in this file" value={words} onChange={event => onWords(event.target.value)} className="w-44 max-w-full @max-[560px]/bar:w-28 text-[length:var(--type-secondary,15px)]" autoFocus />
+    <span role="status" className="min-w-20 shrink-0 px-2 text-center @max-[560px]/bar:min-w-14 @max-[560px]/bar:px-1 tabular-nums text-muted-foreground">{say}{busy && <span>{say ? ", " : ""}{busy}</span>}</span>
+    <Button variant="ghost" size="icon-sm" className="@max-[450px]/bar:hidden" aria-label="Previous match" onClick={onPrevious} disabled={!count}><ArrowUp aria-hidden /></Button>
+    <Button variant="ghost" size="icon-sm" className="@max-[450px]/bar:hidden" aria-label="Next match" onClick={onNext} disabled={!count}><ArrowDown aria-hidden /></Button>
     <Button variant="ghost" size="icon-sm" aria-label="Close find" onClick={onClose}><X aria-hidden /></Button>
   </div>;
 }
@@ -46,9 +47,32 @@ export function GoToLine({ onGo, onClose, lines }: { onGo: (line: number) => voi
 }
 
 const WRAP = "tangle-files-wrap";
-/** Long lines run on to the side, or wrap. One choice for every file, kept in this browser. A phone wraps and has no button for it. */
-export function useWrap(): [boolean, ReactNode] {
+/** Long lines run on to the side, or wrap. One choice for every file, kept in this browser. */
+export function useWrap(): [boolean, () => void] {
   const [wrap, setWrap] = useState(() => { try { return matchMedia("(max-width: 640px)").matches || localStorage.getItem(WRAP) === "1"; } catch { return false; } });
-  return [wrap, <Button key="wrap" className="@max-[640px]/files:hidden" variant="ghost" size="icon-sm" aria-pressed={wrap} aria-label="Wrap long lines" title="Wrap long lines"
-    onClick={() => { setWrap(!wrap); try { localStorage.setItem(WRAP, wrap ? "0" : "1"); } catch { /* Kept until the page closes. */ } }}><WrapText aria-hidden /></Button>];
+  return [wrap, () => { setWrap(!wrap); try { localStorage.setItem(WRAP, wrap ? "0" : "1"); } catch { /* Kept until the page closes. */ } }];
+}
+
+/** Hides a button from the narrow bar beside the tree. A phone keeps it. */
+export const TIGHT = "@min-[641px]/files:@max-[560px]/bar:hidden";
+
+/** Find and wrap. In a narrow bar beside the tree they stand in one menu, so the open file's tab keeps its room. A phone wraps and has no button for it. */
+export function FindAndWrap({ label = "Find in this file", onFind, wrap, onWrap, onDiscard }: {
+  label?: string; onFind: () => void; wrap: boolean; onWrap: () => void;
+  /** While there is something to discard. */
+  onDiscard?: () => void;
+}) {
+  return <>
+    <Button variant="ghost" size="icon-sm" className={TIGHT} aria-label={label} title={label} onClick={onFind}><Search aria-hidden /></Button>
+    <Button variant="ghost" size="icon-sm" className="@max-[640px]/files:hidden @max-[560px]/bar:hidden" aria-pressed={wrap} aria-label="Wrap long lines" title="Wrap long lines" onClick={onWrap}><WrapText aria-hidden /></Button>
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" className="hidden @min-[641px]/files:@max-[560px]/bar:inline-flex" aria-label="More" title="More"><MoreHorizontal aria-hidden /></Button></DropdownMenuTrigger>
+      {/* Finding puts the keyboard in its own box. */}
+      <DropdownMenuContent align="end" onCloseAutoFocus={event => event.preventDefault()}>
+        <DropdownMenuItem onSelect={() => setTimeout(onFind)}>{label}</DropdownMenuItem>
+        <DropdownMenuCheckboxItem checked={wrap} onCheckedChange={onWrap}>Wrap long lines</DropdownMenuCheckboxItem>
+        {onDiscard && <DropdownMenuItem onSelect={onDiscard}>Discard</DropdownMenuItem>}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </>;
 }

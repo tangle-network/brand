@@ -1,10 +1,10 @@
-import { Ellipsis, Search } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ClipboardEvent, type CSSProperties } from "react";
 import { Button } from "../../primitives/button";
 import { focusRing } from "../../lib/focus";
 import { cn } from "../../lib/utils";
 import { formatBytes } from "../../utils/format";
-import { BarContext, FileControls, FindInFile, GoToLine, useWrap } from "./file-controls";
+import { BarContext, FileControls, FindAndWrap, FindInFile, GoToLine, useWrap } from "./file-controls";
 import { LINE_PART, LineIndex, type TextHit, type TextRow } from "./lines";
 import type { ReaderProps } from "./readers";
 
@@ -20,7 +20,7 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
   const [, draw] = useReducer((n: number) => n + 1, 0);
   const [failed, setFailed] = useState<unknown>();
   const { find, line: lineKey } = useContext(BarContext);
-  const [wrap, wrapButton] = useWrap();
+  const [wrap, onWrap] = useWrap();
   const box = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null);
   /** The first line in sight, from 0, and how far it is scrolled under the top edge. */
   const top = useRef({ line: Math.floor(place / LINE), px: place % LINE });
@@ -274,8 +274,8 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
         : words !== undefined ? <FindInFile words={words} onWords={text => { turn.current++; aim.current = undefined; setWords(text); }} count={hits.current.length} at={seek.at} busy={words && seek.readTo < file.size ? `${Math.round(seek.readTo / file.size * 100)}%` : undefined}
           onNext={() => step(1)} onPrevious={() => step(-1)} onClose={() => { aim.current = undefined; setWords(undefined); box.current?.focus(); }} />
         : <>
-          <span role="status" className="px-2 whitespace-nowrap text-muted-foreground tabular-nums @max-[640px]/files:hidden">{wanted.current !== undefined ? wanted.current.line === Infinity ? "Finding the end" : `Finding line ${(wanted.current.line + 1).toLocaleString()}` : counting ?? `${count.toLocaleString()} lines, ${formatBytes(file.size)}`}</span>
-          <Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={() => setWords("")}><Search aria-hidden /></Button>{wrapButton}</>}
+          <span role="status" className="px-2 whitespace-nowrap text-muted-foreground tabular-nums @max-[640px]/files:hidden @max-[560px]/bar:hidden">{wanted.current !== undefined ? wanted.current.line === Infinity ? "Finding the end" : `Finding line ${(wanted.current.line + 1).toLocaleString()}` : counting ?? `${count.toLocaleString()} lines, ${formatBytes(file.size)}`}</span>
+          <FindAndWrap onFind={() => setWords("")} wrap={wrap} onWrap={onWrap} /></>}
     </FileControls>
     <div ref={box} tabIndex={0} role="region" aria-label={path} onScroll={onScroll} onCopy={copy} className="files-long relative min-h-0 flex-1 overflow-auto bg-card font-mono text-[length:var(--files-code,15px)] text-[var(--code-text)] outline-hidden [overflow-anchor:none]"
       onKeyDown={event => {

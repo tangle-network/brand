@@ -4,6 +4,7 @@ export { FileView, saveFile, type FileViewProps } from "./file-view";
 export { filesInside, folderFiles, jsonPack, withFolders, zipFolder, type FolderFile, type Held } from "./folders";
 export { zipFiles } from "./zip";
 export { FileControls } from "./file-controls";
+export { RowList, type RowListHandle } from "./row-list";
 export { longLineLanguage, longLineOptions } from "./lines";
 export { fileReaders, type CompareProps, type FileReader, type ReaderProps } from "./readers";
 export { FilesStore, SINCE_SEEN, likeliest, useFiles, type Files, type FilesOptions } from "./store";
