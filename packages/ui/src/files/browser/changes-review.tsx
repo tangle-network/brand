@@ -66,7 +66,7 @@ export default function ChangesReview({ source, changes, earlier, versionOf, see
   const view = useRef<CodeViewHandle<undefined, undefined>>(null);
   useEffect(() => { find.current = () => { setFinding(true); view.current?.openSearch({ mode: "find" }); }; return () => { find.current = undefined; }; }, [find]);
 
-  const wanted = useMemo(() => changes.map(change => ({ change, was: earlier(change.path), key: `${earlier(change.path)}:${versionOf(change.path)}` })), [changes, earlier, versionOf]);
+  const wanted = useMemo(() => changes.map(change => ({ change, was: earlier(change.path), key: `${earlier(change.path)}:${versionOf(change.path)}:${change.kind}:${change.added}:${change.removed}` })), [changes, earlier, versionOf]);
   const known = useRef(diffs);
   known.current = diffs;
   useEffect(() => {

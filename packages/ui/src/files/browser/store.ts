@@ -23,6 +23,8 @@ export interface Snapshot {
   reviewing: boolean;
   since?: string;
   changes: readonly FileChange[];
+  /** Whether `changes` has been read. A failure is not the same as no changes. */
+  compared: "loading" | "ready" | FileTrouble;
   folded: boolean;
   wide: number;
   /** Text typed and not saved, by path. */
@@ -46,6 +48,8 @@ export interface FilesOptions {
   start?: string;
   /** Opens on the host's own overview instead of a file. */
   overview?: boolean;
+  /** Shows only the changes. Opening a file is then the host's to do, through `onOpen`. */
+  reviewing?: boolean;
   /** Keeps open files, width, folders and place in this browser. On unless false. */
   remember?: boolean;
   onOpen?: (path: string | undefined) => void;
@@ -88,7 +92,7 @@ export class FilesStore {
     this.seen = new Map(Object.entries(this.kept.seen ?? {}));
     this.places = new Map(Object.entries(this.kept.places ?? {}));
     this.snapshot = {
-      entries: [], state: "loading", online: true, tabs: [], following: false, fresh: new Map(), reviewing: false, changes: [],
+      entries: [], state: "loading", online: true, tabs: [], following: false, fresh: new Map(), reviewing: false, changes: [], compared: "loading",
       folded: this.kept.folded ?? false, wide: this.kept.wide ?? 288, drafts: new Map(),
     };
   }
@@ -148,8 +152,9 @@ export class FilesStore {
         ? asked && (this.byPath.has(asked) ? asked : undefined) || (this.kept.active && this.byPath.has(this.kept.active) ? this.kept.active : undefined)
           || (this.options.overview ? undefined : kept[0] || likeliest(entries, { start: this.options.start, writing: this.snapshot.writing?.path, fresh: this.snapshot.fresh }))
         : this.snapshot.active;
-      if (next) this.open(next, { quietly: true });
-      if (this.snapshot.since) void this.compare(this.snapshot.since);
+      if (this.options.reviewing) this.review(true);
+      else if (next) this.open(next, { quietly: true });
+      if (this.snapshot.since && !this.options.reviewing) void this.compare(this.snapshot.since);
     } catch (error) {
       // The person is told what they can do about it; this tells the developer why.
       if (!(error instanceof FileError)) console.error("The files could not be listed.", error);
@@ -206,6 +211,7 @@ export class FilesStore {
   }
 
   open = (path: string, { line, words, quietly, following }: { line?: number; words?: string; quietly?: boolean; following?: boolean } = {}) => {
+    if (this.options.reviewing) { if (!quietly) this.options.onOpen?.(path); return; }
     const { tabs, active } = this.snapshot;
     let next = tabs.includes(path) ? tabs : [...tabs, path];
     if (next.length > MOST_TABS) {
@@ -253,10 +259,14 @@ export class FilesStore {
   };
 
   compare = async (since: string) => {
-    if (since !== this.snapshot.since) this.set({ since, changes: [] });
+    if (since !== this.snapshot.since || this.snapshot.compared !== "ready") this.set({ since, compared: "loading", ...(since !== this.snapshot.since && { changes: [] }) });
     const { signal } = this.stop;
-    const changes = since === SINCE_SEEN ? this.seenChanges() : await this.source.changes?.(since, { signal }).catch(() => undefined);
-    if (changes && !signal.aborted && this.snapshot.since === since) this.set({ changes });
+    try {
+      const changes = since === SINCE_SEEN ? this.seenChanges() : await this.source.changes?.(since, { signal }) ?? [];
+      if (!signal.aborted && this.snapshot.since === since) this.set({ changes, compared: "ready" });
+    } catch (error) {
+      if (!signal.aborted && this.snapshot.since === since) this.set({ compared: troubleOf(error) });
+    }
   };
   private seenChanges(): FileChange[] {
     const out: FileChange[] = [];

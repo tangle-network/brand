@@ -209,7 +209,7 @@ const source: FileSource = {
 export const Files = () => <div className="h-dvh"><FileBrowser source={source} /></div>;
 ```
 
-`read` is asked for a range, so a file of any size opens. Add `watch` for files still being written, `versions` and `changes` to compare, and `write` to let people edit. `show="file"` draws one file for a card in a chat. `readers` adds a kind the app draws itself.
+`read` is asked for a range, so a file of any size opens. Add `watch` for files still being written, `versions` and `changes` to compare, and `write` to let people edit. `show="file"` draws one file for a card in a chat. `show="changes"` draws only the changes. `readers` adds a kind the app draws itself.
 
 ### PDF pages
 

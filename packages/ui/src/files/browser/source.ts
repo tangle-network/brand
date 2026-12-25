@@ -34,7 +34,7 @@ export interface ReadOptions {
 }
 
 export type FileEvent =
-  /** Files that are new or different, and paths that are gone. */
+  /** Files that are new or different, and paths that are gone. With none, only the comparison is read again, as after a commit. */
   | { type: "changed"; entries: readonly FileEntry[]; removed?: readonly string[] }
   /** The file an agent is writing now, and the line it is on. No path: it stopped. */
   | { type: "writing"; path?: string; line?: number }
@@ -52,6 +52,8 @@ export interface FileSource {
   href?(path: string): string | undefined;
   /** Earlier points the files can be compared with, newest first. */
   versions?: ReadonlyArray<{ id: string; label: string }>;
+  /** False when `versions` are the only earlier content that can be read, as on a live disk. "Since you last looked" is then not offered. */
+  recalls?: false;
   changes?(since: string, options: { signal: AbortSignal }): Promise<readonly FileChange[]>;
   /** Saves a whole text file. `version` is what the person was editing, so a source can refuse to write over newer work. */
   write?(path: string, text: string, options: { version?: string }): Promise<{ version?: string } | void>;
@@ -93,8 +95,8 @@ export function memorySource(id: string, files: Readonly<Record<string, string |
 
 const HTTP: Record<number, FileTrouble> = { 401: "denied", 403: "denied", 404: "gone", 409: "conflict", 410: "gone", 429: "busy", 503: "busy" };
 
-/** One range of a file over HTTP. A server that ignores ranges sends the whole file, which is cut here. */
-export async function readHttp(url: string, { from, to, signal }: Pick<ReadOptions, "from" | "to" | "signal">, init?: RequestInit): Promise<FileRange> {
+/** One range of a file over HTTP. A server that ignores ranges sends the whole file, which is cut here. `size` is what the list says, for a server on another origin that hides it. */
+export async function readHttp(url: string, { from, to, size: listed, signal }: Pick<ReadOptions, "from" | "to" | "signal"> & { size?: number }, init?: RequestInit): Promise<FileRange> {
   if (to <= from) return { bytes: new Uint8Array(), size: from };
   const headers = new Headers(init?.headers);
   headers.set("range", `bytes=${from}-${to - 1}`);
@@ -102,12 +104,13 @@ export async function readHttp(url: string, { from, to, signal }: Pick<ReadOptio
     if (signal?.aborted) throw error;
     throw new FileError("offline");
   });
-  if (response.status === 416) return { bytes: new Uint8Array(), size: Number(/\/(\d+)$/.exec(response.headers.get("content-range") ?? "")?.[1] ?? 0) };
+  if (response.status === 416) return { bytes: new Uint8Array(), size: Number(/\/(\d+)$/.exec(response.headers.get("content-range") ?? "")?.[1] ?? listed ?? 0) };
   if (!response.ok) throw new FileError(HTTP[response.status] ?? "unreadable", `HTTP ${response.status}`);
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (response.status === 206) {
     const size = /\/(\d+)$/.exec(response.headers.get("content-range") ?? "")?.[1];
     if (size || bytes.length < to - from) return { bytes, size: size ? Number(size) : from + bytes.length };
+    if (listed !== undefined) return { bytes, size: Math.max(listed, from + bytes.length) };
     // Another origin can hide the size of the file. The whole file says it.
     const whole = await fetch(url, { ...init, signal });
     if (!whole.ok) throw new FileError(HTTP[whole.status] ?? "unreadable", `HTTP ${whole.status}`);
