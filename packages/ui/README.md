@@ -103,7 +103,7 @@ const icon = spriteFor({ filename: "launch-brief.pdf" });
 <Sprite name={icon} size={64} plate />
 ```
 
-Pass a file and its optional MIME type, a work kind such as `"spreadsheet"`, or `{ taskId }` for a repeatable assignment. Use 24 or 40 in a row and 64 or 96 for a featured one. Omit `label` beside visible text.
+Pass a file and its optional MIME type, a work kind such as `"spreadsheet"`, or `{ taskId }` for a task. Use 24 or 40 in a row and 64 or 96 for a featured one. Omit `label` beside visible text.
 
 ### Focus treatment
 

@@ -1,15 +1,14 @@
 import { detectFileFormat, fileExtension, type FileFormat } from "../files/file-format";
 import { cn } from "../lib/utils";
-import { stableIndex } from "./tone";
 
-const objects = ["printer", "keyboard", "terminal", "patchbay", "lamp", "clock",
+const icons = ["printer", "keyboard", "terminal", "patchbay", "lamp", "clock",
   "portal", "cabin", "cabinet", "stack", "toast", "tv"] as const;
-export type SpriteName = (typeof objects)[number];
+export type SpriteName = (typeof icons)[number];
 
 const work = {
   document: "printer", spreadsheet: "keyboard", code: "terminal", image: "lamp",
   audio: "patchbay", pdf: "printer", run: "stack", play: "portal", log: "clock",
-  snapshot: "cabinet", terminal: "terminal", unknown: "cabin",
+  snapshot: "cabinet", terminal: "tv", unknown: "cabin",
 } as const satisfies Record<string, SpriteName>;
 export type WorkKind = keyof typeof work;
 
@@ -19,10 +18,10 @@ const fileKinds: Record<FileFormat, WorkKind> = {
   markdown: "document", text: "document", unknown: "unknown",
 };
 
-/** Pass a known job, a file with its authoritative MIME, or an opaque task ID. */
+/** Pass a known job, a file with its authoritative MIME, or a task. */
 export function spriteFor(source: WorkKind | { filename: string; mimeType?: string } | { taskId: string }): SpriteName {
   if (typeof source === "string") return work[source];
-  if ("taskId" in source) return source.taskId ? objects[stableIndex(source.taskId, objects.length)] : work.unknown;
+  if ("taskId" in source) return work.run;
   const format = detectFileFormat(source.filename, source.mimeType);
   const ext = fileExtension(source.filename);
   if (format === "text" && ext === "log") return work.log;

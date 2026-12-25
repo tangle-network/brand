@@ -5,7 +5,7 @@ export default { title: "Primitives/Sprite", component: Sprite, parameters: { la
 
 const names = {
   printer: "Document", clock: "Log", keyboard: "Table", terminal: "Code", lamp: "Picture",
-  patchbay: "Sound", portal: "Clip", stack: "Run", cabinet: "Saved computer", tv: "Task", toast: "Chat", cabin: "Any other file",
+  patchbay: "Sound", portal: "Clip", stack: "Run", cabinet: "Saved computer", tv: "Terminal", toast: "Chat", cabin: "Any other file",
 } satisfies Record<SpriteName, string>;
 
 export const Workbench: StoryObj<typeof Sprite> = {
