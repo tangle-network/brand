@@ -1,6 +1,7 @@
 export * from "./use-auto-scroll";
 export * from "./use-dropdown-menu";
 export * from "./use-live-time";
+export { useLocalTime } from "./use-local-time";
 export * from "./use-run-collapse-state";
 export * from "./use-run-groups";
 export * from "./use-tool-call-stream";
