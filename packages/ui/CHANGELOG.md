@@ -1,3 +1,9 @@
+## 12.0.49
+
+### Patch Changes
+
+- 5eab885: A computer that waits for a person has a large hand on its tab when no app is involved.
+
 ## 12.0.48
 
 ### Patch Changes
