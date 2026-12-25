@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
-import type { ITheme, Terminal } from '@xterm/xterm';
+import type { Terminal } from '@xterm/xterm';
 import type { SerializeAddon } from '@xterm/addon-serialize';
 import { Button } from '../primitives/button';
 import { Slider } from '../primitives/slider';
@@ -34,8 +34,12 @@ export interface TerminalReplayProps {
   fontSize?: number;
   /** Terminal colours over the defaults (the box's text colour). Pass `terminalTheme`, the one Tangle terminal palette, on
    * an ink stage. The replay always draws on its box's ground, so any background here is ignored. */
-  theme?: ITheme;
+  theme?: TerminalReplayTheme;
 }
+
+type Ansi = 'black' | 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'cyan' | 'white';
+/** xterm.js's theme, written out so this entry's types do not ask for the package. */
+export type TerminalReplayTheme = { [Name in Ansi | `bright${Capitalize<Ansi>}` | 'foreground' | 'background' | 'cursor' | 'cursorAccent' | 'selectionBackground' | 'selectionForeground' | 'selectionInactiveBackground']?: string } & { extendedAnsi?: string[] };
 
 interface Cast { width: number; height: number; events: Ev[] }
 type CastInput = { atMs: number; label: string };
