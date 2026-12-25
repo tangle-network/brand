@@ -567,6 +567,9 @@ test("every open file can be copied whole and saved, and a short table fits a ph
     const list = async () => { const back = page.getByRole("button", { name: "All files" }); if (await back.isVisible()) await back.click() }
     await list()
     await expect(row(page, "uncrossing.webm")).toBeVisible()
+    for (const name of ["uncrossing.webm", "street.mp3", "map.png"]) await expect.poll(() => row(page, name).locator("svg use").evaluate(mark => {
+      const box = mark.getBoundingClientRect(); return box.width > 5 && box.height > 5
+    })).toBe(true)
     await page.screenshot({ path: `test-results/take-list-${width}.png` })
     await row(page, "routes.csv").click()
     const table = page.getByRole("region", { name: "routes.csv" })
@@ -576,6 +579,7 @@ test("every open file can be copied whole and saved, and a short table fits a ph
     await page.screenshot({ path: `test-results/take-table-${width}.png` })
     await list()
     await row(page, "route.py").click()
+    await expect(page.getByText("return sum(stops)")).toBeVisible()
     await page.getByRole("button", { name: "Copy or download" }).click()
     await page.screenshot({ path: `test-results/take-menu-${width}.png` })
     await page.getByRole("menuitem", { name: "Copy all" }).click()
