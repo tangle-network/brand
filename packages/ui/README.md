@@ -157,7 +157,11 @@ For a stream of complete JSON snapshots, pass decoded text chunks to `readOpenUI
 
 `ChatComposer`, `ComposerAttachMenu` and `ComposerControls` come from `@tangle-network/ui/chat`; the [example](src/chat/composer.example.tsx) puts them together. The app supplies the draft, the choices and the commands. Keep a rich editor, paste and mentions in `editor`, and use `actions` for dictation or a queue.
 
-`ComposerAgentTiles` with `onNew` picks or makes an agent. `ComposerModelPicker` covers model search, prices and leaving dates. Pass the available agents in `harness`; a way of working that only one agent has goes in `modes` with its `agent`, and choosing it switches to that agent. When a choice does more than change a setting, such as starting a new chat, say so in the menu’s `note`.
+Turn on `twoRows` for a composer that is the page's main control. The words then use the whole width, and the controls under them are larger. The button for who answers joins three logos, the agent, the model's maker and the coding agent, beside the agent's name. The exact model is in its tooltip and accessible name.
+
+`ComposerAgentTiles` with `onNew` picks or makes an agent. A model and a coding agent are chosen from one list, `ChoiceList`. `ComposerModelPicker` and `ComposerChoicePicker` open it from a settings row, a form field (`appearance="field"`) or the product's own button (`trigger`). What can be used comes first. Pass `groups` for headings, and `loading`, `error`, `noMatches` and `footer` for its other states. Say once, in a few words, why a choice is unavailable. Do not build another list of models.
+
+Pass the available agents in `harness`; a way of working that only one agent has goes in `modes` with its `agent`, and choosing it switches to that agent. When a choice does more than change a setting, such as starting a new chat, say so in the list’s `note`.
 
 For the thinking control, name the coding agent and model in `thinking.harness` and `thinking.model`, and pass `thinkingStops({ harness, model })` as `thinking.stops`. It shows the agent’s own names for each level. Put the catalog’s accepted values in `model.efforts`, the levels a server admits in the second argument of `thinkingStops`, and `auto` first when the host can send no level. The control keeps the last deliberate choice, says which level runs when the pair does not take it, and reports it through `thinking.onChange`. To save the preference, store `thinking.onWishChange` and pass it back as `thinking.wish`. `ThinkingPicker` is the same control for a settings form. Do not draw another one or keep a list of level names.
 
@@ -371,6 +375,10 @@ export function Reply({ text, pending }: { text: string; pending: boolean }) {
 Use `<IntegrationMark id="google-drive" className="size-5" fallback={<PlugIcon />} />` next to a connector's name. It draws the bundled logo, or loads the picture the shared list names and shows the fallback until it arrives. `integrationArtwork(id)` returns the same choice as data.
 
 Spread `appColor("slack")` on an element to colour it for that app, and use `--app-fill` with `--app-on-fill` text, `--app-frame` at rest and `--app-row` for a pale row. An app with no official colour gets the neutral ones. The shades need `@tangle-network/ui/styles/presentation.css`.
+
+### What waits for a person
+
+Put `<NeedsYou />` beside the heading ("2 need you") and on each waiting row or card. It is a raised hand on an ink disc, and a screen reader skips it, so say what is wanted in words beside it.
 
 ### Agent pictures
 

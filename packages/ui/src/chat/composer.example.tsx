@@ -6,7 +6,7 @@ import { Button } from "../primitives/button";
 import { thinkingStops } from "./thinking";
 import {
   type ChatWorkMotion, type ComposerChoice, ChatComposer, ChatSuggestionRow, ComposerAgentTiles, ComposerAttachMenu, ComposerControls,
-  ComposerModelPicker, RunningWorkStrip,
+  ChoiceList, ComposerChoicePicker, ComposerModelPicker, RunningWorkStrip,
 } from "./composer";
 
 // Story fixtures only. Products supply their agents, models, prices and dates. The levels come from the agent and model.
@@ -79,9 +79,11 @@ function ProofDraft({ value, onChange, onSend }: { value: string; onChange: (tex
     }} />;
 }
 
-export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialHarness = "opencode", initialThinking = "medium", failFirstUpload = false, started = false, initialAgents }: {
+export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialHarness = "opencode", initialThinking = "medium", failFirstUpload = false, started = false, twoRows = false, initialAgents }: {
   /** The chat has messages, so another agent starts a new chat. */
   started?: boolean;
+  /** The words above, larger controls below, and joined logos for who answers. */
+  twoRows?: boolean;
   initialModel?: string;
   showcase?: boolean;
   openingWork?: boolean;
@@ -151,7 +153,7 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
       attach(Array.from(event.currentTarget.files ?? [], file => file.name));
       event.currentTarget.value = "";
     }} />
-    <ChatComposer value={draft} onValueChange={setDraft} inputProps={{ ref: input, autoFocus: focusDraft }} onSend={send}
+    <ChatComposer twoRows={twoRows} value={draft} onValueChange={setDraft} inputProps={{ ref: input, autoFocus: focusDraft }} onSend={send}
       motion={motion} canSend={!failedFile && Boolean(draft.trim() || files.length)}
       error={failedFile ? "Upload failed. Retry or remove the file." : undefined}
       running={working ? { status: showcase ? <>{agent.label} is working <span className="tc-work-detail">reading proof.rs and 3 papers</span>
@@ -204,6 +206,31 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
         <span className="sm:hidden">{workOpen ? "Close" : "Open"}</span><span className="hidden sm:inline">{workOpen ? "Close play" : "Open the play"}</span>
       </Button>} />
     {workOpen && <p role="status">OpenCode, Codex and Claude Code are comparing the latest samples with yesterday’s field report.</p>}</>}
+  </div>;
+}
+
+/** The list by itself, in each state it can be in. */
+export function ChoiceListExample({ state = "ready", kind = "model" }: { state?: "ready" | "loading" | "failed" | "empty"; kind?: "agent" | "model" }) {
+  const [value, setValue] = useState(kind === "model" ? deepseek.value : "opencode");
+  const [failed, setFailed] = useState(state === "failed");
+  const recommended = [deepseek, glm, kimi].map(model => ({ ...model, description: "Available" }));
+  return <div className="tc-choices-panel w-[424px] max-w-full"><ChoiceList kind={kind} value={value} onChange={setValue}
+    options={state === "empty" ? [] : kind === "agent" ? [...runners] : recommended}
+    groups={state === "empty" || kind === "agent" ? [] : [
+      { key: "openai", label: "OpenAI", options: [{ ...gpt, description: "Available" }, { ...astra, description: "Not available right now", disabled: true }] },
+      { key: "anthropic", label: "Anthropic", options: [{ ...opus, label: "Claude Opus 5.5 for long and careful reading", description: "Available" }, sonnet] },
+      { key: "meta", label: "Meta", options: [{ ...llama, description: "Not available right now", disabled: true }] },
+    ]} loading={state === "loading"} error={failed ? "" : null} onRetry={() => setFailed(false)}
+    footer={kind === "model" ? <>Paid from your balance</> : undefined} /></div>;
+}
+
+/** The same list behind a form's fields. */
+export function ChoiceFieldsExample() {
+  const [model, setModel] = useState(deepseek.value);
+  const [agent, setAgent] = useState("opencode");
+  return <div className="grid gap-4">
+    <ComposerModelPicker appearance="field" aria-label="Model" value={model} onChange={setModel} options={[deepseek, glm, kimi, gpt].map(choice => ({ ...choice, description: "Available" }))} />
+    <ComposerChoicePicker kind="agent" appearance="field" aria-label="Runs on" value={agent} onChange={setAgent} options={[...runners]} />
   </div>;
 }
 
