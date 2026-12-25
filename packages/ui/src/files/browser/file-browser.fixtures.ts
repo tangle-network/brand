@@ -215,6 +215,27 @@ export function gigabyteSource(blocks = 1024): FileSource {
   };
 }
 
+const ROW = 64, TOWNS = ["Porto", "Osaka", "Lima", "Oslo", "Accra", "Quito", "Hobart"];
+function readingRow(row: number) {
+  const words = row === 0 ? "reading,town,degrees,note" : `${row},${TOWNS[row % 7]},${(12 + row % 170 / 10).toFixed(1)},${row === 1_900_000 ? "A heron at the door" : "Taken at the door"}`;
+  return words.padEnd(ROW - 1, " ") + "\n";
+}
+/** A table of two million rows, made as it is read. Every row is as long as the next, so any part of it can be made alone. */
+export function longTableSource(rows = 2_000_000): FileSource {
+  const size = (rows + 1) * ROW;
+  return {
+    id: `long-table-${rows}`,
+    list: async () => [{ path: "readings.csv", size }],
+    async read(_path, { from, to }) {
+      to = Math.min(to, size);
+      const first = Math.floor(from / ROW);
+      let text = "";
+      for (let row = first; row * ROW < to; row++) text += readingRow(row);
+      return { bytes: encoder.encode(text).slice(from - first * ROW, to - first * ROW), size };
+    },
+  };
+}
+
 /** A folder from the computer of whoever is looking. The files stay on it. */
 export function folderSource(picked: readonly File[]): FileSource {
   const files = new Map(picked.map(file => [file.webkitRelativePath.split("/").slice(1).join("/") || file.name, file]));

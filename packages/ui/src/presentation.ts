@@ -1,4 +1,5 @@
 /** React-free presentation. Consumers scan this published source with Tailwind. */
+import { fitWindow, fitsWindow } from "./lib/fit-window";
 import { surfaceMotion } from "./lib/motion";
 import { cva } from "class-variance-authority";
 import { controlHeight, controlMotion, controlRadius, controlSizes, controlSquare, controlText, fieldPresentation, fieldSizes, fieldTouchText, touchTarget } from "./lib/control-presentation";
@@ -182,7 +183,7 @@ export const chartPresentation = {
 export const dialogPresentation = {
   overlay: "fixed inset-0 z-50 bg-black/40",
   transition: surfaceMotion,
-  position: "fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%]",
+  position: `fixed top-[var(--visible-center,50%)] left-[50%] z-50 grid ${fitsWindow} w-full max-w-lg translate-x-[-50%] translate-y-[-50%]`,
   surface: "gap-4 rounded-lg border bg-popover text-popover-foreground p-6 shadow-[var(--shadow-overlay)]",
   close: `absolute top-4 right-4 rounded-sm opacity-70 ${controlMotion} hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground`,
   header: "flex flex-col space-y-1.5 text-center sm:text-left",
@@ -194,7 +195,11 @@ export const dialogPresentation = {
 /** Native-dialog adapter for Hono/static markup. Radix remains the React Dialog/Sheet owner. */
 export function bindDialog(dialog: HTMLDialogElement, trigger: HTMLElement): () => void {
   const sync = () => trigger.setAttribute("aria-expanded", String(dialog.open));
-  const show = () => { if (!dialog.open) dialog.showModal(); sync(); };
+  const show = () => {
+    // Opening gives focus to the first control, and the browser scrolls to it. A long dialog still opens at its top.
+    if (!dialog.open) { dialog.showModal(); dialog.scrollTop = 0; }
+    sync();
+  };
   const close = () => { sync(); trigger.focus(); };
   const click = (event: MouseEvent) => {
     const target = event.target;
@@ -223,10 +228,19 @@ export function bindDialog(dialog: HTMLDialogElement, trigger: HTMLElement): () 
       event.preventDefault(); (event.shiftKey ? last! : first).focus();
     }
   };
+  // The heading that names the dialog and the row of its last close button stay in sight when the dialog scrolls.
+  const mark = (element: Element | null | undefined, part: string) => {
+    if (element && element !== dialog && dialog.contains(element) && !element.hasAttribute("data-dialog-part")) element.setAttribute("data-dialog-part", part);
+  };
+  const title = document.getElementById(dialog.getAttribute("aria-labelledby")?.split(/\s+/)[0] ?? "");
+  mark(title, "title");
+  mark(title?.parentElement, "header");
+  mark([...dialog.querySelectorAll("[data-dialog-close]")].at(-1)?.parentElement, "footer");
+  const unfit = fitWindow(dialog);
   trigger.setAttribute("aria-haspopup", "dialog");
   if (dialog.id) trigger.setAttribute("aria-controls", dialog.id);
   sync();trigger.addEventListener("click",show);dialog.addEventListener("close",close);dialog.addEventListener("click",click);dialog.addEventListener("keydown",key);
-  return () => {trigger.removeEventListener("click",show);dialog.removeEventListener("close",close);dialog.removeEventListener("click",click);dialog.removeEventListener("keydown",key);};
+  return () => {unfit();trigger.removeEventListener("click",show);dialog.removeEventListener("close",close);dialog.removeEventListener("click",click);dialog.removeEventListener("keydown",key);};
 }
 
 /**
@@ -297,11 +311,11 @@ export function bindSettingsNav(nav: HTMLElement): () => void {
 }
 
 export const labelVariants = cva(
-  `font-medium text-[length:var(--font-size-label,0.875rem)] ${fieldTouchText} leading-5 peer-disabled:cursor-not-allowed peer-disabled:opacity-70`,
+  `font-medium text-[length:var(--font-size-label,0.9375rem)] ${fieldTouchText} leading-5 peer-disabled:cursor-not-allowed peer-disabled:opacity-70`,
 );
 
 export const helpPresentation = {
- root: "text-[length:var(--font-size-help,0.875rem)] leading-5",
+ root: "text-[length:var(--font-size-help,0.9375rem)] leading-5",
  error: "font-medium text-[var(--surface-danger-text)]",
  hint: "text-[var(--text-dim)]",
 };

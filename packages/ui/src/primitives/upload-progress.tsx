@@ -70,7 +70,7 @@ export function UploadProgress({ files, onRemove, onRetry, className }: UploadPr
               <div className="flex items-center gap-2">
                 <span className="truncate font-medium text-foreground" title={file.name}>{file.name}</span>
                 <span className="sr-only">{file.status}</span>
-                <span className="shrink-0 text-[length:var(--font-size-help,0.75rem)] text-muted-foreground">{formatBytes(file.size)}</span>
+                <span className="shrink-0 text-[length:var(--font-size-help,0.9375rem)] text-muted-foreground">{formatBytes(file.size)}</span>
               </div>
               {/* Progress bar */}
               {file.status === "uploading" && value !== undefined && (
@@ -78,7 +78,7 @@ export function UploadProgress({ files, onRemove, onRetry, className }: UploadPr
               )}
               {/* Error message */}
               {file.status === "error" && file.error && (
-                <p className="mt-0.5 text-[length:var(--font-size-help,0.75rem)] text-[var(--surface-danger-text)]">{file.error}</p>
+                <p className="mt-0.5 text-[length:var(--font-size-help,0.9375rem)] text-[var(--surface-danger-text)]">{file.error}</p>
               )}
             </div>
 

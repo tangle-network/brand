@@ -55,7 +55,9 @@ function project(items: readonly VirtualCommandItem[], query: string) {
   return { rows, options, enabled: options.filter(item => !item.disabled), buckets }
 }
 
-function moveTarget(items: readonly VirtualCommandItem[], current: string | undefined, event: KeyboardEvent) {
+/** Where a key moves the highlight in the whole collection, including rows that are not drawn. */
+export function moveTarget(items: readonly Pick<VirtualCommandItem, 'value' | 'group'>[], current: string | undefined,
+  event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey'>, loop = false) {
   const down = event.key === 'ArrowDown' || event.ctrlKey && ['n', 'j'].includes(event.key)
   const up = event.key === 'ArrowUp' || event.ctrlKey && ['p', 'k'].includes(event.key)
   if (!down && !up && event.key !== 'Home' && event.key !== 'End') return
@@ -66,6 +68,8 @@ function moveTarget(items: readonly VirtualCommandItem[], current: string | unde
     const next = group && collectionTarget(heads, item => item.group!.value, group, move)
     if (next && next !== group) return heads.find(item => item.group!.value === next)?.value
   }
+  const edge = loop && current !== undefined && (move === 1 ? items.at(-1) : move === -1 ? items[0] : undefined)
+  if (edge && edge.value === current) return collectionTarget(items, item => item.value, undefined, move === 1 ? 'first' : 'last')
   return collectionTarget(items, item => item.value, current, move)
 }
 

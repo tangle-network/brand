@@ -99,10 +99,10 @@ export function ServerDataTable<Row>({
       }
       toolbar={
         columns.some((column) => column.filter) ? (
-          // Search grows into the room the other filters leave. The row stacks until all of them fit on one line.
-          <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
+          // Search grows into the room the other filters leave. When they do not all fit the card, they take the next line.
+          <div className="flex flex-wrap items-center gap-2">
             {controls("text")}
-            <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:shrink-0 lg:justify-end">{controls("choice")}</div>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:max-w-full">{controls("choice")}</div>
           </div>
         ) : undefined
       }
@@ -221,7 +221,7 @@ function TextFilter({ label, placeholder, value, onChange }: {
     if (next !== value) onChange(next);
   };
   return (
-    <div className="w-full lg:min-w-[12rem] lg:flex-1">
+    <div className="w-full sm:w-auto sm:min-w-[10rem] sm:flex-1">
       <Input ref={input} type="text" aria-label={label} placeholder={placeholder} value={draft} className="min-w-0 px-2.5 py-1"
         onChange={(event) => setDraft(event.target.value)}
         onBlur={() => commit(draft)}

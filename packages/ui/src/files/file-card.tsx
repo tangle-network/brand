@@ -159,8 +159,8 @@ export const FileCard = React.forwardRef<HTMLDivElement, FileCardProps>(
         </div>
         <div className="min-w-[10ch] flex-1 [overflow-wrap:anywhere]">
           <p className="font-semibold leading-snug">{filename}</p>
-          <FileFacts filename={filename} mimeType={mimeType} size={size} date={date} showKind className="text-[length:calc(13px*var(--sheet-type,1))]" />
-          {uploader && <p className="text-[length:calc(13px*var(--sheet-type,1))] text-muted-foreground">Uploaded by {uploaderLabel(uploader)}</p>}
+          <FileFacts filename={filename} mimeType={mimeType} size={size} date={date} showKind className="text-[length:calc(15px*var(--sheet-type,1))]" />
+          {uploader && <p className="text-[length:calc(15px*var(--sheet-type,1))] text-muted-foreground">Uploaded by {uploaderLabel(uploader)}</p>}
         </div>
         {actions ?? (onDownload && <Button type="button" variant="outline" size="sm" onClick={onDownload}><Download /> Download</Button>)}
       </div>

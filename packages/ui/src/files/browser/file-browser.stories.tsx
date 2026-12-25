@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Download } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "../../primitives/button";
 import { Input } from "../../primitives/input";
 import { FileBrowser } from "./file-browser";
 import { FileBrowserTree } from "./file-browser-tree";
-import { gigabyteSource, linuxSource, documentsSource, longPaperSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
+import { gigabyteSource, linuxSource, documentsSource, longPaperSource, longTableSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
+import { RowList, type RowListHandle } from "./row-list";
 import { FileError, readHttp, type FileEntry, type FileSource } from "./source";
 import { Glance } from "./try-it.fixtures";
 import { sealedPage } from "./sealed-page.fixtures";
@@ -38,6 +39,8 @@ export const LongPaper: Story = { render: () => <Over remember={false} path="lon
 export const HugeTree: Story = { render: () => <Over make={linuxSource} title="linux 6.12" start="Makefile" /> };
 /** One text file of a gigabyte, read in ranges. */
 export const HugeFile: Story = { render: () => <Over make={gigabyteSource} remember={false} /> };
+/** Two million rows, read a screenful at a time. */
+export const LongTable: Story = { render: () => <Over make={longTableSource} remember={false} path="readings.csv" /> };
 /** A file served over HTTP from `?file=`, for measuring. */
 export const Served: Story = { render: () => <Over remember={false} make={() => {
   const url = new URLSearchParams(location.search).get("file") ?? "/served.log";
@@ -74,3 +77,28 @@ function Alone() {
 }
 /** The tree by itself, for an app that reads files its own way. */
 export const TreeAlone: Story = { render: () => <Alone /> };
+
+const crew = ["agents/7f3a91c2/src/parse.ts", "agents/7f3a91c2/src/parse.test.ts", "agents/7f3a91c2/notes.md", "agents/b04e6d18/web/table.tsx", "agents/b04e6d18/web/old-table.tsx", "agents/c9921f05/plan/", "agents/c9921f05/plan/outline.md", "pages/Findings.md", "pages/2026-05-03-how-readers-move-between-tables-and-notes.md", "pages/Sources.md"];
+const crewNames = new Map([["agents/7f3a91c2", "Parser"], ["agents/b04e6d18", "Table maker"], ["agents/c9921f05", "Planner"]]);
+const crewMarks = new Map([["agents/7f3a91c2/src/parse.ts", "modified"], ["agents/7f3a91c2/src/parse.test.ts", "added"], ["agents/b04e6d18/web/old-table.tsx", "deleted"], ["pages/Findings.md", "added"], ["pages/2026-05-03-how-readers-move-between-tables-and-notes.md", "modified"]] as const);
+function Crew() {
+  const [active, setActive] = useState<string>(), [folder, setFolder] = useState("");
+  return <div className="flex h-dvh max-w-xs flex-col">
+    <p className="px-3 text-muted-foreground" role="status">{active ?? folder}</p>
+    <div className="min-h-0 flex-1"><FileBrowserTree entries={crew.map(path => ({ path }))} marks={crewMarks} names={crewNames} active={active} onOpen={setActive} onFolder={(path, open) => setFolder(`${path} ${open ? "opened" : "closed"}`)} /></div>
+  </div>;
+}
+/** What happened to each file, and folders that go by a name instead of an id. */
+export const MarksAndNames: Story = { render: () => <Crew /> };
+
+/** Every jump comes with a new count, as it can while a file is still being counted. */
+function Jumps() {
+  const [count, setCount] = useState(2_000_000), list = useRef<RowListHandle>(null);
+  const jump = (name: string, row: number, where?: "top" | "end") => <Button size="sm" variant="outline" onClick={() => { list.current?.show(row, where); setCount(count + 337); }}>{name}</Button>;
+  return <div className="flex h-dvh flex-col">
+    <div className="flex gap-2 p-3">{jump("End", count - 1, "end")}{jump("Home", 0, "top")}{jump("Row 1,000,000", 999_999)}{jump("Row 1,999,900", 1_999_899)}
+      <Button size="sm" variant="outline" onClick={() => setCount(count + 5_000)}>Longer</Button><Button size="sm" variant="outline" onClick={() => setCount(count - 4_000)}>Shorter</Button><p role="status">{count.toLocaleString("en-US")}</p></div>
+    <div className="min-h-0 flex-1"><RowList handle={list} label="Rows" count={count} estimate={36} row={index => <div key={index} data-row={index + 1} style={{ height: 36 + index % 3 * 9 }}>{(index + 1).toLocaleString("en-US")}</div>} /></div>
+  </div>;
+}
+export const JumpsWhileCounting: Story = { render: () => <Jumps /> };

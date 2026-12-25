@@ -169,7 +169,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
           >
             <ChevronLeft />
           </Button>
-          <div aria-live="polite" className="font-medium text-[length:var(--control-text-md,0.875rem)] text-foreground">
+          <div aria-live="polite" className="font-medium text-[length:var(--control-text-md,0.9375rem)] text-foreground">
             {monthLabel}
           </div>
           <Button
@@ -189,7 +189,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                 key={time}
                 role="columnheader"
                 aria-label={weekdayLong.format(time)}
-                className="flex h-8 items-center justify-center text-[length:var(--font-size-help,0.75rem)] text-muted-foreground"
+                className="flex h-8 items-center justify-center text-[length:var(--font-size-help,0.9375rem)] text-muted-foreground"
               >
                 {weekdayShort.format(time).slice(0, 2)}
               </div>
@@ -216,7 +216,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                       onClick={() => pick(time)}
                       onFocus={() => { if (time !== focused) setFocused(time); }}
                       className={cn(
-                        "flex size-[var(--control-height,2.25rem)] items-center justify-center rounded-lg text-[length:var(--control-text-md,0.875rem)] tabular-nums transition-colors",
+                        "flex size-[var(--control-height,2.25rem)] items-center justify-center rounded-lg text-[length:var(--control-text-md,0.9375rem)] tabular-nums transition-colors",
                         focusRing,
                         "hover:bg-muted",
                         outside && "text-muted-foreground/60",

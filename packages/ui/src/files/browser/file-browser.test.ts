@@ -6,8 +6,10 @@ import { Shelf, filesInside, withFolders } from "./folders";
 import { jsonRows, parseJson } from "./json-reader";
 import { LineIndex, type TextHit } from "./lines";
 import { pathFrom } from "./markdown-reader";
+import { shownPaths } from "./shown-paths";
 import { FileError, OpenBytes, memorySource, readHttp, type FileEvent, type FileSource } from "./source";
 import { FilesStore, SINCE_SEEN, likeliest } from "./store";
+import { LongTable } from "./long-rows";
 import { recordRows } from "./table-reader";
 
 const entries = (...paths: string[]) => paths.map(path => ({ path, version: "1" }));
@@ -307,5 +309,55 @@ describe("JSON", () => {
   });
   it("puts lines of records in the columns they share", () => {
     expect(recordRows(['{"a":1,"b":{"c":2}}', "", '{"b":"x","d":null}', "torn {"])).toEqual([["a", "b", "d", ""], ["1", '{"c":2}'], [undefined, "x", ""], [undefined, undefined, undefined, "torn {"]].map(row => Object.assign([], row)));
+  });
+});
+
+describe("a table of any length", () => {
+  const open = async (text: string, mark?: string) => { const table = await LongTable.open(await OpenBytes.open(memorySource("t", { t: text }), "t"), mark); while (!table.done) await table.advance(); return table; };
+  const find = async (table: LongTable, words: string) => { const rows: number[] = []; for await (const part of table.search(words)) rows.push(...part.rows); return rows; };
+
+  it("keeps a quoted cell whole, with its commas, quotes and line breaks", async () => {
+    const table = await open('\uFEFFa,b\r\n1,"x, ""y""\nz"\r\n2,\r\n', ",");
+    expect(table.columns).toEqual(["a", "b"]);
+    expect(await table.read(0, 9)).toEqual([["1", 'x, "y"\nz'], ["2", ""]]);
+    expect(await find(table, '"y"')).toEqual([0]);
+    expect(await find(table, "a")).toEqual([]);
+  });
+
+  it("reads and finds any row of a long one", async () => {
+    const table = await open(`n,word\n${Array.from({ length: 60_000 }, (_, n) => `${n},${n % 20_000 === 7 ? "heron" : "a word that fills the row"}\n`).join("")}`, ",");
+    expect(table.count).toBe(60_000);
+    expect(await table.read(59_998, 60_010)).toEqual([["59998", "a word that fills the row"], ["59999", "a word that fills the row"]]);
+    expect(await find(table, "heron")).toEqual([7, 20_007, 40_007]);
+    const near = await table.near(1_000_000, 50);
+    expect(near).toHaveLength(50);
+    expect(await table.rowAt(near[20]!.at)).toBe(Number(near[20]!.cells[0]));
+  });
+
+  it("makes columns of the fields in JSON lines, keeps long numbers, and finds words as people read them", async () => {
+    const table = await open('{"id":12345678901234567890,"said":"caf\\u00e9"}\n{"more":{"a":1}}\nloose\n');
+    expect(table.columns).toEqual(["id", "said", "more", "value"]);
+    const [first, second] = await table.read(0, 3);
+    expect(first).toEqual(["12345678901234567890", "café", "", ""]);
+    expect(second![2]).toContain('"a"');
+    expect(await find(table, "café")).toEqual([0]);
+    expect(await find(table, "said")).toEqual([]);
+  });
+});
+
+describe("folders that go by another name", () => {
+  const names = new Map([["code/a1", "Ada"], ["code/b2/", "Ada"], ["code/c3", "Lin / notes"], ["code/d4", "docs"], ["code/e5", " "], ["gone", "Nobody"]]);
+  const paths = ["code/a1/x.ts", "code/b2/x.ts", "code/c3/deep/y.ts", "code/d4/z.ts", "code/docs/z.ts", "code/e5/", "readme.md"];
+
+  it("shows the names, says which is which when two are alike, and finds the way back", () => {
+    const drawn = shownPaths(paths, names);
+    expect(drawn.paths).toEqual(["code/Ada · a1/x.ts", "code/Ada · b2/x.ts", "code/Lin \u2215 notes/deep/y.ts", "code/docs · d4/z.ts", "code/docs/z.ts", "code/e5/", "readme.md"]);
+    expect(drawn.paths.map(drawn.real)).toEqual(paths);
+    expect(drawn.real("code/Lin \u2215 notes/deep/")).toBe("code/c3/deep/");
+    expect(["code/c3", "code/c3/", "code/c3/deep", "code/e5", "code"].map(drawn.named)).toEqual([true, true, false, false, false]);
+  });
+
+  it("leaves paths alone without names", () => {
+    expect(shownPaths(paths).paths).toBe(paths);
   });
 });

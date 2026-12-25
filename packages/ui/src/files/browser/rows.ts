@@ -2,6 +2,8 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, u
 import { BarContext } from "./file-controls";
 
 const OVER = 12;
+/** What a cell says. */
+export const said = (value: unknown) => value === undefined || value === null ? "" : typeof value === "string" ? value : JSON.stringify(value);
 /** Which rows of one height are in sight, for a table or a tree that is too long to draw whole. */
 export function useRows(count: number, height: number, place: number, onPlace: (top: number) => void) {
   const box = useRef<HTMLDivElement>(null), start = useRef(place);

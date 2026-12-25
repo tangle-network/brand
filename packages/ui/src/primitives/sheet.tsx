@@ -6,6 +6,8 @@ import { X } from "lucide-react";
 import * as React from "react";
 import { SurfaceMotion } from "../lib/surface-motion";
 import { controlMotion, surfaceMotion } from "../lib/motion";
+import { fitsWindow } from "../lib/fit-window";
+import { useFitWindow } from "../lib/use-fit-window";
 import { focusRing } from "../lib/focus";
 import { useOpenerFocus } from "../lib/opener-focus";
 import { cn } from "../lib/utils";
@@ -45,11 +47,11 @@ const sheetVariants = cva(
     variants: {
       side: {
         right:
-          "inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
-        left: "inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
-        top: "inset-x-0 top-0 h-auto border-b",
+          "top-[var(--visible-top,0px)] right-0 bottom-0 h-full max-h-[var(--visible-height,100%)] w-3/4 border-l sm:max-w-sm",
+        left: "top-[var(--visible-top,0px)] bottom-0 left-0 h-full max-h-[var(--visible-height,100%)] w-3/4 border-r sm:max-w-sm",
+        top: `inset-x-0 top-[var(--visible-top,0px)] h-auto ${fitsWindow} border-b`,
         bottom:
-          "inset-x-0 bottom-0 h-auto border-t",
+          `inset-x-0 bottom-[var(--visible-bottom,0px)] h-auto ${fitsWindow} border-t`,
       },
     },
     defaultVariants: { side: "right" },
@@ -70,6 +72,7 @@ const SheetContent = React.forwardRef<
   const overlay = React.useRef<HTMLDivElement>(null);
   const pressedOverlay = React.useRef<HTMLDivElement | null>(null);
   const focus = useOpenerFocus(props);
+  const fitted = useFitWindow(ref);
   const direct = !props.onInteractOutside && !props.onPointerDownOutside;
   return (
     <SheetPortal>
@@ -93,7 +96,7 @@ const SheetContent = React.forwardRef<
         </SheetClose>
       ) : <SheetOverlay />}
       <SheetPrimitive.Content
-        ref={ref}
+        ref={fitted}
         onPointerDownOutside={event => {
           // Only the close action above should notify a controlled parent.
           if (event.target === overlay.current) event.preventDefault();
@@ -107,6 +110,7 @@ const SheetContent = React.forwardRef<
           {children}
           {!hideCloseButton && (
             <SheetPrimitive.Close
+              data-dialog-part="close"
               className={cn(
                 "absolute top-4 right-4 rounded-sm text-muted-foreground opacity-70 transition-[opacity,box-shadow] hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none",
                 controlMotion,
@@ -125,12 +129,12 @@ const SheetContent = React.forwardRef<
 SheetContent.displayName = SheetPrimitive.Content.displayName;
 
 const SheetHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col gap-1.5 p-4 pr-10", className)} {...props} />
+  <div data-dialog-part="header" className={cn("flex flex-col gap-1.5 p-4 pr-10", className)} {...props} />
 );
 SheetHeader.displayName = "SheetHeader";
 
 const SheetFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />
+  <div data-dialog-part="footer" className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />
 );
 SheetFooter.displayName = "SheetFooter";
 
@@ -140,6 +144,7 @@ const SheetTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Title
     ref={ref}
+    data-dialog-part="title"
     className={cn("font-semibold text-base text-foreground leading-tight", className)}
     {...props}
   />

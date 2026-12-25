@@ -80,12 +80,12 @@ export function ChatMessage({
           {shownAuthor ? (
             <MessageAuthor agent={isAssistant} author={shownAuthor} />
           ) : (
-            <span className="font-medium text-foreground text-[length:calc(13px*var(--sheet-type,1))]">
+            <span className="font-medium text-foreground text-[length:calc(15px*var(--sheet-type,1))]">
               {isUser ? userLabel : assistantLabel}
             </span>
           )}
           {timestamp && (
-            <span className="text-muted-foreground text-[length:calc(13px*var(--sheet-type,1))]">
+            <span className="text-muted-foreground text-[length:calc(15px*var(--sheet-type,1))]">
               {formatUtcTime(timestamp)}
             </span>
           )}
@@ -97,7 +97,9 @@ export function ChatMessage({
         data-tone={fromOtherPerson && author ? toneFor(author.id) : undefined}
         style={fromOtherPerson ? { backgroundColor: "color-mix(in srgb, var(--tone-icon) 18%, hsl(var(--card)))" } : undefined}
         className={cn(
-          "min-w-0 max-w-[85%] space-y-1",
+          "min-w-0 space-y-1",
+          // An answer has no bubble, so it fills the column its container sets.
+          isAssistant ? "w-full" : "max-w-[85%]",
           fromViewer
             ? "rounded-[var(--radius-lg)] bg-primary/15 px-[var(--chat-message-px)] py-[var(--chat-message-py)] text-foreground"
             : fromOtherPerson

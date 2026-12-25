@@ -96,6 +96,28 @@ test("a dropped connection keeps the open file, and a failed list can be read ag
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible()
 })
 
+test("the editor takes the keyboard however late it is ready", async ({ page }) => {
+  await open(page, "repository")
+  await expect(page.getByRole("article")).toBeVisible()
+  await page.keyboard.press("ControlOrMeta+p")
+  await page.keyboard.type("composer.tsx")
+  await page.keyboard.press("Enter")
+  await expect(page.locator(".files-code [data-line='1']").first()).toBeVisible()
+  // The language of the next file, and its colours, come later than the person.
+  let free, held = 0
+  const later = new Promise(done => { free = done })
+  await page.route(/\.js(\?|$)/, async route => { held++; await later; await route.continue() })
+  await row(page, "package.json").click()
+  await page.getByRole("button", { name: "Edit" }).click()
+  await expect.poll(() => held).toBeGreaterThan(0)
+  await page.waitForTimeout(2500)
+  free()
+  const words = page.locator(".files-code [contenteditable=true]")
+  await expect(words).toBeFocused()
+  await page.keyboard.type("mine ")
+  await expect(words.locator("[data-line='1']")).toContainText("mine {")
+})
+
 test("a person edits, saves, and is asked when someone else wrote the file", async ({ page }) => {
   await open(page, "repository")
   await row(page, "package.json").click()
@@ -179,6 +201,11 @@ test("the open file's tab stays in sight when its own buttons take the room", as
   })
   await expect.poll(place).toMatchObject({ before: true, start: true })
   await expect(strip).toBeVisible()
+  // A PDF has its own mark, in its tab and in the tree.
+  await expect(tab(page, "interview-notes.pdf").locator("use")).toHaveAttribute("href", "#tangle-file-pdf")
+  const mark = row(page, "interview-notes.pdf").locator("use")
+  await expect(mark).toHaveAttribute("href", "#tangle-file-pdf")
+  expect(await mark.evaluate(node => Boolean(node.getRootNode().getElementById("tangle-file-pdf")))).toBe(true)
   await page.screenshot({ path: "test-results/pdf-tab.png" })
 })
 
@@ -224,4 +251,120 @@ test("a long PDF opens on part of the file, and find goes to a page far down", a
   await expect(page.getByRole("group", { name: "Page 390 of 400", exact: true })).toBeInViewport()
   await expect.poll(async () => (await marks(page)).now).toBe("heron waits")
   await page.screenshot({ path: "test-results/pdf-far.png" })
+})
+
+test("a jump reaches its row and stays there while the list is still being counted", async ({ page }) => {
+  await open(page, "jumps-while-counting")
+  const count = async () => Number((await page.getByRole("status").textContent()).replaceAll(",", "")), at = row => page.locator(`[data-row="${row}"]`)
+  for (const [name, row] of [["End"], ["Row 1,000,000", 1_000_000], ["End"], ["Home", 1], ["Row 1,999,900", 1_999_900], ["End"]]) {
+    await page.getByRole("button", { name, exact: true }).click()
+    await expect(at(row ?? await count())).toBeInViewport({ ratio: 1 })
+    const y = row && (await at(row).boundingBox()).y
+    for (const change of ["Longer", "Longer", "Shorter", "Longer", "Shorter"]) {
+      await page.getByRole("button", { name: change }).click()
+      await expect(at(row ?? await count())).toBeInViewport({ ratio: 1 })
+      if (row) expect(Math.abs((await at(row).boundingBox()).y - y)).toBeLessThan(2)
+    }
+  }
+  // Someone who scrolls away is left where they are.
+  await at(await count()).hover()
+  await page.mouse.wheel(0, -4000)
+  await expect(at(await count())).not.toBeInViewport()
+  await page.waitForTimeout(400)
+  const read = () => page.locator("[data-row]").evaluateAll(rows => rows.find(row => row.getBoundingClientRect().top >= row.closest("[role=group]").getBoundingClientRect().top)?.dataset.row)
+  const here = await read()
+  await page.getByRole("button", { name: "Longer" }).click()
+  await page.getByRole("button", { name: "Longer" }).click()
+  expect(await read()).toBe(here)
+})
+
+for (const size of [16, 24, 32]) test(`a search lands on its row near the start, the middle and the end, with text of ${size} pixels`, async ({ page }) => {
+  // The page's next frame comes late, as on a busy computer: a move that was already on its way must not replace a newer one.
+  await page.addInitScript(() => { const next = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = run => window.late ? setTimeout(() => run(performance.now()), 700) : next(run) })
+  await open(page, "long-table")
+  await page.addStyleTag({ content: `html { font-size: ${size}px } [role=table] { font-size: ${size}px }` })
+  const table = page.getByRole("table", { name: "readings.csv" }), count = page.getByRole("search").getByRole("status")
+  await expect(page.getByRole("status").filter({ hasText: "rows" })).toHaveText("About 2,000,000 rows")
+  await table.focus()
+  await page.keyboard.press("End")
+  await expect(table.getByText("2000000", { exact: true })).toBeInViewport()
+  await page.evaluate(() => { window.late = true })
+  await page.getByRole("button", { name: "Find in this file" }).click()
+  for (const [words, row] of [["heron", 1_900_000], ["1234", 1234], ["1000001", 1_000_001], ["1999990", 1_999_990], ["heron", 1_900_000], ["porto", 7]]) {
+    await page.getByRole("search").getByRole("textbox").fill(words)
+    await expect(count).toHaveText(/^1 of/, { timeout: 60_000 })
+    const found = table.locator(`[aria-rowindex="${row + 1}"]`)
+    await expect(found).toContainText(new RegExp(words, "i"))
+    await expect(found).toBeInViewport({ ratio: 1 })
+    // It stays there once everything that was under way is over.
+    await page.waitForTimeout(900)
+    await expect(found).toBeInViewport({ ratio: 1 })
+    await expect(found.getByRole("rowheader")).toHaveText(row.toLocaleString("en-US"))
+    expect(await found.getByRole("cell").evaluateAll(cells => cells.some(cell => cell.style.background !== ""))).toBe(true)
+    if (words === "1000001") await page.screenshot({ path: `test-results/table-found-${size}.png` })
+  }
+  await page.getByRole("button", { name: "Next match" }).click()
+  await expect(count).toHaveText(/^2 of/)
+  await expect(table.locator('[aria-rowindex="15"]')).toContainText("Porto")
+  await expect(table.locator('[aria-rowindex="15"]')).toBeInViewport({ ratio: 1 })
+})
+
+test("a table of two million rows opens at once, goes to its end, and finds a word far down", async ({ page }) => {
+  await open(page, "long-table")
+  const table = page.getByRole("table", { name: "readings.csv" })
+  await expect(table.getByRole("columnheader")).toHaveText(["reading", "town", "degrees", /^note/])
+  await expect(table.getByRole("row").nth(1)).toContainText("Osaka")
+  await expect(page.getByRole("status").filter({ hasText: "rows" })).toHaveText("About 2,000,000 rows")
+  await page.screenshot({ path: "test-results/table-top.png" })
+  await table.focus()
+  await page.keyboard.press("End")
+  await expect(table.getByText("2000000", { exact: true })).toBeInViewport()
+  // A number cut short is a different number.
+  await expect.poll(() => table.getByText("2000000", { exact: true }).evaluate(cell => cell.scrollWidth - cell.clientWidth)).toBe(0)
+  expect(await table.getByRole("row").count()).toBeLessThan(140)
+  await page.screenshot({ path: "test-results/table-end.png" })
+  await page.getByRole("button", { name: "Find in this file" }).click()
+  await page.keyboard.type("heron")
+  await expect(page.getByRole("search").getByRole("status")).toHaveText("1 of 1", { timeout: 60_000 })
+  await expect(table.getByText("A heron at the door")).toBeInViewport()
+  await expect(table.getByRole("rowheader", { name: "1,900,000", exact: true })).toBeInViewport()
+  await table.getByText("A heron at the door").click()
+  await expect(page.locator("dl")).toContainText("A heron at the door")
+  await page.screenshot({ path: "test-results/table-long.png" })
+})
+
+test("the whole tree says what happened to each file, and calls a folder by its name", async ({ page }) => {
+  await open(page, "marks-and-names")
+  const at = name => page.getByRole("treeitem", { name, exact: true })
+  await expect(at("parse.ts, Changed")).toBeVisible()
+  await expect(at("parse.test.ts, Added")).toBeVisible()
+  await expect(at("notes.md")).toBeVisible()
+  await expect(at("old-table.tsx, Deleted")).toBeVisible()
+  await expect(at("agents, 3 changed")).toHaveAttribute("aria-expanded", "true")
+  // A long name keeps its beginning and its ending, and gives way to the word rather than the other way round.
+  const long = at("2026-05-03-how-readers-move-between-tables-and-notes.md, Changed")
+  const word = await long.locator("[data-item-section=decoration]").boundingBox(), whole = await long.boundingBox()
+  expect(word.x + word.width).toBeLessThanOrEqual(whole.x + whole.width)
+  await long.screenshot({ path: "test-results/pdf-long-name.png" })
+  // The file's name is struck through, and the word beside it is not.
+  const struck = node => { for (let at = node; at && at.dataset.type !== "item"; at = at.parentElement) if (getComputedStyle(at).textDecorationLine === "line-through") return true; return false }
+  expect(await at("old-table.tsx, Deleted").getByText("Deleted").first().evaluate(struck)).toBe(false)
+  expect(await at("old-table.tsx, Deleted").locator("[data-item-section=content] > :first-child").evaluate(struck)).toBe(true)
+  // The name is what is read; the path is still said, and shown on pointing.
+  const parser = at("Parser, 2 changed, agents/7f3a91c2")
+  await parser.hover()
+  await expect(parser).toHaveAttribute("title", "agents/7f3a91c2")
+  await expect(page.getByRole("treeitem", { name: /^Planner.*agents\/c9921f05/ })).toBeVisible()
+  await page.screenshot({ path: "test-results/pdf-marks.png" })
+  await parser.click()
+  await expect(page.getByRole("status")).toHaveText("agents/7f3a91c2 closed")
+  await expect(at("parse.ts, Changed")).toHaveCount(0)
+  await expect(parser).toBeVisible()
+  await parser.click()
+  await at("parse.ts, Changed").click()
+  await expect(page.getByRole("status")).toHaveText("agents/7f3a91c2/src/parse.ts")
+  await expect(at("parse.ts, Changed")).toHaveAttribute("aria-selected", "true")
+  await open(page, "marks-and-names", { theme: "light", width: 390 })
+  await parser.click()
+  await page.screenshot({ path: "test-results/pdf-marks-light.png" })
 })
