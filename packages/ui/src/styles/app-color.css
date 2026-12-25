@@ -17,3 +17,15 @@
   --app-frame: light-dark(oklch(from var(--app-color) max(l, 0.86) min(c, 0.08) h), color-mix(in oklab, oklch(from var(--app-color) max(l, 0.5) c h) 45%, hsl(var(--card))));
   --app-row: light-dark(oklch(from var(--app-color) 0.97 min(c, 0.02) h), color-mix(in oklab, var(--app-color) 12%, hsl(var(--card))));
 }
+
+/* A logo that is only a word: its first letter on the app's colour, until there is room to read the word. */
+.tangle-wordmark { display: grid; flex: 0 0 auto; container-type: size; }
+.tangle-wordmark > span { display: none; }
+.tangle-wordmark::before {
+  content: attr(data-letter); display: grid; place-items: center; border-radius: 17%;
+  background: var(--app-fill); color: var(--app-on-fill); font: 700 62cqmin/1 var(--font-sans);
+}
+@container (min-width: 40px) {
+  .tangle-wordmark > span { display: grid; }
+  .tangle-wordmark::before { content: none; }
+}

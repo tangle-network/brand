@@ -101,7 +101,7 @@ Use these marks to identify the named product. Product names and trademarks belo
 | Together AI | [together.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/together-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Trello | [trello.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | Twilio | [twilio.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
-| Typeform | [typeform.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Typeform | [typeform.svg](https://public-assets.typeform.com/public/favicon/safari-pinned-tab.svg), empty margin trimmed | Official site icon¹ |
 | Venice | [venice.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/venice-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Vercel | [vercel.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | Vertex AI | [vertex.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/vertexai-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
@@ -112,7 +112,7 @@ Use these marks to identify the named product. Product names and trademarks belo
 | Z.ai | [zai.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/zai.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Zapier | [zapier.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | Zendesk | [zendesk.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
-| Zoom | [zoom.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Zoom | [zoom.png](https://st1.zoom.us/zoom-144x144.png) | Official site icon¹ |
 
 ¹ The source distributes this product mark without a separate artwork licence. No additional trademark or artwork rights are granted here.
 
