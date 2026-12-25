@@ -43,7 +43,7 @@ function Ticket({ task }: { task: RunTask }) {
   return <div className="sr-ticket">
     <div className="sr-ticket-h">
       <span>Task</span>
-      {repo && <span className="sr-ticket-repo"><b>{repo}</b>{task.repo?.ref && <> @ {task.repo.ref}</>}</span>}
+      {repo && <span className="sr-ticket-repo"><b>{repo}</b>{task.repo?.ref && <> @{'\u00a0'}{task.repo.ref}</>}</span>}
     </div>
     <Prompt text={task.text} />
     {(skills.length > 0 || task.checks) && <div className="sr-ticket-f">
