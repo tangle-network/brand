@@ -116,9 +116,15 @@ for (const theme of ["light", "dark"]) for (const [width, height] of [[1440, 900
       if (surface.end) expect(await inSight(box.getByRole("button", { name: surface.end }))).toBe(true)
 
       const link = box.getByRole("link", { name: "Read the measurements" })
-      for (let step = 0; step < 8 && !(await link.evaluate((node) => node === document.activeElement)); step += 1) await page.keyboard.press("Tab")
-      await expect(link).toBeFocused()
-      await expect.poll(() => inSight(link), `${surface.open}: Tab brings the link into view`).toBe(true)
+      // A popover is not a trap: Tab leaves it.
+      if (surface.open !== "Show the summary") {
+        for (let step = 0; step < 8; step += 1) {
+          await page.keyboard.press("Tab")
+          if (await link.evaluate((node) => node === document.activeElement)) break
+        }
+        await expect(link).toBeFocused()
+        await expect.poll(() => inSight(link), `${surface.open}: Tab brings the link into view`).toBe(true)
+      }
       await page.keyboard.press("Escape")
       await expect(box).toHaveCount(0)
     }

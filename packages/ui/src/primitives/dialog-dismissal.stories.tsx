@@ -70,7 +70,7 @@ function OpenedByParentExample() {
 export const OpenedByParent: Story = { render: () => <OpenedByParentExample /> };
 
 const PARAGRAPH = "The route was measured again on a weekday morning, with the same stops and the same drivers. Two of the changes held, and the third made the evening line slower than before. ";
-const longText = Array.from({ length: 24 }, (_, index) => <p key={index}>{index + 1}. {PARAGRAPH}{index === 11 && <a href="#measurements" className="underline">Read the measurements</a>}</p>);
+const longText = Array.from({ length: 24 }, (_, index) => <p key={index}>{index + 1}. {PARAGRAPH}{index === 11 && <a href="#measurements" className="inline-block underline">Read the measurements</a>}</p>);
 
 /** Every surface with more text than any window has room for. The title and the buttons stay in sight. */
 export const LongText: Story = {
