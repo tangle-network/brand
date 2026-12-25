@@ -77,10 +77,14 @@ export function ServerDataTable<Row>({
   return (
     <DataTable<Row>
       {...table}
-      columns={columns.map(({ sortable, filter: _, ...column }) => ({
+      columns={columns.map(({ sortable, filter, ...column }) => ({
         ...column,
         sort: sortable
-          ? { direction: sort?.key === column.key ? sort.direction : undefined, onSort: () => change({ sort: nextSort(column.key) }) }
+          ? {
+              direction: sort?.key === column.key ? sort.direction : undefined,
+              onSort: () => change({ sort: nextSort(column.key) }),
+              words: filter?.type === "date-range" ? { desc: "newest first", asc: "oldest first" } : column.align === "end" ? { desc: "highest first", asc: "lowest first" } : undefined,
+            }
           : undefined,
       }))}
       actions={

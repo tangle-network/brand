@@ -123,7 +123,8 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   const switcher = compares && !only && <SegmentedControl size="sm" aria-label="Show" value={reviewing ? "changes" : "files"} onValueChange={value => review(value === "changes")}
     options={[{ value: "files", label: "Files" }, { value: "changes", label: "Changes", adornment: reviewing && count ? <span className="tabular-nums text-muted-foreground">{count}</span> : undefined }]} />;
   const alone = source.recalls === false && source.versions?.length === 1 ? source.versions[0] : undefined;
-  const points = compares && reviewing && (alone ? <span className="min-w-0 truncate px-2 font-medium">{alone.label}</span> : <Select value={since} onValueChange={value => { void store.compare(value); setThrough({ since: value, paths: new Map() }); setReviewed(undefined); setReached(undefined); }}>
+  // Beside the tree there is seldom room for both the point and the count. The only point there is can go unsaid.
+  const points = compares && reviewing && (alone ? <span className="min-w-0 truncate px-2 font-medium @min-[641px]/files:@max-[900px]/files:hidden">{alone.label}</span> : <Select value={since} onValueChange={value => { void store.compare(value); setThrough({ since: value, paths: new Map() }); setReviewed(undefined); setReached(undefined); }}>
     <SelectTrigger size="sm" aria-label="Compare with" className="w-auto min-w-0 max-w-64 gap-1.5 border-transparent bg-transparent text-[length:inherit] font-medium hover:bg-[var(--ix-hover-bg)]"><SelectValue /></SelectTrigger>
     <SelectContent>{(source.versions ?? []).map(({ id, label }) => <SelectItem key={id} value={id}>{label}</SelectItem>)}{source.recalls !== false && <SelectItem value={SINCE_SEEN}>Since you last looked</SelectItem>}</SelectContent>
   </Select>);
@@ -149,7 +150,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
             : <><Button variant="ghost" size="icon-sm" aria-label="All files" onClick={() => setBrowsing(true)}><ArrowLeft aria-hidden /></Button>{reviewing ? points : name}</>}
         </div>}
         {one ? <div className={cn(row, "flex-1 px-2")}>{name}</div>
-          : !narrow && (reviewing ? <div className={cn(row, "flex-1 px-2")}>{points}<span className="px-1 whitespace-nowrap text-muted-foreground tabular-nums">{changes.length ? `${passed.size} of ${changes.length} seen` : ""}</span></div>
+          : !narrow && (reviewing ? <div className={cn(row, "flex-1 px-2")}>{points}<span className={cn("px-1 whitespace-nowrap text-muted-foreground tabular-nums", !alone && "@max-[900px]/files:hidden")}>{changes.length ? `${passed.size} of ${changes.length} seen` : ""}</span></div>
             : <FileTabs className="h-auto flex-1 self-stretch shadow-none" activeId={active} onSelect={open} onClose={store.close} icon={tab => <FileIcon path={tab.path} />} tabs={tabs.map(path => ({ id: path, path, name: path.slice(path.lastIndexOf("/") + 1), dirty: files.drafts.has(path) }))} />)}
         <div className={cn(row, "shrink-0 px-1.5", narrow && bare && "hidden")}>
           {agent}
