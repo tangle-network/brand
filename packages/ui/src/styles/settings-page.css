@@ -14,12 +14,13 @@
   padding-block: clamp(var(--space-4, 1rem), 4cqi, 56px) max(var(--space-8, 2rem), env(safe-area-inset-bottom));
   overflow-wrap: anywhere;
 }
-.tangle-settings-title[data-variant=page] {
-  padding-block-end: 4px;
+.tangle-settings-heading { padding-block-end: 4px; }
+.tangle-settings-heading > h1[data-variant=page] {
   font-size: var(--type-title, 1.375rem);
   line-height: var(--type-title-lh, 1.75rem);
   letter-spacing: -.02em;
 }
+.tangle-settings-heading > p { margin: 4px 0 0; color: var(--chat-muted); font-size: var(--type-secondary, 15px); line-height: var(--type-secondary-lh, 20px); }
 .tangle-settings-back {
   display: inline-flex;
   width: fit-content;

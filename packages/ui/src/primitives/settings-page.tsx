@@ -15,6 +15,8 @@ type LinkElement = React.ReactElement<{
 
 export interface SettingsPageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   title: string;
+  /** One short line under the title, such as whose settings these are. Leave it out when the title says enough. */
+  description?: React.ReactNode;
   /** On a page under the first one: the link back to it. */
   back?: LinkElement;
   /** What the way back is called: the title of the page it opens. */
@@ -30,12 +32,15 @@ export interface SettingsPageProps extends Omit<React.HTMLAttributes<HTMLDivElem
  * each control under its label.
  */
 export const SettingsPage = React.forwardRef<HTMLDivElement, SettingsPageProps>(
-  ({ title, back, backLabel = "Settings", className, children, ...props }, ref) => (
+  ({ title, description, back, backLabel = "Settings", className, children, ...props }, ref) => (
     <div ref={ref} className={cn("tangle-settings-page", className)} {...props}>
       <div className="tangle-settings-column">
         {back && React.cloneElement(back, { className: cn("tangle-settings-back", back.props.className) },
           <><ArrowLeft aria-hidden="true" size={16}/>{backLabel}</>)}
-        <Heading variant="page" presentation="operational" className="tangle-settings-title">{title}</Heading>
+        <header className="tangle-settings-heading">
+          <Heading variant="page" presentation="operational">{title}</Heading>
+          {description != null && <p>{description}</p>}
+        </header>
         {children}
       </div>
     </div>

@@ -214,6 +214,9 @@
 .tangle-chat-layout[data-phone=true] { flex-direction: column; }
 .tangle-phone-rail-header { display: flex; flex: none; align-items: center; gap: 8px; padding: 4px 8px; }
 .tangle-phone-rail-header > :last-child:not(:first-child) { margin-inline-start: auto; }
+/* A row beside the account stands next to it as its icon. */
+.tangle-phone-rail-header > .tangle-chat-row { flex: none; width: 44px; margin-inline-start: auto; }
+.tangle-phone-rail-header > .tangle-chat-row ~ :last-child { margin-inline-start: 0; }
 .tangle-sidebar-menu { transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
 .tangle-more-menu { width: 252px; }
 .tangle-more-menu[data-side=right] { translate: min(0px, calc(var(--radix-popper-available-width) - 100%)) 0; }

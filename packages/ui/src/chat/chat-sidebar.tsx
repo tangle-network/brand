@@ -75,8 +75,11 @@ export type ChatSidebarRowProps = {
   | { menu?: never; menuDefaultOpen?: never; link: ReactElement<{ className?: string; children?: ReactNode; "aria-current"?: "page" }> }
 );
 
-export function ChatSidebarRow({ label, icon, agent, agentId, kind, singleLine = false, unread, detail, trailing, time, pinned, primary, compact, menu, menuDefaultOpen, selectionTone = "warm", selected, status, className, link, ...props }: ChatSidebarRowProps) {
+export function ChatSidebarRow({ label, icon, agent, agentId, kind, singleLine = false, unread, detail, trailing, time, pinned, primary, compact: ownCompact, menu, menuDefaultOpen, selectionTone = "warm", selected, status, className, link, ...props }: ChatSidebarRowProps) {
   const name = label.trim() || "Untitled chat";
+  // A row beside the account, such as notifications, folds with it.
+  const accountCompact = useContext(ChatAccountCompactContext);
+  const compact = ownCompact ?? accountCompact;
   const mark = icon ?? (agent && <Suspense fallback={<span className="size-[22px]"/>}><ProductMark name={agent} seed={agentId} size={22} decorative/></Suspense>);
   const showMark = compact || (mark && (kind === "navigation" || (kind !== "chat" && !status)));  const date = time ?? (status?.kind === "time" ? status.text : undefined);
   const state = status && status.kind !== "progress" && status.kind !== "time" ? status : undefined;
