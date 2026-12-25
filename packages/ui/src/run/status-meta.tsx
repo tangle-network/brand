@@ -24,11 +24,11 @@ export interface StatusMeta {
   token: `--${string}`;
 }
 
-// Working light, approval, and observed outcomes keep their own ink in both modes.
+// Working light and observed outcomes keep their own colour in both modes. What waits for a person is plain ink.
 const META: Record<RunStatus, StatusMeta> = {
   running: { label: "Running", icon: CircleDot, token: "--chat-gold" },
   waiting: { label: "Waiting", icon: Hourglass, token: "--surface-neutral-text" },
-  "needs-you": { label: "Needs you", icon: Hand, token: "--surface-warning-text" },
+  "needs-you": { label: "Needs you", icon: Hand, token: "--text-primary" },
   done: { label: "Done", icon: CircleCheck, token: "--run-pass" },
   failed: { label: "Failed", icon: CircleX, token: "--run-fail" },
   stopped: { label: "Stopped", icon: CircleStop, token: "--text-dim" },

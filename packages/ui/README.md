@@ -372,6 +372,10 @@ Use `<IntegrationMark id="google-drive" className="size-5" fallback={<PlugIcon /
 
 Spread `appColor("slack")` on an element to colour it for that app, and use `--app-fill` with `--app-on-fill` text, `--app-frame` at rest and `--app-row` for a pale row. An app with no official colour gets the neutral ones. The shades need `@tangle-network/ui/styles/presentation.css`.
 
+### What waits for a person
+
+Put `<NeedsYou />` beside the heading ("2 need you") and on each waiting row or card. It is a raised hand on an ink disc, and a screen reader skips it, so say what is wanted in words beside it.
+
 ### Agent pictures
 
 Use `<ProductMark name={agent.name} seed={agent.id} productId={agent.productId} decorative />` next to the name. The catalog supplies known logos. An unknown agent gets the same creature anywhere its record id is used, including after a rename. Without an id, the name supplies the seed. Pass `kind: "agent"` and the optional catalog `productId` on a chat author whose messages arrive on the user channel.
