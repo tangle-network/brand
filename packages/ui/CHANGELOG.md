@@ -1,3 +1,15 @@
+## 12.0.55
+
+### Patch Changes
+
+- d314c77: An answer in `ChatMessage` fills the column its container sets, and so do its tables and tool calls. A person's bubble still stops at 85%. The message sets no line length of its own, so give the transcript a column, such as the `max-w-3xl` in `ChatContainer`. Every Tangle app that uses it already has one, from 480 to 896 px.
+- bd32556: The words in a row of choices sit in the middle of their buttons again, and each button is 8px narrower, so a row that fitted before 12.0.50 fits again. The focus ring on the last choice no longer counts as overflow, so it keeps its distance and no scroll arrow appears behind it.
+- 61981a5: A dialog, sheet or popover with more in it than the window has room for now stays inside the window and scrolls. Its title and its buttons stay in sight, also above an on-screen keyboard. A dialog that fits looks as it did, and apps change nothing.
+- 14f3a71: Pressing Edit in the file browser always gives the editor the keyboard, also when the language or its colours load late. Before, someone could type and nothing appeared.
+- 2695179: A search in a long table always lands on the row it found. When the row was found just as the table finished counting, the list could land a few hundred rows away. Someone who scrolls or searches while a long text file is still being counted is no longer moved to a line they asked for earlier.
+- 1c55b59: A table in an answer shares the width there is: text wraps, and up to four columns fit a narrow chat with nothing cut. A table too wide even then scrolls inside its card and fades on the side that holds more. File paths and code break inside their cell.
+- da85c0d: `FileBrowserTree` and `FileBrowser` take `marks`, which says in the whole tree which files were added, changed or deleted and how many a folder holds, and `names`, which calls a folder by a name of its own while its path stays reachable.
+
 ## 12.0.54
 
 ### Patch Changes

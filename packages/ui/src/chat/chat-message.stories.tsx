@@ -248,3 +248,38 @@ With this, cached data is considered fresh for 60 seconds and no refetch occurs 
     </div>
   ),
 }
+
+/** Another person and the reader speak in bubbles. The answer, its tables and its tool calls take the whole column. */
+export const AnswerAcrossTheColumn: Story = {
+  name: 'Answer across the column',
+  render: () => (
+    <div className="space-y-4">
+      <ChatMessage role="user" viewerId="maya" author={{ id: 'jonah', name: 'Jonah Reyes' }} content="Which region should the new customer start in? They expect about two hundred sandboxes a day." />
+      <ChatMessage role="user" viewerId="maya" author={{ id: 'maya', name: 'Maya Okafor' }} content="Compare the three regions in a table, and say who pays for the move if we change our minds later." />
+      <ChatMessage
+        role="assistant"
+        hideRoleLabel
+        content={`Start in Ashburn. It runs most of our sandboxes already and starts them fastest.
+
+| Region | Sandboxes | Median start | Failed | Restarted | Largest customer | Notes |
+|---|---:|---:|---:|---:|---|---|
+| Frankfurt | 1,204 | 1.8 s | 3 | 12 | Osterquin | Two hosts replaced on Monday |
+| Ashburn | 2,871 | 1.7 s | 9 | 31 | Wrenfallow | Quiet week |
+| Singapore | 96 | 2.4 s | 0 | 1 | Dallimoth | Opened in November |
+
+A later move costs the time to copy the files:
+
+| Step | Takes | Who pays |
+|---|---:|---|
+| Copy the volumes | 12 min | We do |
+| Start again | 2 s | The customer |`}
+        toolCalls={
+          <div className="mt-3 space-y-2">
+            <InlineToolItem part={readToolPart} groupPosition="first" />
+            <InlineToolItem part={searchToolPart} groupPosition="last" />
+          </div>
+        }
+      />
+    </div>
+  ),
+}

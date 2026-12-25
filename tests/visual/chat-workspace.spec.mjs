@@ -91,7 +91,7 @@ for (const width of [1440, 390]) {
         await expect(page.getByRole("option", { name: /GPT-4.1 mini/ })).toHaveAttribute("aria-selected", "true")
         await page.keyboard.press("Enter")
       }
-      await expect(page.getByRole("button", { name: "Model GPT-4.1 mini" })).toBeFocused()
+      await expect(page.getByRole("button", { name: "Model GPT-4.1 mini", exact: true })).toBeFocused()
       await page.keyboard.press("Escape")
       await expect(settings).toBeFocused()
       await expect(input).toHaveValue("Resume the habitat survey.")
