@@ -45,11 +45,13 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   const source = useMemo(() => show === "all" ? withFolders(given, folders) : given, [given, folders, show]);
   const files = useFiles(source, { ...options, overview: Boolean(overview), reviewing: show === "changes" }), { store } = files;
   const root = useRef<HTMLDivElement>(null);
-  const [narrow, setNarrow] = useState(false), [browsing, setBrowsing] = useState(false), [finding, setFinding] = useState(false);
+  const [narrow, setNarrow] = useState(false), [browse, setBrowsing] = useState<boolean>(), [finding, setFinding] = useState(false);
   const [controls, setControls] = useState<HTMLElement | null>(null);
   const find = useRef<(() => void) | undefined>(undefined), line = useRef<(() => void) | undefined>(undefined), save = useRef<(() => void) | undefined>(undefined);
   const bar = useMemo(() => ({ controls, find, line, save }), [controls]);
   const { active, tabs, fresh, reviewing, changes, since, writing, following, folded, wide } = files;
+  // A file nobody asked for does not hide the list from someone who came to see it.
+  const browsing = browse ?? (files.guessed && !reviewing);
   const one = show === "file", only = show === "changes", compares = Boolean(source.changes) && !one, side = !one && (narrow ? browsing : !folded);
   /** On a phone, the bar stands over the tree or the overview rather than over a file. */
   const bare = browsing || !active && !reviewing;
@@ -111,7 +113,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   }, [page]);
 
   // Reading on by hand stops the page from being moved by the agent.
-  const stay = () => { if (following) store.follow(false); };
+  const stay = () => { if (following) store.follow(false); store.settle(); };
   const places = useMemo(() => ({ get: (key: string) => store.places.get(key), set: (key: string, top: number) => store.keepPlace(key, top) }), [store]);
   const count = changes.length;
   const target = files.target?.path === active ? files.target : undefined;
