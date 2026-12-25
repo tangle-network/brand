@@ -1,4 +1,5 @@
 import { memo, useState, type ReactNode } from "react";
+import { IntegrationMark } from "../primitives/integration-mark";
 import { Sprite, spriteFor, type WorkKind } from "../primitives/sprite";
 import {
   getToolDisplayMetadata,
@@ -39,7 +40,7 @@ function toRowStatus(status: ToolPart["state"]["status"]): RunRowStatus {
 }
 
 /**
- * Compact single-line tool call display: a category glyph, the tool verb, and
+ * Compact single-line tool call display: a category glyph or the app's logo, the tool verb, and
  * the path or command it acted on. While the call runs the verb shimmers;
  * once it completes the row goes quiet (duration on hover, a red dot only on
  * error). Expands on click to show ExpandedToolDetail. Rendered through the
@@ -68,6 +69,7 @@ export const InlineToolItem = memo(
 
     const category = getToolCategory(part.tool);
     const sprite = meta.targetPath ? spriteFor({ filename: meta.targetPath }) : spriteFor(toolWork[category]);
+    const glyph = <Sprite name={sprite} size={40} />;
     const status = toRowStatus(part.state.status);
 
     const [manualOpen, setOpen] = useState<boolean>();
@@ -77,7 +79,11 @@ export const InlineToolItem = memo(
       <RunRowShell
         open={manualOpen ?? liveOutput}
         onOpenChange={setOpen}
-        icon={<Sprite name={sprite} size={40} />}
+        icon={meta.app ? (
+          <span data-app-logo="" className="grid size-10 place-items-center text-foreground">
+            <IntegrationMark id={meta.app} fallback={glyph} className="size-6" imageClassName="size-6 object-contain" />
+          </span>
+        ) : glyph}
         title={status === "running" ? <TextShimmer>{title}</TextShimmer> : title}
         description={description}
         descriptionMono
