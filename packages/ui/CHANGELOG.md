@@ -1,3 +1,10 @@
+## 12.0.53
+
+### Patch Changes
+
+- 7a5dc42: A table's filters wrap by the width of the table instead of the window, so none is cut off beside a sidebar.
+- 4b41f19: A CSV, TSV or JSON lines file of any length is a whole table in the file browser. Over 16 MB it used to stop at its first 20,000 rows. Any row can be reached and found, and the file is read a part at a time.
+
 ## 12.0.52
 
 ### Patch Changes
