@@ -36,8 +36,9 @@ export function RowList({ count, estimate, row, onWindow, handle, header, label,
     next.current = { view, again: false };
     setView(view);
   }, []);
-  const at = useRef({ top: 0, from: view.from, to: view.to, target: undefined as { row: number; where: "middle" | "top" } | undefined, end: false, y: 0 });
-  // What stays where it is while rows fill in and grow: the row someone was taken to, the end, or the row at the top of the screen.
+  const at = useRef({ top: 0, from: view.from, to: view.to, aiming: false, y: 0 });
+  // What stays where it is, and how far down the screen, until the person moves: the row they were taken to, the end, or the row at the
+  // top of the screen. Rows can fill in and grow, and the list can turn out longer or shorter, before or after they get there.
   const hold = useRef<{ row: number; y: number } | "end">(undefined);
   /** The row at the top of the screen when it was last asked for. */
   const first = useRef(0);
@@ -48,28 +49,44 @@ export function RowList({ count, estimate, row, onWindow, handle, header, label,
     const rows = body.current!, now = at.current, drawn = rows.children.length, low = now.top + rows.offsetHeight;
     if (drawn) mean.current = rows.offsetHeight / drawn;
     const height = now.to >= count ? low : Math.max(low + estimate, Math.min(TALLEST, low + (count - now.to) * mean.current));
+    const el = scroller.current!, y = el.scrollTop;
     sizer.current!.style.height = height + "px";
+    // A list that got shorter can push the page up. The person did not do that.
+    now.y += el.scrollTop - y;
     return height;
   }, [count, estimate]);
   const move = (y: number) => { const el = scroller.current!; el.scrollTop = y; at.current.y = el.scrollTop; };
+  const shift = (by: number) => { const el = scroller.current!, y = el.scrollTop; el.scrollTop = y + by; at.current.y += el.scrollTop - y; };
 
-  const place = useCallback(() => {
+  /** Draws the rows around the held one, or the last ones, for the list as long as it is now. */
+  const aim = useCallback(() => {
+    const now = at.current, page = Math.max(2, Math.ceil(scroller.current!.clientHeight / estimate)), held = hold.current;
+    const row = held === "end" ? count - 1 : Math.min(held!.row, count - 1), from = Math.max(0, row - page);
+    now.top = (count > page ? from / count : 0) * (sizer.current?.offsetHeight ?? 0);
+    now.aiming = true;
+    draw(from, Math.min(count, row + page * 2));
+  }, [count, estimate, draw]);
+
+  const place = useCallback((moved = false) => {
     const el = scroller.current, rows = body.current;
     if (!el || !rows || !el.clientHeight) return;
     if (next.current) { next.current.again = true; return; }
     const now = at.current, high = el.clientHeight, y = el.scrollTop, page = Math.max(2, Math.ceil(high / estimate)), tall = sizer.current?.offsetHeight ?? high;
     const bottom = now.top + rows.offsetHeight;
     let { from, to } = now, added = 0;
-    // Someone at the end of a file that is still being read stays at its end.
-    const kept = hold.current === "end" && Math.abs(y - now.y) <= 2;
+    const lost = y + high < now.top - high || y > bottom + high || from >= count, held = hold.current;
+    // Nobody scrolled, and the list changed under them.
+    if (!moved && held && Math.abs(y - now.y) <= 2 && (held === "end" ? to !== count : lost)) { aim(); return; }
     // Reading on never reaches the bottom before the last row is drawn. A person who is there asked for the end.
-    if ((y > 0 && to < count && (kept || y + high >= tall - 2)) || y + high < now.top - high || y > bottom + high || from >= count) {
-      const room = Math.max(1, tall - high), part = kept ? 1 : Math.min(1, y / room);
-      const first = part * Math.max(0, count - high / estimate);
-      from = Math.max(0, Math.floor(first) - page);
-      to = Math.min(count, Math.floor(first) + page * 2 + 1);
+    if (lost || (y > 0 && to < count && y + high >= tall - 2)) {
+      const room = Math.max(1, tall - high), part = Math.min(1, y / room);
+      const first = part * Math.max(0, count - high / estimate), row = Math.floor(first);
+      from = Math.max(0, row - page);
+      to = Math.min(count, row + page * 2 + 1);
+      if (part > .999 && to >= count) { hold.current = "end"; now.y = y; aim(); return; }
       now.top = y - (first - from) * mean.current;
-      now.end = part > .999;
+      hold.current = { row, y: (row - first) * mean.current };
+      now.y = y;
     } else {
       const items = rows.children;
       let top = now.top, low = bottom, first = 0, last = items.length - 1;
@@ -80,7 +97,7 @@ export function RowList({ count, estimate, row, onWindow, handle, header, label,
       if (low < y + high * 1.75) to = Math.min(count, to + page);
     }
     if (from !== now.from || to !== now.to) draw(from, to, added);
-  }, [count, estimate, draw]);
+  }, [count, estimate, draw, aim]);
 
   /** Keeps the held row, or the end, where it is while the rows around it grow. */
   const settle = useCallback(() => {
@@ -100,17 +117,15 @@ export function RowList({ count, estimate, row, onWindow, handle, header, label,
     const el = scroller.current, rows = body.current;
     if (!el || !rows) return;
     if (next.current) { next.current.again = true; return; }
-    const now = at.current, y = el.scrollTop;
-    let held = hold.current;
-    if (Math.abs(y - now.y) > 2) {
+    const now = at.current, y = el.scrollTop, moved = Math.abs(y - now.y) > 2;
+    if (moved) {
       let row = now.from, top = now.top;
       for (const item of rows.children) { const high = (item as HTMLElement).offsetHeight; if (top + high > y) break; top += high; row++; }
-      held = now.to >= count && y + el.clientHeight >= el.scrollHeight - 2 ? "end" : { row, y: top - y };
+      hold.current = now.to >= count && y + el.clientHeight >= el.scrollHeight - 2 ? "end" : { row, y: top - y };
+      now.y = y;
     }
     onScrollX?.(el.scrollLeft, el.clientWidth);
-    place();
-    hold.current = held;
-    now.y = y;
+    place(moved);
   }, [count, place, onScrollX]);
 
   // Rows added above push the others down by their real height, so what a person reads stays where it is.
@@ -123,24 +138,21 @@ export function RowList({ count, estimate, row, onWindow, handle, header, label,
     for (let i = 0; i < view.added && i < rows.children.length; i++) added += (rows.children[i] as HTMLElement).offsetHeight;
     view.added = 0;
     now.top -= added;
-    if (now.from === 0 && now.top !== 0) { const gap = now.top; now.top = 0; el.scrollTop -= gap; }
-    if (now.top < 0) { const gap = now.top; now.top = 0; el.scrollTop -= gap; }
+    if (now.from === 0 && now.top !== 0) { const gap = now.top; now.top = 0; shift(-gap); }
+    if (now.top < 0) { const gap = now.top; now.top = 0; shift(-gap); }
     rows.style.transform = `translateY(${now.top}px)`;
     const height = size();
-    if (now.target) {
-      const item = rows.children[now.target.row - now.from] as HTMLElement | undefined;
-      if (item) {
-        const y = now.target.where === "middle" ? el.clientHeight / 3 : 0;
-        move(now.top + item.offsetTop - y);
-        hold.current = { row: now.target.row, y };
-      }
-      now.target = undefined;
-    } else if (now.end && now.to >= count) { move(height); hold.current = "end"; }
-    now.end = false;
+    if (now.aiming) {
+      const held = hold.current, item = held === "end" ? undefined : rows.children[Math.min(held!.row, count - 1) - now.from] as HTMLElement | undefined;
+      // The list grew or shrank between choosing these rows and drawing them.
+      if (count && (held === "end" ? now.to !== count : !item)) { aim(); return; }
+      now.aiming = false;
+      if (held === "end") move(height); else if (item) move(now.top + item.offsetTop - held!.y);
+    }
     onWindow?.(now.from, now.to);
     // The person scrolled on, or rows grew, while these were being drawn.
     if (again) { settle(); scrolled(); }
-  }, [view, count, size, onWindow, settle, scrolled]);
+  }, [view, count, size, onWindow, settle, scrolled, aim]);
 
   useLayoutEffect(() => { place(); }, [place]);
   useEffect(() => {
@@ -163,15 +175,10 @@ export function RowList({ count, estimate, row, onWindow, handle, header, label,
       return first.current = row;
     },
     show(row, where = "middle") {
-      const el = scroller.current!, page = Math.max(2, Math.ceil(el.clientHeight / estimate)), now = at.current;
-      const from = Math.max(0, row - page), to = Math.min(count, row + page * 2);
-      now.target = where === "end" ? undefined : { row, where };
-      now.end = where === "end";
-      hold.current = undefined;
-      now.top = (count > page ? from / count : 0) * (sizer.current?.offsetHeight ?? 0);
-      draw(from, to);
+      hold.current = where === "end" ? "end" : { row, y: where === "middle" ? scroller.current!.clientHeight / 3 : 0 };
+      aim();
     },
-  }), [count, estimate, draw]);
+  }), [aim]);
 
   const rows = [];
   for (let index = view.from; index < Math.min(view.to, count); index++) rows.push(row(index));
