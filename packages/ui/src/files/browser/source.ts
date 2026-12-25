@@ -195,3 +195,13 @@ export class OpenBytes {
     return odd > head.length / 10;
   }
 }
+
+/** Saves a file to the person's computer: from its own address when it has one, or from the bytes. */
+export async function saveFile(source: FileSource, path: string, open?: OpenBytes) {
+  const direct = source.href?.(path), url = direct ?? URL.createObjectURL(await (open ?? await OpenBytes.open(source, path)).blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = path.slice(path.lastIndexOf("/") + 1);
+  link.click();
+  if (!direct) setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
