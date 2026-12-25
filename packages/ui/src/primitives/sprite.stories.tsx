@@ -4,30 +4,24 @@ import { Sprite, type SpriteName, type SpriteProps } from "./sprite";
 export default { title: "Primitives/Sprite", component: Sprite, parameters: { layout: "fullscreen" } } satisfies Meta<typeof Sprite>;
 
 const names = {
-  printer: "Printer", keyboard: "Adding machine", terminal: "Terminal", patchbay: "Patch panel",
-  lamp: "Desk lamp", clock: "Clock", portal: "Paper plane", cabin: "Workroom", cabinet: "Cabinet",
-  stack: "Server stack", toast: "Toaster", tv: "Oven",
+  printer: "Document", clock: "Log", keyboard: "Table", terminal: "Code", lamp: "Picture",
+  patchbay: "Sound", portal: "Clip", stack: "Run", cabinet: "Saved computer", tv: "Terminal", toast: "Chat", cabin: "Any other file",
 } satisfies Record<SpriteName, string>;
 
 export const Workbench: StoryObj<typeof Sprite> = {
-  args: { size: 96, idle: false, plate: false },
+  args: { size: 40, plate: false },
   argTypes: {
     size: { control: "inline-radio", options: [24, 40, 64, 96] },
-    name: { table: { disable: true } }, label: { table: { disable: true } },
+    idle: { table: { disable: true } }, name: { table: { disable: true } }, label: { table: { disable: true } },
   },
-  render: ({ size, idle, plate }: SpriteProps) => (
+  render: ({ size, plate }: SpriteProps) => (
     <ul data-gallery className="mx-auto grid max-w-3xl grid-cols-3 gap-x-2 gap-y-7 p-4 text-foreground sm:grid-cols-6 sm:gap-y-10 sm:p-8">
       {Object.entries(names).map(([name, label]) => <li key={name} className="grid justify-items-center gap-2 text-center">
-        <Sprite name={name as SpriteName} size={size} idle={idle} plate={plate} />
+        <Sprite name={name as SpriteName} size={size} plate={plate} />
         <span className="text-sm">{label}</span>
       </li>)}
     </ul>
   ),
-};
-
-export const IdleLight: StoryObj<typeof Sprite> = {
-  args: { name: "clock", size: 96, idle: true, label: "Clock" },
-  parameters: { layout: "centered" },
 };
 
 const examples = {

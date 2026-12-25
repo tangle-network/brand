@@ -33,7 +33,7 @@ function LaunchBrief({ workspace = false, initial }: { workspace?: boolean; init
         action={<CopyButton text="One claim with its supporting interview." aria-label="Copy brief summary" />}
          onOpen={() => select("brief")} />
       <WorkHandoff title="Interview review" description="Read the interviews and collect the supporting passages."
-        sprite={spriteFor("play")} meta={<><LoaderCircle aria-hidden size={14} className="motion-safe:animate-spin" />Researcher · Working</>}
+        sprite={research} meta={<><LoaderCircle aria-hidden size={14} className="motion-safe:animate-spin" />Researcher · Working</>}
         action={<CopyButton text="Read the interviews and collect the supporting passages." aria-label="Copy play instructions" />}
         onOpen={() => select("play")} />
     </section>
@@ -45,7 +45,7 @@ function LaunchBrief({ workspace = false, initial }: { workspace?: boolean; init
       </Button> : <CopyButton text={isPlay ? "Interview review" : selected === "brief" ? briefName : label} aria-label="Copy title" />}
       navigation={{ label: "Open related work", value: selected ?? "", onValueChange: next => select(next === "play" ? "play" : next === "brief" ? "brief" : "research"),
         items: [{ value: "research", label, icon: <Sprite name={research} size={24} />, detail: "Conversation" },
-          { value: "play", label: "Interview review", icon: <Sprite name={spriteFor("play")} size={24} />, detail: "Play" },
+          { value: "play", label: "Interview review", icon: <Sprite name={research} size={24} />, detail: "Play" },
           { value: "brief", label: briefName, icon: <Sprite name={brief} size={24} />, detail: "Document" }] }}
       title={isPlay ? "Interview review" : selected === "brief" ? briefName : label}>
       {isPlay ? <Markdown>{"## Interview review\n\nRead the interviews and collect the supporting passages.\n\n1. Read the launch interviews.\n2. Match each claim to the original passage.\n3. Save the passages in the launch brief."}</Markdown> : selected === "brief" ? <Markdown>{"# Review time\n\nIn the example interview, the release lead waited for an evidence link before approving the launch.\n\n## What the evidence supports\n\nKeep the claim and the interview passage together. A reviewer can open the source while reading the draft.\n\n> We waited for the evidence link before approving the launch.\n\n## What to measure next\n\nTime the next review from draft submission to approval. That provides a baseline for any claim about faster reviews."}</Markdown>

@@ -31,6 +31,32 @@ function States() {
   );
 }
 
+/** A question longer than the tab is wide, at each size. */
+function LongQuestion() {
+  return (
+    <div className="grid items-start gap-10 p-6 md:grid-cols-2">
+      {(["lg", "md", "sm"] as const).map((size, n) => (
+        <ComputerFrame
+          key={size}
+          control="needs"
+          size={size}
+          tab={
+            <ControlTab
+              quiet
+              title="Which survey should I keep?"
+              detail="The spring count has 412 stones, all with photographs. The autumn count has 431, but 19 have no photograph and two were entered twice. If I keep autumn, someone has to go back before the frost."
+              agent="OpenCode"
+              actions={<button type="button">Take control</button>}
+            />
+          }
+        >
+          <Shot n={n + 1} />
+        </ComputerFrame>
+      ))}
+    </div>
+  );
+}
+
 function Sizes() {
   return (
     <div className="grid gap-8 p-6">
@@ -151,6 +177,7 @@ const meta: Meta = { title: "Computer/Computer", parameters: { layout: "fullscre
 export default meta;
 
 export const WhoHasIt: StoryObj = { render: () => <States /> };
+export const LongQuestions: StoryObj = { render: () => <LongQuestion /> };
 export const SizesAndChips: StoryObj = { render: () => <Sizes /> };
 export const AnyContent: StoryObj = { render: () => <Contents /> };
 export const PointersByName: StoryObj = { render: () => <Pointers /> };
