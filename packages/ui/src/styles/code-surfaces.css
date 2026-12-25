@@ -67,7 +67,7 @@
 /* A code word inside a sentence: the sentence's colour, never the link colour. */
 .tangle-inline-code {
   padding: 1px 5px; border: 1px solid var(--code-inline-edge); border-radius: var(--radius-tag, 4px);
-  background: var(--code-inline-fill); color: var(--code-inline-ink); font-family: var(--font-mono); font-size: max(.8125rem, .9375em);
+  background: var(--code-inline-fill); color: var(--code-inline-ink); font-family: var(--font-mono); font-size: max(var(--font-size-floor, 15px), .9375em);
 }
 
 /* Opt in a CodeBlock (or any highlighted block) to the code roles: paper on a light section, ink on a dark one. */

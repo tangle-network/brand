@@ -233,7 +233,7 @@
   background: var(--code-inline-fill);
   padding: 0.12em 0.36em;
   border-radius: 4px;
-  font-size: max(0.8125rem, 0.9375em);
+  font-size: max(var(--font-size-floor, 15px), 0.9375em);
   font-family: var(--font-mono);
 }
 .tangle-prose pre { margin: 0.85em 0; }

@@ -65,11 +65,20 @@ function splitName(name: string): [string, string] {
 export function FileTabs({ tabs, activeId, onSelect, onClose, icon, label = "Open files", className }: FileTabsProps) {
   const stripRef = useRef<HTMLDivElement>(null);
 
-  // Reveal the active tab inside the strip only; scrollIntoView would also scroll the page.
+  // Reveal the active tab inside the strip only; scrollIntoView would also scroll the page. The buttons beside the strip
+  // change with the open file and can take its room after the tab was chosen.
   useEffect(() => {
     const strip = stripRef.current;
-    const tab = strip?.querySelector<HTMLElement>('[aria-selected="true"]')?.parentElement;
-    if (strip && tab) strip.scrollLeft = Math.min(tab.offsetLeft, Math.max(strip.scrollLeft, tab.offsetLeft + tab.offsetWidth - strip.clientWidth));
+    if (!strip) return;
+    const reveal = () => {
+      const tab = strip.querySelector<HTMLElement>('[aria-selected="true"]')?.parentElement;
+      if (tab) strip.scrollLeft = Math.min(tab.offsetLeft, Math.max(strip.scrollLeft, tab.offsetLeft + tab.offsetWidth - strip.clientWidth));
+    };
+    reveal();
+    if (typeof ResizeObserver === "undefined") return;
+    const watcher = new ResizeObserver(reveal);
+    watcher.observe(strip);
+    return () => watcher.disconnect();
   }, [activeId, tabs.length]);
 
   if (tabs.length === 0) return null;

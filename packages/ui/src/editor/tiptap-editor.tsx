@@ -249,7 +249,7 @@ export function createTiptapEditor(
           background: var(--code-inline-fill);
           border-radius: 4px;
           padding: 0.12em 0.36em;
-          font-size: max(0.8125rem, 0.9375em);
+          font-size: max(var(--font-size-floor, 15px), 0.9375em);
           font-family: var(--font-mono);
         }
 

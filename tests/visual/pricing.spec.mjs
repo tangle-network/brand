@@ -81,7 +81,7 @@ for (const width of [1440, 390, 320]) {
       test(`estimate and compare in ${theme}`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: theme })
         await openStory(page, theme, theme)
-        const row = await checkScale(page, phone ? 44 : 36, phone ? "16px" : "14px")
+        const row = await checkScale(page, phone ? 44 : 36, phone ? "16px" : "15px")
         if (!phone) expect(row.unused).toBeGreaterThan(20)
         const days = page.getByRole("spinbutton", { name: "Days" })
         const contrast = await days.evaluate(fieldContrast)
@@ -91,8 +91,8 @@ for (const width of [1440, 390, 320]) {
         const machine = page.getByRole("combobox", { name: "Machine" })
         await expect(machine).toHaveCSS("background-color", await days.evaluate((node) => getComputedStyle(node).backgroundColor))
         await expect(machine).toHaveAccessibleDescription(/0\.0506/)
-        await expect(page.getByText(/billed by the second/)).toHaveCSS("font-size", "14px")
-        await expect(page.getByText("1,000", { exact: true })).toHaveCSS("font-size", "14px")
+        await expect(page.getByText(/billed by the second/)).toHaveCSS("font-size", "15px")
+        await expect(page.getByText("1,000", { exact: true })).toHaveCSS("font-size", "15px")
 
         const agents = page.getByRole("slider", { name: "Agents at once" })
         await agents.press("ArrowRight")

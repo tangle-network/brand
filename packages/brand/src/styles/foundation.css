@@ -7,6 +7,7 @@
  * (-3.7 on the page, -4.0 on white), which is the light rule. Text keeps 4.78:1 at worst (muted ink on a field in a
  * dialog). The type ramp has one size per role and a 15 px floor; brand's --font-size-* and --text-* steps map onto it.
  * Selectors are one step more specific than tokens.css (html plus its scope), so a nested theme scope cannot undo them.
+ * On <html> itself the :root in tokens.css is stronger, so load tokens.css in a layer (sandbox-ui/tailwind.css does).
  * docs/surfaces-and-states.md describes the default ladder this file replaces for its consumers. */
 html,
 html :is([data-sandbox-ui], [data-sandbox-theme], [data-theme], .dark, .light) {

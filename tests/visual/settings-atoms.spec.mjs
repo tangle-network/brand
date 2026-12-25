@@ -147,12 +147,12 @@ for (const theme of ["light", "dark"]) {
     // A description describes its control too.
     await expectDescribedBy(page.locator("#instructions"), page.locator("#instructions-message"))
 
-    // The info tip opens on focus with 14px text.
+    // The info tip opens on focus with 15px text.
     const tip = row(page, "Timezone").getByRole("button", { name: "About Timezone" })
     await tip.focus()
     const tooltip = page.getByRole("tooltip")
     await expect(tooltip).toContainText("Dates in chats")
-    expect(await page.locator("[data-radix-popper-content-wrapper] > *").first().evaluate((node) => getComputedStyle(node).fontSize)).toBe("14px")
+    expect(await page.locator("[data-radix-popper-content-wrapper] > *").first().evaluate((node) => getComputedStyle(node).fontSize)).toBe("15px")
     await shot(page, testInfo, `info-tip-1280-${theme}.png`)
     await page.keyboard.press("Escape")
 

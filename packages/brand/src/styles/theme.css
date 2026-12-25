@@ -10,6 +10,12 @@
   --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
   --font-reading: "Source Serif 4 Variable", "Source Serif 4", "Source Serif Pro", Charter, "Iowan Old Style", Georgia, serif;
 
+  /* Tailwind's own text-xs and text-sm are 12 and 14px. */
+  --text-xs: var(--font-size-xs);
+  --text-xs--line-height: calc(1.25 / 0.9375);
+  --text-sm: var(--font-size-sm);
+  --text-sm--line-height: calc(1.25 / 0.9375);
+
   --text-display--line-height: 1.05;
   --text-display--letter-spacing: -0.02em;
   --text-display--font-weight: 700;
@@ -25,11 +31,11 @@
   --text-eyebrow--line-height: 1;
   --text-eyebrow--letter-spacing: 0.08em;
   --text-eyebrow--font-weight: 600;
-  --text-control-sm--line-height: calc(1rem * var(--sheet-type, 1));
+  --text-control-sm--line-height: calc(1.25rem * var(--sheet-type, 1));
   --text-control-md--line-height: calc(1.25rem * var(--sheet-type, 1));
   --text-control-lg--line-height: calc(1.5rem * var(--sheet-type, 1));
   --text-label--line-height: calc(1.25rem * var(--sheet-type, 1));
-  --text-help--line-height: calc(1rem * var(--sheet-type, 1));
+  --text-help--line-height: calc(1.25rem * var(--sheet-type, 1));
 
   --radius-sm: 6px;
   --radius-md: 8px;

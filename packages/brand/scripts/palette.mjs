@@ -47,6 +47,9 @@ export function tones(mode) {
   return Object.fromEntries(entries)
 }
 
+// Code samples keep their own keyword ink, apart from the links around them.
+const CODE_KEYWORD = { dark: '#ccc7fd', light: '#3822f6' }
+
 // The same samples drive automatic and explicitly pinned code surfaces.
 function codeColours(mode) {
   const shell = shellFor(DEFAULT_LOOK, mode === 'dark')
@@ -54,9 +57,9 @@ function codeColours(mode) {
   const p = palette(mode)
   return {
     surface: ground, edge: shell.edge, 'edge-active': shell.focus, rule: shell.edge,
-    text: shell.primary, output: shell.secondary, dim: shell.muted, prompt: shell.accent,
+    text: shell.primary, output: shell.secondary, dim: shell.muted, prompt: CODE_KEYWORD[mode],
     done: p['surface-success-text'], selection: mix(shell.mark, ground, .18),
-    'token-keyword': shell.accent, 'token-string': p['surface-success-text'],
+    'token-keyword': CODE_KEYWORD[mode], 'token-string': p['surface-success-text'],
     'token-function': shell.mark, 'token-number': p['surface-warning-text'], 'token-comment': shell.muted,
     'copy-fill': shell.field, 'copy-fill-active': shell.current, 'copy-edge': shell.edge,
     'copy-edge-active': shell.focus, 'copy-text': shell.primary, 'copy-icon': shell.secondary,
@@ -73,7 +76,8 @@ function codeDeclarations(mode) {
 }
 
 export function renderTemplates(source) {
-  const [tokens, named] = source.replace(/\/\* code:(auto|dark|light) \*\//g, (_, mode) => codeDeclarations(mode)).split('/* named-themes.css */')
+  const working = `light-dark(${shellFor(DEFAULT_LOOK, false).working}, ${shellFor(DEFAULT_LOOK, true).working})`
+  const [tokens, named] = source.replaceAll('@working@', working).replace(/\/\* code:(auto|dark|light) \*\//g, (_, mode) => codeDeclarations(mode)).split('/* named-themes.css */')
   if (!named) throw new Error('Palette template has no named-theme section')
   const presets = ['ink', 'desk', 'lamp'].flatMap(look => ['dark', 'light'].map(mode => {
     const suffix = mode === 'light' ? '-light' : ''
