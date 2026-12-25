@@ -15,10 +15,16 @@ const rowThumb = [
   "isolate before:pointer-events-none before:absolute before:inset-x-0 before:inset-y-[3px] before:-z-10",
   "before:rounded-[inherit] before:transition-[background-color,box-shadow] motion-reduce:before:transition-none",
   "hover:before:bg-[var(--state-hover)] active:before:bg-[var(--state-pressed)]",
-  "aria-checked:before:bg-[var(--control-fill-selected,hsl(var(--popover)))] aria-checked:before:shadow-[var(--shadow-raised)]",
-  "hover:aria-checked:before:bg-[var(--control-fill-selected,hsl(var(--popover)))]",
+  // A violet outline round a pale fill, so the choice shows without reading colour in the word.
+  "aria-checked:before:bg-[color-mix(in_oklab,var(--brand-primary)_14%,hsl(var(--popover)))] aria-checked:before:shadow-[inset_0_0_0_2px_var(--brand-primary)]",
+  "hover:aria-checked:before:bg-[color-mix(in_oklab,var(--brand-primary)_14%,hsl(var(--popover)))]",
   "forced-colors:aria-checked:before:border-2 forced-colors:aria-checked:before:border-current",
 ]
+
+// The keyboard's ring stands 3px off the choice's outline, so a chosen option still shows that it has focus.
+const rowFocus = "focus-visible:outline-hidden focus-visible:z-10 after:pointer-events-none focus-visible:after:absolute focus-visible:after:rounded-[10px] focus-visible:after:border-2 focus-visible:after:border-[var(--focus-border)]"
+// A strip that scrolls clips what leaves it, so there the ring stays 1px off.
+const rowFocusGap = { open: "focus-visible:after:-inset-x-[5px] focus-visible:after:-inset-y-[2px]", clipped: "focus-visible:after:-inset-x-[3px] focus-visible:after:inset-y-0" }
 
 const segmentSize: Record<ControlSize, string> = {
   sm: "rounded-sm px-2.5",
@@ -283,21 +289,20 @@ export function SegmentedControl<T extends string = string>({
                 filledRow && "px-2",
                 controlMinHeight[size],
                 touchTarget,
-                focusRingInset,
+                rowFocus,
+                overflow.start || overflow.end ? rowFocusGap.clipped : rowFocusGap.open,
                 rowThumb,
               ],
               // The strip scrolls horizontally, which would clip an outer ring.
               // The label reaches the strip's rule and carries the selected bar.
               variant === "tabs" && [
-                "group/tab shrink-0 items-stretch rounded-none -mb-px px-4 whitespace-nowrap text-sm font-semibold",
+                "group/tab shrink-0 items-stretch rounded-none -mb-px px-4 whitespace-nowrap text-sm",
                 touchTarget,
                 focusRingInset,
                 ixTabUnderline,
               ],
-              // A chosen value in the row takes the accent; a selected tab is
-              // primary ink. Unselected segments stay transparent so they don't
-              // compete with it.
-              active ? (variant === "tabs" ? "text-foreground" : "text-[var(--accent-text)]") : "text-muted-foreground hover:text-foreground",
+              // The choice is primary ink and heavier. The stroke adds the weight without moving its neighbours.
+              active ? "text-foreground [-webkit-text-stroke:.35px_currentColor]" : "text-muted-foreground hover:text-foreground",
             )}
           >
             <span className={cn(variant === "tabs" && ["inline-flex items-center py-2", ixTabBar])}>{option.label}</span>
@@ -306,7 +311,7 @@ export function SegmentedControl<T extends string = string>({
                 className={cn(
                   "tabular-nums",
                   variant === "tabs" && "self-center font-normal",
-                  active && variant === "row" ? "text-[var(--accent-text)]/80" : "text-muted-foreground",
+                  "text-muted-foreground",
                 )}
               >
                 {option.adornment}

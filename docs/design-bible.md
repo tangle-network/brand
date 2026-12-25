@@ -224,5 +224,4 @@ They do not follow these rules yet. Fix the part, then delete its row.
 | Rule | Today | Until then |
 |---|---|---|
 | 15 px floor | Without `foundation.css`, controls have 12 and 14 px text and a chat has 18 | Load `foundation.css` |
-| A violet outline on an option, a dark line under a tab | `SegmentedControl` colours the word; the shared tab's line is violet | Change the shared part first |
 | The staged scene, a map with results and a plus on each line | Prototypes only | The real screen; `WorkflowGraphLazy` |

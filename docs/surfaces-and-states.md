@@ -139,7 +139,7 @@ Measured on the canonical spine, a hover steps 1.11 to 1.18:1 off every plane (4
 
 ### Tabs
 
-An underline tab strip is one rule. Every label keeps one weight (semibold); the selected label is the primary ink over a 3px accent bar the width of the label, the others are muted ink, and a hover lays `--state-hover` on the cell. There is no tinted box. `TabsList variant="underline" fill` spans the container in equal cells, as a feed's tabs do.
+An underline tab strip is one rule. The selected label is the primary ink over a 3px ink bar the width of the label, drawn a little heavier without changing its width, so nothing moves; the others are muted ink at medium weight, and a hover lays `--state-hover` on the cell. There is no tinted box. `TabsList variant="underline" fill` spans the container in equal cells, as a feed's tabs do.
 
 ### Which helper each primitive takes
 
@@ -159,7 +159,7 @@ An underline tab strip is one rule. Every label keeps one weight (semibold); the
 | `PopoverContent` | `chatMenuSurface` for `--chat-popover`, `--chat-ink`, `--chat-shadow` and the shared 16px radius |
 | `Card` | `data-slot="card"` + `--edge-highlight`, `--shadow-card`; `hover` or `interactive` adds `ixControl` |
 | `CardDescription` | `line-clamp-2` as a guard; short copy is the fix |
-| `SegmentedControl` row | well track; items `ixControlSoft` with a raised thumb and accent text for the chosen value |
+| `SegmentedControl` row | well track; items `ixControlSoft`; the chosen value has a violet outline, a pale fill and heavier ink |
 | `SegmentedControl` tabs, `TabsTrigger` underline | `ixTabUnderline` on the trigger, `ixTabBar` on the label |
 | `TabsTrigger` default | a raised thumb on the track |
 | `TabsTrigger` pills | `ixControlSoft` + `ixSelected` |

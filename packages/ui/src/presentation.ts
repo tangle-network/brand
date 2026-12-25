@@ -332,7 +332,7 @@ trigger: {
     pills:
       `inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ${controlMotion} ${focusRing} disabled:pointer-events-none disabled:opacity-50 data-[state=inactive]:text-muted-foreground ${ixControlSoft} ${ixSelected}`,
     underline:
-      `group/tab inline-flex min-h-[var(--control-height-lg)] items-stretch justify-center -mb-px px-3 whitespace-nowrap text-sm font-semibold ${controlMotion} ${focusRingInset} disabled:pointer-events-none disabled:opacity-50 text-muted-foreground ${ixTabUnderline}`,
+      `group/tab inline-flex min-h-[var(--control-height-lg)] items-stretch justify-center -mb-px px-3 whitespace-nowrap text-sm font-medium ${controlMotion} ${focusRingInset} disabled:pointer-events-none disabled:opacity-50 text-muted-foreground ${ixTabUnderline}`,
   },
   /** The underline trigger's label: it reaches the strip's rule and carries the selected bar at its own width. */
   underlineLabel: `inline-flex items-center gap-2 ${ixTabBar}`,
