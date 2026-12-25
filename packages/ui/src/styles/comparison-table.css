@@ -72,7 +72,6 @@
 }
 .tangle-comparison-table :is(th, td)[data-featured]:not([data-featured="false"]) { background: var(--comparison-band); }
 .tangle-comparison-table thead th[data-featured]:not([data-featured="false"]) {
-  box-shadow: inset 0 3px var(--brand-primary);
   color: var(--accent-text);
 }
 .tangle-comparison-table thead a {

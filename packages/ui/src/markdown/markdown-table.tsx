@@ -30,6 +30,9 @@ const UNIT = [
 /** A figure: optional sign or currency, digits with separators, an optional unit, and again for "1 h 20 min". */
 const NUMERIC_CELL = new RegExp(`^[(]?[<>≤≥~≈]?\\s?[-+−]?\\s?[$€£¥₹]?\\s?\\d[\\d,_ ]*(?:\\.\\d+)?\\s?(?:(?:${UNIT})(?:/(?:s|min|h|day))?)?(?:\\s\\d+\\s?(?:${UNIT}))*[)]?$`);
 
+/** A number with its unit, which stay on one line together. */
+const MEASURE = new RegExp(`((?:[<>≤≥~≈+−$€£¥₹-]\\s?)*\\d[\\d,._]*\\s(?:${UNIT})(?:/(?:s|min|h|day))?(?![\\w°%]))`);
+
 /** The text of a hast subtree, as a reader sees it. */
 function textOf(node: ElementContent | Element): string {
   if (node.type === "text") return node.value;
@@ -280,8 +283,15 @@ export function breakAfterSlashes(text: ReactNode): ReactNode {
   return text.split("/").map((part, i) => i ? <Fragment key={i}>/<wbr />{part}</Fragment> : part);
 }
 
+/** Keeps each number with its unit. A line may still break between two of them, as in "1 h 20 min". */
+function cellText(text: ReactNode): ReactNode {
+  if (typeof text !== "string") return text;
+  return text.split(MEASURE).map((part, i) => i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : <Fragment key={i}>{breakAfterSlashes(part)}</Fragment>);
+}
+
 export function MarkdownTableCell({ node: _node, className, children, ...props }: ComponentProps<"td"> & ExtraProps) {
   const { figure, side, wrap } = useCell();
+  const several = typeof children === "string" && children.split(MEASURE).length > 3;
   return (
     <td
       {...props}
@@ -290,11 +300,12 @@ export function MarkdownTableCell({ node: _node, className, children, ...props }
         "border-b border-border/60 px-3 py-2 align-top",
         PROSE_CELL,
         side,
-        figure ? "whitespace-nowrap tabular-nums" : wrap,
+        figure && "tabular-nums",
+        figure && !several ? "whitespace-nowrap [.tangle-prose_&]:whitespace-nowrap!" : wrap,
         className,
       )}
     >
-      {Children.map(children, breakAfterSlashes)}
+      {Children.map(children, cellText)}
     </td>
   );
 }

@@ -120,7 +120,7 @@
 .tc-option-title { min-width: 0; overflow-wrap: normal; }
 .tc-option-title small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: calc(15px * var(--sheet-type, 1)); font-weight: 400; color: var(--chat-muted); }
 .tc-tickets { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px; }
-.tc-ticket { display: flex; flex-direction: column; align-items: start; justify-content: center; gap: 0; min-height: 56px; padding-inline: 16px 10px; border-radius: 10px; background: var(--composer-paper); color: var(--composer-paper-ink); box-shadow: inset 0 0 0 1px var(--composer-paper-edge); }
+.tc-ticket { display: flex; flex-direction: column; align-items: start; justify-content: center; gap: 0; min-height: 56px; padding-inline: 12px; border-radius: 10px; background: var(--composer-paper); color: var(--composer-paper-ink); box-shadow: inset 0 0 0 1px var(--composer-paper-edge); }
 .tc-ticket[data-highlighted] { outline: 2px solid var(--chat-focus); outline-offset: 1px; background: var(--composer-paper); color: var(--composer-paper-ink); }
 .tc-ticket b { font: 500 calc(15px * var(--sheet-type, 1))/1.4 var(--font-mono); }
 .tc-ticket small { color: var(--composer-paper-meta); }
@@ -338,10 +338,9 @@
 .tc-attachments:has(> .tc-file) { display: flex; flex-wrap: wrap; gap: 6px; max-height: 104px; overflow-y: auto; padding: 4px; }
 .tc-file {
   position: relative; display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: 7px;
-  padding-inline-start: 14px; border: 1px solid var(--composer-paper-edge); border-radius: 10px;
+  padding-inline-start: 10px; border: 1px solid var(--composer-paper-edge); border-radius: 10px;
   background: var(--composer-paper); color: var(--composer-paper-ink); font: 500 var(--font-size-sm, 14px)/1.25 var(--font-mono);
 }
-.tc-file::before, .tc-ticket::before { content: ""; position: absolute; inset: 5px auto 5px 5px; border-inline-start: 2px dotted var(--composer-paper-edge); }
 .tc-ticket { position: relative; min-width: 0; max-width: 100%; }
 .tc-file > svg, .tc-file button { flex: none; }
 .tc-file > span, .tc-ticket b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

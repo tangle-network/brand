@@ -1,5 +1,7 @@
 import { getResolvedOrResolveTheme, registerCustomCSSVariableTheme, registerCustomTheme } from "@pierre/diffs";
+import type { CodeViewHandle } from "@pierre/diffs/react";
 import type { CSSProperties } from "react";
+import { LINE_PART } from "./lines";
 
 /** Brand code colours, from the tokens every code surface reads. */
 const NAME = "tangle-files";
@@ -38,6 +40,17 @@ export function editingTheme(at: Element): string {
     return JSON.parse(text);
   });
   return name;
+}
+
+/** Opens every long line, because finding stops at the first match it cannot show. */
+export function openLongLines(view: CodeViewHandle<undefined, undefined> | null) {
+  for (const { type, instance, item } of view?.getInstance()?.items ?? []) {
+    if (type === "file") item.file.contents.split("\n").forEach((line, i) => { if (line.length > LINE_PART) instance.expandLine({ additionLineNumber: i + 1 }); });
+    else for (const hunk of item.fileDiff.hunks) {
+      for (let i = 0; i < hunk.additionCount; i++) if ((item.fileDiff.additionLines[hunk.additionLineIndex + i]?.length ?? 0) > LINE_PART) instance.expandLine({ additionLineNumber: hunk.additionStart + i });
+      for (let i = 0; i < hunk.deletionCount; i++) if ((item.fileDiff.deletionLines[hunk.deletionLineIndex + i]?.length ?? 0) > LINE_PART) instance.expandLine({ deletionLineNumber: hunk.deletionStart + i });
+    }
+  }
 }
 
 export const LINE = 22;
