@@ -11,9 +11,9 @@ afterEach(cleanup);
 describe("shared control presentation", () => {
   it("renders labels and help text at one size each, and wires hint and error to the field", () => {
     render(<><Label htmlFor="x">Name</Label><HelpText>Plain</HelpText><Input label="Email" hint="We never share it" error="Enter an address" /></>);
-    expect(screen.getByText("Name").className).toContain("text-[length:var(--font-size-label,0.875rem)]");
+    expect(screen.getByText("Name").className).toContain("text-[length:var(--font-size-label,0.9375rem)]");
     for (const text of ["Plain", "We never share it", "Enter an address"]) {
-      expect(screen.getByText(text).className).toContain("text-[length:var(--font-size-help,0.875rem)]");
+      expect(screen.getByText(text).className).toContain("text-[length:var(--font-size-help,0.9375rem)]");
     }
     expect(screen.getByText("Enter an address")).toHaveAttribute("data-tone", "error");
     const field = screen.getByLabelText("Email");
