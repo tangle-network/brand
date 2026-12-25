@@ -4,6 +4,8 @@ const CHUNK = 1 << 20;
 const NEWLINE = 10;
 /** The page shows this much of a line at a time, in every reader. Finding, copying and downloading always work on the whole line. */
 export const LINE_PART = 16_384;
+/** For any code or diff renderer. A longer line gets a button that opens all of it, and keeps one colour: colouring one very long line stops the page for minutes. */
+export const longLineOptions = { tokenizeMaxLineLength: LINE_PART } as const;
 
 /** Where some words stand. Both numbers are bytes: from the start of the file and of the line. */
 export interface TextHit { line: number; at: number; column: number }

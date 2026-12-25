@@ -3,6 +3,7 @@ import { parseDiffFromFile, parsePatchFiles, registerCustomCSSVariableTheme, typ
 import { FileDiff } from "@pierre/diffs/react";
 import { Columns2, Rows2 } from "lucide-react";
 import { SYNTAX } from "../lib/code-presentation";
+import { longLineOptions } from "./browser/lines";
 import type { FileChangesProps } from "./file-changes";
 import { Sprite, spriteFor } from "../primitives/sprite";
 
@@ -40,7 +41,7 @@ function ChangedFile({ file, initialLayout }: { file: FileDiffMetadata; initialL
   const split = layout === "split";
   return <section aria-label={`Changes for ${file.name}`} className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--chat-panel)] shadow-[var(--chat-shadow)]">
     <FileDiff fileDiff={file} style={diffStyle}
-      options={{ theme, diffStyle: layout, lineDiffType: "word-alt", diffIndicators: "classic", overflow: "wrap", hunkSeparators: "line-info" }}
+      options={{ ...longLineOptions, theme, diffStyle: layout, lineDiffType: "word-alt", diffIndicators: "classic", overflow: "wrap", hunkSeparators: "line-info" }}
       renderCustomHeader={() => <div className="flex min-h-14 w-full items-center gap-3 bg-[var(--chat-field)] px-3 text-[var(--chat-ink)]">
         <Sprite name={spriteFor({ filename: file.name })} size={40} />
         <strong className="min-w-0 flex-1 break-all font-mono text-sm">{file.name}</strong>

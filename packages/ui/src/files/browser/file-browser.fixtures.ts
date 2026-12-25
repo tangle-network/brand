@@ -259,7 +259,8 @@ export function longLinesSource(): FileSource {
     "app.min.js": `/* one long line */\n${code(900_000)}\n// the end\n`,
     "bundle.min.js": `/* one long line */\n${code(3 << 20)}\n// the end\n`,
     "events.json": data(3 << 20),
-    "page.html": `<h1>One long line among short ones</h1>\n${"<p>Short.</p>\n".repeat(30)}<img alt="needle-first" src="data:image/png;base64,${"iVBORw0KGgo".repeat(4000)}" title="needle-last">\n${"<p>Short again.</p>\n".repeat(200)}`,
+    "picture.ts": `${"const short = 1;\n".repeat(30)}const picture = "needle-first ${"iVBORw0KGgo".repeat(4000)} needle-middle ${"iVBORw0KGgo".repeat(4000)} needle-last";\n${"const shortAgain = 2;\n".repeat(200)}`,
+    "wide.min.js": Array.from({ length: 60 }, () => code(15_000)).join("\n"),
   };
   return memorySource("long-lines", files);
 }
