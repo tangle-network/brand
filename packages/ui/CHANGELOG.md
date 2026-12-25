@@ -1,3 +1,17 @@
+## 12.0.52
+
+### Patch Changes
+
+- 296f275: `appFrameColor` is exported from `@tangle-network/ui/primitives`, so a host's own frame can take the colour of the app that waits for a person, by the same rule as `ComputerFrame`.
+- 8b7c3b8: The logo notes say that a logo's file type can change: Codex went from PNG to SVG in 12.0.39, and Zoom from SVG to PNG in 12.0.43. If you save shared logos to files, read the type from the picture.
+- 2b3c5ae: A zip opens as a folder in the file browser. Its list of files comes first, and each file is unpacked when someone opens it. Paths stay inside the folder, a locked or oversized file is not unpacked, and `zipFolder` can be left out with the `folders` prop.
+- c93d49b: The open file's tab stays in sight in a narrow file panel. The buttons a PDF adds to the bar used to push it away. A PDF no longer offers to show its source.
+- 730c49d: The words of a PDF can be selected, copied and read aloud, and searched with find in file. In the file browser a PDF is read a part at a time, so a long one opens before all of it is here. A page is now a group named "Page 1 of 6" instead of an image.
+- f5201f0: A sortable `DataTable` or `ServerDataTable` can be sorted on a phone: while its rows are stacked it shows one menu with the same sorts as its headings, such as "Sort: Date, newest first". `sort.words` names each direction, and `DataTableFrame` takes `stackedToolbar`.
+- 806e2da: Every site and app that takes this version shows its 12 and 14px text at 15px. This covers `text-xs`, `text-sm`, labels, help text, and small and medium controls, in Tailwind and in the shared tokens. Look at crowded tables and narrow cards after you update.
+  
+  A size a page writes itself stays as it is, and so do the initials in an avatar. Inline code stops at 15px.
+
 ## 12.0.51
 
 ### Patch Changes
