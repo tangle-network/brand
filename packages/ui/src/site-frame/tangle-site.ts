@@ -31,15 +31,14 @@ export function tangleSite(origin = "https://tangle.tools") {
       { label: "Blog", href: at("/blog/") },
       { label: "Compare", href: at("/compare/") },
       { label: "Answers", href: at("/answers/") },
-      { label: "Release notes", href: at("/releases/") },
-      { label: "Brand kit", href: at("/brand-kit") },
+      { label: "Brand kit", href: at("/brand-kit/") },
     ] satisfies SiteLink[],
     trust: [
       { label: "Security", href: at("/security/") },
       { label: "Trust Center", href: TRUST_CENTER },
-      { label: "Privacy", href: at("/privacy-policy") },
-      { label: "Terms", href: at("/terms-of-service") },
-      { label: "Sub-processors", href: at("/sub-processors") },
+      { label: "Privacy", href: at("/privacy-policy/") },
+      { label: "Terms", href: at("/terms-of-service/") },
+      { label: "Sub-processors", href: at("/sub-processors/") },
     ] satisfies SiteLink[],
   };
 }
