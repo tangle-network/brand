@@ -1,10 +1,10 @@
 import { expect, userEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react";
-import { ComposerExample, DraftExample, draftStates, manyAgents, TerminalExample } from "./composer.example";
+import { ChoiceFieldsExample, ChoiceListExample, ComposerExample, DraftExample, draftStates, manyAgents, TerminalExample } from "./composer.example";
 import { ThinkingPicker } from "./thinking";
 
 type Props = React.ComponentProps<typeof ComposerExample> & Partial<React.ComponentProps<typeof DraftExample>> & {
-  panel?: "closed" | "attach" | "settings" | "models" | "older" | "harness" | "effort";
+  panel?: "closed" | "attach" | "settings" | "models" | "harness" | "effort";
 };
 const meta = {
   title: "Chat/Composer",
@@ -28,14 +28,9 @@ const meta = {
     if (args.panel === "attach") await userEvent.click(canvas.getByRole("button", { name: "Add to chat" }));
     if (args.panel && !["closed", "attach"].includes(args.panel)) {
       await userEvent.click(canvas.getByRole("button", { name: /^Agent .+, model/ }));
-      if (args.panel === "models" || args.panel === "older")
+      if (args.panel === "models") {
         await userEvent.click(body.getByRole("button", { name: /^Model / }));
-      if (args.panel === "models") await expect(await body.findByRole("menu", { name: "Models" })).toBeVisible();
-      if (args.panel === "older") {
-        (await body.findByRole("menuitem", { name: "More models" })).focus();
-        await userEvent.keyboard("{ArrowLeft}");
-        await expect(await body.findByRole("menuitemradio", { name: /GPT-4.1 mini/ })).toBeVisible();
-        await expect(body.getByRole("menu", { name: "More models" })).toBeVisible();
+        await expect(await body.findByRole("listbox", { name: "Models" })).toBeVisible();
       }
       if (args.panel === "harness") await userEvent.click(body.getByRole("button", { name: /^Runs on / }));
       if (args.panel === "effort") {
@@ -52,7 +47,7 @@ const meta = {
   argTypes: {
     state: { control: "select", options: draftStates },
     initialThinking: { control: "select", options: ["none", "minimal", "low", "medium", "high", "xhigh", "ultracode"] },
-    panel: { control: "select", options: ["closed", "attach", "settings", "models", "older", "harness", "effort"] },
+    panel: { control: "select", options: ["closed", "attach", "settings", "models", "harness", "effort"] },
   },
 } satisfies Meta<Props>;
 export default meta;
@@ -107,7 +102,6 @@ export const AgentSettings: Story = { args: { showcase: true, panel: "effort", i
 // Every face is in view, four to a row. A longer list scrolls in place and ends with New.
 export const ManyAgents: Story = { args: { showcase: true, panel: "settings", initialAgents: manyAgents } };
 export const Models: Story = { args: { showcase: true, panel: "models" } };
-export const OlderModels: Story = { args: { showcase: true, panel: "older" } };
 export const RunsOn: Story = { args: { showcase: true, panel: "harness" } };
 // One wish across agents. Each pair offers its own levels, by the agent's own names, and says what runs instead.
 export const ThinkingFollowsTheModel: Story = {
@@ -115,8 +109,10 @@ export const ThinkingFollowsTheModel: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     const choose = async (menu: RegExp, row: RegExp) => {
-      await userEvent.click(body.getByRole("button", { name: menu }));
-      await userEvent.click(await body.findByRole("menuitemradio", { name: row }));
+      // On a phone the settings come back once the list's sheet has closed.
+      await userEvent.click(await body.findByRole("button", { name: menu }));
+      await userEvent.click(await body.findByRole("option", { name: row }));
+      await body.findByRole("button", { name: menu });
     };
     await userEvent.click(await body.findByRole("button", { name: /^Agent Disco/ }));
     body.getByRole("slider").focus();
@@ -155,6 +151,21 @@ export const AModeOfAnotherAgent: Story = {
   },
 };
 export const AModeStartsANewChat: Story = { args: { showcase: true, started: true, initialModel: "openai/gpt-6.3-astra", panel: "settings" } };
+
+/** Turned on with `twoRows`: the words across the whole box, large controls, and the logos of who answers joined in one button. */
+export const TwoRows: Story = { args: { showcase: true, openingWork: false, twoRows: true, initialModel: "deepseek/v4" } };
+export const TwoRowsWithText: Story = { args: { ...TwoRows.args, initialDraft: "Compare the three harbour surveys and tell me which depth readings disagree by more than half a metre.\nStart with the 2024 one.",
+  initialAgents: [{ value: "disco", label: "Keeper of the quarterly harbour survey notes" }] } };
+
+/** One list for a model or a coding agent, wherever it is chosen. */
+export const ChoiceStates: Story = {
+  render: () => <main className="grid min-h-dvh content-start gap-6 bg-[var(--chat-panel)] p-4 text-[color:var(--chat-ink)] lg:grid-cols-3">
+    <ChoiceListExample /><ChoiceListExample state="loading" /><ChoiceListExample state="failed" /><ChoiceListExample kind="agent" /><ChoiceListExample state="empty" /><ChoiceFieldsExample />
+  </main>,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("alert")).toHaveTextContent("Couldn’t load the models.");
+  },
+};
 
 /** The same control in a settings form. */
 export const ThinkingField: Story = {

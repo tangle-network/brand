@@ -132,6 +132,7 @@ export const dataTablePresentation = {
   emptyDescription: "tangle-data-empty-description",
   emptyAction: "tangle-data-empty-action",
   toggle: "tangle-data-toggle",
+  group: "tangle-data-group",
   detail: "tangle-data-detail",
   loading: "tangle-data-loading",
   skeleton: "tangle-data-skeleton",

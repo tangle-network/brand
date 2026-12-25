@@ -20,6 +20,11 @@
   "files": [
     "dist",
     "src",
+    "!src/**/*.stories.*",
+    "!src/**/*.test.*",
+    "!src/**/*.fixtures.*",
+    "!src/**/*.example.tsx",
+    "!src/openui/artifact-fixtures.ts",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
