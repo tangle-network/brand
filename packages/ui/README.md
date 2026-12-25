@@ -197,7 +197,7 @@ A Hono or static page uses the same classes as the React components. Import `@ta
 | Reading page | `PageShell` with `navigation`, `article`, `outline` | `tangle-reading-shell`, `-nav`, `-article`, `-outline` |
 | Field, native select | `Input`, `Textarea`, `SelectTrigger` | `inputVariants`, `labelVariants`, `helpPresentation`, `fieldPresentation`, `fieldSizes`, `fieldTouchText` |
 | Table | `Table` family | `tablePresentation` |
-| Data table on a card | `DataTable` (`group` heads each group's rows with its total, `expand` opens a row), `ServerDataTable` (the server pages, sorts and filters), `DataTableFrame`, `DataTableStatus`, `DataTableNote`, `DataTableBar`, `DataTableMoney`, `DataTableEmpty`, `DataTableLoading` | `dataTablePresentation` and its `data-*` attributes |
+| Data table on a card | `DataTable` (`group` heads each group's rows with its total, `expand` opens a row), `ServerDataTable` (the server pages, sorts and filters; `total={null}` until it has counted), `DataTableFrame`, `DataTableStatus`, `DataTableNote`, `DataTableBar`, `DataTableMoney`, `DataTableEmpty`, `DataTableLoading` | `dataTablePresentation` and its `data-*` attributes |
 | Dialog | `Dialog`, `Sheet` | `dialogPresentation`; `tangle-native-dialog` with `bindDialog` |
 | Tabs | `TabsList`, `TabsTrigger` | `tabsPresentation.list`, `.trigger`, with `data-state="active"` or `"inactive"` |
 | Metrics | `MetricStrip`, `Metric` | `metricPresentation`, `metricLayouts` |

@@ -49,6 +49,26 @@ function ServerRuns() {
 }
 export const PagedByTheServer: Story = { render: () => <ServerRuns /> }
 
+// The rows of a long history are there long before its count.
+function LongHistory({ rows: held, page = 1, countAfter }: { rows: number; page?: number; countAfter?: number }) {
+  const [query, setQuery] = useState<DataTableQuery>({ page, pageSize: 5, filters: {} })
+  const [total, setTotal] = useState<number | null>(null)
+  useEffect(() => { if (countAfter === undefined) return; const read = setTimeout(() => setTotal(held), countAfter); return () => clearTimeout(read) }, [held, countAfter])
+  const first = (query.page - 1) * query.pageSize
+  return (
+    <ServerDataTable label="Transactions" title="Transactions" query={query} onQueryChange={setQuery} pageSizes={[5, 10, 25]} total={total} rowKey={(row) => row.id} empty="No transactions yet"
+      rows={Array.from({ length: Math.max(0, Math.min(query.pageSize, held - first)) }, (_, index) => ({ id: `${held - first - index}` }))}
+      columns={[
+        { key: 'id', header: 'Transaction', primary: true, cell: (row) => `Charge ${row.id}` },
+        { key: 'amount', header: 'Amount', align: 'end', cell: () => usd(0.24) },
+      ]} />
+  )
+}
+export const NoTotal: Story = { render: () => <LongHistory rows={1204} /> }
+export const TotalArrives: Story = { render: () => <LongHistory rows={1204} countAfter={2000} /> }
+/** The last page was full, so Next led to one with nothing on it. */
+export const EmptyLastPage: Story = { render: () => <LongHistory rows={15} page={4} /> }
+
 interface Entry { id: string; what: string; amount: number; quantity?: string; within?: Entry[] }
 const entry = (id: string, what: string, quantity: string, within: Entry[]): Entry => ({ id, what, quantity, within, amount: within.reduce((sum, each) => sum + each.amount, 0) })
 const charges = (id: string, what: string, count: number, amount: number) => entry(id, what, `${count} charges`, Array.from({ length: count }, (_, index) => ({ id: `${id}-${index}`, what: `${9 + index}:00`, quantity: '1 h', amount })))
