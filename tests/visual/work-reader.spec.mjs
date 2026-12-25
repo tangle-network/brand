@@ -1,6 +1,6 @@
 import { expect, test } from "playwright/test"
 
-test.use({ video: "on" })
+test.use({ video: "on", locale: "en-US", timezoneId: "Asia/Tokyo" })
 
 const briefName = "launch_brief_customer_interviews_autumn_followup.md"
 
@@ -25,7 +25,7 @@ for (const width of [390, 1440]) {
     const dialog = page.getByRole("dialog")
     const scroll = dialog.locator("[data-reader-scroll]")
     const time = dialog.locator("[data-user-message-time]")
-    await expect(time).toHaveText("10:01:39 UTC")
+    await expect(time).toHaveText(/^7:01\sPM$/)
     await expectShellRow(dialog)
     await expect.poll(() => dialog.locator("[data-reader-meta]").evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
     await expect.poll(() => scroll.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)

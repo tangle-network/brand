@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { SessionPart } from "../types/parts";
 import { SyntheticText, userTextSegments } from "./synthetic-text";
 import { UserMessage } from "./user-message";
@@ -70,14 +70,17 @@ describe("user text boundaries", () => {
     expect(screen.getByText("Original words")).toBeInTheDocument();
   });
 
-  it("keeps the sender’s UTC time inside a delegated message after its text", () => {
+  it("keeps the time on the reader’s clock inside a delegated message after its text", () => {
+    vi.stubEnv("TZ", "America/Denver");
     const timestamp = new Date("2026-01-01T08:12:31Z");
     const { container } = render(
       <UserMessage content="Compare both samples" timestamp={timestamp} author={{ id: "editor", name: "Editor" }} />
     );
     const time = container.querySelector("[data-participant-message] time");
     expect(time).toHaveAttribute("datetime", timestamp.toISOString());
-    expect(time).toHaveTextContent("08:12:31 UTC");
+    expect(time).toHaveTextContent(/^1:12 AM$/);
+    expect(time?.getAttribute("title")).toMatch(/^Jan 1, 2026, 1:12:31\sAM MST$/);
+    vi.unstubAllEnvs();
     expect(screen.getByText("Compare both samples").compareDocumentPosition(time!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 

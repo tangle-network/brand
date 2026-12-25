@@ -86,5 +86,15 @@ export function formatUtcTime(value: string | Date, includeDate = false) {
   return `${includeDate ? iso.slice(0, 19).replace('T', ' ') : iso.slice(11, 19)} UTC`
 }
 
+/** A moment on this machine's clock, to the minute. `options` adds what tells it apart, such as the day. */
+export function formatLocalTime(value: string | number | Date, options?: Intl.DateTimeFormatOptions) {
+  return new Date(value).toLocaleString(undefined, { hour: 'numeric', minute: '2-digit', ...options })
+}
+
+/** The same moment in full: date, seconds and zone. */
+export function formatFullTime(value: string | number | Date) {
+  return new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'long' })
+}
+
 // Existing names share the canonical duration implementation.
 export { formatSpanDuration as formatDuration, formatSpanDuration as formatUptime };
