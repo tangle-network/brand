@@ -58,7 +58,8 @@
   font-size: var(--type-composer, 20px);
   line-height: calc(28px * var(--sheet-type, 1));
 }
-.tc-composer textarea::placeholder { color: var(--chat-muted); overflow: hidden; text-overflow: ellipsis; }
+/* The clip margin keeps the first letter whole: some reach a fraction of a pixel left of the text. */
+.tc-composer textarea::placeholder { color: var(--chat-muted); overflow: clip; overflow-clip-margin: 2px; text-overflow: ellipsis; }
 /* A placeholder too long for the buttons' row keeps one line above them. */
 .tc-composer > textarea:placeholder-shown { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .tc-context, .tc-error, .tc-status, .tc-attachments { grid-column: 1 / -1; }
@@ -147,7 +148,10 @@
 .tc-choices [cmdk-group-heading] { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; padding: 8px 12px 2px; line-height: 1.35; }
 .tc-choices [cmdk-group-heading][data-trouble] { padding-block: 6px; color: var(--surface-warning-text); font-weight: 600; }
 .tc-choice { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-auto-flow: column; column-gap: 12px; align-items: center; width: 100%; min-height: 62px; padding: 6px 12px 6px 10px; border-radius: var(--radius-card, 12px); font-size: calc(var(--font-size-sm, 15px) * var(--sheet-type, 1)); text-align: start; cursor: pointer; user-select: none; outline: none; }
-.tc-choice .tc-choice-mark { --tc-mark: 40px; width: 40px; height: 40px; }
+.tc-choice .tc-choice-mark { --tc-mark: 40px; width: 40px; height: 40px; color: var(--chat-ink); }
+/* A closed field with no logo starts with its words. In a list they stay in line with the other names. */
+.tc-field:has(> .tc-choice-mark:empty) { grid-template-columns: minmax(0, 1fr); padding-inline-start: 14px; }
+.tc-field > .tc-choice-mark:empty { display: none; }
 /* A face or a host's own picture stands on a plate and fills it. A catalog logo brings its own shape. */
 .tc-choice-mark[data-kind="add"], .tc-choice .tc-choice-mark[data-kind="agent"]:not(:has(> [data-product-mark]:not([data-product-mark="fallback"]))) { --product-mark-picture-size: 100%; overflow: hidden; border-radius: var(--radius-card, 12px); background: var(--composer-picture-base); color: var(--chat-secondary); }
 /* A name takes a second line before it is cut, and the line under it gives way, so every row stays one height. */
@@ -173,12 +177,14 @@
 .tc-panel .tc-choices-rows { flex: 1 1 auto; max-height: none; }
 .tc-panel :is(button, [role="radio"]):focus-visible, .tc-choices :is(a, button):focus-visible { outline: 2px solid var(--chat-focus); outline-offset: -2px; box-shadow: none; }
 .tc-panel .tc-choice[data-trouble]:not(button) { cursor: default; }
+.tc-panel .tc-choice[data-trouble]:not(button) :is(.tc-choice-words, .tc-choice-detail) { max-height: none; white-space: normal; }
 .tc-panel-settle { justify-content: space-between; width: 100%; padding-inline: 14px; font-weight: 600; }
 .tc-panel-settle > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tc-panel-settle[data-alone] { justify-content: center; }
 .tc-panel .tc-modes { padding-top: 0; }
 /* How hard it thinks, as words on one line. Levels with long names take a line of their own. */
-.tc-levels { display: flex; flex-wrap: wrap; align-items: center; min-height: 46px; padding: 1px; border-radius: var(--radius-card, 12px); background: var(--chat-menu-nested); font-size: calc(var(--font-size-xs, 15px) * var(--sheet-type, 1)); }
+.tc-levels { display: flex; flex-wrap: wrap; align-items: center; min-height: 46px; padding: 1px; border-radius: var(--radius-card, 12px); background: var(--field-surface, var(--field-fill, var(--well))); font-size: calc(var(--font-size-xs, 15px) * var(--sheet-type, 1)); }
+.tc-panel .tc-levels { background: var(--chat-menu-nested); }
 .tc-levels > span:first-child { flex: none; padding-inline: 12px 6px; color: var(--chat-muted); line-height: 40px; }
 .tc-levels > strong { margin-inline-start: auto; padding-inline-end: 12px; font-weight: 600; }
 .tc-levels > [role="radiogroup"] { flex: 1 1 auto; width: auto; gap: 0; background: none; box-shadow: none; font-size: inherit; }

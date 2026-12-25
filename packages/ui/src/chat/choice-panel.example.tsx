@@ -68,6 +68,8 @@ export interface PanelExampleProps {
   /** How many agents there are. None is a chat with one agent. */
   crew?: number;
   twins?: boolean; long?: boolean; plans?: boolean;
+  /** Its one agent runs here without some of its parts. */
+  without?: boolean;
   state?: "ready" | "empty" | "stopped" | "gone" | "loading" | "failed" | "none";
   /** Names of the thinking levels, longer than usual. */
   levels?: readonly string[];
@@ -76,7 +78,7 @@ export interface PanelExampleProps {
   onChoose?: (kind: string, value: string) => void;
 }
 
-export function ChoicePanelExample({ crew: size = 4, twins, long, plans: owned, state = "ready", levels, middle, onChoose }: PanelExampleProps) {
+export function ChoicePanelExample({ crew: size = 4, twins, long, without, plans: owned, state = "ready", levels, middle, onChoose }: PanelExampleProps) {
   const [draft, setDraft] = useState("");
   const [agent, setAgent] = useState(long ? "trial-report-reader" : "disco");
   const [chosen, setModel] = useState(flash);
@@ -98,13 +100,14 @@ export function ChoicePanelExample({ crew: size = 4, twins, long, plans: owned, 
   const choose = (kind: string, set: (value: string) => void) => (value: string) => { set(value); onChoose?.(kind, value); };
   const shown = agents.slice(0, size).map((choice, at) => twins && at === 2 ? { ...choice, label: "Research lead", description: "Weighs trial reports side by side" }
     : long && at === 3 ? { ...choice, label: longName } : choice);
+  const alone = { ...agents[2]!, ...(without && { trouble: "Here without its connected tools and helpers" }) };
   const trouble: ChoicePanelProps["trouble"] = state === "gone" ? { label: "Go on in a new chat", onPress: () => say("branch") }
     : state === "none" ? { line: "No model can answer right now.", label: "Add a plan or key", onPress: () => say("add") }
     : empty && !chosen.startsWith("plan/") ? { line: "Your balance is empty", ...(own[0] ? { label: `Use ${own[0].label} on your plan`, onPress: () => setModel(own[0]!.value) } : { label: "Add balance", onPress: () => say("billing") }) }
     : stopped && chosen === flash ? { label: "Use Gemini 3.8 Flash instead", price: { in: .75, out: 3.75 }, onPress: () => setModel("google/gemini-3.8-flash") } : undefined;
   return <ChatComposer twoRows value={draft} onValueChange={setDraft} onSend={() => setDraft("")} placeholder={middle ? "Ask a question or describe a project…" : "Write a message…"}
     attachMenu={<ComposerAttachMenu actions={[{ id: "files", label: "Attach files", onSelect: () => {} }]} />}
-    controls={<ChoicePanel agent={size ? { value: agent, options: shown, onChange: choose("agent", setAgent) } : undefined} onNewAgent={() => say("new agent")}
+    controls={<ChoicePanel agent={{ value: size ? agent : alone.value, options: size ? shown : [alone], onChange: choose("agent", setAgent) }} onNewAgent={size ? () => say("new agent") : undefined}
       model={{ value: state === "none" ? "" : chosen, groups: state === "none" ? [] : groups, onChange: choose("model", setModel), loading: state === "loading",
         error: state === "failed" ? "Your models didn’t load." : null, onRetry: () => say("retry") }}
       program={{ value: program, options: programs, onChange: choose("program", setProgram) }} trouble={trouble}

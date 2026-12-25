@@ -41,6 +41,7 @@ export const ALongName: Story = { args: { open: "agent", long: true } };
 export const ALongNameAtRest: Story = { args: { open: "rest", long: true } };
 export const Programs: Story = { args: { open: "program" } };
 export const AChatWithOneAgent: Story = { args: { open: "rest", crew: 0 } };
+export const AnAgentWithoutItsTools: Story = { args: { open: "rest", crew: 0, without: true } };
 export const AnyName: Story = { args: { open: "rest", typed: "read" } };
 export const NeedsAKey: Story = { args: { open: "rest", typed: "clau" } };
 export const NothingFound: Story = { args: { open: "rest", typed: "quaternion" } };

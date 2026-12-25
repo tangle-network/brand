@@ -80,7 +80,7 @@ export function ModeRow({ label, description, on, onChange, agent }: ComposerMod
 export type PanelChoices = InnerChoices;
 
 export interface ChoicePanelProps {
-  /** Leave it out in a chat with one agent. The only agent of a host is named on the button, without a row to change it. */
+  /** The only agent there is, or the only one in this chat, is named on the button. It has a row when its `trouble` says something. */
   agent?: PanelChoices;
   model: PanelChoices & Pick<ChoiceListProps, "loading" | "error" | "onRetry" | "noMatches">;
   /** The coding agent the model works in. Its list opens from the list of models. */
@@ -190,8 +190,9 @@ export function ChoicePanel({ agent, model, program, thinking, modes = [], onNew
   const row = (kind: "agent" | "model", choice: ComposerChoice, detail = detailOf(choice, kind), wrong = Boolean(choice.trouble)) =>
     <button type="button" className="tc-choice" data-opens={kind} data-trouble={wrong ? "" : undefined} aria-haspopup="listbox" onClick={() => go(kind)}>
       <ChoiceWords choice={choice} kind={kind} detail={detail} /><ChevronDown size={18} aria-hidden /></button>;
-  const rest = () => gone ? <><div className="tc-choice" data-trouble=""><ChoiceWords choice={gone} kind="program" /></div>{settle}</> : <>
-    {crew && row("agent", who ?? { value: "", label: "Choose an agent" })}
+  const fixed = (choice: ComposerChoice, kind: ChoiceKind) => <div className="tc-choice" data-trouble=""><ChoiceWords choice={choice} kind={kind} /></div>;
+  const rest = () => gone ? <>{fixed(gone, "program")}{settle}</> : <>
+    {crew ? row("agent", who ?? { value: "", label: "Choose an agent" }) : who?.trouble && fixed(who, "agent")}
     {model.loading ? <><p role="status" className="sr-only">Loading models…</p><WaitingRow /></>
       : model.error != null ? <><p role="alert" className="tc-choices-say">{model.error || "Couldn’t load the models."}</p>
         {model.onRetry && <Button size="lg" className="tc-panel-settle" data-alone="" onClick={model.onRetry}>Try again</Button>}</>
