@@ -156,7 +156,7 @@
   --panel-padding: 1rem; --content-max-width: 80rem;
   --shell-header-height: 3.5rem;
   --shell-inset-gutter: 0.5rem;
-  --transcript-font-size: var(--font-size-lg);
+  --transcript-font-size: var(--font-size-base);
   --transcript-line-height: var(--line-height-base);
   /* Nothing is smaller than 15px. Text sized from its parent stops at --font-size-floor. */
   --font-size-floor: 15px;

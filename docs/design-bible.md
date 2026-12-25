@@ -223,5 +223,4 @@ They do not follow these rules yet. Fix the part, then delete its row.
 
 | Rule | Today | Until then |
 |---|---|---|
-| 16 px for reading | A chat has 18 | Set `--transcript-font-size` |
 | The staged scene, a map with results and a plus on each line | Prototypes only | The real screen; `WorkflowGraphLazy` |
