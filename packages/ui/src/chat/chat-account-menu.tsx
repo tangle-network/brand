@@ -137,7 +137,7 @@ export function ChatAccountMenu({
           {!compact && <>
             <span className="flex min-w-0 flex-col leading-[1.4]">
               <span className="truncate text-[length:var(--type-secondary,15px)] font-[550]">{name}</span>
-              {balance && <span id={summaryId} className="truncate font-mono text-[length:calc(13px*var(--sheet-type,1))] text-[color:var(--chat-muted)]">{balance.summary}</span>}
+              {balance && <span id={summaryId} className="truncate font-mono text-[length:calc(15px*var(--sheet-type,1))] text-[color:var(--chat-muted)]">{balance.summary}</span>}
             </span>
             <ChevronsUpDown aria-hidden="true" className="ml-auto size-4 shrink-0 text-[color:var(--chat-muted)]" />
           </>}

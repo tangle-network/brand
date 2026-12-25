@@ -57,7 +57,7 @@
 .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav { position: sticky; top: var(--tangle-settings-sticky-top, 0px); z-index: 3; display: flex; align-items: flex-end; gap: 0.25rem; height: var(--shell-header-height); max-height: none; margin: 0 calc(-1 * var(--tangle-settings-gutter)) 1.25rem; padding: 0 var(--tangle-settings-gutter); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; background: hsl(var(--background)); box-shadow: inset 0 -1px 0 hsl(var(--border)); }
 .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav::-webkit-scrollbar { display: none; }
 .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav > :is(ul, ol) { display: flex; flex: none; align-items: flex-end; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
-.tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a { flex: none; display: flex; align-items: center; gap: 0.5rem; min-height: var(--control-height-lg, 2.75rem); padding: 0 0.75rem; color: hsl(var(--muted-foreground)); font-size: var(--font-size-label, 0.875rem); font-weight: 500; line-height: calc(1.25rem * var(--sheet-type, 1)); white-space: nowrap; text-decoration: none; transition: color var(--motion-control), background-color var(--motion-control), box-shadow var(--motion-control); }
+.tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a { flex: none; display: flex; align-items: center; gap: 0.5rem; min-height: var(--control-height-lg, 2.75rem); padding: 0 0.75rem; color: hsl(var(--muted-foreground)); font-size: var(--font-size-label, 0.9375rem); font-weight: 500; line-height: calc(1.25rem * var(--sheet-type, 1)); white-space: nowrap; text-decoration: none; transition: color var(--motion-control), background-color var(--motion-control), box-shadow var(--motion-control); }
 .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a > svg { display: none; }
 .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a > [data-count] { color: var(--text-dim); font-weight: 400; font-variant-numeric: tabular-nums; }
 .tangle-reading-shell[data-measure="settings"] > .tangle-reading-nav a:hover { color: hsl(var(--foreground)); background: var(--state-hover); }
@@ -174,7 +174,7 @@
 .tangle-data-table-table .tangle-data-detail > td table:not(.tangle-data-table-table) :is(td, th) { all: revert-layer; }
 .tangle-data-table-faint { color: var(--text-dim); }
 .tangle-data-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.tangle-data-table-mono { font-family: var(--font-mono); font-size: calc(0.8125rem * var(--sheet-type, 1)); }
+.tangle-data-table-mono { font-family: var(--font-mono); font-size: calc(0.9375rem * var(--sheet-type, 1)); }
 
 /* A run or job state: a glyph whose outline differs per state, in the state's ink, beside its word in the body colour. */
 /* A long word ("Stopped by Lab (stall) 03:27Z") wraps beside its glyph rather than leaving its cell; a nowrap column keeps it on one line. */
@@ -278,18 +278,18 @@
 .run-group-art { width: 62px; height: 62px; object-fit: contain; flex: none; filter: drop-shadow(0 3px 3px hsl(var(--shadow-color) / .32)); }
 .run-group-title { display: grid; min-width: 0; flex: 1; gap: 3px; overflow-wrap: normal; }
 .run-group-title strong { font: 600 var(--font-size-lg, 18px)/1.3 var(--font-sans); }
-.run-group-title > span { font-size: calc(13px * var(--sheet-type, 1)); line-height: 1.5; color: var(--chat-muted); }
-.run-group-state { display: inline-flex; align-items: center; gap: 6px; font-size: calc(14px * var(--sheet-type, 1)); font-weight: 600; white-space: nowrap; }
+.run-group-title > span { font-size: calc(15px * var(--sheet-type, 1)); line-height: 1.5; color: var(--chat-muted); }
+.run-group-state { display: inline-flex; align-items: center; gap: 6px; font-size: calc(15px * var(--sheet-type, 1)); font-weight: 600; white-space: nowrap; }
 .run-group-state svg[data-run-status="running"] { filter: drop-shadow(0 0 5px currentColor); }
 .run-group-actions { display: flex; flex-wrap: wrap; padding-inline-end: 12px; }
 .run-group-preview, .run-group-body { padding: 14px 16px; margin: 0; }
 .run-group-body { display: grid; gap: 10px; }
 .run-group-body [data-run-row-trigger] :is(.text-sm, code), .run-group-body .tangle-prose { font-size: var(--transcript-font-size); }
-.run-group-body .text-xs { font-size: calc(13px * var(--sheet-type, 1)); }
+.run-group-body .text-xs { font-size: calc(15px * var(--sheet-type, 1)); }
 @container (max-width: 440px) {
   .run-group-trigger { gap: 8px; padding: 10px 12px; }
   .run-group-art { max-width: 48px; max-height: 48px; }
-  .run-group-state { font-size: calc(13px * var(--sheet-type, 1)); }
+  .run-group-state { font-size: calc(15px * var(--sheet-type, 1)); }
   .run-group-body { padding: 10px 8px; }
 }
 
@@ -374,6 +374,6 @@
 .tangle-tool-detail { font-size: var(--transcript-font-size); line-height: var(--transcript-line-height); }
 .tangle-tool-detail h4 {
   margin: 0; color: var(--text-secondary);
-  font-size: calc(.875rem * var(--sheet-type, 1)); font-weight: 600;
+  font-size: calc(0.9375rem * var(--sheet-type, 1)); font-weight: 600;
 }
 .tangle-run-body [data-testid=command-preview] pre { padding-inline: 0; }

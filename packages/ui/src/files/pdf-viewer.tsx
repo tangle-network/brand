@@ -353,7 +353,7 @@ function PdfDocument({ doc, filename, initialPage, renderFrame }: {
         className="flex shrink-0 items-center gap-0.5 [&>*]:shrink-0"
       >
         {pageCount === 1 ? (
-          <span className="whitespace-nowrap px-1 text-[length:calc(13px*var(--sheet-type,1))] tabular-nums text-muted-foreground" aria-label="Page 1 of 1">1 / 1</span>
+          <span className="whitespace-nowrap px-1 text-[length:calc(15px*var(--sheet-type,1))] tabular-nums text-muted-foreground" aria-label="Page 1 of 1">1 / 1</span>
         ) : (
           <>
             <Button

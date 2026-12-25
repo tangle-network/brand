@@ -154,7 +154,7 @@ function CsvPreview({ content, filename }: { content: string; filename: string }
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
       <FileTable label={filename} columns={columns} rows={visible} />
-      <p className="shrink-0 px-4 pb-3 text-[length:calc(13px*var(--sheet-type,1))] text-muted-foreground">
+      <p className="shrink-0 px-4 pb-3 text-[length:calc(15px*var(--sheet-type,1))] text-muted-foreground">
         {rowCount} {(clipped ? visible.length : count) === 1 ? "row" : "rows"} · {" "}
         {columnCount > columns.length && `First ${columns.length} of `}
         {columnCount} {columnCount === 1 ? "column" : "columns"}
@@ -221,7 +221,7 @@ export function FileViewer({ filename, content, worksheets, blobUrl, mimeType, s
       const count = content.split("\n").length;
       return renderFrame(<CodeBlock code={content} language={getCodeLanguage(filename, kind)} label="" showCopy={false} showLineNumbers
         className="rounded-none border-0 bg-transparent [--code-font-size:var(--type-secondary,15px)] [--code-padding-y:1rem] [--code-padding-x:1rem]" />,
-        <><span className="mr-1 whitespace-nowrap text-[length:calc(13px*var(--sheet-type,1))] tabular-nums text-[var(--chat-muted)]">{count} {count === 1 ? "line" : "lines"}</span><CopyButton text={content} /></>);
+        <><span className="mr-1 whitespace-nowrap text-[length:calc(15px*var(--sheet-type,1))] tabular-nums text-[var(--chat-muted)]">{count} {count === 1 ? "line" : "lines"}</span><CopyButton text={content} /></>);
     }
     if (kind === "csv") return renderFrame(<CsvPreview content={content} filename={filename} />);
     if (kind === "markdown") return renderFrame(<div className="p-4"><Markdown urlTransform={urlTransform}>{content}</Markdown></div>);
@@ -232,7 +232,7 @@ export function FileViewer({ filename, content, worksheets, blobUrl, mimeType, s
     : blobUrl ? NO_INLINE_PREVIEW : NEEDS_DOWNLOAD_LINK;
   return renderFrame(<FileNotice>
     <FileKindTile size="xl" filename={filename} mimeType={mimeType} />
-    <span className="text-[length:calc(13px*var(--sheet-type,1))] font-medium">{getFormatLabel(kind)}{size !== undefined && ` · ${formatBytes(size)}`}</span>
+    <span className="text-[length:calc(15px*var(--sheet-type,1))] font-medium">{getFormatLabel(kind)}{size !== undefined && ` · ${formatBytes(size)}`}</span>
     {description}
     {hideHeader && kind !== "pdf" && onDownload && <button type="button" onClick={onDownload} className="underline">Download {filename}</button>}
   </FileNotice>);

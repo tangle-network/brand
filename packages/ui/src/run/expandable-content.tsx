@@ -68,7 +68,7 @@ export function ExpandableContent({
           type="button"
           onClick={() => setExpanded((value) => !value)}
           className={cn(
-            "mt-1 text-[length:calc(13px*var(--sheet-type,1))] font-medium text-muted-foreground transition-colors hover:text-foreground",
+            "mt-1 text-[length:calc(15px*var(--sheet-type,1))] font-medium text-muted-foreground transition-colors hover:text-foreground",
             toggleClassName,
           )}
         >
