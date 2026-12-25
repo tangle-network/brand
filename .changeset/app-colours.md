@@ -2,4 +2,4 @@
 "@tangle-network/ui": patch
 ---
 
-Frame a piece of work in its app's own colour. `integrationArtwork(id).mark.colors` gives a `fill` and the text colour that reads on it, `onFill`, for light and for dark, from each app's official brand source. `whitePlate` says the logo needs a white plate on that fill. An app or theme with no official colour that reads has none. Linq WhatsApp, Telegram Bot and more names for the bundled apps now find their logo.
+Show a piece of work in its app's own colour. Spread `appColor("slack")` on an element, then use `--app-fill` with `--app-on-fill` text, `--app-frame` for an item at rest and `--app-row` for a pale row. Each app has the one official colour it is best known by. A black-and-white brand, or an app with no official colour, gets the neutral frame and row. The shades come with `styles/presentation.css`. Linq WhatsApp, Telegram Bot and more names for the bundled apps now find their logo.

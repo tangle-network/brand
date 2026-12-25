@@ -40,12 +40,6 @@ import zapierArt from "./zapier.svg";
 import zendeskArt from "./zendesk.svg";
 import zoomArt from "./zoom.svg";
 
-/** An official colour that keeps 3:1 against the page and cards, and the text colour that keeps 4.5:1 on it. */
-export interface AppColor {
-  fill: string;
-  onFill: string;
-}
-
 export interface ProductArtwork {
   id: string;
   label: string;
@@ -54,87 +48,51 @@ export interface ProductArtwork {
   mono?: boolean;
   /** The artwork has its own ground out to the edge, so its corners are rounded by this much. */
   plate?: "24%" | "33%";
-  /** The app's own colours, for a frame or a filled tab. A theme without one has no official colour that reads there. */
-  colors?: { light?: AppColor; dark?: AppColor };
-  /** Part of the artwork disappears on its own fill, so it sits on a white plate there. */
-  whitePlate?: boolean;
+  /** The official colour the app is best known by, or "ink" for a black-and-white brand. Unset when there is no official one. */
+  color?: `#${string}` | "ink";
 }
 
 /** Connected apps, in their own module so an integration list does not load every maker's artwork. */
 export const appArtwork: readonly ProductArtwork[] = [
   { id: "airtable", label: "Airtable", category: "app", src: airtableArt },
-  { id: "asana", label: "Asana", category: "app", src: asanaArt, whitePlate: true,
-    colors: { light: { fill: "#0b0505", onFill: "#ffffff" }, dark: { fill: "#ff584a", onFill: "#000000" } } },
-  { id: "calendly", label: "Calendly", category: "app", src: calendlyArt, whitePlate: true,
-    colors: { light: { fill: "#006bff", onFill: "#ffffff" }, dark: { fill: "#006bff", onFill: "#ffffff" } } },
-  { id: "clickup", label: "ClickUp", category: "app", src: clickupArt, whitePlate: true,
-    colors: { light: { fill: "#6647f0", onFill: "#ffffff" }, dark: { fill: "#ff02f0", onFill: "#000000" } } },
-  { id: "cloudflare", label: "Cloudflare", category: "app", src: cloudflareArt, whitePlate: true,
-    colors: { light: { fill: "#000000", onFill: "#ffffff" }, dark: { fill: "#f78100", onFill: "#000000" } } },
-  { id: "datadog", label: "Datadog", category: "app", src: datadogArt, whitePlate: true,
-    colors: { light: { fill: "#632ca6", onFill: "#ffffff" } } },
-  { id: "discord", label: "Discord", category: "app", src: discordArt, whitePlate: true,
-    colors: { light: { fill: "#5865f2", onFill: "#ffffff" }, dark: { fill: "#5865f2", onFill: "#ffffff" } } },
-  { id: "dropbox", label: "Dropbox", category: "app", src: dropboxArt, whitePlate: true,
-    colors: { light: { fill: "#0061fe", onFill: "#ffffff" }, dark: { fill: "#0061fe", onFill: "#ffffff" } } },
+  { id: "asana", label: "Asana", category: "app", src: asanaArt, color: "#ff584a" },
+  { id: "calendly", label: "Calendly", category: "app", src: calendlyArt, color: "#006bff" },
+  { id: "clickup", label: "ClickUp", category: "app", src: clickupArt, color: "#6647f0" },
+  { id: "cloudflare", label: "Cloudflare", category: "app", src: cloudflareArt, color: "#f78100" },
+  { id: "datadog", label: "Datadog", category: "app", src: datadogArt, color: "#632ca6" },
+  { id: "discord", label: "Discord", category: "app", src: discordArt, color: "#5865f2" },
+  { id: "dropbox", label: "Dropbox", category: "app", src: dropboxArt, color: "#0061fe" },
   { id: "email", label: "Email", category: "app", src: emailArt, mono: true },
-  { id: "figma", label: "Figma", category: "app", src: figmaArt, whitePlate: true,
-    colors: { light: { fill: "#ff3737", onFill: "#000000" }, dark: { fill: "#00b6ff", onFill: "#000000" } } },
-  { id: "github", label: "GitHub", category: "app", src: githubArt, mono: true,
-    colors: { light: { fill: "#000000", onFill: "#ffffff" }, dark: { fill: "#ffffff", onFill: "#000000" } } },
-  { id: "gitlab", label: "GitLab", category: "app", src: gitlabArt, whitePlate: true,
-    colors: { light: { fill: "#e24329", onFill: "#000000" }, dark: { fill: "#fca326", onFill: "#000000" } } },
-  { id: "gmail", label: "Gmail", category: "app", src: gmailArt, whitePlate: true,
-    colors: { light: { fill: "#c5221f", onFill: "#ffffff" }, dark: { fill: "#c5221f", onFill: "#ffffff" } } },
-  { id: "google-calendar", label: "Google Calendar", category: "app", src: googleCalendarArt, whitePlate: true,
-    colors: { light: { fill: "#1a73e8", onFill: "#ffffff" }, dark: { fill: "#1a73e8", onFill: "#ffffff" } } },
-  { id: "google-drive", label: "Google Drive", category: "app", src: googleDriveArt, whitePlate: true,
-    colors: { light: { fill: "#ea4335", onFill: "#000000" }, dark: { fill: "#ea4335", onFill: "#000000" } } },
-  { id: "google-sheets", label: "Google Sheets", category: "app", src: googleSheetsArt, whitePlate: true,
-    colors: { light: { fill: "#188038", onFill: "#ffffff" }, dark: { fill: "#188038", onFill: "#ffffff" } } },
-  { id: "hubspot", label: "HubSpot", category: "app", src: hubspotArt, whitePlate: true,
-    colors: { light: { fill: "#c93700", onFill: "#ffffff" }, dark: { fill: "#ff4800", onFill: "#000000" } } },
+  { id: "figma", label: "Figma", category: "app", src: figmaArt, color: "#ff3737" },
+  { id: "github", label: "GitHub", category: "app", src: githubArt, mono: true, color: "ink" },
+  { id: "gitlab", label: "GitLab", category: "app", src: gitlabArt, color: "#fc6d26" },
+  { id: "gmail", label: "Gmail", category: "app", src: gmailArt, color: "#ea4335" },
+  { id: "google-calendar", label: "Google Calendar", category: "app", src: googleCalendarArt, color: "#4285f4" },
+  { id: "google-drive", label: "Google Drive", category: "app", src: googleDriveArt, color: "#4285f4" },
+  { id: "google-sheets", label: "Google Sheets", category: "app", src: googleSheetsArt, color: "#34a853" },
+  { id: "hubspot", label: "HubSpot", category: "app", src: hubspotArt, color: "#ff4800" },
   { id: "imessage", label: "Messages", category: "app", src: imessageArt },
   { id: "intercom", label: "Intercom", category: "app", src: intercomArt, mono: true },
-  { id: "jira", label: "Jira", category: "app", src: jiraArt, whitePlate: true,
-    colors: { light: { fill: "#1868db", onFill: "#ffffff" }, dark: { fill: "#1868db", onFill: "#ffffff" } } },
-  { id: "linear", label: "Linear", category: "app", src: linearArt,
-    colors: { light: { fill: "#232326", onFill: "#ffffff" }, dark: { fill: "#f7f8f8", onFill: "#000000" } } },
-  { id: "mailchimp", label: "MailChimp", category: "app", src: mailchimpArt, mono: true,
-    colors: { light: { fill: "#241c15", onFill: "#ffffff" }, dark: { fill: "#ffe01b", onFill: "#000000" } } },
-  { id: "notion", label: "Notion", category: "app", src: notionArt, mono: true,
-    colors: { light: { fill: "#000000", onFill: "#ffffff" }, dark: { fill: "#ffffff", onFill: "#000000" } } },
-  { id: "pagerduty", label: "PagerDuty", category: "app", src: pagerdutyArt, whitePlate: true,
-    colors: { light: { fill: "#048a24", onFill: "#ffffff" }, dark: { fill: "#048a24", onFill: "#ffffff" } } },
-  { id: "reddit", label: "Reddit", category: "app", src: redditArt, whitePlate: true,
-    colors: { dark: { fill: "#ff4500", onFill: "#000000" } } },
-  { id: "sentry", label: "Sentry", category: "app", src: sentryArt, mono: true,
-    colors: { light: { fill: "#181225", onFill: "#ffffff" }, dark: { fill: "#ffffff", onFill: "#000000" } } },
-  { id: "shopify", label: "Shopify", category: "app", src: shopifyArt, whitePlate: true,
-    colors: { light: { fill: "#5e8e3e", onFill: "#000000" }, dark: { fill: "#95bf47", onFill: "#000000" } } },
-  { id: "slack", label: "Slack", category: "app", src: slackArt, whitePlate: true,
-    colors: { light: { fill: "#4a154b", onFill: "#ffffff" }, dark: { fill: "#36c5f0", onFill: "#000000" } } },
-  { id: "stripe", label: "Stripe", category: "app", src: stripeArt, whitePlate: true,
-    colors: { light: { fill: "#533afd", onFill: "#ffffff" }, dark: { fill: "#ffffff", onFill: "#000000" } } },
-  { id: "supabase", label: "Supabase", category: "app", src: supabaseArt, whitePlate: true,
-    colors: { light: { fill: "#1c1c1c", onFill: "#ffffff" }, dark: { fill: "#3ecf8e", onFill: "#000000" } } },
-  { id: "telegram", label: "Telegram", category: "app", src: telegramArt, whitePlate: true,
-    colors: { dark: { fill: "#2aabee", onFill: "#000000" } } },
-  { id: "trello", label: "Trello", category: "app", src: trelloArt, whitePlate: true,
-    colors: { light: { fill: "#1558bc", onFill: "#ffffff" } } },
-  { id: "twilio", label: "Twilio", category: "app", src: twilioArt, whitePlate: true,
-    colors: { light: { fill: "#f22f46", onFill: "#000000" }, dark: { fill: "#f22f46", onFill: "#000000" } } },
+  { id: "jira", label: "Jira", category: "app", src: jiraArt, color: "#1868db" },
+  { id: "linear", label: "Linear", category: "app", src: linearArt, color: "ink" },
+  { id: "mailchimp", label: "MailChimp", category: "app", src: mailchimpArt, mono: true, color: "#ffe01b" },
+  { id: "notion", label: "Notion", category: "app", src: notionArt, mono: true, color: "ink" },
+  { id: "pagerduty", label: "PagerDuty", category: "app", src: pagerdutyArt, color: "#048a24" },
+  { id: "reddit", label: "Reddit", category: "app", src: redditArt, color: "#ff4500" },
+  { id: "sentry", label: "Sentry", category: "app", src: sentryArt, mono: true, color: "ink" },
+  { id: "shopify", label: "Shopify", category: "app", src: shopifyArt, color: "#95bf47" },
+  { id: "slack", label: "Slack", category: "app", src: slackArt, color: "#4a154b" },
+  { id: "stripe", label: "Stripe", category: "app", src: stripeArt, color: "#533afd" },
+  { id: "supabase", label: "Supabase", category: "app", src: supabaseArt, color: "#3ecf8e" },
+  { id: "telegram", label: "Telegram", category: "app", src: telegramArt, color: "#2aabee" },
+  { id: "trello", label: "Trello", category: "app", src: trelloArt, color: "#1558bc" },
+  { id: "twilio", label: "Twilio", category: "app", src: twilioArt, color: "#f22f46" },
   { id: "typeform", label: "Typeform", category: "app", src: typeformArt, mono: true },
-  { id: "vercel", label: "Vercel", category: "app", src: vercelArt, mono: true,
-    colors: { light: { fill: "#000000", onFill: "#ffffff" }, dark: { fill: "#ffffff", onFill: "#000000" } } },
-  { id: "whatsapp", label: "WhatsApp", category: "app", src: whatsappArt, whitePlate: true,
-    colors: { light: { fill: "#111b21", onFill: "#ffffff" }, dark: { fill: "#25d366", onFill: "#000000" } } },
-  { id: "x", label: "X", category: "app", src: xArt, mono: true,
-    colors: { light: { fill: "#000000", onFill: "#ffffff" }, dark: { fill: "#ffffff", onFill: "#000000" } } },
-  { id: "youtube", label: "YouTube", category: "app", src: youtubeArt, whitePlate: true,
-    colors: { light: { fill: "#ff0033", onFill: "#000000" }, dark: { fill: "#ff0033", onFill: "#000000" } } },
-  { id: "zapier", label: "Zapier", category: "app", src: zapierArt, whitePlate: true,
-    colors: { light: { fill: "#36342e", onFill: "#ffffff" }, dark: { fill: "#ff4f00", onFill: "#000000" } } },
+  { id: "vercel", label: "Vercel", category: "app", src: vercelArt, mono: true, color: "ink" },
+  { id: "whatsapp", label: "WhatsApp", category: "app", src: whatsappArt, color: "#25d366" },
+  { id: "x", label: "X", category: "app", src: xArt, mono: true, color: "ink" },
+  { id: "youtube", label: "YouTube", category: "app", src: youtubeArt, color: "#ff0033" },
+  { id: "zapier", label: "Zapier", category: "app", src: zapierArt, color: "#ff4f00" },
   { id: "zendesk", label: "Zendesk", category: "app", src: zendeskArt, mono: true },
   { id: "zoom", label: "Zoom", category: "app", src: zoomArt },
 ];
