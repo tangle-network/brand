@@ -29,7 +29,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
           <div className={emptyStatePresentation.icon}>
             {icon}
           </div>
-        ) : workKind && <Sprite name={spriteFor(workKind)} size={96} idle className="mb-4" />}
+        ) : workKind && <Sprite name={spriteFor(workKind)} size={96} className="mb-4" />}
         <Title className={emptyStatePresentation.title}>{title}</Title>
         {description && (
           <p className={emptyStatePresentation.description}>

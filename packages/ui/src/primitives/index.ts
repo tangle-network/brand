@@ -342,5 +342,6 @@ export { VirtualCommand, type VirtualCommandItem, type VirtualCommandProps } fro
 export { ProductMark, modelMaker, productMarkId, type ProductMarkProps } from "./product-mark";
 export { IntegrationMark, type IntegrationMarkProps } from "./integration-mark";
 export { appColor, integrationArtwork, type IntegrationArtwork } from "../product-marks/integrations";
+export { NeedsYou, type NeedsYouProps } from "./needs-you";
 
 export { Sprite, spriteFor, type SpriteProps, type SpriteName, type WorkKind } from "./sprite";

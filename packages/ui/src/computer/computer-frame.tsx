@@ -23,16 +23,18 @@ export interface ControlTabProps {
 export function ControlTab({ title, detail, agent, loading, parked, actions, quiet }: ControlTabProps) {
   return (
     <div className="cf-tab">
-      {parked ? (
-        <CursorArrow className="cf-parked" />
-      ) : loading ? (
-        <LoaderCircle className="cf-spin" size={22} aria-hidden="true" />
-      ) : agent ? (
-        <ProductMark name={agent} size={24} decorative />
-      ) : null}
-      <span className="cf-say">
-        <b role={quiet ? undefined : "status"}>{title}</b>
-        {detail && <em>{detail}</em>}
+      <span className="cf-lead">
+        {parked ? (
+          <CursorArrow className="cf-parked" />
+        ) : loading ? (
+          <LoaderCircle className="cf-spin" size={22} aria-hidden="true" />
+        ) : agent ? (
+          <ProductMark name={agent} size={24} decorative />
+        ) : null}
+        <span className="cf-say">
+          <b role={quiet ? undefined : "status"}>{title}</b>
+          {detail && <em>{detail}</em>}
+        </span>
       </span>
       {actions && <span className="cf-actions">{actions}</span>}
     </div>
@@ -43,7 +45,7 @@ export interface ComputerFrameProps {
   control: ComputerControl;
   /** What the computer shows: a page, a picture, a film, a document or a remote desktop. */
   children: ReactNode;
-  /** Hangs from the frame's lower edge, one row high. Usually a ControlTab; any content fits. */
+  /** Hangs from the frame's lower edge, one row high until a question for a person needs more. Usually a ControlTab; any content fits. */
   tab?: ReactNode;
   /** `lg` for the open computer, `md` for one inside a conversation, `sm` for one of many. The two smaller sizes run the tab full width. */
   size?: "sm" | "md" | "lg";
@@ -56,9 +58,10 @@ export interface ComputerFrameProps {
 export function ComputerFrame({ control, children, tab, size = "lg", fill, className }: ComputerFrameProps) {
   return (
     <div className={cn("cf", className)} data-control={control} data-size={size} data-tab={tab ? "" : undefined} data-fill={fill || undefined}>
-      <i className="cf-body" />
       {tab && <div className="cf-lip">{tab}</div>}
-      <div className="cf-screen">{children}</div>
+      <div className="cf-body">
+        <div className="cf-screen">{children}</div>
+      </div>
     </div>
   );
 }
