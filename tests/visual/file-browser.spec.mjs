@@ -127,7 +127,7 @@ test("a pack opens as a folder, JSON folds, and records are a table", async ({ p
   await table.locator("tbody tr[aria-rowindex]").last().click()
   await expect(page.locator("dl")).toContainText("letters")
   await row(page, "the-world-warm.json").click()
-  await expect(page.locator("[data-item-path='the-world-warm.json/']").or(row(page, "the-world-warm.json")).first()).toHaveAttribute("aria-expanded", "true")
+  await expect(row(page, "the-world-warm.json")).toHaveAttribute("aria-expanded", "true")
   await expect(tab(page, "the-world-warm.json")).toHaveCount(0)
   await page.waitForTimeout(400)
   await page.reload()

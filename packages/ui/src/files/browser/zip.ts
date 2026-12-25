@@ -22,7 +22,7 @@ export async function zipFiles(source: FileSource, { signal = new AbortControlle
   for (const [name, path] of shelf.files) {
     signal.throwIfAborted();
     const file = await OpenBytes.open(source, path), bytes = await file.read(0, file.size).finally(() => file.close());
-    const packed = new Uint8Array(await new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+    const packed = new Uint8Array(await new Response(new Response(bytes as BodyInit).body!.pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
     const smaller = packed.length < bytes.length, body = smaller ? packed : bytes, words = new TextEncoder().encode(name), start = at;
     // Names are UTF-8, and every file has the first date a zip can write.
     const about = [20, 0x800, smaller ? 8 : 0, 0, 0x21, [crc(bytes)], [body.length], [bytes.length], words.length, 0] as const;

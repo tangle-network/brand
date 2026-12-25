@@ -28,6 +28,8 @@ export function parseJson(text: string): unknown {
 /** The first few things inside, on one line, for a list or an object that is closed. */
 function preview(value: object): string {
   const list = Array.isArray(value), parts: string[] = [];
+  // A row of {…} says nothing. How many there are does.
+  if (list && value.every(nested)) return `${value.length.toLocaleString()} ${value.length === 1 ? "item" : "items"}`;
   let length = 0;
   for (const [name, held] of childrenOf(value)) {
     const said = nested(held) ? Array.isArray(held) ? "[…]" : "{…}" : written(held).slice(0, 60), part = list ? said : `${name}: ${said}`;

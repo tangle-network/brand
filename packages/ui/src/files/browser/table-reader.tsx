@@ -64,8 +64,8 @@ export default function TableReader({ file, path, place, onPlace }: ReaderProps)
       <span className="px-2 whitespace-nowrap text-muted-foreground tabular-nums @max-[640px]/files:hidden">{more ? "First " : ""}{body.length.toLocaleString()} {body.length === 1 ? "row" : "rows"}</span>
       <Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={find.open}><Search aria-hidden /></Button></>}</FileControls>
     <div ref={view.box} tabIndex={0} role="region" aria-label={path} className="min-h-0 flex-1 overflow-auto outline-hidden" onScroll={view.onScroll}>
-      <table aria-rowcount={body.length + 1} className="table-fixed border-separate border-spacing-0 tabular-nums" style={{ width: `${columns.reduce((sum, column) => sum + column.wide, 0)}ch` }}>
-        <colgroup>{columns.map((column, at) => <col key={at} style={{ width: `${column.wide}ch` }} />)}</colgroup>
+      <table aria-rowcount={body.length + 1} className="min-w-full table-fixed border-separate border-spacing-0 tabular-nums" style={{ width: `${columns.reduce((sum, column) => sum + column.wide, 0)}ch` }}>
+        <colgroup>{columns.map((column, at) => <col key={at} style={{ width: at === columns.length - 1 ? undefined : `${column.wide}ch` }} />)}</colgroup>
         <thead><tr style={{ height: HEIGHT }}>{columns.map(({ name, number }, at) => <th key={at} scope="col" title={name} className={`${cell} sticky top-0 z-[1] bg-card font-semibold first:z-[2] ${number ? "text-right!" : ""}`}>{name}</th>)}</tr></thead>
         <tbody>
           {view.from > 0 && <tr aria-hidden style={{ height: view.from * HEIGHT }}><td /></tr>}
