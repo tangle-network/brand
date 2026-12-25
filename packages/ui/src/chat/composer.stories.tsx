@@ -1,6 +1,6 @@
 import { expect, userEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react";
-import { ComposerExample, DraftExample, draftStates, TerminalExample } from "./composer.example";
+import { ComposerExample, DraftExample, draftStates, manyAgents, TerminalExample } from "./composer.example";
 import { ThinkingPicker } from "./thinking";
 
 type Props = React.ComponentProps<typeof ComposerExample> & Partial<React.ComponentProps<typeof DraftExample>> & {
@@ -104,6 +104,8 @@ export const DeskLight: Story = { args: { ...Working.args, motion: "desk" } };
 export const LampLight: Story = { args: { ...FocusedWithText.args, motion: "lamp" } };
 export const Still: Story = { args: { ...Working.args, motion: "still" } };
 export const AgentSettings: Story = { args: { showcase: true, panel: "effort", initialModel: "moonshot/kimi-k3" } };
+// Every face is in view, four to a row. A longer list scrolls in place and ends with New.
+export const ManyAgents: Story = { args: { showcase: true, panel: "settings", initialAgents: manyAgents } };
 export const Models: Story = { args: { showcase: true, panel: "models" } };
 export const OlderModels: Story = { args: { showcase: true, panel: "older" } };
 export const RunsOn: Story = { args: { showcase: true, panel: "harness" } };
@@ -136,6 +138,23 @@ export const ThinkingFollowsTheModel: Story = {
     body.getByRole("slider").focus();
   },
 };
+
+// OpenCode runs this model, and only Codex has its Ultra and Persistent. Choosing one goes to Codex, and the agent's row shows it.
+export const AModeOfAnotherAgent: Story = {
+  args: { showcase: true, initialModel: "openai/gpt-6.3-astra" },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole("button", { name: /^Agent Disco/ }));
+    await expect(body.getByRole("button", { name: "Runs on OpenCode" })).toBeVisible();
+    await userEvent.click(body.getByRole("button", { name: "Ultra on Codex" }));
+    await expect(body.getByRole("button", { name: "Runs on Codex" })).toBeVisible();
+    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Ultra");
+    await userEvent.click(body.getByRole("switch", { name: "Persistent" }));
+    await expect(body.getByText("Set by Persistent")).toBeVisible();
+    await expect(body.getByRole("button", { name: /GPT-6.3 Astra, Persistent$/, hidden: true })).toBeInTheDocument();
+  },
+};
+export const AModeStartsANewChat: Story = { args: { showcase: true, started: true, initialModel: "openai/gpt-6.3-astra", panel: "settings" } };
 
 /** The same control in a settings form. */
 export const ThinkingField: Story = {
