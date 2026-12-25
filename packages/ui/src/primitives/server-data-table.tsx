@@ -187,7 +187,7 @@ function FilterControl({ header, filter, value, onChange }: {
     );
   const [from = "", to = ""] = value.split("|");
   const day = (edge: string, current: string, next: (value: string) => string) => (
-    <Input type="date" aria-label={`${header} ${edge}`} value={current} className="min-w-0 px-2.5 py-1 sm:w-[8.5rem]"
+    <Input type="date" aria-label={`${header} ${edge}`} value={current} className="min-w-0 px-2.5 py-1 sm:w-[9.25rem]"
       onChange={(event) => { const range = next(event.target.value); onChange(range === "|" ? "" : range); }} />
   );
   return (
