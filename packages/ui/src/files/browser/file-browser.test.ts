@@ -2,13 +2,15 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { describe, expect, it, vi } from "vitest";
 import { matchPath } from "./finder";
-import { filesInside, withFolders } from "./folders";
+import { Shelf, filesInside, withFolders } from "./folders";
+import { inflateRawSync } from "node:zlib";
 import { jsonRows, parseJson } from "./json-reader";
 import { LineIndex, type TextHit } from "./lines";
 import { pathFrom } from "./markdown-reader";
 import { FileError, OpenBytes, memorySource, readHttp, type FileEvent, type FileSource } from "./source";
 import { FilesStore, SINCE_SEEN, likeliest } from "./store";
 import { recordRows } from "./table-reader";
+import { zipFiles } from "./zip";
 
 const entries = (...paths: string[]) => paths.map(path => ({ path, version: "1" }));
 const text = (lines: number) => Array.from({ length: lines }, (_, i) => `line ${i + 1}${i % 7 ? "" : " ünusual".repeat(3)}`).join("\n");
@@ -218,11 +220,11 @@ describe("a file that holds files", () => {
   const opened = async (files: FilesStore, path: string) => { files.open(path); return files.enter(path, await OpenBytes.open(files.source, path)); };
 
   it("stands in the tree as a folder, and opens on the file that says most", async () => {
-    const picture = btoa("\x89PNG"), files = store(memorySource("post", { "notes.md": "n", "play.json": pack({ "src/a.ts": "a", "docs/guide.md": "g" }, { pictures: { "one.png": picture }, score: { best: 3 }, sessions: [{ agent: "Maker", steps: [{ said: "Done." }] }] }) }));
+    const picture = btoa("\x89PNG and the rest of it"), files = store(memorySource("post", { "notes.md": "n", "play.json": pack({ "src/a.ts": "a", "docs/guide.md": "g" }, { pictures: { "one.png": picture }, score: { best: 3 }, sessions: [{ agent: "Maker", steps: [{ said: "Done." }] }] }) }));
     files.start();
     await vi.waitFor(() => expect(files.snapshot.active).toBe("notes.md"));
     expect(await opened(files, "play.json")).toBe(true);
-    expect(files.snapshot.entries.map(entry => entry.path).sort()).toEqual(["notes.md", "play.json/README.md", "play.json/conversations/Maker.json", "play.json/docs/guide.md", "play.json/one.png", "play.json/score.json", "play.json/src/a.ts"]);
+    expect(files.snapshot.entries.map(entry => entry.path).sort()).toEqual(["notes.md", "play.json/README.md", "play.json/about/how_to_unpack.txt", "play.json/about/score.json", "play.json/conversations/Maker.json", "play.json/docs/guide.md", "play.json/one.png", "play.json/src/a.ts"]);
     expect(files.snapshot).toMatchObject({ active: "play.json/README.md", tabs: ["notes.md", "play.json/README.md"] });
     expect(files.snapshot.fresh.size).toBe(0);
     expect(await read(files.source, "play.json/src/a.ts")).toBe("a");
@@ -235,13 +237,38 @@ describe("a file that holds files", () => {
     expect(await paths(source)).toEqual(["package.json", "broken.json", "list.json"]);
   });
   it("keeps a stranger's paths inside the folder", async () => {
-    const source = withFolders(memorySource("odd", { "p.json": pack({ "../../up.md": "u", "/root.txt": "r", "__proto__": "p" }) }));
+    const source = withFolders(memorySource("odd", { "p.json": pack(JSON.parse('{"../../up.md":"u","/root.txt":"r","__proto__":"p"}')) }));
     expect(await source.enter!("p.json")).toBe(true);
-    expect((await paths(source)).sort()).toEqual(["p.json/README.md", "p.json/__proto__", "p.json/root.txt", "p.json/up.md"]);
+    expect((await paths(source)).sort()).toEqual(["p.json/README.md", "p.json/__proto__", "p.json/about/how_to_unpack.txt", "p.json/root.txt", "p.json/up.md"]);
+  });
+  it("shows sealed files of any kind, and keeps two that come to one path", async () => {
+    const bytes = Uint8Array.from({ length: 5000 }, (_, i) => i * 7 & 255), base64 = Buffer.from(bytes).toString("base64");
+    const source = filesInside(memorySource("post", { "p.json": pack({ "../common/a.js": "one", "common/a.js": "two" }, { fonts: { "common/raw.bin": base64, "data.json.gz": base64, "common/a.js": base64 }, notes_by_name: { "a.txt": "short" } }) }), "p.json");
+    expect((await paths(source)).sort()).toEqual(["README.md", "about/how_to_unpack.txt", "about/notes_by_name.json", "common/a (2).js", "common/a (3).js", "common/a.js", "common/raw.bin", "data.json.gz"]);
+    for (const [from, to] of [[0, 5000], [1, 2], [2, 4999], [4998, 9000]]) expect((await source.read("common/raw.bin", { from: from!, to: to! })).bytes).toEqual(bytes.slice(from, to));
+    expect((await source.list({ signal })).find(entry => entry.path === "common/raw.bin")?.size).toBe(5000);
+  });
+  it("never lets a file and a folder share a name", () => {
+    const shelf = new Shelf<number>();
+    expect([shelf.add("a", 1), shelf.add("a/b", 2), shelf.add("a/b/c", 3), shelf.add("x/y", 4), shelf.add("x", 5), shelf.add("..", 6)]).toEqual(["a", "a (2)/b", "a (2)/b (2)/c", "x/y", "x (2)", "file"]);
+    const names = [...shelf.files.keys()];
+    expect(names).toHaveLength(6);
+    for (const name of names) expect(names.some(other => other.startsWith(`${name}/`))).toBe(false);
+  });
+  it("zips every file with its own bytes, inside its own folder", async () => {
+    const words = "long words ".repeat(400), zip = Buffer.from(await (await zipFiles(memorySource("z", { "../../up.md": words, "up.md": "short", "ü/b.bin": new Uint8Array([0, 1, 2]) }))).arrayBuffer());
+    const found: Record<string, string> = {};
+    let at = zip.readUInt32LE(zip.length - 6);
+    for (let n = zip.readUInt16LE(zip.length - 12); n > 0; n--) {
+      const size = zip.readUInt32LE(at + 20), name = zip.readUInt16LE(at + 28), start = zip.readUInt32LE(at + 42), body = zip.subarray(start + 30 + zip.readUInt16LE(start + 26), start + 30 + zip.readUInt16LE(start + 26) + size);
+      found[zip.toString("utf8", at + 46, at + 46 + name)] = (zip.readUInt16LE(at + 10) ? inflateRawSync(body) : body).toString("latin1");
+      at += 46 + name;
+    }
+    expect(found).toEqual({ "up.md": words, "up (2).md": "short", "ü/b.bin": "\0\x01\x02" });
   });
   it("shows one pack's files on their own", async () => {
     const outer = memorySource("post", { "p.json": pack({ "a.md": "a" }), "x.json": "[]" });
-    expect((await paths(filesInside(outer, "p.json"))).sort()).toEqual(["README.md", "a.md"]);
+    expect((await paths(filesInside(outer, "p.json"))).sort()).toEqual(["README.md", "a.md", "about/how_to_unpack.txt"]);
     await expect(filesInside(outer, "x.json").list({ signal })).rejects.toMatchObject({ trouble: "unreadable" });
   });
   it("is read again when it is written again", async () => {
@@ -254,7 +281,7 @@ describe("a file that holds files", () => {
     heard.mockClear();
     tell({ type: "changed", entries: [{ path: "p.json", version: "2" }] });
     await vi.waitFor(() => expect(heard).toHaveBeenCalledWith(expect.objectContaining({ removed: ["p.json", "p.json/b.md"] })));
-    expect((await paths(source)).sort()).toEqual(["p.json/README.md", "p.json/a.md", "p.json/c.md"]);
+    expect((await paths(source)).sort()).toEqual(["p.json/README.md", "p.json/a.md", "p.json/about/how_to_unpack.txt", "p.json/c.md"]);
   });
   it("still saves and compares through a source that is a class", async () => {
     class Disk { id = "disk"; #written: string[] = []; async list() { return [{ path: "a.ts" }]; } async read() { return { bytes: new Uint8Array(), size: 0 }; } async write(_path: string, text: string) { this.#written.push(text); } get written() { return this.#written; } }

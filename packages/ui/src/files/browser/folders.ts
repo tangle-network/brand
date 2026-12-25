@@ -1,4 +1,4 @@
-import { FileError, OpenBytes, memorySource, type FileEntry, type FileEvent, type FileSource } from "./source";
+import { FileError, OpenBytes, type FileEntry, type FileEvent, type FileSource } from "./source";
 
 /** A kind of file that holds other files. The browser shows it as a folder in the same tree. */
 export interface FolderFile {
@@ -6,23 +6,50 @@ export interface FolderFile {
   /** Whether to look inside, from the name and the size alone. */
   opens: (file: { path: string; size: number }) => boolean;
   /** Every file inside by path, or nothing when it is an ordinary file after all. */
-  unpack: (file: OpenBytes) => Promise<Readonly<Record<string, string | Uint8Array>> | undefined>;
+  unpack: (file: OpenBytes) => Promise<ReadonlyMap<string, Held> | undefined>;
 }
+/** What a file inside holds: its text, its bytes, or bytes still written as base64. */
+export type Held = string | Uint8Array | { base64: string };
 
 const HEAD = 1 << 18, MOST = 32 << 20;
 type Fields = Record<string, unknown>;
 const fields = (value: unknown): value is Fields => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const words = (value: unknown) => typeof value === "string" && value.trim() ? value.trim() : undefined;
 /** A path inside a file is a stranger's. It cannot climb out of its folder. */
-const inside = (path: string) => path.split(/[/\\]/).filter(part => part && part !== "." && part !== "..").join("/");
-const BINARY = /\.(?:png|jpe?g|gif|webp|avif|woff2?|ttf|otf|mp[34]|wav|ogg|webm|pdf|glb|zip)$/i;
+export const pathInside = (path: string) => path.split(/[/\\]/).filter(part => part && part !== "." && part !== "..").join("/").replace(/[\u0000-\u001f]/g, "") || "file";
 
-/** A map of file names to base64, as a JSON file carries its pictures and typefaces. */
-function carried(value: unknown): [string, Uint8Array][] | undefined {
-  if (!fields(value)) return;
-  const all = Object.entries(value);
-  if (!all.length || !all.every(([name, text]) => BINARY.test(name) && typeof text === "string")) return;
-  try { return all.map(([name, text]) => [name, Uint8Array.from(atob(text as string), letter => letter.charCodeAt(0))]); } catch { return; }
+/** Files by path. Two that come to the same path both stay, and so do a file and a folder of one name. */
+export class Shelf<T> {
+  readonly files = new Map<string, T>();
+  private folders = new Set<string>();
+  add(path: string, content: T) {
+    const parts = pathInside(path).split("/"), name = parts.pop()!, dot = name.lastIndexOf(".") > 0 ? name.lastIndexOf(".") : name.length;
+    let folder = "";
+    for (const part of parts) {
+      let at = folder + part;
+      for (let n = 2; this.files.has(at); n++) at = `${folder}${part} (${n})`;
+      this.folders.add(at);
+      folder = `${at}/`;
+    }
+    let at = folder + name;
+    for (let n = 2; this.files.has(at) || this.folders.has(at); n++) at = `${folder}${name.slice(0, dot)} (${n})${name.slice(dot)}`;
+    this.files.set(at, content);
+    return at;
+  }
+}
+
+/** A field whose every key is a file's path and every value is base64: files that are not text. */
+const sealed = (value: unknown): value is Record<string, string> => fields(value) && Object.keys(value).length > 0 && Object.entries(value)
+  .every(([path, held]) => /[^/.]\.[A-Za-z0-9]{1,8}$/.test(path) && typeof held === "string" && held.length >= 16 && held.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(held));
+
+/** Only the part asked for is decoded, so a long file costs what is looked at. */
+function part(held: Held, from: number, to: number): { bytes: Uint8Array; size: number } {
+  if (typeof held === "string") { const bytes = new TextEncoder().encode(held); return { bytes: from ? bytes.subarray(from, to) : bytes, size: bytes.length }; }
+  if (held instanceof Uint8Array) return { bytes: held.subarray(from, to), size: held.length };
+  const { base64 } = held, size = base64.length / 4 * 3 - (base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0), first = Math.floor(from / 3);
+  const text = atob(base64.slice(first * 4, Math.ceil(Math.min(to, size) / 3) * 4)), bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+  return { bytes: bytes.subarray(from - first * 3, to - first * 3), size };
 }
 
 /** Work kept whole in one JSON file: `files` holds each path with its text, beside a readme and the sessions that made it. Its shape says so, never its name. */
@@ -36,31 +63,33 @@ export const jsonPack: FolderFile = {
     if (!fields(value) || !fields(value.files)) return;
     const { files, sessions, readme, what, credits, left_out, how_to_unpack, ...rest } = value, held = Object.entries(files);
     const recorded = Array.isArray(sessions) && sessions.every(session => fields(session) && Array.isArray(session.steps));
-    if (!held.length || !held.every(([path, text]) => inside(path) && typeof text === "string") || !recorded && !words(how_to_unpack)) return;
-    const out: Record<string, string | Uint8Array> = Object.create(null);
-    const add = (path: string, content: string | Uint8Array) => { if (path && !(path in out)) out[path] = content; };
-    for (const [path, text] of held) add(inside(path), text as string);
-    const told = words(readme) ?? words(what);
-    if (told && !Object.keys(out).some(path => /^readme\./i.test(path)))
-      add("README.md", [told, words(credits) && `**Credits.** ${words(credits)}`, words(left_out) && `**Left out.** ${words(left_out)}`].filter(Boolean).join("\n\n"));
-    if (recorded) (sessions as Fields[]).forEach((session, at) => {
-      const name = `conversations/${inside(words(session.agent) ?? "Agent").replaceAll("/", " ").slice(0, 80)}`;
-      add(`${name}.json` in out ? `${name} ${at + 1}.json` : `${name}.json`, JSON.stringify(session, null, 2));
-    });
-    for (const [name, value] of Object.entries(recorded ? rest : { ...rest, ...(sessions !== undefined && { sessions }) })) {
-      const binaries = carried(value);
-      if (binaries) for (const [path, bytes] of binaries) add(inside(path), bytes);
-      else if (typeof value === "string") add(inside(`${name}.txt`), value);
-      else add(inside(`${name}.json`), JSON.stringify(value, null, 2));
+    if (!held.length || !held.every(([, text]) => typeof text === "string") || !recorded && !words(how_to_unpack)) return;
+    const shelf = new Shelf<Held>();
+    for (const [path, text] of held) shelf.add(path, text as string);
+    // What the maker says about it is its first page. A pack that has a readme of its own keeps the rest beside it.
+    const told = words(readme) ?? words(what), about: Fields = { what, how_to_unpack, credits, left_out, ...rest };
+    if (told && ![...shelf.files.keys()].some(path => /^readme\./i.test(path))) {
+      if (!words(readme)) delete about.what;
+      if (words(credits)) delete about.credits;
+      if (words(left_out)) delete about.left_out;
+      shelf.add("README.md", [told, words(credits) && `**Credits.** ${words(credits)}`, words(left_out) && `**Left out.** ${words(left_out)}`].filter(Boolean).join("\n\n"));
+    } else about.readme = readme;
+    if (!recorded) about.sessions = sessions;
+    if (recorded) for (const session of sessions as Fields[]) shelf.add(`conversations/${pathInside(words(session.agent) ?? "Agent").replaceAll("/", " ").slice(0, 80)}.json`, JSON.stringify(session, null, 2));
+    for (const [name, value] of Object.entries(about)) {
+      if (value === undefined) continue;
+      if (sealed(value)) for (const [path, base64] of Object.entries(value)) shelf.add(path, { base64 });
+      else shelf.add(`about/${pathInside(name).replaceAll("/", " ")}.${typeof value === "string" ? "txt" : "json"}`, typeof value === "string" ? value : JSON.stringify(value, null, 2));
     }
-    return out;
+    return shelf.files;
   },
 };
 /** The files that open as folders here. A host puts its own first. */
 export const folderFiles: readonly FolderFile[] = [jsonPack];
 
 /** A short mark of what a file says, so that only the files that are different read as changed. */
-function mark(content: string | Uint8Array) {
+function mark(held: Held) {
+  const content = typeof held === "object" && "base64" in held ? held.base64 : held;
   let sum = 0x811c9dc5;
   for (let i = 0; i < content.length; i++) sum = Math.imul(sum ^ (typeof content === "string" ? content.charCodeAt(i) : content[i]!), 0x01000193);
   return `${content.length}:${sum >>> 0}`;
@@ -72,8 +101,10 @@ async function look(file: OpenBytes, kinds: readonly FolderFile[], under: string
     if (!kind.opens({ path: file.path, size: file.size })) continue;
     const files = await kind.unpack(file);
     if (!files) continue;
-    const source = memorySource(file.path, files), listed = await source.list({ signal: new AbortController().signal });
-    return { source, entries: listed.map(({ path, size }) => ({ path: under + path, size, version: mark(files[path]!), fixed: true })) };
+    return {
+      source: { id: file.path, list: async () => [], read: async (path, { from, to }) => { const held = files.get(path); if (held === undefined) throw new FileError("gone"); return part(held, from, to); } },
+      entries: [...files].map(([path, held]) => ({ path: under + path, size: part(held, 0, 0).size, version: mark(held), fixed: true })),
+    };
   }
 }
 
