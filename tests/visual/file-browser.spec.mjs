@@ -517,3 +517,37 @@ test("the whole tree says what happened to each file, and calls a folder by its 
   await parser.click()
   await page.screenshot({ path: "test-results/pdf-marks-light.png" })
 })
+
+test("a file whose words are still on their way says Opening once, and its page is never white in the dark", async ({ page }) => {
+  await open(page, "slow-rest")
+  await expect(page.getByText("Choose a file.")).toBeVisible()
+  for (const [name, words] of [["notes.md", "Reading 1 was taken"], ["readings.csv", "river east"], ["readings.json", "river east"], ["readings.ts", "reading1"]]) {
+    await page.evaluate(() => {
+      const start = performance.now(), log = window.opening = []
+      const look = () => {
+        const shown = [...document.querySelectorAll("[role=status]")].some(element => element.textContent === "Opening" && element.checkVisibility())
+        if (shown !== (log.at(-1)?.shown ?? false)) log.push({ shown, at: Math.round(performance.now() - start) })
+        if (window.opening === log) requestAnimationFrame(look)
+      }
+      look()
+    })
+    await row(page, name).click()
+    const views = []
+    for (let i = 0; i < 6; i++) { views.push((await page.screenshot(i === 3 ? { path: `test-results/opening-${name}.png` } : {})).toString("base64")); await page.waitForTimeout(120) }
+    await expect(page.getByText(words, { exact: false }).first()).toBeVisible()
+    await page.waitForTimeout(300)
+    const log = await page.evaluate(() => window.opening)
+    expect(log.map(({ shown }) => shown), name).toEqual([true, false])
+    expect(log[0].at, name).toBeGreaterThan(180)
+    const white = await page.evaluate(async views => Promise.all(views.map(async view => {
+      const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${view}`)).blob())
+      const canvas = new OffscreenCanvas(picture.width, picture.height), pen = canvas.getContext("2d")
+      pen.drawImage(picture, 0, 0)
+      const { data } = pen.getImageData(picture.width / 3, 60, picture.width * 2 / 3, picture.height - 60)
+      let light = 0
+      for (let at = 0; at < data.length; at += 4) if (data[at] > 200 && data[at + 1] > 200 && data[at + 2] > 200) light++
+      return light / (data.length / 4)
+    })), views)
+    expect(Math.max(...white), name).toBeLessThan(0.1)
+  }
+})

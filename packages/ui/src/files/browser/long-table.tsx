@@ -4,6 +4,7 @@ import { Button } from "../../primitives/button";
 import { fileExtension } from "../file-format";
 import { BarContext, FileControls, FindInFile } from "./file-controls";
 import { LongTable } from "./long-rows";
+import { Opening } from "./opening";
 import type { ReaderProps } from "./readers";
 import { RowList, type RowListHandle } from "./row-list";
 import { RowDetail } from "./table-row";
@@ -28,7 +29,7 @@ export default function LongTableReader(props: ReaderProps) {
     return () => { current = false; };
   }, [file, path]);
   if (failed) throw failed;
-  return table ? <Grid key={path} table={table} {...props} /> : null;
+  return table ? <Grid key={path} table={table} {...props} /> : <Opening />;
 }
 
 /** How wide each text is in this table's own letters. */

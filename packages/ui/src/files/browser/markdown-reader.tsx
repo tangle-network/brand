@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Markdown } from "../../markdown/markdown";
 import { OpenBytes } from "./source";
+import { Opening } from "./opening";
 import type { ReaderProps } from "./readers";
 
 const outside = /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i;
@@ -41,7 +42,7 @@ export default function MarkdownReader({ file, path, source, place, onPlace, onO
   useEffect(() => { if (text !== undefined && page.current && place) page.current.scrollTop = place; }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
   const words = useMemo(() => text?.replace(/^---\n[\s\S]*?\n---\n/, ""), [text]);
   if (failed) throw failed;
-  if (words === undefined) return null;
+  if (words === undefined) return <Opening />;
   return <div ref={page} tabIndex={-1} className="h-full overflow-auto outline-hidden" onScroll={event => onPlace(event.currentTarget.scrollTop)}
     onClickCapture={event => {
       const link = (event.target as HTMLElement).closest?.("a[href]")?.getAttribute("href"), to = link ? pathFrom(path, link) : undefined;

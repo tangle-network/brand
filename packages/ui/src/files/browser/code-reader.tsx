@@ -7,6 +7,7 @@ import { CODE_RULES, CODE_THEME, LINE, codeStyle, editingTheme, openLongLines } 
 import { longLineLanguage, longLineOptions } from "./lines";
 import { troubleOf } from "./source";
 import { BarContext, FileControls, FindAndWrap, FindInFile, GoToLine, TIGHT, useWrap } from "./file-controls";
+import { Opening } from "./opening";
 import type { ReaderProps } from "./readers";
 
 function Finder({ search, inputRef, host }: { search: SearchSession; inputRef: React.Ref<HTMLInputElement>; host: HTMLElement | null }) {
@@ -102,7 +103,7 @@ export default function CodeReader({ file, path, target, place, onPlace, onLines
     else if (!settled.current) { settled.current = true; if (place) view.current.scrollTo({ type: "position", position: place }); }
   }, [text, target, path]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (text === undefined) return null;
+  if (text === undefined) return <Opening />;
   const go = (at: number) => { view.current?.scrollTo({ type: "line", id: path, lineNumber: at, align: "center" }); view.current?.setSelectedLines({ id: path, range: { start: at, end: at } }); };
   const conflict = held && (edit!.stale || saving === "conflict") && saving !== "busy";
   return <EditProvider createEditor={createEditor}><div className="flex h-full flex-col">

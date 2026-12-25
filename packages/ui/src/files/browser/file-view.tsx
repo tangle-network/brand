@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { formatBytes } from "../../utils/format";
 import { FileIcon } from "./file-icon";
 import { FileControls } from "./file-controls";
+import { Asked, Opening } from "./opening";
 import { fileReaders, readersFor, type FileReader, type ReaderProps } from "./readers";
 import { FileError, OpenBytes, troubleOf, type FileSource, type FileTrouble } from "./source";
 
@@ -109,9 +110,11 @@ export function FileView({ source, path, version, readers, only, target, tail, p
   useEffect(() => { if (target) setPicked(undefined); }, [target]);
 
   const pick = (next: string) => setPicked({ path, label: next });
+  // Choosing a file, another way to see it, or to try again starts the wait anew.
+  const began = useMemo(() => Date.now(), [path, picked, again]); // eslint-disable-line react-hooks/exhaustive-deps
   if (trouble) return <Trouble trouble={trouble} retry={retry} />;
-  if (!ready) return <Waiting />;
-  return <Guard key={`${path}:${again}`} version={version} retry={retry}>
+  if (!ready) return <Asked.Provider value={began}><Opening /></Asked.Provider>;
+  return <Asked.Provider value={began}><Guard key={`${path}:${again}`} version={version} retry={retry}>
     {labels.length > 1 && <FileControls>
       <SegmentedControl className="order-first @max-[640px]/files:hidden @max-[560px]/bar:hidden" size="sm" aria-label="View" value={label!} onValueChange={pick} options={labels.map(value => ({ value, label: value }))} />
       <Select value={label} onValueChange={pick}>
@@ -119,14 +122,7 @@ export function FileView({ source, path, version, readers, only, target, tail, p
         <SelectContent>{labels.map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent>
       </Select>
     </FileControls>}
-    {extra && label === extra.label ? extra.children : way ? <Suspense fallback={<Waiting />}><way.Reader key={key} file={ready.file} path={path} source={source} target={target} tail={tail} place={places?.get(key) ?? 0} onPlace={top => places?.set(key, top)} onLines={onLines} edit={edit} onOpen={onOpen ?? (() => undefined)} /></Suspense>
+    {extra && label === extra.label ? extra.children : way ? <Suspense fallback={<Opening />}><way.Reader key={key} file={ready.file} path={path} source={source} target={target} tail={tail} place={places?.get(key) ?? 0} onPlace={top => places?.set(key, top)} onLines={onLines} edit={edit} onOpen={onOpen ?? (() => undefined)} /></Suspense>
       : <Unread file={ready.file} path={path} source={source} />}
-  </Guard>;
-}
-
-/** Nothing for a moment, so a fast file does not flicker, and then a word. */
-function Waiting() {
-  const [late, setLate] = useState(false);
-  useEffect(() => { const wait = setTimeout(() => setLate(true), 400); return () => clearTimeout(wait); }, []);
-  return <div role="status" className="grid h-full place-items-center text-muted-foreground">{late && "Opening"}</div>;
+  </Guard></Asked.Provider>;
 }
