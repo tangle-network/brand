@@ -175,9 +175,17 @@ const SPEEDS = `| Model | First word | Whole answer | Speed | What it is good at
 | Large | about 3 s | 1 h 20 min | 9 tok/s | long research, for up to 90 min |
 `
 
+const SALES = `| Month | Store A | Store B | Total | Revenue | What happened |
+|---|---:|---:|---:|---:|---|
+| February | 449 | 388 | 915 | 17241.60 | Quiet after the holidays |
+| May | 560 | 499 | 1137 | 21504.00 | A second till opened in store A |
+| September | 518 | 457 | 1053 | 19891.20 | School started, and two days of rain |
+| October | 555 | 494 | 1127 | 21312.00 | Autumn sale |
+`
+
 const tables = (width?: number) => () => (
   <div style={{ width }}>
-    {Object.entries({ LEASES, FOUR, REGIONS, FILES, TIMES, SPEEDS }).map(([name, table]) => <div key={name} data-table={name}><Markdown>{table}</Markdown></div>)}
+    {Object.entries({ LEASES, FOUR, REGIONS, FILES, TIMES, SPEEDS, SALES }).map(([name, table]) => <div key={name} data-table={name}><Markdown>{table}</Markdown></div>)}
   </div>
 )
 
