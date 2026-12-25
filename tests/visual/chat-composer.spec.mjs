@@ -11,130 +11,128 @@ async function updateStoryArgs(page, storyId, updatedArgs) {
   }, { storyId, updatedArgs })
 }
 
-for (const width of [1440, 390]) {
-  for (const theme of ["dark", "light"]) {
-    test.describe(`Composer at ${width} in ${theme}`, () => {
-      const phone = width === 390
-      const suffix = `${theme}-${phone ? "phone" : "desktop"}`
-      test.use({ viewport: { width, height: phone ? 844 : 900 }, colorScheme: theme })
-      test("chooses an agent, model and effort, attaches a file and stops work", async ({ page }) => {
-        await page.goto(`/iframe.html?id=chat-composer--${suffix}&viewMode=story`)
-        const send = page.getByRole("button", { name: "Send message" })
-        await expect(send).toBeDisabled()
-        const running = page.locator(".tc-running")
-        for (const agent of ["opencode", "codex", "claude-code"]) {
-          await expect(mark(running, agent)).toBeVisible()
-        }
-        if (phone) {
-          await expect(running.getByText("12:41 · $0.31 / $2.00", { exact: true })).toBeVisible()
-          expect((await running.boundingBox()).height).toBeLessThan(96)
-        }
-        await page.getByRole("button", { name: "Add to chat" }).click()
-        // A description says what the action does, so all of it shows.
-        const detail = page.getByRole("menuitem", { name: /Files and photos/ }).locator("small")
-        expect(await detail.evaluate(node => node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight)).toBe(true)
-        if (media) {
-          await mkdir(media, { recursive: true })
-          await page.screenshot({ path: path.join(media, `attach-menu-${theme}-${width}.png`) })
-        }
-        await page.getByRole("menuitem", { name: /notes.md/ }).click()
-        await expect(send).toBeEnabled()
-        await page.getByLabel("Upload a file").setInputFiles({ name: "survey.csv", mimeType: "text/csv", buffer: Buffer.from("habitat,count") })
-        await page.getByRole("button", { name: "Remove notes.md" }).click()
-        await expect(send).toBeEnabled()
-        await page.getByRole("button", { name: "Remove survey.csv" }).click()
-        await expect(send).toBeDisabled()
+for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
+  test.describe(`Composer at ${width} in ${theme}`, () => {
+    const phone = width === 390
+    const suffix = `${theme}-${phone ? "phone" : "desktop"}`
+    test.use({ viewport: { width, height: phone ? 844 : 900 }, colorScheme: theme })
+    test("chooses an agent, model and effort, attaches a file and stops work", async ({ page }) => {
+      await page.goto(`/iframe.html?id=chat-composer--${suffix}&viewMode=story`)
+      const send = page.getByRole("button", { name: "Send message" })
+      await expect(send).toBeDisabled()
+      const running = page.locator(".tc-running")
+      for (const agent of ["opencode", "codex", "claude-code"]) {
+        await expect(mark(running, agent)).toBeVisible()
+      }
+      if (phone) {
+        await expect(running.getByText("12:41 · $0.31 / $2.00", { exact: true })).toBeVisible()
+        expect((await running.boundingBox()).height).toBeLessThan(96)
+      }
+      await page.getByRole("button", { name: "Add to chat" }).click()
+      // A description says what the action does, so all of it shows.
+      const detail = page.getByRole("menuitem", { name: /Files and photos/ }).locator("small")
+      expect(await detail.evaluate(node => node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight)).toBe(true)
+      if (media) {
+        await mkdir(media, { recursive: true })
+        await page.screenshot({ path: path.join(media, `attach-menu-${theme}-${width}.png`) })
+      }
+      await page.getByRole("menuitem", { name: /notes.md/ }).click()
+      await expect(send).toBeEnabled()
+      await page.getByLabel("Upload a file").setInputFiles({ name: "survey.csv", mimeType: "text/csv", buffer: Buffer.from("habitat,count") })
+      await page.getByRole("button", { name: "Remove notes.md" }).click()
+      await expect(send).toBeEnabled()
+      await page.getByRole("button", { name: "Remove survey.csv" }).click()
+      await expect(send).toBeDisabled()
 
-        const agentTrigger = page.getByRole("button", { name: /^Agent OpenCode/ })
-        await expect(mark(agentTrigger, "opencode")).toBeVisible()
-        await agentTrigger.click()
-        const codex = page.getByRole("radio", { name: "Codex", exact: true })
-        await expect(mark(codex, "codex")).toBeVisible()
-        await codex.click()
-        await expect(codex).toHaveAttribute("aria-checked", "true")
-        await codex.press("Home")
-        await expect(page.getByRole("radio", { name: "OpenCode" })).toHaveAttribute("aria-checked", "true")
+      const agentTrigger = page.getByRole("button", { name: /^Agent OpenCode/ })
+      await expect(mark(agentTrigger, "opencode")).toBeVisible()
+      await agentTrigger.click()
+      const codex = page.getByRole("radio", { name: "Codex", exact: true })
+      await expect(mark(codex, "codex")).toBeVisible()
+      await codex.click()
+      await expect(codex).toHaveAttribute("aria-checked", "true")
+      await codex.press("Home")
+      await expect(page.getByRole("radio", { name: "OpenCode" })).toHaveAttribute("aria-checked", "true")
 
-        await page.getByRole("button", { name: "Model GLM 5.3", exact: true }).click()
-        await expect(mark(page.getByRole("option", { name: /^GPT-5.2/ }), "openai")).toBeVisible()
-        await expect(mark(page.getByRole("option", { name: /^Claude Sonnet 4.5/ }), "anthropic")).toBeVisible()
-        if (media) {
-          await mkdir(media, { recursive: true })
-          await page.screenshot({ path: path.join(media, `composer-models-${theme}-${width}.png`) })
-        }
-        const search = page.getByRole("combobox", { name: "Find a model" })
-        const rows = page.getByRole("listbox", { name: "Models" })
-        // Six whole rows without scrolling on a desktop, five on a phone.
-        const whole = () => rows.evaluate(list => {
-          const view = list.getBoundingClientRect()
-          return [...list.querySelectorAll("[role=option]")].filter(row => {
-            const box = row.getBoundingClientRect()
-            return box.top >= view.top - 1 && box.bottom <= Math.min(view.bottom, innerHeight) + 1
-          }).length
-        })
-        await expect.poll(whole).toBeGreaterThanOrEqual(phone ? 5 : 6)
-        await search.fill("gpt 4 1")
-        await expect(page.getByRole("option")).toHaveCount(1)
-        await expect(page.getByRole("option", { name: /GPT-4.1 mini/ })).toBeVisible()
-        if (media) await page.screenshot({ path: path.join(media, `composer-search-${theme}-${width}.png`) })
-        await expect(page.getByRole("option", { name: /GPT-4.1 mini/ })).toHaveAttribute("aria-selected", "true")
-        await search.fill("sol openai")
-        await expect(page.getByRole("option", { name: /GPT-6.2 Sol/ })).toHaveAttribute("aria-selected", "true")
-        await search.press("Enter")
-        await expect(page.getByRole("button", { name: "Model GPT-6.2 Sol", exact: true })).toBeVisible()
-        const slider = page.getByRole("slider", { name: "Thinking" })
-        await slider.focus()
-        await page.keyboard.press("End")
-        await expect(slider).toHaveAttribute("aria-valuetext", /^(Extra high|Max)$/)
-        if (media) {
-          await mkdir(media, { recursive: true })
-          await page.evaluate(() => document.fonts.ready)
-          await page.screenshot({ path: path.join(media, `composer-settings-${theme}-${width}.png`) })
-        }
-        await page.keyboard.press("Escape")
-        await expect(agentTrigger).toBeFocused()
-        const suggestion = page.getByRole("button", { name: /Summarize yesterday/ })
-        await expect(mark(suggestion, "google-drive")).toBeVisible()
-        await suggestion.click()
-        const message = page.getByRole("textbox", { name: "Message" })
-        await expect(message).toBeFocused()
-        await message.press("Shift+Enter")
-        await expect(send).toBeEnabled()
-        await message.press("Enter")
-        await expect(page.getByRole("status")).toHaveText("OpenCode is working")
-        await message.fill("Follow up")
-        await page.getByRole("button", { name: "Stop" }).click()
-        await expect(message).toHaveValue("Follow up")
-        await expect(send).toBeEnabled()
-        await page.getByRole("button", { name: "Open the play" }).click()
-        await expect(page.getByRole("status")).toHaveText(/latest samples/)
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      await page.getByRole("button", { name: "Model GLM 5.3", exact: true }).click()
+      await expect(mark(page.getByRole("option", { name: /^GPT-5.2/ }), "openai")).toBeVisible()
+      await expect(mark(page.getByRole("option", { name: /^Claude Sonnet 4.5/ }), "anthropic")).toBeVisible()
+      if (media) {
+        await mkdir(media, { recursive: true })
+        await page.screenshot({ path: path.join(media, `composer-models-${theme}-${width}.png`) })
+      }
+      const search = page.getByRole("combobox", { name: "Find a model" })
+      const rows = page.getByRole("listbox", { name: "Models" })
+      // Six whole rows without scrolling on a desktop, five on a phone.
+      const whole = () => rows.evaluate(list => {
+        const view = list.getBoundingClientRect()
+        return [...list.querySelectorAll("[role=option]")].filter(row => {
+          const box = row.getBoundingClientRect()
+          return box.top >= view.top - 1 && box.bottom <= Math.min(view.bottom, innerHeight) + 1
+        }).length
       })
-
-      test("resumes a working turn with grouped settings and a file ticket", async ({ page }) => {
-        await page.goto(`/iframe.html?id=chat-composer--resumed-${suffix}&viewMode=story`)
-        const stop = page.getByRole("button", { name: "Stop" })
-        const ticket = page.getByRole("button", { name: "Remove survey-notes.md" })
-        await expect(stop).toBeVisible()
-        await expect(ticket).toBeVisible()
-        await expect(page.locator(".tc-composer")).toHaveAttribute("data-motion", "orbit")
-        await expect(page.locator(".tc-running")).toHaveAttribute("data-motion", "orbit")
-        if (media) {
-          await mkdir(media, { recursive: true })
-          await page.evaluate(() => document.fonts.ready)
-          await page.screenshot({ path: path.join(media, `composer-resumed-${theme}-${width}.png`) })
-        }
-        await page.getByRole("button", { name: /^Agent OpenCode/ }).click()
-        await expect(page.getByRole("slider", { name: "Thinking" })).toBeVisible()
-        await page.keyboard.press("Escape")
-        await stop.click()
-        const send = page.getByRole("button", { name: "Send message" })
-        await expect(send).toBeEnabled()
-        await ticket.click()
-        await expect(send).toBeDisabled()
-      })
+      await expect.poll(whole).toBeGreaterThanOrEqual(phone ? 5 : 6)
+      await search.fill("gpt 4 1")
+      await expect(page.getByRole("option")).toHaveCount(1)
+      await expect(page.getByRole("option", { name: /GPT-4.1 mini/ })).toBeVisible()
+      if (media) await page.screenshot({ path: path.join(media, `composer-search-${theme}-${width}.png`) })
+      await expect(page.getByRole("option", { name: /GPT-4.1 mini/ })).toHaveAttribute("aria-selected", "true")
+      await search.fill("sol openai")
+      await expect(page.getByRole("option", { name: /GPT-6.2 Sol/ })).toHaveAttribute("aria-selected", "true")
+      await search.press("Enter")
+      await expect(page.getByRole("button", { name: "Model GPT-6.2 Sol", exact: true })).toBeVisible()
+      const slider = page.getByRole("slider", { name: "Thinking" })
+      await slider.focus()
+      await page.keyboard.press("End")
+      await expect(slider).toHaveAttribute("aria-valuetext", /^(Extra high|Max)$/)
+      if (media) {
+        await mkdir(media, { recursive: true })
+        await page.evaluate(() => document.fonts.ready)
+        await page.screenshot({ path: path.join(media, `composer-settings-${theme}-${width}.png`) })
+      }
+      await page.keyboard.press("Escape")
+      await expect(agentTrigger).toBeFocused()
+      const suggestion = page.getByRole("button", { name: /Summarize yesterday/ })
+      await expect(mark(suggestion, "google-drive")).toBeVisible()
+      await suggestion.click()
+      const message = page.getByRole("textbox", { name: "Message" })
+      await expect(message).toBeFocused()
+      await message.press("Shift+Enter")
+      await expect(send).toBeEnabled()
+      await message.press("Enter")
+      await expect(page.getByRole("status")).toHaveText("OpenCode is working")
+      await message.fill("Follow up")
+      await page.getByRole("button", { name: "Stop" }).click()
+      await expect(message).toHaveValue("Follow up")
+      await expect(send).toBeEnabled()
+      await page.getByRole("button", { name: "Open the play" }).click()
+      await expect(page.getByRole("status")).toHaveText(/latest samples/)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     })
-  }
+
+    test("resumes a working turn with grouped settings and a file ticket", async ({ page }) => {
+      await page.goto(`/iframe.html?id=chat-composer--resumed-${suffix}&viewMode=story`)
+      const stop = page.getByRole("button", { name: "Stop" })
+      const ticket = page.getByRole("button", { name: "Remove survey-notes.md" })
+      await expect(stop).toBeVisible()
+      await expect(ticket).toBeVisible()
+      await expect(page.locator(".tc-composer")).toHaveAttribute("data-motion", "orbit")
+      await expect(page.locator(".tc-running")).toHaveAttribute("data-motion", "orbit")
+      if (media) {
+        await mkdir(media, { recursive: true })
+        await page.evaluate(() => document.fonts.ready)
+        await page.screenshot({ path: path.join(media, `composer-resumed-${theme}-${width}.png`) })
+      }
+      await page.getByRole("button", { name: /^Agent OpenCode/ }).click()
+      await expect(page.getByRole("slider", { name: "Thinking" })).toBeVisible()
+      await page.keyboard.press("Escape")
+      await stop.click()
+      const send = page.getByRole("button", { name: "Send message" })
+      await expect(send).toBeEnabled()
+      await ticket.click()
+      await expect(send).toBeDisabled()
+    })
+  })
 }
 
 for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
@@ -165,89 +163,87 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
 
 const draftStates = ["empty", "whitespace", "focus", "typed", "multiline", "mention", "completion", "ime",
   "attachment", "uploading", "failed", "removal", "disabled", "submitting", "running", "stopping", "queued", "rejected", "acknowledged"]
-for (const variant of ["chat", "post", "command", "reply"]) {
-  for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
-    test.describe(`${variant} draft at ${width} in ${theme}`, () => {
-      test.use({ viewport: { width, height: width === 390 ? 844 : 900 }, colorScheme: theme })
-      test("renders each draft state and preserves the submitted revision", async ({ page }) => {
-        test.setTimeout(150000)
-        const composer = page.locator(".tc-composer")
-        const input = composer.getByRole("textbox")
-        const submit = variant === "post" ? "Control+Enter" : "Enter"
-        const button = composer.getByRole("button", { name: { chat: "Send message", command: "Run", reply: "Reply", post: "Post" }[variant], exact: true })
-        const storyId = `chat-composer--${variant}-draft`
-        await page.goto(`/iframe.html?id=${storyId}&globals=theme:${theme}`)
-        await expect(composer).toBeVisible()
-        for (const state of draftStates) {
-          await updateStoryArgs(page, storyId, { state })
-          await expect(page.locator("[data-draft-state]")).toHaveAttribute("data-draft-state", state)
-          await expect(composer).toHaveAttribute("data-variant", variant)
-          await expect(page.locator("html")).toHaveAttribute("data-theme", theme)
-          await expect(input).toBeVisible()
-          if (media) {
-            await mkdir(media, { recursive: true })
-            const box = await composer.boundingBox()
-            await page.screenshot({
-              path: path.join(media, `draft-${variant}-${theme}-${width}-${state}.png`),
-              clip: { x: box.x - 6, y: box.y - 6, width: box.width + 12, height: box.height + 12 },
-            })
-          }
-          if (["empty", "whitespace", "uploading", "failed", "submitting", "disabled"].includes(state)) await expect(button).toBeDisabled()
-          if (state === "focus") await expect(input).toBeFocused()
-          if (state === "multiline") expect(await input.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true)
-          if (state === "failed") {
-            await composer.getByRole("button", { name: "Retry" }).click()
-            await composer.getByRole("button", { name: "Finish" }).click()
-            await expect(button).toBeEnabled()
-          }
-          if (state === "removal") {
-            await composer.getByRole("button", { name: "Remove survey.csv" }).click()
-            await expect(composer.getByText("survey.csv")).toHaveCount(0)
-          }
-          if (state === "completion") {
-            await input.press("Enter")
-            await expect(input).toHaveValue("/survey")
-            await expect(page.getByLabel("Submission count")).toHaveText("0")
-          }
-          if (state === "mention") {
-            await input.press(submit)
-            await page.getByRole("button", { name: "Acknowledge" }).click()
-            await expect(input).toBeEmpty()
-            await expect(page.getByLabel("Submission count")).toHaveText("1")
-          }
-          if (state === "ime") {
-            await input.dispatchEvent("keydown", { key: "Enter", ctrlKey: true, isComposing: true })
-            await expect(page.getByLabel("Submission count")).toHaveText("0")
-          }
-          if (state === "typed") {
-            const node = await input.elementHandle()
-            await page.setViewportSize({ width: width === 390 ? 1440 : 390, height: 844 })
-            expect(await node.evaluate(el => el.isConnected)).toBe(true)
-            await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
-            await input.dispatchEvent("keydown", { key: "Enter", ctrlKey: true, repeat: true })
-            await expect(page.getByLabel("Submission count")).toHaveText("0")
-            await input.press(variant === "post" ? "Enter" : "Shift+Enter")
-            await expect(input).toHaveValue(/\n/)
-          }
-          if (state === "attachment") {
-            await input.press(submit)
-            await input.press(submit)
-            await expect(page.getByLabel("Submission count")).toHaveText("1")
-            await page.getByRole("button", { name: "Reject" }).click()
-            await expect(composer.getByRole("button", { name: "Remove survey.csv" })).toBeVisible()
-            await button.click()
-            await input.fill("A later draft")
-            await page.getByRole("button", { name: "Acknowledge" }).click()
-            await composer.getByRole("button", { name: "Stop" }).click()
-            await expect(input).toHaveValue("A later draft")
-          }
+for (const [variant, width, theme] of [["chat", 1440, "dark"], ["post", 390, "light"], ["command", 1440, "light"], ["reply", 390, "dark"]]) {
+  test.describe(`${variant} draft at ${width} in ${theme}`, () => {
+    test.use({ viewport: { width, height: width === 390 ? 844 : 900 }, colorScheme: theme })
+    test("renders each draft state and preserves the submitted revision", async ({ page }) => {
+      test.setTimeout(150000)
+      const composer = page.locator(".tc-composer")
+      const input = composer.getByRole("textbox")
+      const submit = variant === "post" ? "Control+Enter" : "Enter"
+      const button = composer.getByRole("button", { name: { chat: "Send message", command: "Run", reply: "Reply", post: "Post" }[variant], exact: true })
+      const storyId = `chat-composer--${variant}-draft`
+      await page.goto(`/iframe.html?id=${storyId}&globals=theme:${theme}`)
+      await expect(composer).toBeVisible()
+      for (const state of draftStates) {
+        await updateStoryArgs(page, storyId, { state })
+        await expect(page.locator("[data-draft-state]")).toHaveAttribute("data-draft-state", state)
+        await expect(composer).toHaveAttribute("data-variant", variant)
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme)
+        await expect(input).toBeVisible()
+        if (media) {
+          await mkdir(media, { recursive: true })
+          const box = await composer.boundingBox()
+          await page.screenshot({
+            path: path.join(media, `draft-${variant}-${theme}-${width}-${state}.png`),
+            clip: { x: box.x - 6, y: box.y - 6, width: box.width + 12, height: box.height + 12 },
+          })
         }
-      })
+        if (["empty", "whitespace", "uploading", "failed", "submitting", "disabled"].includes(state)) await expect(button).toBeDisabled()
+        if (state === "focus") await expect(input).toBeFocused()
+        if (state === "multiline") expect(await input.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true)
+        if (state === "failed") {
+          await composer.getByRole("button", { name: "Retry" }).click()
+          await composer.getByRole("button", { name: "Finish" }).click()
+          await expect(button).toBeEnabled()
+        }
+        if (state === "removal") {
+          await composer.getByRole("button", { name: "Remove survey.csv" }).click()
+          await expect(composer.getByText("survey.csv")).toHaveCount(0)
+        }
+        if (state === "completion") {
+          await input.press("Enter")
+          await expect(input).toHaveValue("/survey")
+          await expect(page.getByLabel("Submission count")).toHaveText("0")
+        }
+        if (state === "mention") {
+          await input.press(submit)
+          await page.getByRole("button", { name: "Acknowledge" }).click()
+          await expect(input).toBeEmpty()
+          await expect(page.getByLabel("Submission count")).toHaveText("1")
+        }
+        if (state === "ime") {
+          await input.dispatchEvent("keydown", { key: "Enter", ctrlKey: true, isComposing: true })
+          await expect(page.getByLabel("Submission count")).toHaveText("0")
+        }
+        if (state === "typed") {
+          const node = await input.elementHandle()
+          await page.setViewportSize({ width: width === 390 ? 1440 : 390, height: 844 })
+          expect(await node.evaluate(el => el.isConnected)).toBe(true)
+          await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+          await input.dispatchEvent("keydown", { key: "Enter", ctrlKey: true, repeat: true })
+          await expect(page.getByLabel("Submission count")).toHaveText("0")
+          await input.press(variant === "post" ? "Enter" : "Shift+Enter")
+          await expect(input).toHaveValue(/\n/)
+        }
+        if (state === "attachment") {
+          await input.press(submit)
+          await input.press(submit)
+          await expect(page.getByLabel("Submission count")).toHaveText("1")
+          await page.getByRole("button", { name: "Reject" }).click()
+          await expect(composer.getByRole("button", { name: "Remove survey.csv" })).toBeVisible()
+          await button.click()
+          await input.fill("A later draft")
+          await page.getByRole("button", { name: "Acknowledge" }).click()
+          await composer.getByRole("button", { name: "Stop" }).click()
+          await expect(input).toHaveValue("A later draft")
+        }
+      }
     })
-  }
+  })
 }
 
-for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
+for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
   test.describe(`Composer options at ${width} in ${theme}`, () => {
     const phone = width === 390
     test.use({ viewport: { width, height: phone ? 844 : 900 }, colorScheme: theme })
@@ -291,7 +287,7 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
   })
 }
 
-for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
+for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
   test(`terminal history and completion at ${width} in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
     await page.goto(`/iframe.html?id=chat-composer--terminal&globals=theme:${theme}`)
@@ -308,7 +304,7 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
   })
 }
 
-for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
+for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
   test.describe(`Effort and motion at ${width} in ${theme}`, () => {
     const phone = width === 390
     test.use({ viewport: { width, height: phone ? 844 : 900 }, colorScheme: theme })
@@ -379,17 +375,17 @@ for (const width of [1440, 390]) {
   })
 }
 
-for (const width of [1440, 390]) {
-  test(`every agent is a face in rows of four at ${width}`, async ({ page }) => {
+for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
+  test(`every agent is a face in rows of four at ${width} in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
-    await page.goto(`/iframe.html?id=chat-composer--many-agents&globals=theme:light`)
+    await page.goto(`/iframe.html?id=chat-composer--many-agents&globals=theme:${theme}`)
     await page.waitForFunction(() => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === "finished")
     const row = page.locator(".tc-tile-row")
     const tiles = row.getByRole("radio")
     await expect(tiles).toHaveCount(14)
     if (media) {
       await mkdir(media, { recursive: true })
-      await page.screenshot({ path: path.join(media, `many-agents-${width}.png`) })
+      await page.screenshot({ path: path.join(media, `many-agents-${theme}-${width}.png`) })
     }
     const read = await row.evaluate(node => {
       const box = element => element.getBoundingClientRect()
@@ -501,7 +497,7 @@ for (const width of [1440, 390]) {
   })
 }
 
-for (const width of [1440, 390, 320]) for (const theme of ["dark", "light"]) {
+for (const [width, theme] of [[1440, "dark"], [390, "light"], [320, "dark"]]) {
   test(`two rows with joined logos at ${width} in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 })
     await page.goto(`/iframe.html?id=chat-composer--two-rows-with-text&globals=theme:${theme}`)

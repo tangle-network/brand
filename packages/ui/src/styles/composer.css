@@ -58,7 +58,8 @@
   font-size: var(--type-composer, 20px);
   line-height: calc(28px * var(--sheet-type, 1));
 }
-.tc-composer textarea::placeholder { color: var(--chat-muted); overflow: hidden; text-overflow: ellipsis; }
+/* The clip margin keeps the first letter whole: some reach a fraction of a pixel left of the text. */
+.tc-composer textarea::placeholder { color: var(--chat-muted); overflow: clip; overflow-clip-margin: 2px; text-overflow: ellipsis; }
 /* A placeholder too long for the buttons' row keeps one line above them. */
 .tc-composer > textarea:placeholder-shown { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .tc-context, .tc-error, .tc-status, .tc-attachments { grid-column: 1 / -1; }
@@ -321,12 +322,12 @@
   .tc-running .tc-team { gap: 2px; }
   .tc-settings-sheet::before { content: ""; width: 40px; height: 5px; background: var(--chat-chip); border-radius: 3px; margin: 0 auto 12px; }
   .tc-settings-sheet .tc-model { min-height: 52px; }
-  .tc-choices-sheet { display: flex; max-height: min(85dvh, 640px); padding: 0 0 env(safe-area-inset-bottom); gap: 0; border-radius: 28px 28px 0 0; }
+  .tc-choices-sheet { display: flex; max-height: min(85dvh, 640px); padding: 0 0 env(safe-area-inset-bottom); gap: 0; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; }
   /* A search that shortens the list leaves the sheet where it is. */
   .tc-choices-sheet:has(.tc-choices-search) { height: min(85dvh, 640px); }
   .tc-choices-sheet > .tc-choices { flex: 1; width: 100%; max-height: none; min-height: 0; padding: 12px; }
   .tc-choices-sheet .tc-choices-rows { flex: 1; max-height: none; }
-  .tc-settings.tc-settings-sheet { width: 100%; max-height: 90dvh; gap: 0; border-radius: 28px 28px 0 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); }
+  .tc-settings.tc-settings-sheet { width: 100%; max-height: 90dvh; gap: 0; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); }
 }
 @media (max-width: 340px) {
   .tc-tile-row { gap: 4px 2px; padding-inline: 0; }

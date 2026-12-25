@@ -129,13 +129,16 @@ test('packed run clocks share one value, preserve replay and resume after unmoun
  }finally{await context.close();await browser.close();await host.close()}
 })
 
-for(const timezoneId of ['America/Denver','Asia/Tokyo'])test('packed UTC server markup hydrates in '+timezoneId,{timeout:60_000},async()=>{
+for(const timezoneId of ['America/Denver','Asia/Tokyo'])test('packed server markup turns to local time in '+timezoneId,{timeout:60_000},async()=>{
  const host=await openHost(),browser=await chromium.launch({headless:true});if(evidence)await mkdir(evidence,{recursive:true})
  const context=await browser.newContext({timezoneId,locale:timezoneId==='Asia/Tokyo'?'ja-JP':'en-US',...(evidence?{recordVideo:{dir:evidence,size:{width:1280,height:900}}}:{})}),page=await context.newPage(),errors=[],began=Date.now()
  page.on('pageerror',error=>errors.push(error.message))
  try{
+  const drawn=await browser.newPage({javaScriptEnabled:false});await drawn.goto(host.url+'/hydration')
+  const first=drawn.locator('[data-user-message-time]'),width=(await first.boundingBox()).width;assert.equal(await first.textContent(),'17:12 UTC')
   await page.goto(host.url+'/hydration');await page.waitForFunction(()=>document.documentElement.dataset.hydrated==='true')
-  assert.equal(await page.locator('[data-user-message-time]').textContent(),'17:12:38 UTC')
+  assert.match(await page.locator('[data-user-message-time]').textContent(),timezoneId==='Asia/Tokyo'?/^2:12$/:/^11:12\sAM$/)
+  assert.equal((await page.locator('[data-user-message-time]').boundingBox()).width,width)
   assert.deepEqual(errors,[])
   if(evidence)await page.screenshot({path:resolve(evidence,'ssr-user-time-'+timezoneId.replace('/','-')+'.png')})
   await page.waitForTimeout(Math.max(0,10100-(Date.now()-began)))

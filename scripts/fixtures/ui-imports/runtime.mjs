@@ -27,7 +27,6 @@ export async function verify() {
     assert.match(html, /value="Packed value"/);
   }
   // Exercise the additive presentation API through installed packed exports.
-  // Do not change the four browser-graph fixtures or their byte comparisons.
   for (const size of ["compact", "touch"]) {
     const html = renderToStaticMarkup(h("section", null,
       h(Input, { size, "aria-label": "Packed sized input" }),

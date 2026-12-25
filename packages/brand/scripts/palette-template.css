@@ -27,7 +27,7 @@
 [data-theme="website"],
 .light,
 .dark {
-  color-scheme: dark;
+  color-scheme: dark; accent-color: var(--accent-text); /* A native radio, checkbox or slider is violet, not the browser's blue. */
   --hsl-background: @palette-hsl-background@;
   --hsl-input: @palette-hsl-input@; --field-border: @palette-field-border@;
   --hsl-card: @palette-hsl-card@; --chat-progress-pulse: @palette-chat-progress-pulse@; --chat-progress-track: @palette-chat-progress-track@;
@@ -137,15 +137,6 @@
   --scrim: rgb(0 0 0 / 0.4); --scrim-strong: rgb(0 0 0 / 0.72);
   --on-media: @palette-on-media@; --shadow-status-running: none;
   --shadow-status-creating: none; --shadow-status-error: none;
-  --radius-sm: 6px; --radius-md: 8px;
-  --radius-lg: 10px; --radius-xl: 12px;
-  --radius-pill: 999px; --radius-full: 999px;
-  --radius-composer: 26px;
-  --radius-tag: 4px; --radius-control: var(--radius-md);
-  --radius-card: var(--radius-xl); --radius-container: 16px;
-  --radius-chip: var(--radius-control); --radius-field: var(--radius-card);
-  --radius-panel: var(--radius-container); --radius-cover: 20px;
-  --radius-sheet: 24px; --radius: 0.5rem;
   --control-height: 2.25rem; --control-height-sm: 2rem;
   --control-height-lg: 2.75rem;
   --control-text-sm: 0.9375rem;
@@ -216,6 +207,19 @@
   --font-reading: "Source Serif 4 Variable", "Source Serif 4", "Source Serif Pro", Charter, "Iowan Old Style", Georgia, serif;
   --longform-paper: #faf9f5; --longform-ink: #1e1d25; --longform-ink-muted: #4a4954;
   --longform-rule: #e4e1d8; --longform-figure: #ffffff;
+}
+/* One corner scale for every theme, so it is set once and a site changes it on :root. */
+:root {
+  --radius-tag: 4px; --radius-control: 8px;
+  --radius-card: 12px; --radius-dialog: 16px;
+  --radius-pill: 999px; --radius-composer: 26px;
+  --radius-sm: var(--radius-tag); --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-card); --radius-xl: var(--radius-card);
+  --radius-2xl: var(--radius-dialog); --radius-full: var(--radius-pill);
+  --radius-chip: var(--radius-control); --radius-field: var(--radius-card);
+  --radius-container: var(--radius-dialog); --radius-panel: var(--radius-dialog);
+  --radius-cover: var(--radius-dialog); --radius-sheet: var(--radius-dialog);
+  --radius: var(--radius-control);
 }
 [data-sandbox-theme="vault"]:where(:not(.dark)),
 [data-sandbox-theme="dawn"]:where(:not(.dark)),

@@ -42,7 +42,8 @@ it("keeps completed code selectable across chunks and matches a fresh render aft
   const fenced = (code: string, language = "ts") => ["```" + language, code, "```"].join("\n");
   const source = "/* A comment\ncontinues here. */\nconst message = `first\nsecond`;";
   const chat = render(<Markdown>{fenced(source)}</Markdown>);
-  const ready = (host: Element) => waitFor(() => expect(host.querySelector('[data-highlighted="true"]')).toBeTruthy());
+  // The highlighter loads on first use, which has no set time on a busy machine.
+  const ready = (host: Element) => waitFor(() => expect(host.querySelector('[data-highlighted="true"]')).toBeTruthy(), { timeout: 10_000 });
   await ready(chat.container);
   const firstToken = chat.container.querySelector("pre code > span > span")!;
   const selection = window.getSelection()!;
@@ -65,7 +66,7 @@ it("keeps completed code selectable across chunks and matches a fresh render aft
   await ready(chat.container);
   expect(chat.container.querySelector("pre code")!.textContent).toBe(replacement);
   expect(chat.container.contains(firstToken)).toBe(false);
-});
+}, 30_000);
 
 it("renders native section links at every depth with stable, unique IDs and preserved inline links", () => {
   const source = [

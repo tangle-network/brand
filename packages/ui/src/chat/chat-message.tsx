@@ -1,4 +1,4 @@
-import { formatUtcTime } from "../utils/format";
+import { LocalTime } from "../primitives/local-time";
 /**
  * ChatMessage — one message in the conversation.
  *
@@ -85,9 +85,7 @@ export function ChatMessage({
             </span>
           )}
           {timestamp && (
-            <span className="text-muted-foreground text-[length:calc(15px*var(--sheet-type,1))]">
-              {formatUtcTime(timestamp)}
-            </span>
+            <LocalTime at={timestamp} className="text-muted-foreground text-[length:calc(15px*var(--sheet-type,1))]" />
           )}
         </div>
       )}
