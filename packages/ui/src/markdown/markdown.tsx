@@ -20,6 +20,7 @@ import { ChecksumView, InlineChecksums, type ChecksumOptions } from "./inline-ch
 import { permalinkHeadings, rehypePermalinkIds } from "./heading-permalinks";
 import { fenceInfo, remarkCodeMeta } from "./code-meta";
 import {
+  breakAfterSlashes,
   MarkdownTable,
   MarkdownTableBody,
   MarkdownTableCell,
@@ -146,8 +147,8 @@ function MarkdownCode({ node, className: codeClass, children: codeChildren, ...r
         )}
         {...attributes}
       >
-        {!linked && typeof codeChildren === "string" && codeChildren.length >= 64
-          ? <InlineChecksums text={codeChildren} /> : codeChildren}
+        {!linked && typeof codeChildren === "string" && /[a-f\d]{64}/i.test(codeChildren)
+          ? <InlineChecksums text={codeChildren} /> : breakAfterSlashes(codeChildren)}
       </code>
     );
   }

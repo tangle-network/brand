@@ -1,6 +1,8 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react";
 import { ChoiceFieldsExample, ChoiceListExample, ComposerExample, DraftExample, draftStates, manyAgents, TerminalExample } from "./composer.example";
+import { ChatComposer, ComposerAttachMenu, ComposerControls, ComposerModelPicker } from "./composer";
+import type { ComposerChoice } from "./composer";
 import { ThinkingPicker } from "./thinking";
 
 type Props = React.ComponentProps<typeof ComposerExample> & Partial<React.ComponentProps<typeof DraftExample>> & {
@@ -150,6 +152,35 @@ export const AModeOfAnotherAgent: Story = {
     await expect(body.getByRole("button", { name: /GPT-6.3 Astra, Persistent$/, hidden: true })).toBeInTheDocument();
   },
 };
+/** Every width a chat column takes: the name gives way, the row never wraps, and nothing leaves the box. */
+export const NamesThatDoNotFit: Story = {
+  render: () => <main className="grid min-h-dvh content-start gap-4 bg-[var(--chat-panel)] p-4 text-[color:var(--chat-ink)]">
+    {[760, 520, 388, 340, 288].map(width => <div key={width} className="grid gap-2" style={{ width }}>
+      {[
+        { modelLabel: "DeepSeek: DeepSeek V4.1 Terminus (free, extended context)", modelProvider: "deepseek" },
+        { agent: { value: "canary-echo", label: "Tangle Canary echo" }, modelLabel: "Anthropic: Claude Sonnet 5.6", modelProvider: "anthropic" },
+        { agent: { value: "keeper", label: "Keeper of the quarterly harbour survey notes" }, modelLabel: "DeepSeek: DeepSeek V4.1", modelProvider: "deepseek" },
+      ].map(names => <ChatComposer key={names.modelLabel} value="" onValueChange={() => {}} onSend={() => {}} placeholder="Ask the agent to build something…"
+        attachMenu={<ComposerAttachMenu actions={[{ id: "files", label: "Attach files", onSelect: () => {} }]} />}
+        controls={<div className="flex min-w-0 flex-1 justify-end"><ComposerControls {...names} modelPicker={null} effort={3} /></div>} />)}
+    </div>)}
+  </main>,
+  play: async ({ canvasElement }) => {
+    const middle = (node: Element) => { const box = node.getBoundingClientRect(); return Math.round(box.top + box.height / 2); };
+    for (const composer of canvasElement.querySelectorAll(".tc-composer")) {
+      const [attach, control, send] = [".tc-plus", ".tc-control", ".tc-send"].map(part => composer.querySelector(part)!);
+      await expect([middle(attach), middle(control)]).toEqual([middle(send), middle(send)]);
+      await expect(control.getBoundingClientRect().right).toBeLessThanOrEqual(send.getBoundingClientRect().left);
+      await expect(send.getBoundingClientRect().left - control.getBoundingClientRect().right).toBeLessThan(12);
+      const name = control.querySelector("strong") ?? control.querySelector(".tc-model-name")!;
+      await expect(name.getBoundingClientRect().width).toBeGreaterThan(64);
+      await expect(control.scrollWidth).toBeLessThanOrEqual(control.clientWidth);
+      await expect(control.textContent).not.toMatch(/DeepSeek: |Anthropic: /);
+      await expect(control).toHaveAttribute("title", expect.stringMatching(/: /));
+    }
+    await expect(within(canvasElement).getAllByRole("button", { name: "Attach files" })).toHaveLength(15);
+  },
+};
 export const AModeStartsANewChat: Story = { args: { showcase: true, started: true, initialModel: "openai/gpt-6.3-astra", panel: "settings" } };
 
 /** Turned on with `twoRows`: the words across the whole box, large controls, and the logos of who answers joined in one button. */
@@ -164,6 +195,34 @@ export const ChoiceStates: Story = {
   </main>,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("alert")).toHaveTextContent("Couldn’t load the models.");
+  },
+};
+
+/** The router's whole catalog, unavailable models included. Only the rows in view are drawn, and every model is counted and found. */
+const catalog: ComposerChoice[] = Array.from({ length: 366 }, (_, at) => {
+  const maker = ["deepseek", "anthropic", "openai", "google", "meta", "mistral", "qwen", "moonshot"][at % 8]!;
+  return { value: `${maker}/tide-${at}`, label: `Tide ${at}`, provider: maker, price: `$${(at % 9 + 1) / 10}/M`,
+    description: at % 11 ? "Available" : "Not available right now", disabled: at % 11 === 0 };
+});
+export const WholeCatalog: Story = {
+  render: () => <main className="min-h-dvh bg-[var(--chat-panel)] p-4 text-[color:var(--chat-ink)]"><div className="max-w-[424px]">
+    <ComposerModelPicker appearance="field" aria-label="Model" value="google/tide-203" onChange={() => {}} options={catalog.slice(1, 4)} olderModels={catalog.filter((_, at) => at === 0 || at > 3)} />
+  </div></main>,
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(body.getByRole("button", { name: "Model" }));
+    const search = await body.findByRole("combobox", { name: "Find a model" });
+    const row = await body.findByRole("option", { name: /^Tide 203/ });
+    await waitFor(() => expect(row).toBeVisible());
+    await expect(row).toHaveAttribute("aria-setsize", "366");
+    await expect(search).toHaveAttribute("aria-activedescendant", row.id);
+    await expect(body.getAllByRole("option").length).toBeLessThan(40);
+    await userEvent.type(search, "tide 330");
+    await expect(await body.findByRole("option", { name: /^Tide 330 ?Not available right now/ })).toHaveAttribute("aria-setsize", "1");
+    await userEvent.clear(search);
+    await userEvent.keyboard("{Home}{ArrowUp}");
+    await waitFor(() => expect(body.getByRole("listbox", { name: "Models" }).scrollTop).toBeGreaterThan(5000));
+    await expect(body.getByRole("option", { selected: true }).id).toBe(search.getAttribute("aria-activedescendant"));
   },
 };
 

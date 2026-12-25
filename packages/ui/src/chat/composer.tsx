@@ -2,11 +2,11 @@
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, ComponentProps, MouseEvent, ReactNode } from "react";
-import { ArrowUp, ChevronDown, FileText, Plus, X } from "lucide-react";
+import { ArrowUp, ChevronDown, FileText, Paperclip, Plus, X } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger,
 } from "../primitives/dropdown-menu";
-import { ProductMark, modelMaker } from "../primitives/product-mark";
+import { ProductMark, modelMaker, modelName } from "../primitives/product-mark";
 import { Textarea } from "../primitives/input";
 import { usePhone } from "../hooks/use-phone";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
@@ -46,12 +46,15 @@ export interface ComposerAttachAction {
   disabled?: boolean;
 }
 
-/** Use the same application command for a shortcut and its menu item. */
+/** Use the same application command for a shortcut and its menu item. A single action is the button itself. */
 export function ComposerAttachMenu({ actions, recent, label = "Add to chat" }: {
   label?: string;
   actions: readonly ComposerAttachAction[];
   recent?: readonly ComposerAttachAction[];
 }) {
+  const [only] = actions;
+  if (only && actions.length === 1 && !recent?.length) return <button type="button" className="tc-plus" aria-label={only.label}
+    title={only.label} disabled={only.disabled} onClick={only.onSelect}>{only.icon ?? <Paperclip size={20} />}</button>;
   return <DropdownMenu>
     <DropdownMenuTrigger asChild>
       <button type="button" className="tc-plus" aria-label={label}><Plus size={20} /></button>
@@ -183,11 +186,12 @@ export function ComposerControls({
   const effortId = useId();
   const joined = useContext(TwoRows);
   const runsOn = joined ? harness?.options?.find(option => option.value === harness.value) : undefined;
+  const shownModel = modelName(modelLabel);
   const maker = joined && Boolean(modelIcon || modelProvider);
   const triggerName = [agent && `Agent ${agent.label}`, modelLabel && `model ${modelLabel}`, runsOn && `runs on ${runsOn.label}`,
     currentEffort && !setsThinking && `thinking ${currentEffort}`, ...running.map(mode => mode.label)].filter(Boolean).join(", ");
   const trigger = <button type="button" className="tc-control" aria-label={settingsSummary == null ? triggerName : undefined}
-    title={joined ? [agent?.label, modelLabel, runsOn?.label, currentEffort && !setsThinking && `${currentEffort} thinking`].filter(Boolean).join(" · ") : undefined}
+    title={[agent?.label, modelLabel, runsOn?.label, currentEffort && !setsThinking && `${currentEffort} thinking`].filter(Boolean).join(" · ")}
     aria-labelledby={settingsSummary != null ? [summaryId, currentEffort && effortId].filter(Boolean).join(" ") : undefined}>
     {joined && <span className="tc-joined">
       {agent && <ChoiceMark choice={agent} kind="agent" />}
@@ -195,12 +199,12 @@ export function ComposerControls({
       {runsOn && <ChoiceMark choice={runsOn} kind="agent" />}
     </span>}
     {settingsSummary != null ? <span id={summaryId}>{settingsSummary}</span> : joined ? <>
-      <strong>{agent?.label ?? modelLabel}</strong>
-      {agent && !maker && modelLabel && <span className="tc-model-name">{modelLabel}</span>}
+      <strong>{agent?.label ?? shownModel}</strong>
+      {agent && !maker && modelLabel && <span className="tc-model-name">{shownModel}</span>}
     </> : <>
       {agent && <span className="tc-agent-name"><ChoiceMark choice={agent} kind="agent" /><strong>{agent.label}</strong></span>}
       {!agent && <ProductMark name={modelProvider ?? modelMaker(modelLabel)} size={24} decorative />}
-      <span className="tc-model-name">{modelLabel}</span>
+      <span className="tc-model-name">{shownModel}</span>
     </>}
     {setsThinking ? null : !own && state.label ? <><ThinkingMeter {...state} />
       <span className="sr-only" id={effortId}>{currentEffort}</span></> : currentEffort && <span id={effortId}>{currentEffort}</span>}

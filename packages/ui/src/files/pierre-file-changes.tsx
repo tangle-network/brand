@@ -44,7 +44,7 @@ function ChangedFile({ file, initialLayout }: { file: FileDiffMetadata; initialL
       renderCustomHeader={() => <div className="flex min-h-14 w-full items-center gap-3 bg-[var(--chat-field)] px-3 text-[var(--chat-ink)]">
         <Sprite name={spriteFor({ filename: file.name })} size={40} />
         <strong className="min-w-0 flex-1 break-all font-mono text-sm">{file.name}</strong>
-        <span className="flex shrink-0 gap-2 font-mono text-[length:calc(13px*var(--sheet-type,1))] tabular-nums">
+        <span className="flex shrink-0 gap-2 font-mono text-[length:calc(15px*var(--sheet-type,1))] tabular-nums">
           <span className="text-[var(--surface-success-text)]" title="Lines added">+{file.hunks.reduce((count, h) => count + h.additionLines, 0)}</span>
           <span className="text-[var(--surface-danger-text)]" title="Lines removed">−{file.hunks.reduce((count, h) => count + h.deletionLines, 0)}</span>
         </span>

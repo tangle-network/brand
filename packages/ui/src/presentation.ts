@@ -311,11 +311,11 @@ export function bindSettingsNav(nav: HTMLElement): () => void {
 }
 
 export const labelVariants = cva(
-  `font-medium text-[length:var(--font-size-label,0.875rem)] ${fieldTouchText} leading-5 peer-disabled:cursor-not-allowed peer-disabled:opacity-70`,
+  `font-medium text-[length:var(--font-size-label,0.9375rem)] ${fieldTouchText} leading-5 peer-disabled:cursor-not-allowed peer-disabled:opacity-70`,
 );
 
 export const helpPresentation = {
- root: "text-[length:var(--font-size-help,0.875rem)] leading-5",
+ root: "text-[length:var(--font-size-help,0.9375rem)] leading-5",
  error: "font-medium text-[var(--surface-danger-text)]",
  hint: "text-[var(--text-dim)]",
 };

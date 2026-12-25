@@ -215,7 +215,7 @@
     "content-max-width": "80rem",
     "shell-header-height": "3.5rem",
     "shell-inset-gutter": "0.5rem",
-    "transcript-font-size": "var(--font-size-lg)",
+    "transcript-font-size": "var(--font-size-base)",
     "transcript-line-height": "var(--line-height-base)",
     "font-size-floor": "15px",
     "font-size-xs": "0.9375rem",

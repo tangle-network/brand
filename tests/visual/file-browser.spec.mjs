@@ -179,6 +179,11 @@ test("the open file's tab stays in sight when its own buttons take the room", as
   })
   await expect.poll(place).toMatchObject({ before: true, start: true })
   await expect(strip).toBeVisible()
+  // A PDF has its own mark, in its tab and in the tree.
+  await expect(tab(page, "interview-notes.pdf").locator("use")).toHaveAttribute("href", "#tangle-file-pdf")
+  const mark = row(page, "interview-notes.pdf").locator("use")
+  await expect(mark).toHaveAttribute("href", "#tangle-file-pdf")
+  expect(await mark.evaluate(node => Boolean(node.getRootNode().getElementById("tangle-file-pdf")))).toBe(true)
   await page.screenshot({ path: "test-results/pdf-tab.png" })
 })
 
@@ -248,4 +253,40 @@ test("a table of two million rows opens at once, goes to its end, and finds a wo
   await table.getByText("A heron at the door").click()
   await expect(page.locator("dl")).toContainText("A heron at the door")
   await page.screenshot({ path: "test-results/table-long.png" })
+})
+
+test("the whole tree says what happened to each file, and calls a folder by its name", async ({ page }) => {
+  await open(page, "marks-and-names")
+  const at = name => page.getByRole("treeitem", { name, exact: true })
+  await expect(at("parse.ts, Changed")).toBeVisible()
+  await expect(at("parse.test.ts, Added")).toBeVisible()
+  await expect(at("notes.md")).toBeVisible()
+  await expect(at("old-table.tsx, Deleted")).toBeVisible()
+  await expect(at("agents, 3 changed")).toHaveAttribute("aria-expanded", "true")
+  // A long name keeps its beginning and its ending, and gives way to the word rather than the other way round.
+  const long = at("2026-05-03-how-readers-move-between-tables-and-notes.md, Changed")
+  const word = await long.locator("[data-item-section=decoration]").boundingBox(), whole = await long.boundingBox()
+  expect(word.x + word.width).toBeLessThanOrEqual(whole.x + whole.width)
+  await long.screenshot({ path: "test-results/pdf-long-name.png" })
+  // The file's name is struck through, and the word beside it is not.
+  const struck = node => { for (let at = node; at && at.dataset.type !== "item"; at = at.parentElement) if (getComputedStyle(at).textDecorationLine === "line-through") return true; return false }
+  expect(await at("old-table.tsx, Deleted").getByText("Deleted").first().evaluate(struck)).toBe(false)
+  expect(await at("old-table.tsx, Deleted").locator("[data-item-section=content] > :first-child").evaluate(struck)).toBe(true)
+  // The name is what is read; the path is still said, and shown on pointing.
+  const parser = at("Parser, 2 changed, agents/7f3a91c2")
+  await parser.hover()
+  await expect(parser).toHaveAttribute("title", "agents/7f3a91c2")
+  await expect(page.getByRole("treeitem", { name: /^Planner.*agents\/c9921f05/ })).toBeVisible()
+  await page.screenshot({ path: "test-results/pdf-marks.png" })
+  await parser.click()
+  await expect(page.getByRole("status")).toHaveText("agents/7f3a91c2 closed")
+  await expect(at("parse.ts, Changed")).toHaveCount(0)
+  await expect(parser).toBeVisible()
+  await parser.click()
+  await at("parse.ts, Changed").click()
+  await expect(page.getByRole("status")).toHaveText("agents/7f3a91c2/src/parse.ts")
+  await expect(at("parse.ts, Changed")).toHaveAttribute("aria-selected", "true")
+  await open(page, "marks-and-names", { theme: "light", width: 390 })
+  await parser.click()
+  await page.screenshot({ path: "test-results/pdf-marks-light.png" })
 })
