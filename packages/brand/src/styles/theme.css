@@ -37,10 +37,12 @@
   --text-label--line-height: calc(1.25rem * var(--sheet-type, 1));
   --text-help--line-height: calc(1.25rem * var(--sheet-type, 1));
 
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
+  /* Tag, control, card, card, dialog: the scale in tokens.css. */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
   --radius-full: 999px;
 
   --shadow-card: 0 0 0 0 rgb(0 0 0 / 0);

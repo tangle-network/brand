@@ -35,8 +35,8 @@ export const controlText = {
 
 export const controlRadius = {
   sm: "rounded-md",
-  md: "rounded-lg",
-  lg: "rounded-lg",
+  md: "rounded-md",
+  lg: "rounded-md",
 } as const satisfies Record<ControlSize, string>;
 
 /** Square icon-only controls on the same heights. */

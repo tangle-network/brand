@@ -13,8 +13,8 @@ Use the same `size` for `Button`, `Input`, `SelectTrigger`, horizontal `Slider` 
 | Size | Height | Text | Corner | Token |
 | --- | ---: | ---: | --- | --- |
 | `sm` | 32px | 12px | `rounded-md` | `--control-height-sm`, `--control-text-sm` |
-| `md` (default) | 36px | 14px | `rounded-lg` | `--control-height`, `--control-text-md` |
-| `lg` | 44px | 16px | `rounded-lg` | `--control-height-lg`, `--control-text-lg` |
+| `md` (default) | 36px | 14px | `rounded-md` | `--control-height`, `--control-text-md` |
+| `lg` | 44px | 16px | `rounded-md` | `--control-height-lg`, `--control-text-lg` |
 
 - Every control defaults to `md`. Before this scale, a default `Input` was 44px beside a 36px default `Button` and `SelectTrigger`.
 - On a coarse primary pointer, these controls have a 44px minimum in both dimensions at every scale size, including `compact`. Density tokens can increase this height but cannot shrink the touch floor. Fine-primary-pointer devices, including hybrids with a secondary touch input, retain the table above, matching the existing SegmentedControl policy.

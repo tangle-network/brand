@@ -264,7 +264,7 @@ export function DesignPanel({
             aria-label="Look"
             value={sheet.extends ?? "spring"}
             onChange={(event) => apply({ mode, sheet: { extends: event.target.value as LookName } })}
-            className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-card px-3 font-medium"
+            className="h-10 min-w-0 flex-1 rounded-md border border-border bg-card px-3 font-medium"
           >
             {LOOKS.map((look) => (
               <option key={look} value={look}>
@@ -317,7 +317,7 @@ export function DesignPanel({
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value as ColorRole)}
-                  className="h-10 rounded-lg border border-border bg-card px-2"
+                  className="h-10 rounded-md border border-border bg-card px-2"
                 >
                   {Object.keys(color).map((key) => (
                     <option key={key} value={key}>

@@ -11,7 +11,7 @@ export { controlHeight, controlMotion, controlRadius, controlSizes, controlText,
 const primaryButton = `bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.97] ${ixControl}`;
 
 export const buttonVariants = cva(
-  `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium ${controlMotion} ${focusRing} disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0`,
+  `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium ${controlMotion} ${focusRing} disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0`,
   {
     variants: {
       variant: {
@@ -183,7 +183,7 @@ export const dialogPresentation = {
   overlay: "fixed inset-0 z-50 bg-black/40",
   transition: surfaceMotion,
   position: "fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%]",
-  surface: "gap-4 rounded-lg border bg-popover text-popover-foreground p-6 shadow-[var(--shadow-overlay)]",
+  surface: "gap-4 rounded-2xl border bg-popover text-popover-foreground p-6 shadow-[var(--shadow-overlay)]",
   close: `absolute top-4 right-4 rounded-sm opacity-70 ${controlMotion} hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground`,
   header: "flex flex-col space-y-1.5 text-center sm:text-left",
   footer: "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
@@ -321,7 +321,7 @@ export const cardPresentation = {
 export const tabsPresentation = {
 list: {
     default:
-      "inline-flex h-10 items-center justify-center rounded-lg bg-[var(--state-hover)] p-1 text-muted-foreground",
+      "inline-flex h-10 items-center justify-center rounded-md bg-[var(--state-hover)] p-1 text-muted-foreground",
     pills: "inline-flex items-center gap-2",
     underline: "inline-flex items-stretch border-b border-border",
   },

@@ -396,19 +396,22 @@ export function dimensions({ type, shape, space, motion }) {
         String(type.weight)
   if (shape.radius !== 8)
     for (const [key, size] of Object.entries({
-      sm: 6,
+      tag: 4,
+      control: 8,
+      card: 12,
+      dialog: 16,
+      sm: 4,
       md: 8,
-      lg: 10,
+      lg: 12,
       xl: 12,
       '2xl': 16,
       '3xl': 24,
       container: 16,
-      composer: 26,
-      cover: 20,
-      sheet: 24,
-      tag: 4
+      cover: 16,
+      sheet: 16
     }))
-      out['radius-' + key] = round((size * shape.radius) / 8) + 'px'
+      out['radius-' + key] = round((size * shape.radius) / 128) + 'rem'
+  if (shape.radius !== 8) out['radius-composer'] = round((26 * shape.radius) / 8) + 'px'
   if (space.density !== 1) {
     out.spacing = round(4 * space.density) + 'px'
     out['sheet-density'] = String(space.density)
