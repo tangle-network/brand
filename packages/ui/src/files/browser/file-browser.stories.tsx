@@ -77,12 +77,12 @@ function Alone() {
 /** The tree by itself, for an app that reads files its own way. */
 export const TreeAlone: Story = { render: () => <Alone /> };
 
-const crew = ["agents/7f3a91c2/src/parse.ts", "agents/7f3a91c2/src/parse.test.ts", "agents/7f3a91c2/notes.md", "agents/b04e6d18/web/table.tsx", "agents/b04e6d18/web/old-table.tsx", "agents/c9921f05/plan/", "agents/c9921f05/plan/outline.md", "pages/Findings.md", "pages/Sources.md"];
+const crew = ["agents/7f3a91c2/src/parse.ts", "agents/7f3a91c2/src/parse.test.ts", "agents/7f3a91c2/notes.md", "agents/b04e6d18/web/table.tsx", "agents/b04e6d18/web/old-table.tsx", "agents/c9921f05/plan/", "agents/c9921f05/plan/outline.md", "pages/Findings.md", "pages/2026-05-03-how-readers-move-between-tables-and-notes.md", "pages/Sources.md"];
 const crewNames = new Map([["agents/7f3a91c2", "Parser"], ["agents/b04e6d18", "Table maker"], ["agents/c9921f05", "Planner"]]);
-const crewMarks = new Map([["agents/7f3a91c2/src/parse.ts", "modified"], ["agents/7f3a91c2/src/parse.test.ts", "added"], ["agents/b04e6d18/web/old-table.tsx", "deleted"], ["pages/Findings.md", "added"]] as const);
+const crewMarks = new Map([["agents/7f3a91c2/src/parse.ts", "modified"], ["agents/7f3a91c2/src/parse.test.ts", "added"], ["agents/b04e6d18/web/old-table.tsx", "deleted"], ["pages/Findings.md", "added"], ["pages/2026-05-03-how-readers-move-between-tables-and-notes.md", "modified"]] as const);
 function Crew() {
   const [active, setActive] = useState<string>(), [folder, setFolder] = useState("");
-  return <div className="flex h-dvh max-w-sm flex-col">
+  return <div className="flex h-dvh max-w-xs flex-col">
     <p className="px-3 text-muted-foreground" role="status">{active ?? folder}</p>
     <div className="min-h-0 flex-1"><FileBrowserTree entries={crew.map(path => ({ path }))} marks={crewMarks} names={crewNames} active={active} onOpen={setActive} onFolder={(path, open) => setFolder(`${path} ${open ? "opened" : "closed"}`)} /></div>
   </div>;

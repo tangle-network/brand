@@ -263,6 +263,11 @@ test("the whole tree says what happened to each file, and calls a folder by its 
   await expect(at("notes.md")).toBeVisible()
   await expect(at("old-table.tsx, Deleted")).toBeVisible()
   await expect(at("agents, 3 changed")).toHaveAttribute("aria-expanded", "true")
+  // A long name keeps its beginning and its ending, and gives way to the word rather than the other way round.
+  const long = at("2026-05-03-how-readers-move-between-tables-and-notes.md, Changed")
+  const word = await long.locator("[data-item-section=decoration]").boundingBox(), whole = await long.boundingBox()
+  expect(word.x + word.width).toBeLessThanOrEqual(whole.x + whole.width)
+  await long.screenshot({ path: "test-results/pdf-long-name.png" })
   // The file's name is struck through, and the word beside it is not.
   const struck = node => { for (let at = node; at && at.dataset.type !== "item"; at = at.parentElement) if (getComputedStyle(at).textDecorationLine === "line-through") return true; return false }
   expect(await at("old-table.tsx, Deleted").getByText("Deleted").first().evaluate(struck)).toBe(false)
