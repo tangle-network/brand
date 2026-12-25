@@ -23,6 +23,7 @@ export type ToolCallType =
   | "download"
   | "inspect"
   | "audit"
+  | "desktop"
   | "unknown";
 
 export type ToolCallStatus = "running" | "success" | "error";
