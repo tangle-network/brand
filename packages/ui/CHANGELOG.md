@@ -1,3 +1,12 @@
+## 12.0.58
+
+### Patch Changes
+
+- 555d222: A question an agent asked stays readable in the chat: the whole question in normal type, on up to three lines of its own. Commands and paths keep their one line.
+- ede2179: A panel that slides in from an edge has round inner corners and a soft edge, with no line down its side. It stays square where it meets the screen, and on a phone when it covers the whole width.
+  
+  Native radios, checkboxes and sliders are violet instead of the browser's blue.
+
 ## 12.0.57
 
 ### Patch Changes
