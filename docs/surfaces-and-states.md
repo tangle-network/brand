@@ -23,7 +23,7 @@ Each level has a token. A card is one level; what it contains is the next.
 | well border | `--field-border` | opaque fallback for wells |
 | hairline | `--hsl-border` | every divider, card edge and table rule; `--border-subtle` and `--border-default` are its older names |
 
-Elevation tokens: `--shadow-card` (level 1), `--shadow-raised` (nested), `--shadow-well` (inset, fields) and `--edge-highlight` (a 1px top highlight on dark planes; transparent in light).
+Elevation tokens: `--shadow-card` (level 1), `--shadow-raised` (nested) and `--shadow-well` (inset, fields). `--edge-highlight` is transparent in both modes: a dark plane is told apart by its own shade, not a bright line on top.
 
 ### Surface roles
 

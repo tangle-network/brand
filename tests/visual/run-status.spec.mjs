@@ -71,8 +71,8 @@ for (const theme of ["dark", "light"]) {
           await page.emulateMedia({ reducedMotion: "reduce" })
         }
         if (theme === "dark") {
-          expect(facts.overlay).toBe("rgba(0, 0, 0, 0.5) 0px 16px 40px 0px, rgba(0, 0, 0, 0.35) 0px 2px 8px 0px, rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset")
-          expect(facts.card).toBe("rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset")
+          expect(facts.overlay).toBe("rgba(0, 0, 0, 0.5) 0px 16px 40px 0px, rgba(0, 0, 0, 0.35) 0px 2px 8px 0px")
+          expect(facts.card).toBe("rgba(0, 0, 0, 0) 0px 0px 0px 0px")
         } else {
           expect(facts.overlay).toBe("rgba(24, 22, 48, 0.16) 0px 16px 40px 0px, rgba(24, 22, 48, 0.08) 0px 2px 8px 0px, rgba(24, 22, 48, 0.07) 0px 0px 0px 1px")
           expect(facts.card).toBe("rgba(24, 22, 48, 0.06) 0px 1px 2px 0px, rgba(24, 22, 48, 0.05) 0px 6px 24px 0px")

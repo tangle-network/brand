@@ -68,7 +68,7 @@ const Progress = React.forwardRef<
                     key={`${part.label}-${index}`}
                     data-tone={part.tone}
                     data-segment={part.label}
-                    className="h-full min-w-px first:rounded-l-full last:rounded-r-full shadow-[inset_0_1px_0_color-mix(in_srgb,white_28%,transparent)]"
+                    className="h-full min-w-px first:rounded-l-full last:rounded-r-full"
                     style={{
                       flexGrow: part.value,
                       flexBasis: 0,

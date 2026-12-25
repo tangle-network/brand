@@ -105,8 +105,8 @@ describe("Hospitality surface ladder", () => {
     expect(declIn(css, "text-dim")).toBe(declIn(css, "text-muted"));
   });
 
-  it("lifts dark raised planes with a top highlight and leaves light planes to the shadow", () => {
-    expect(declIn(dark, "edge-highlight")).toBe("inset 0 1px 0 rgba(255, 255, 255, 0.06)");
+  it("draws no bright top edge on a plane, in dark or light", () => {
+    expect(declIn(dark, "edge-highlight")).toBe("0 0 0 0 transparent");
     expect(declIn(light, "edge-highlight")).toBe("0 0 0 0 transparent");
     for (const css of [light, dark]) {
       for (const token of ["shadow-card", "shadow-raised", "shadow-well"]) {
@@ -376,11 +376,6 @@ describe("Canonical surface ladder (the spine: :root, .dark, .light, dark, light
         expect(contrastRatio(rgb(sources, ink), rgb(sources, well)), `--${ink} on --${well}`).toBeGreaterThanOrEqual(4.5);
       }
     }
-  });
-
-  it("lifts dark planes with a top highlight and leaves light planes to the shadow", () => {
-    expect(declIn(shared, "edge-highlight")).toBe("inset 0 1px 0 rgba(255, 255, 255, 0.06)");
-    expect(declIn(lightRule, "edge-highlight")).toBe("0 0 0 0 transparent");
   });
 
   it("draws every line with one hairline: 1.5:1 on the dark card and still seen on the raised plane", () => {
