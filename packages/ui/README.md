@@ -147,7 +147,7 @@ For a stream of complete JSON snapshots, pass decoded text chunks to `readOpenUI
 
 `@tangle-network/ui/computer` draws a computer that an agent and a person share. Import `@tangle-network/ui/styles/computer.css` after Brand.
 
-`ComputerFrame` holds any content: a live page, a picture, a film, a document or a remote desktop. Its colour is `control`, which says who has the computer: `agent`, `needs`, `you`, `idle`, `busy` or `off`. `ControlTab` puts that in words, with the buttons that change it. A screen reader hears each new title; pass `quiet` where many frames share a page.
+`ComputerFrame` holds any content: a live page, a picture, a film, a document or a remote desktop. Its colour is `control`, which says who has the computer: `agent`, `needs`, `you`, `idle`, `busy` or `off`. `ControlTab` puts that in words, with the buttons that change it. A question for a person is shown whole: the tab grows and its button moves below. A screen reader hears each new title; pass `quiet` where many frames share a page.
 
 `AgentPointer` draws one agent's pointer and name over a screen. Give it a `name`, a `color` and where its tip is, from 0 to 1 across and down the positioned box it sits in; use one for each agent. It moves only when you move it. Its colours read on light and dark screens, and leave out yellow and purple, which on a frame mean a person is wanted or is driving.
 
