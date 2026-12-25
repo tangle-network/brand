@@ -81,6 +81,7 @@ export function ComputerFrame({ control, app, children, tab, size = "lg", fill, 
       {tab && <Frame.Provider value={{ control, app }}><div className="cf-lip">{tab}</div></Frame.Provider>}
       <div className="cf-body">
         <div className="cf-screen">{children}</div>
+        {!tab && control === "needs" && <NeedsYou />}
       </div>
     </div>
   );

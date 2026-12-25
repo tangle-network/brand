@@ -59,6 +59,7 @@
   height: 100%;
 }
 .cf-body {
+  position: relative;
   padding: var(--pad);
   border-radius: var(--r);
   background: var(--c);
@@ -138,6 +139,13 @@
 }
 .cf-lead > :is(svg, img, .cf-mark) {
   flex: none;
+}
+/* With no tab to say so, a frame that waits has the hand in its corner. */
+.cf-body > [data-needs-you] {
+  position: absolute;
+  bottom: calc(-1 * var(--pad));
+  left: calc(-1 * var(--pad));
+  box-shadow: 0 0 0 2px var(--pc-surface);
 }
 /* Whose question it is, with the hand at its corner. The tile keeps a logo's own colours readable on any frame. */
 .cf-mark {
@@ -412,7 +420,6 @@
 .ps-name {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 6px;
   min-width: 0;
 }
@@ -423,6 +430,7 @@
   white-space: nowrap;
 }
 .ps-name em {
+  margin-inline-start: auto;
   font-style: normal;
   font-variant-numeric: tabular-nums;
 }
