@@ -125,10 +125,84 @@ export function getToolCategory(toolName: string): ToolCategory {
       return "task";
     case "todo":
     case "todo_write":
+    case "todowrite":
       return "todo";
     default:
       return "other";
   }
+}
+
+// ---------------------------------------------------------------------------
+// Desktop steps
+// ---------------------------------------------------------------------------
+
+/** A sandbox's desktop tools, under each agent's spelling of their server. */
+const DESKTOP_TOOL = /^(?:mcp__)?tangle[-_]sandbox(?:__|[_./:])(\w+)$/;
+
+export const isDesktopTool = (tool: string): boolean => DESKTOP_TOOL.test(normalizeToolName(tool));
+
+/** What the call says while it runs, and once it is done. */
+type StepWords = readonly [doing: string, done: string];
+
+const DESKTOP_STEPS: Record<string, StepWords> = {
+  computer_use: ["Using the desktop", "Used the desktop"],
+  open_url: ["Opening", "Opened"],
+  read_screen: ["Reading the screen", "Read the screen"],
+  click_element: ["Clicking", "Clicked"],
+  type_into_element: ["Typing", "Typed"],
+  wait_until_stable: ["Waiting for the screen", "Waited for the screen"],
+  list_windows: ["Looking at the windows", "Looked at the windows"],
+  focus_window: ["Switching windows", "Switched windows"],
+  move_resize_window: ["Moving a window", "Moved a window"],
+  close_window: ["Closing a window", "Closed a window"],
+};
+
+/** The actions of `computer_use`, which works by position on the screen. */
+const POINTER_STEPS: Record<string, StepWords> = {
+  screenshot: ["Looking at the screen", "Looked at the screen"],
+  zoom: ["Looking closer", "Looked closer"],
+  left_click: ["Clicking", "Clicked"],
+  right_click: ["Right-clicking", "Right-clicked"],
+  middle_click: ["Middle-clicking", "Middle-clicked"],
+  double_click: ["Double-clicking", "Double-clicked"],
+  triple_click: ["Triple-clicking", "Triple-clicked"],
+  left_click_drag: ["Dragging", "Dragged"],
+  mouse_move: ["Moving the pointer", "Moved the pointer"],
+  cursor_position: ["Finding the pointer", "Found the pointer"],
+  type: ["Typing", "Typed"],
+  key: ["Pressing", "Pressed"],
+  hold_key: ["Holding", "Held"],
+  scroll: ["Scrolling", "Scrolled"],
+  wait: ["Waiting", "Waited"],
+};
+
+function outputText(output: unknown): string {
+  if (typeof output === "string") return output;
+  const content = Array.isArray(output) ? output : (output as { content?: unknown } | null)?.content;
+  return Array.isArray(content) ? content.map((block) => extractString(block, "text") ?? "").join("\n") : "";
+}
+
+/** The element a finished call answers with: `clicked e12 (button "Sign in")`. */
+function elementName(output: unknown): string | undefined {
+  const name = /^(?:clicked|typed into) \S+ \([^"\n]*"(.+)"\)/.exec(outputText(output))?.[1];
+  return name && truncateCommand(name);
+}
+
+/** A desktop step in words. What was typed stays out: it can be a password. */
+function desktopStep(tool: string, { status, input, output }: ToolPart["state"]): ToolDisplayMetadata | undefined {
+  const action = extractString(input, "action") ?? "";
+  const words = (tool === "computer_use" && POINTER_STEPS[action]) || DESKTOP_STEPS[tool];
+  if (!words) return undefined;
+  const title = words[status === "completed" ? 1 : 0];
+  if (tool === "open_url") return { title, description: extractString(input, "url") };
+  const subject =
+    action === "key" || action === "hold_key"
+      ? extractString(input, "text")
+      : action === "scroll"
+        ? extractString(input, "scroll_direction")
+        : elementName(output);
+  if (!subject) return { title };
+  return { title: tool === "type_into_element" ? `${title} into ${subject}` : `${title} ${subject}` };
 }
 
 // ---------------------------------------------------------------------------
@@ -146,6 +220,10 @@ export function getToolDisplayMetadata(part: ToolPart): ToolDisplayMetadata {
   const input = part.state.status !== "pending" ? part.state.input : undefined;
   const filePath = extractFilePath(input);
   const command = commandOf(input) || undefined;
+
+  const desktopTool = DESKTOP_TOOL.exec(name)?.[1];
+  const step = desktopTool && desktopStep(desktopTool, part.state);
+  if (step) return step;
 
   switch (name) {
     case "bash":
@@ -235,6 +313,11 @@ export function getToolDisplayMetadata(part: ToolPart): ToolDisplayMetadata {
         description: desc ? truncateCommand(desc) : undefined,
       };
     }
+
+    case "todo":
+    case "todo_write":
+    case "todowrite":
+      return { title: "Plan" };
 
     default:
       return {

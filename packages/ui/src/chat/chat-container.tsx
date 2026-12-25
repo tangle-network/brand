@@ -22,7 +22,7 @@ import {
   type AgentTimelineItem,
 } from "./agent-timeline";
 import { InlineThinkingItem } from "../run/inline-thinking-item";
-import { getToolDisplayMetadata } from "../utils/tool-display";
+import { getToolDisplayMetadata, isDesktopTool } from "../utils/tool-display";
 import { extractOpenUISchema } from "../openui/schema";
 import {
   OpenUIArtifactRenderer,
@@ -122,7 +122,7 @@ function mapToolPartToTimelineType(part: ToolPart) {
     case "inspect":
       return "inspect" as const;
     default:
-      return "unknown" as const;
+      return isDesktopTool(name) ? ("desktop" as const) : ("unknown" as const);
   }
 }
 

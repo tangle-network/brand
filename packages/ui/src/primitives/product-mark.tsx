@@ -43,6 +43,11 @@ export function productMarkId(name: string): string | undefined {
   return artworkByName.get(keyOf(name))?.id;
 }
 
+/** The name a known product goes by, such as "OpenAI" for "openai", or the name given. */
+export function productMarkLabel(name: string): string {
+  return artworkByName.get(keyOf(name))?.label ?? name;
+}
+
 const makerFamilies: ReadonlyArray<[RegExp, string]> = [
   [/^(?:chatgpt|gpt|o[1345]|dall-e|whisper|text-embedding)/, "openai"],
   [/^claude/, "anthropic"], [/^(?:gemini|gemma|imagen|veo|lyria)/, "google"],
@@ -97,7 +102,7 @@ export function ProductMark({ name, seed, productId, src, size = 20, decorative,
       aria-label={decorative ? undefined : label} aria-hidden={decorative || undefined}
       data-product-mark={art?.id ?? "fallback"}>
       {art ? !art.mono && <img src={art.src} width={size} height={size} alt="" draggable={false}
-        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} /> : <Identicon seed={seed || displayName} size="100%" />}
+        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", borderRadius: art.plate }} /> : <Identicon seed={seed || displayName} size="100%" />}
     </span>
   );
 }

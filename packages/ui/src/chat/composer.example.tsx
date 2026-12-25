@@ -18,8 +18,12 @@ const harnesses = [
 const runners = [...harnesses, { value: "kimi-code", label: "Kimi Code" }, { value: "openclaw", label: "OpenClaw" }] as const;
 type Runner = (typeof runners)[number]["value"];
 const crew = ["Disco", "Lead", "Critic", "Scout"].map(label => ({ label, value: label.toLowerCase() }));
+/** A long list, with a one-word name, a long name and a name with no space to break at. */
+export const manyAgents = ["Disco", "Matinee", "Shoreline survey lead", "Counterexamplehunter", "Critic", "Scout", "Proof reader", "Archivist", "Night watch", "Figures", "Second opinion", "Editor", "Translator", "Bookkeeper"]
+  .map(label => ({ label, value: label.toLowerCase().replaceAll(" ", "-") }));
 const glm = { value: "zai/glm-5.3", label: "GLM 5.3", provider: "zai", makerLabel: "Z.ai", price: "$0.60/M" };
 const gpt = { value: "openai/gpt-5.2", label: "GPT-5.2", provider: "openai", makerLabel: "OpenAI", price: "$10/M" };
+const astra = { ...gpt, value: "openai/gpt-6.3-astra", label: "GPT-6.3 Astra" };
 const opus = { value: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5", provider: "anthropic", makerLabel: "Anthropic", price: "$5/M" };
 const llama = { value: "meta/llama-3.3-70b-instruct", label: "Llama 3.3 70B", provider: "meta", makerLabel: "Meta", price: "$0.20/M" };
 const sonnet = { value: "anthropic/claude-sonnet-4-5", label: "Claude Sonnet 4.5", provider: "anthropic", makerLabel: "Anthropic", price: "$3/M" };
@@ -34,10 +38,16 @@ const older = [
   { ...gpt, value: "openai/gpt-4.1-mini", label: "GPT-4.1 mini", leaving: "9 Jan" },
 ];
 const modelsByHarness: Record<Runner, typeof glm[]> = {
-  opencode: [glm, kimi, sonnet, gpt, deepseek, llama], codex: [gpt], "claude-code": [opus, sonnet, llama],
+  opencode: [glm, kimi, sonnet, gpt, astra, deepseek, llama], codex: [gpt, astra], "claude-code": [opus, sonnet, llama],
   "kimi-code": [kimi], openclaw: [opus, glm, gpt],
 };
 const thinks = (id: string) => id !== llama.value;
+// One agent has each of these. Another agent that runs the same model offers to go there.
+const modes = [
+  { id: "ultracode", harness: "claude-code", models: [opus.value, sonnet.value], label: "Ultracode", description: "Splits big tasks among helpers and checks their work" },
+  { id: "ultra", harness: "codex", models: [astra.value], label: "Ultra", description: "Thinks hardest and hands parts of the task to helpers", level: "ultracode", setsThinking: true },
+  { id: "persistent", harness: "codex", models: [astra.value], label: "Persistent", description: "Keeps working on a long task until it is done", setsThinking: true },
+] as const;
 const team = harnesses.map(agent => agent.value);
 const isRunner = (id: string): id is Runner => runners.some(runner => runner.value === id);
 
@@ -69,7 +79,9 @@ function ProofDraft({ value, onChange, onSend }: { value: string; onChange: (tex
     }} />;
 }
 
-export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialHarness = "opencode", initialThinking = "medium", failFirstUpload = false }: {
+export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialHarness = "opencode", initialThinking = "medium", failFirstUpload = false, started = false, initialAgents }: {
+  /** The chat has messages, so another agent starts a new chat. */
+  started?: boolean;
   initialModel?: string;
   showcase?: boolean;
   openingWork?: boolean;
@@ -77,6 +89,7 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
   initialHarness?: Runner;
   initialThinking?: string;
   failFirstUpload?: boolean;
+  initialAgents?: readonly ComposerChoice[];
   initialDraft?: string;
   controlState?: "default" | "none" | "custom" | "empty-recents" | "unavailable";
   motion?: ChatWorkMotion;
@@ -99,10 +112,12 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
   };
   const [working, setWorking] = useState(initiallyWorking);
   const [workOpen, setWorkOpen] = useState(false);
-  const [agents, setAgents] = useState<ComposerChoice[]>(showcase ? crew : [...harnesses]);
+  const [agents, setAgents] = useState<ComposerChoice[]>([...(initialAgents ?? (showcase ? crew : harnesses))]);
   const [agentId, setAgent] = useState(showcase ? "disco" : "opencode");
   const [harnessId, setHarness] = useState<Runner>(initialHarness);
   const [modelId, setModel] = useState(initialModel);
+  const [mode, setMode] = useState<string>();
+  const [wish, setWish] = useState(initialThinking);
   const upload = useRef<HTMLInputElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const agent = agents.find(option => option.value === agentId)!;
@@ -158,9 +173,18 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
       ] } recent={controlState === "empty-recents" ? [] : [{ id: "notes", label: "notes.md", description: "Yesterday", onSelect: () => attach(["notes.md"]) }]} />}
       controls={controlState !== "none" && <ComposerControls
         layout={layout} agent={agent} modelLabel={controlState === "unavailable" ? "Archived coastal observation model · unavailable" : model.label} modelProvider={model.provider}
-        thinking={{ defaultWish: initialThinking, ...pair, stops: thinkingStops(pair), harnessLabel: runners.find(runner => runner.value === harnessId)?.label }}
+        thinking={{ wish, onWishChange: setWish, ...pair, stops: thinkingStops(pair), harnessLabel: runners.find(runner => runner.value === harnessId)?.label }}
         estimate={<>About <span>40s</span> and <span>$0.04</span> a reply</>}
-        harness={{ value: harnessId, options: [...runners], onChange: changeHarness }}
+        harness={{ value: harnessId, options: [...runners], onChange: changeHarness, note: started ? "Another agent starts a new chat. This one stays as it is." : undefined }}
+        modes={modes.filter(row => row.models.some(id => id === modelId) && !(row.id === "ultra" && harnessId === "codex")).map(row => ({
+          ...row, on: mode === row.id && harnessId === row.harness, onChange: on => {
+            if (row.id === "ultra") setWish(row.level);
+            else setMode(on ? row.id : undefined);
+            if (on) setHarness(row.harness);
+          },
+          description: started && row.harness !== harnessId ? `${row.description}. Starts a new chat.` : row.description,
+          agent: row.harness === harnessId ? undefined : runners.find(runner => runner.value === row.harness),
+        }))}
         agentPicker={<ComposerAgentTiles agents={agents} value={agentId} onChange={changeAgent} onNew={newAgent} />}
         modelPicker={<ComposerModelPicker options={controlState === "unavailable" ? [...models, { value: "archived", label: "Archived coastal observation model", disabled: true, description: "Unavailable for this workspace" }] : models} olderModels={olderModels} value={controlState === "unavailable" ? "archived" : modelId} onChange={setModel} />} />} />
     {openingWork && <><div className="tc-suggestions">
