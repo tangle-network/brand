@@ -19,8 +19,16 @@ import { cn } from "../lib/utils";
 type Element = NonNullable<ExtraProps["node"]>;
 type ElementContent = Element["children"][number];
 
-/** A figure: optional sign or currency, digits with separators, an optional unit. */
-const NUMERIC_CELL = /^[(]?[-+−]?\s?[$€£¥₹]?\s?\d[\d,_ ]*(?:\.\d+)?\s?(?:%|[kKmMbB]|x|ms|s|h|pp)?[)]?$/;
+/** The units people write after a figure. */
+const UNIT = [
+  "%|[kKmMbB]|bn|x|×|pp|°[CF]?",
+  "[nµμm]s|s|secs?|seconds?|min|mins|minutes?|h|hrs?|hours?|d|days?|w|wks?|weeks?|months?|y|yrs?|years?",
+  "[kKMGTP]?i?B|bytes?|bits?|[kKMGT]?bps|[kMG]?Hz|px|pt|rem|em",
+  "[cmk]?m|[mk]?g|[kMG]?Wh?|m?[AV]|[kM]?tok|tokens?|fps|rpm|dB",
+  "rows?|lines?|files?|calls?|requests?|runs?|users?|times",
+].join("|");
+/** A figure: optional sign or currency, digits with separators, an optional unit, and again for "1 h 20 min". */
+const NUMERIC_CELL = new RegExp(`^[(]?[<>≤≥~≈]?\\s?[-+−]?\\s?[$€£¥₹]?\\s?\\d[\\d,_ ]*(?:\\.\\d+)?\\s?(?:(?:${UNIT})(?:/(?:s|min|h|day))?)?(?:\\s\\d+\\s?(?:${UNIT}))*[)]?$`);
 
 /** The text of a hast subtree, as a reader sees it. */
 function textOf(node: ElementContent | Element): string {
@@ -29,16 +37,24 @@ function textOf(node: ElementContent | Element): string {
   return node.children.map(textOf).join("");
 }
 
-function rowsOf(table: Element): { header: string[][]; body: string[][] } {
+type Align = "left" | "center" | "right";
+
+function rowsOf(table: Element): { header: string[][]; body: string[][]; aligns: (Align | undefined)[] } {
   const header: string[][] = [];
   const body: string[][] = [];
+  /** What the author asked of each column, as `---:` does. */
+  const aligns: (Align | undefined)[] = [];
   const visit = (element: Element, inHead: boolean) => {
     for (const child of element.children) {
       if (child.type !== "element") continue;
       if (child.tagName === "tr") {
         const cells = child.children
           .filter((cell): cell is Element => cell.type === "element" && (cell.tagName === "th" || cell.tagName === "td"))
-          .map((cell) => textOf(cell).replace(/\s+/g, " ").trim());
+          .map((cell, column) => {
+            const align = cell.properties?.align;
+            if (align === "left" || align === "center" || align === "right") aligns[column] ??= align;
+            return textOf(cell).replace(/\s+/g, " ").trim();
+          });
         (inHead ? header : body).push(cells);
       } else {
         visit(child, inHead || child.tagName === "thead");
@@ -46,7 +62,7 @@ function rowsOf(table: Element): { header: string[][]; body: string[][] } {
     }
   };
   visit(table, false);
-  return { header, body };
+  return { header, body, aligns };
 }
 
 /** A column is numeric when every non-empty body cell is a figure. */
@@ -62,6 +78,8 @@ const LONG_WORD = 14;
 interface Column {
   /** Every non-empty body cell is a figure. */
   figure: boolean;
+  /** The side its heading and its cells both stand on: the author's, or right for figures. */
+  align: Align;
   /** A word is too long to hold a column open for. */
   breaks: boolean;
   /** The length of its longest cell. */
@@ -70,12 +88,14 @@ interface Column {
 
 const longest = (texts: string[]) => texts.reduce((most, text) => Math.max(most, text.length), 0);
 
-function columnsOf(header: string[][], body: string[][]): Column[] {
+function columnsOf(header: string[][], body: string[][], aligns: (Align | undefined)[] = []): Column[] {
   const count = [...header, ...body].reduce((most, row) => Math.max(most, row.length), 0);
   return Array.from({ length: count }, (_, column) => {
     const cells = body.map((row) => row[column] ?? "").filter(Boolean);
+    const figure = cells.length > 0 && cells.every((cell) => NUMERIC_CELL.test(cell));
     return {
-      figure: cells.length > 0 && cells.every((cell) => NUMERIC_CELL.test(cell)),
+      figure,
+      align: aligns[column] ?? (figure ? "right" : "left"),
       breaks: longest(cells.flatMap((cell) => cell.split(/[\s/-]+/))) > LONG_WORD,
       text: longest(cells),
     };
@@ -158,8 +178,8 @@ function useScrollEdges() {
 export function MarkdownTable({ node, className, children, ...props }: ComponentProps<"table"> & ExtraProps) {
   const { ref, edges, measure } = useScrollEdges();
   const { csv, columns, rowCount } = useMemo(() => {
-    const { header, body } = node ? rowsOf(node) : { header: [], body: [] };
-    return { csv: tableCsv([...header, ...body]), columns: columnsOf(header, body), rowCount: body.length };
+    const { header, body, aligns } = node ? rowsOf(node) : { header: [], body: [], aligns: [] };
+    return { csv: tableCsv([...header, ...body]), columns: columnsOf(header, body, aligns), rowCount: body.length };
   }, [node]);
   return (
     // `relative` makes the card the containing block of the copy control's
@@ -223,24 +243,30 @@ export function MarkdownTableRow({ node: _node, children, ...props }: ComponentP
   );
 }
 
-/** How a cell wraps. In a consumer's own table it stays on one line. */
-function useCellWrap(): { figure?: boolean; wrap: string } {
+const SIDE: Record<Align, string> = {
+  left: "text-left [.tangle-prose_&]:text-left!",
+  center: "text-center [.tangle-prose_&]:text-center!",
+  right: "text-right [.tangle-prose_&]:text-right!",
+};
+
+/** How a cell wraps, and the side it stands on. In a consumer's own table it stays on one line. */
+function useCell(): { figure?: boolean; side: string; wrap: string } {
   const columns = useContext(TableColumns);
   const column = columns[useContext(CellColumn)];
-  if (!column) return { wrap: "whitespace-nowrap" };
-  return { figure: column.figure, wrap: column.breaks ? "[overflow-wrap:anywhere]" : "[.tangle-prose_&]:whitespace-normal!" };
+  if (!column) return { side: "text-left", wrap: "whitespace-nowrap" };
+  return { figure: column.figure, side: SIDE[column.align], wrap: column.breaks ? "[overflow-wrap:anywhere]" : "[.tangle-prose_&]:whitespace-normal!" };
 }
 
 export function MarkdownTableHeaderCell({ node: _node, className, ...props }: ComponentProps<"th"> & ExtraProps) {
-  const { figure, wrap } = useCellWrap();
+  const { side, wrap } = useCell();
   return (
     <th
       {...props}
       role="columnheader"
       className={cn(
-        "border-b border-border px-3 py-2 text-left font-semibold text-foreground",
+        "border-b border-border px-3 py-2 font-semibold text-foreground",
         PROSE_CELL,
-        figure ? "text-right [.tangle-prose_&]:text-right!" : "[.tangle-prose_&]:text-left!",
+        side,
         wrap,
         className,
       )}
@@ -255,7 +281,7 @@ export function breakAfterSlashes(text: ReactNode): ReactNode {
 }
 
 export function MarkdownTableCell({ node: _node, className, children, ...props }: ComponentProps<"td"> & ExtraProps) {
-  const { figure, wrap } = useCellWrap();
+  const { figure, side, wrap } = useCell();
   return (
     <td
       {...props}
@@ -263,7 +289,8 @@ export function MarkdownTableCell({ node: _node, className, children, ...props }
       className={cn(
         "border-b border-border/60 px-3 py-2 align-top",
         PROSE_CELL,
-        figure ? "whitespace-nowrap text-right tabular-nums" : wrap,
+        side,
+        figure ? "whitespace-nowrap tabular-nums" : wrap,
         className,
       )}
     >
