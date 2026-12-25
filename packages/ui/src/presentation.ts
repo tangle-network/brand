@@ -1,4 +1,5 @@
 /** React-free presentation. Consumers scan this published source with Tailwind. */
+import { fitsWindow } from "./lib/fit-window";
 import { surfaceMotion } from "./lib/motion";
 import { cva } from "class-variance-authority";
 import { controlHeight, controlMotion, controlRadius, controlSizes, controlSquare, controlText, fieldPresentation, fieldSizes, fieldTouchText, touchTarget } from "./lib/control-presentation";
@@ -182,7 +183,7 @@ export const chartPresentation = {
 export const dialogPresentation = {
   overlay: "fixed inset-0 z-50 bg-black/40",
   transition: surfaceMotion,
-  position: "fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%]",
+  position: `fixed top-[var(--visible-center,50%)] left-[50%] z-50 grid ${fitsWindow} w-full max-w-lg translate-x-[-50%] translate-y-[-50%]`,
   surface: "gap-4 rounded-lg border bg-popover text-popover-foreground p-6 shadow-[var(--shadow-overlay)]",
   close: `absolute top-4 right-4 rounded-sm opacity-70 ${controlMotion} hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground`,
   header: "flex flex-col space-y-1.5 text-center sm:text-left",

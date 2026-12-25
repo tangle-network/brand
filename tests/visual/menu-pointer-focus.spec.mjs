@@ -52,3 +52,97 @@ test("a dialog its parent opened returns focus to the control that opened it", a
   await expect(page.getByRole("dialog")).toHaveCount(0)
   await expect(opener).toBeFocused()
 })
+
+const LONG = "/iframe.html?id=primitives-dialog-dismissal--long-text&viewMode=story"
+/** In the window, and nothing lies over its middle. */
+const inSight = (locator) => locator.evaluate((node) => {
+  const box = node.getBoundingClientRect(), at = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+  return box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth && (node === at || node.contains(at))
+})
+const settled = (locator) => expect.poll(() => locator.evaluate((node) => getComputedStyle(node).opacity === "1" && node.getAnimations().every((motion) => motion.playState !== "running"))).toBe(true)
+
+for (const theme of ["light", "dark"]) for (const [width, height] of [[1440, 900], [1024, 600], [390, 844], [390, 500]]) {
+  test(`a long text keeps the title and the buttons in sight at ${width}x${height}, ${theme}`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height })
+    await page.goto(`${LONG}&globals=theme:${theme}`)
+    const client = await page.context().newCDPSession(page)
+    const surfaces = [
+      { open: "Edit the post", role: "dialog", title: "Edit the post", buttons: ["Keep the old text", "Save", "Close"] },
+      { open: "Withdraw the post", role: "alertdialog", title: "Withdraw this post?", buttons: ["Keep it", "Withdraw"] },
+      { open: "Open the sheet", role: "dialog", title: "Weekday measurements", buttons: ["Use these", "Close"] },
+      { open: "Read the notes", role: "dialog", buttons: [], end: "Copy the notes" },
+      { open: "Show the summary", role: "dialog", buttons: [] },
+    ]
+    for (const surface of surfaces) {
+      const opener = page.getByRole("button", { name: surface.open, exact: true })
+      await opener.focus()
+      await page.keyboard.press("Enter")
+      const box = page.getByRole(surface.role)
+      await expect(box).toBeVisible()
+      await settled(box)
+      const stay = [...surface.buttons.map((name) => box.getByRole("button", { name, exact: true })), ...(surface.title ? [box.getByRole("heading", { name: surface.title })] : [])]
+      const check = async (when) => {
+        for (const part of stay) expect(await inSight(part), `${surface.open}, ${when}: ${await part.textContent()}`).toBe(true)
+      }
+      const scrolled = () => box.evaluate((node) => Math.round(node.scrollTop))
+      const rect = await box.evaluate((node) => node.getBoundingClientRect().toJSON())
+      expect(rect.top, `${surface.open}: top`).toBeGreaterThanOrEqual(0)
+      expect(rect.bottom, `${surface.open}: bottom`).toBeLessThanOrEqual(height)
+      expect(await scrolled(), `${surface.open} opens at its top`).toBe(0)
+      await check("open")
+      await page.screenshot({ path: testInfo.outputPath(`${surface.open.replaceAll(" ", "-")}-open.png`) })
+
+      const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.wheel(0, 300)
+      await expect.poll(scrolled, "the wheel scrolls it").toBeGreaterThan(100)
+      await check("after the wheel")
+      const wheeled = await scrolled()
+      await client.send("Input.synthesizeScrollGesture", { x, y, yDistance: -120, gestureSourceType: "touch", speed: 2000 })
+      await expect.poll(scrolled, "a finger scrolls it").toBeGreaterThan(wheeled)
+      await check("after a finger")
+      await page.screenshot({ path: testInfo.outputPath(`${surface.open.replaceAll(" ", "-")}-middle.png`) })
+      const touched = await scrolled()
+      if (surface.role === "alertdialog") {
+        await page.keyboard.press("PageDown")
+        await expect.poll(scrolled, "Page Down scrolls it").toBeGreaterThan(touched)
+      }
+      await page.mouse.wheel(0, 100_000)
+      await expect.poll(() => box.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop)).toBeLessThan(2)
+      await page.mouse.wheel(0, 500)
+      await page.waitForTimeout(150)
+      expect(await page.evaluate(() => scrollY), "the page behind stays").toBe(0)
+      await check("at the end")
+      if (surface.end) expect(await inSight(box.getByRole("button", { name: surface.end }))).toBe(true)
+
+      const link = box.getByRole("link", { name: "Read the measurements" })
+      for (let step = 0; step < 8 && !(await link.evaluate((node) => node === document.activeElement)); step += 1) await page.keyboard.press("Tab")
+      await expect(link).toBeFocused()
+      await expect.poll(() => inSight(link), `${surface.open}: Tab brings the link into view`).toBe(true)
+      await page.keyboard.press("Escape")
+      await expect(box).toHaveCount(0)
+    }
+  })
+}
+
+test("a dialog stays above an on-screen keyboard, and a short one is left alone", async ({ page }) => {
+  await page.addInitScript(() => {
+    const view = Object.assign(new EventTarget(), { height: 844, width: 390, offsetTop: 0, offsetLeft: 0, scale: 1 })
+    Object.defineProperty(window, "visualViewport", { configurable: true, value: view })
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(LONG)
+  await page.getByRole("button", { name: "Edit the post" }).click()
+  const box = page.getByRole("dialog")
+  await settled(box)
+  await box.getByLabel("Why it changed").focus()
+  await page.evaluate(() => { visualViewport.height = 480; visualViewport.dispatchEvent(new Event("resize")) })
+  await expect.poll(() => box.evaluate((node) => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(480)
+  expect(await box.evaluate((node) => node.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0)
+  for (const part of [box.getByRole("heading"), box.getByRole("button", { name: "Save" }), box.getByLabel("Why it changed")])
+    await expect.poll(() => inSight(part)).toBe(true)
+
+  await page.goto("/iframe.html?id=primitives-dialog--default&viewMode=story")
+  await settled(page.getByRole("dialog"))
+  expect(await page.getByRole("dialog").evaluate((node) => [getComputedStyle(node).overflowY, getComputedStyle(node).display, node.querySelectorAll("[style*=sticky]").length])).toEqual(["visible", "grid", 0])
+})
