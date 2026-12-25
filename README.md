@@ -48,7 +48,7 @@ Open [Storybook on localhost](http://localhost:6006) to try a component in light
 
 ## Design and licensing
 
-- [Brand guidelines](docs/brand-guidelines.md) cover product language, visual hierarchy and component ownership.
+- The [design bible](docs/design-bible.md) says how to decide what a page looks like, with pictures.
+- [Brand guidelines](docs/brand-guidelines.md) say which package owns each part and how themes are written.
 - [Control sizes and typography](docs/control-scale.md) and [interaction states](docs/surfaces-and-states.md) explain how the controls behave.
-- [Design principles](docs/design-bible.md) and the [component audit](docs/component-audit.md) give examples of how the system is used.
 - Both packages use the [MIT license](LICENSE).
