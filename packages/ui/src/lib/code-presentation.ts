@@ -194,7 +194,7 @@ export const codePresentation = {
   /** Beside `header` when the block has no file name and no marked line: with a mouse the tools then stand on the corner. */
   corner: "tangle-code-corner",
   copy: "flex items-center justify-center min-w-8 min-h-8 pointer-coarse:min-w-11 pointer-coarse:min-h-11 rounded-md bg-muted border border-border hover:border-[var(--border-strong)] transition-colors data-[copy-loading=true]:after:content-['…'] data-[copy-loading=true]:gap-1",
-  copyStatus: "sr-only data-[copy-long-work=true]:not-sr-only data-[copy-long-work=true]:text-[length:calc(13px*var(--sheet-type,1))] data-[copy-long-work=true]:text-muted-foreground",
+  copyStatus: "sr-only data-[copy-long-work=true]:not-sr-only data-[copy-long-work=true]:text-[length:calc(15px*var(--sheet-type,1))] data-[copy-long-work=true]:text-muted-foreground",
 };
 /** Class names for code surfaces, drawn by @tangle-network/ui/styles/presentation.css from Brand --code-* roles. */
 export const codeSurfacePresentation = {
