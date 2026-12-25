@@ -94,6 +94,7 @@ export function RunRowShell({
 
   const isRunning = status === "running";
   const command = wrapCommand && description && !isRunning;
+  const path = !wrapCommand && typeof description === "string" && /^(?!\S*:\/\/)\S*\/\S+$/.test(description) ? description : undefined;
   const expandable = children != null;
 
   return (
@@ -149,13 +150,17 @@ export function RunRowShell({
               {description ? (
                 <span
                   data-run-preview=""
+                  // A path is cut at its start, because its end says which file it is.
+                  dir={path ? "rtl" : undefined}
+                  title={path}
                   className={cn(
+                    path && "text-left",
                     "min-w-0 flex-1 truncate text-[length:var(--transcript-font-size)] text-[var(--text-secondary)] transition-colors group-hover:text-foreground",
                     descriptionMono && "font-mono text-[length:max(.9375rem,calc(var(--transcript-font-size)*.9375))]",
                     command && "@max-[30rem]/run-row:line-clamp-2 @max-[30rem]/run-row:whitespace-normal @max-[30rem]/run-row:break-all @max-[30rem]/run-row:text-clip",
                   )}
                 >
-                  {description}
+                  {path ? <bdi dir="ltr">{path}</bdi> : description}
                 </span>
               ) : null}
 

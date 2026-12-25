@@ -242,3 +242,18 @@ export const NamedSteps: Story = {
     </div>
   ),
 }
+
+/** On a phone the file's own name stays, and the folders before it give way. */
+export const LongPaths: Story = {
+  args: { part: editFile },
+  render: () => (
+    <div className="grid max-w-2xl gap-1 p-4">
+      {[
+        step('edit', { file_path: '.github/workflows/deploy-preview.yml' }),
+        step('read', { file_path: 'packages/ui/src/run/run-row-shell.tsx' }),
+        step('write', { file_path: '/home/agent/work/results/2026-12/paired-readings.csv' }),
+        step('read', { file_path: 'src/index.ts' }),
+      ].map((part) => <InlineToolItem key={part.id} part={part} />)}
+    </div>
+  ),
+}

@@ -24,6 +24,28 @@ test.describe("Opening a tool in the transcript", () => {
     await expect(detail).toContainText("Cannot find module")
   })
 
+  test("keeps the file's name when its path is too long for a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 260 })
+    await page.goto("/iframe.html?id=run-inlinetoolitem--long-paths&viewMode=story&globals=theme:dark")
+    const paths = page.locator("[data-run-preview]")
+    await expect(paths).toHaveCount(4)
+    await page.evaluate(() => document.fonts.ready)
+    const names = () => paths.evaluateAll(spans => spans.map(span => {
+      const text = document.createTreeWalker(span, NodeFilter.SHOW_TEXT).nextNode(), range = document.createRange()
+      range.setStart(text, text.data.lastIndexOf("/") + 1); range.setEnd(text, text.length)
+      const name = range.getBoundingClientRect(), box = span.getBoundingClientRect()
+      return name.left >= box.left && name.right <= box.right + 1
+    }))
+    expect(await names()).toEqual([true, true, true, true])
+    // A short path starts where every other row's words start.
+    const left = await paths.last().evaluate(span => { const range = document.createRange(); range.selectNodeContents(span); return range.getBoundingClientRect().left - span.getBoundingClientRect().left })
+    expect(Math.abs(left)).toBeLessThan(1)
+    await expect(paths.first()).toHaveText(".github/workflows/deploy-preview.yml")
+    await page.screenshot({ path: "test-results/path-after.png" })
+    await paths.evaluateAll(spans => spans.forEach(span => span.removeAttribute("dir")))
+    await page.screenshot({ path: "test-results/path-before.png" })
+  })
+
   for (const input of ["click", "tap", "Enter"]) {
     test(`keeps the reader on the opening row with ${input}`, async ({ page }) => {
       await page.setViewportSize(input === "tap" ? VIEWPORTS.phone : { width: 1280, height: 530 })
