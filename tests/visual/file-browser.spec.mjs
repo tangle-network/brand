@@ -179,6 +179,11 @@ test("the open file's tab stays in sight when its own buttons take the room", as
   })
   await expect.poll(place).toMatchObject({ before: true, start: true })
   await expect(strip).toBeVisible()
+  // A PDF has its own mark, in its tab and in the tree.
+  await expect(tab(page, "interview-notes.pdf").locator("use")).toHaveAttribute("href", "#tangle-file-pdf")
+  const mark = row(page, "interview-notes.pdf").locator("use")
+  await expect(mark).toHaveAttribute("href", "#tangle-file-pdf")
+  expect(await mark.evaluate(node => Boolean(node.getRootNode().getElementById("tangle-file-pdf")))).toBe(true)
   await page.screenshot({ path: "test-results/pdf-tab.png" })
 })
 

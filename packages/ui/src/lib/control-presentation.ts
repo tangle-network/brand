@@ -28,8 +28,8 @@ export const controlMinHeight = {
 } as const satisfies Record<ControlSize, string>;
 
 export const controlText = {
-  sm: "text-[length:var(--control-text-sm,0.75rem)]",
-  md: "text-[length:var(--control-text-md,0.875rem)]",
+  sm: "text-[length:var(--control-text-sm,0.9375rem)]",
+  md: "text-[length:var(--control-text-md,0.9375rem)]",
   lg: "text-[length:var(--control-text-lg,1rem)]",
 } as const satisfies Record<ControlSize, string>;
 

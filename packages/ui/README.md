@@ -175,7 +175,7 @@ Load `@tangle-network/ui/styles/presentation.css` after Brand, then set these pr
 
 | Property | Default |
 | --- | --- |
-| `--transcript-font-size` | `--font-size-lg` for messages and thoughts. Code uses 15/16 of it, at least 15px. |
+| `--transcript-font-size` | `--font-size-base` for messages and thoughts. Code uses 15/16 of it, at least 15px. |
 | `--transcript-tool-surface` | `--chat-field` |
 | `--transcript-tool-border` | `--border-subtle` |
 | `--transcript-tool-accent` | `--accent-text` |
