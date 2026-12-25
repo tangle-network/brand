@@ -1,3 +1,11 @@
+## 12.0.51
+
+### Patch Changes
+
+- 4b280d5: An app that checks the types of its packages can import the root, files and marketing entries without installing the editor's, PDF viewer's or terminal replay's optional packages. The file browser's review bar no longer cuts its heading short in a middling width.
+- ddd71e7: NanoCode's mark fills its square, so it has no white rim on a dark page and no cut corners on a light one.
+- 4f8e034: `FileBrowserTree` can open every folder while an app filters its files and then give back the folders a person had open. It tells the app which folder was opened or closed, and takes a name for screen readers, which now hear one for every file tree.
+
 ## 12.0.50
 
 ### Patch Changes

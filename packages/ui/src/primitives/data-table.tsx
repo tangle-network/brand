@@ -1,10 +1,13 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import * as React from "react";
 import { dataTablePresentation as part } from "../presentation";
 import { cn } from "../lib/utils";
 import { formatCost } from "../utils/format";
 import { runStatus, statusMeta, type RunStatus } from "../run/status-meta";
+import { Button } from "./button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "./dropdown-menu";
 
 /**
  * A table of records on its own card: header, rows, hover, density, numbers aligned on their digits, and cells for a
@@ -33,8 +36,9 @@ export interface DataTableColumn<Row> {
   width?: string;
   /** Keep the cell on one line. Numbers (`align: "end"`) already do; a `DataTableNote` in the cell still wraps. */
   nowrap?: boolean;
-  /** A controlled sort: the caller keeps the row order. */
-  sort?: { direction?: "asc" | "desc"; onSort: () => void; label?: string };
+  /** A controlled sort: the caller keeps the row order. A stacked table has no headings, so it offers the same sorts in a
+   * menu, where `words` says what each direction means, such as "newest first". */
+  sort?: { direction?: "asc" | "desc"; onSort: () => void; label?: string; words?: { asc: string; desc: string } };
   className?: string;
   headerClassName?: string;
 }
@@ -76,18 +80,22 @@ export interface DataTableFrameProps
   tableProps?: DataTableElementProps;
   /** A div with `role="table"` instead of a native table, for a virtual list of rows that carry `data-row`. */
   as?: "table" | "grid";
+  /** Controls on their own line under the toolbar, shown only while the table is stacked. */
+  stackedToolbar?: React.ReactNode;
   /** The scrolling element, for a virtual list that measures it. */
   scrollRef?: React.Ref<HTMLDivElement>;
 }
 
-function FrameHead({ title, meta, actions, toolbar, titleAs: Title = "h3" }: Pick<FrameOptions, "title" | "meta" | "actions" | "toolbar" | "titleAs">) {
-  if (title == null && meta == null && actions == null && toolbar == null) return null;
+function FrameHead({ title, meta, actions, toolbar, stackedToolbar, titleAs: Title = "h3" }: Pick<DataTableFrameProps, "title" | "meta" | "actions" | "toolbar" | "stackedToolbar" | "titleAs">) {
+  const bare = title == null && meta == null && actions == null && toolbar == null;
+  if (bare && stackedToolbar == null) return null;
   return (
-    <div className={part.head}>
+    <div className={part.head} data-stacked-only={bare || undefined}>
       {title != null && <Title className={part.title}>{title}</Title>}
       {meta != null && <p className={part.meta}>{meta}</p>}
       {actions != null && <div className={part.actions}>{actions}</div>}
       {toolbar != null && <div className={part.toolbar}>{toolbar}</div>}
+      {stackedToolbar != null && <div className={part.stackedToolbar}>{stackedToolbar}</div>}
     </div>
   );
 }
@@ -97,7 +105,7 @@ const DataTableFrame = React.forwardRef<HTMLDivElement, DataTableFrameProps>(
   (
     {
       label, title, meta, actions, toolbar, pager, density = "default", layout = "scroll", surface = "card", titleAs, loading,
-      children, tableProps, as = "table", scrollRef, className, ...props
+      children, tableProps, as = "table", stackedToolbar, scrollRef, className, ...props
     },
     ref,
   ) => {
@@ -135,7 +143,7 @@ const DataTableFrame = React.forwardRef<HTMLDivElement, DataTableFrameProps>(
         className={cn(part.root, className)}
         {...props}
       >
-        <FrameHead title={title} meta={meta} actions={actions} toolbar={toolbar} titleAs={titleAs} />
+        <FrameHead title={title} meta={meta} actions={actions} toolbar={toolbar} stackedToolbar={stackedToolbar} titleAs={titleAs} />
         {body}
         {pager != null && <div className={part.pager}>{pager}</div>}
         {/* A table that reads its rows (`loading` given, true or false) keeps one live region, present before it speaks and
@@ -203,6 +211,33 @@ const sortGlyph = (direction?: "asc" | "desc") => (direction === "asc" ? "↑" :
 const ariaSort = (direction?: "asc" | "desc") => (direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none");
 
 const columnLabel = <Row,>(column: DataTableColumn<Row>) => column.label ?? (typeof column.header === "string" ? column.header : undefined);
+
+/** The headings' sorts in one menu, for a stacked table: a choice does what a press on that heading does. */
+function SortMenu<Row>({ columns }: { columns: ReadonlyArray<DataTableColumn<Row>> }) {
+  const sortable = columns.filter((column) => column.sort);
+  if (sortable.length === 0) return null;
+  const sorted = sortable.find((column) => column.sort?.direction);
+  const name = (column: DataTableColumn<Row>) => columnLabel(column) ?? column.sort?.label ?? column.key;
+  const { direction, words } = sorted?.sort ?? {};
+  const order = sorted && direction && `${name(sorted)}, ${words?.[direction] ?? ariaSort(direction)}`;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" variant="secondary" size="compact" className="max-w-full">
+          <span className="truncate">{order ? `Sort: ${order}` : "Sort"}</span>
+          <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" aria-label="Sort">
+        <DropdownMenuRadioGroup value={sorted?.key ?? ""} onValueChange={(key) => sortable.find((column) => column.key === key)?.sort?.onSort()}>
+          {sortable.map((column) => (
+            <DropdownMenuRadioItem key={column.key} value={column.key}>{column === sorted ? order : name(column)}</DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 /** A group's heading row: its title spans the columns before the first value, so each value sits under its own column. */
 function GroupHeading<Row>({ id, title, cells = {}, count, shown, columns, lead }: DataTableGroupHeading & {
@@ -300,7 +335,7 @@ function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, expand,
     });
   return (
     // Explicit roles: a stacked row is display:block, and browsers drop a table's implicit roles with its display.
-    <DataTableFrame layout={layout} {...frame} tableProps={{ role: "table", ...frame.tableProps }}>
+    <DataTableFrame layout={layout} stackedToolbar={layout === "stack" && columns.some((column) => column.sort) ? <SortMenu columns={columns} /> : undefined} {...frame} tableProps={{ role: "table", ...frame.tableProps }}>
       {hasWidths && (
         <colgroup>
           {expand && <col />}
@@ -324,6 +359,7 @@ function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, expand,
               data-column={column.key}
               data-align={column.align === "start" ? undefined : column.align}
               aria-sort={column.sort ? ariaSort(column.sort.direction) : undefined}
+              aria-label={column.sort ? columnLabel(column) : undefined}
               className={column.headerClassName}
             >
               {column.sort ? (

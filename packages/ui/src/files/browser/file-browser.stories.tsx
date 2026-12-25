@@ -2,9 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { Download } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button } from "../../primitives/button";
+import { Input } from "../../primitives/input";
 import { FileBrowser } from "./file-browser";
-import { gigabyteSource, linuxSource, documentsSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
-import { FileError, readHttp, type FileSource } from "./source";
+import { FileBrowserTree } from "./file-browser-tree";
+import { gigabyteSource, linuxSource, documentsSource, longPaperSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
+import { FileError, readHttp, type FileEntry, type FileSource } from "./source";
 import { Glance } from "./try-it.fixtures";
 import { sealedPage } from "./sealed-page.fixtures";
 
@@ -27,6 +29,11 @@ export const PublicPost: Story = { render: () => <Over make={playSource} title="
 /** One JSON file that holds a whole play opens as a folder, beside records and plain JSON. */
 export const Packs: Story = { render: () => <Over make={packSource} start="index.json" /> };
 export const Documents: Story = { render: () => <Over make={documentsSource} path="interview-notes.pdf" /> };
+/** 400 pages, read a part at a time. */
+export const LongPaper: Story = { render: () => <Over remember={false} path="long-paper.pdf" make={() => {
+  let all = 0;
+  return longPaperSource(bytes => { all += bytes; document.documentElement.dataset.took = String(all); });
+}} /> };
 /** 86,680 files. Opening one needs a connection. */
 export const HugeTree: Story = { render: () => <Over make={linuxSource} title="linux 6.12" start="Makefile" /> };
 /** One text file of a gigabyte, read in ranges. */
@@ -53,3 +60,17 @@ export const Empty: Story = { render: () => <Over make={() => ({ id: "empty", li
 
 /** One file in a chat: its name, its controls and nothing else. */
 export const OneFileInAChat: Story = { render: () => <Glance /> };
+
+function Alone() {
+  const [entries, setEntries] = useState<FileEntry[]>([]);
+  const [words, setWords] = useState(""), [active, setActive] = useState<string>(), [folder, setFolder] = useState("");
+  useEffect(() => { void repositorySource().list({}).then(setEntries); }, []);
+  const found = useMemo(() => entries.filter(({ path }) => path.toLowerCase().includes(words.toLowerCase())), [entries, words]);
+  return <div className="flex h-dvh max-w-sm flex-col">
+    <div className="p-3"><Input aria-label="Filter files" placeholder="Filter files" value={words} onChange={event => setWords(event.target.value)} /></div>
+    <p className="px-3 text-muted-foreground" role="status">{folder}</p>
+    <div className="min-h-0 flex-1">{entries.length > 0 && <FileBrowserTree entries={found} active={active} onOpen={setActive} unfolded={words !== ""} onFolder={(path, open) => setFolder(`${path} ${open ? "opened" : "closed"}`)} label="Vault" />}</div>
+  </div>;
+}
+/** The tree by itself, for an app that reads files its own way. */
+export const TreeAlone: Story = { render: () => <Alone /> };

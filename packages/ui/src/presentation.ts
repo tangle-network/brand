@@ -114,6 +114,7 @@ export const dataTablePresentation = {
   meta: "tangle-data-table-meta",
   actions: "tangle-data-table-actions",
   toolbar: "tangle-data-table-toolbar",
+  stackedToolbar: "tangle-data-table-stacked-toolbar",
   pager: "tangle-data-table-pager",
   scroll: "tangle-data-table-scroll",
   table: "tangle-data-table-table",

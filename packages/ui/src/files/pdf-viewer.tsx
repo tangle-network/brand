@@ -25,6 +25,7 @@ import {
   ChevronLeft,
   ChevronRight,
   LoaderCircle,
+  Search,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -35,7 +36,9 @@ import { formatBytes } from "../utils/format";
 import { cn } from "../lib/utils";
 import { Button } from "../primitives/button";
 import { FileFrame, FileLoading, FileNotice, type RenderFileFrame } from "./file-card";
-import { isMissingPdfjsError, loadPdfjs, pdfAssetParams } from "./pdf-loader";
+import { isMissingPdfjsError, loadPdfjs, pdfAssetParams, type PdfjsLib } from "./pdf-loader";
+import { FindInFile } from "./browser/file-controls";
+import { PdfWords, usePdfFind, WORDS_CSS } from "./pdf-find";
 
 export interface PdfViewerProps {
   /**
@@ -69,11 +72,23 @@ const COLUMN_PADDING = 12;
  */
 const MAX_CANVAS_PIXELS = 4096 * 4096;
 
+/** A longer document reads each page as the reader comes near it. */
+const READ_AHEAD = 100;
+/** How much of a file is asked for at once when only the parts the pages need are read. */
+const PART = 1 << 18;
+
+/** A file that can be read a part at a time, so a long document opens before all of it is here. */
+export interface PdfBytes {
+  size: number;
+  read: (from: number, to: number) => Promise<Uint8Array>;
+  blob: (type?: string) => Promise<Blob>;
+}
+
 type ZoomSetting = { mode: "fit" } | { mode: "manual"; value: number };
 
 type LoadState =
   | { status: "loading"; percent?: number }
-  | { status: "ready"; doc: PDFDocumentProxy }
+  | { status: "ready"; doc: PDFDocumentProxy; TextLayer: PdfjsLib["TextLayer"] }
   | { status: "fallback"; notice: string; retry: boolean };
 
 function clamp(value: number, min: number, max: number): number {
@@ -131,7 +146,10 @@ export function PdfViewer({ src, initialPage, filename = "Document", onDownload,
     </FileFrame>} size={size} />;
 }
 
-export function PdfPages({ src, initialPage, filename, renderFrame, size }: Pick<PdfViewerProps, "src" | "initialPage" | "size"> & {
+export function PdfPages({ src, bytes, initialPage, filename, renderFrame, size = bytes?.size }: Pick<PdfViewerProps, "initialPage" | "size"> & {
+  src?: string;
+  /** The file itself, where there is no address to read it from. */
+  bytes?: PdfBytes;
   filename: string;
   renderFrame: RenderFileFrame;
 }) {
@@ -153,10 +171,16 @@ export function PdfPages({ src, initialPage, filename, renderFrame, size }: Pick
 
     (async () => {
       const pdfjs = await loadPdfjs();
-      const source = await documentSource(src, abort.signal);
+      const range = bytes && new pdfjs.PDFDataRangeTransport(bytes.size, null);
+      const source = range ? { range, rangeChunkSize: PART, disableAutoFetch: true, disableStream: true } : await documentSource(src!, abort.signal);
       if (!active) return;
       const task = pdfjs.getDocument({ ...source, ...pdfAssetParams() });
       destroy = () => task.destroy();
+      // A read that fails leaves the document waiting for ever, so it ends here instead.
+      const failed = new Promise<never>((_, reject) => {
+        if (range) range.requestDataRange = (from: number, to: number) => void bytes!.read(from, to).then(part => range.onDataRange(from, part.slice())).catch(reject);
+      });
+      failed.catch(() => { /* Whoever waits for the document hears it. */ });
       task.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
         if (active && total > 0) {
           // Range downloads can keep reporting progress after the document opens.
@@ -164,8 +188,8 @@ export function PdfPages({ src, initialPage, filename, renderFrame, size }: Pick
           setState((current) => (current.status === "loading" ? { status: "loading", percent } : current));
         }
       };
-      const doc = await task.promise;
-      if (active) setState({ status: "ready", doc });
+      const doc = await Promise.race([task.promise, failed]);
+      if (active) setState({ status: "ready", doc, TextLayer: pdfjs.TextLayer });
     })().catch(fail);
 
     return () => {
@@ -176,24 +200,37 @@ export function PdfPages({ src, initialPage, filename, renderFrame, size }: Pick
     };
     // `filename` only labels the log line; a rename must not reload the file.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [src, attempt]);
+  }, [src, bytes, attempt]);
 
   if (state.status === "ready") {
-    return <PdfDocument doc={state.doc} filename={filename} initialPage={initialPage} renderFrame={renderFrame} />;
+    return <PdfDocument doc={state.doc} TextLayer={state.TextLayer} filename={filename} initialPage={initialPage} renderFrame={renderFrame} />;
   }
   if (state.status === "loading") return renderFrame(<FileLoading filename={filename} percent={state.percent} />);
   return renderFrame(<>
     <FileNotice error>{state.notice}
       {state.retry && <Button variant="outline" size="sm" onClick={() => setAttempt(n => n + 1)}>Try again</Button>}
     </FileNotice>
-    <object data={src} type="application/pdf" title={filename} className="min-h-48 w-full flex-1">
-      <FileNotice>This browser can’t display this PDF.{size !== undefined && ` Size: ${formatBytes(size)}.`}</FileNotice>
-    </object>
+    <BrowserPdf src={src} bytes={bytes} filename={filename} size={size} />
   </>);
 }
 
-function PdfDocument({ doc, filename, initialPage, renderFrame }: {
+/** The browser's own viewer, which reads the whole file from an address. */
+function BrowserPdf({ src, bytes, filename, size }: { src?: string; bytes?: PdfBytes; filename: string; size?: number }) {
+  const [made, setMade] = useState<string>();
+  useEffect(() => {
+    let url: string | undefined, active = true;
+    if (!src) bytes?.blob("application/pdf").then(blob => { if (active) setMade(url = URL.createObjectURL(blob)); }, () => { /* The notice above says the file did not open. */ });
+    return () => { active = false; if (url) URL.revokeObjectURL(url); };
+  }, [src, bytes]);
+  const data = src ?? made;
+  return data ? <object data={data} type="application/pdf" title={filename} className="min-h-48 w-full flex-1">
+    <FileNotice>This browser can’t display this PDF.{size !== undefined && ` Size: ${formatBytes(size)}.`}</FileNotice>
+  </object> : null;
+}
+
+function PdfDocument({ doc, TextLayer, filename, initialPage, renderFrame }: {
   doc: PDFDocumentProxy;
+  TextLayer: PdfjsLib["TextLayer"];
   filename: string;
   initialPage?: number;
   renderFrame: RenderFileFrame;
@@ -291,6 +328,12 @@ function PdfDocument({ doc, filename, initialPage, renderFrame }: {
     setCurrentPage(target);
   }, [scroller, pageCount]);
 
+  // Found words are then brought into view on their page, so nothing holds the page's top in place.
+  const area = useRef<HTMLDivElement>(null);
+  const attach = useCallback((element: HTMLDivElement | null) => { area.current = element; setScroller(element); }, []);
+  const showPage = useCallback((pageNumber: number) => { goToPage(pageNumber); if (anchor.current) anchor.current.selected = false; }, [goToPage]);
+  const find = usePdfFind(doc, area, showPage);
+
   const ready = Boolean(firstPage && availableWidth);
   useLayoutEffect(() => {
     if (ready && initialPage !== undefined) goToPage(initialPage);
@@ -346,12 +389,13 @@ function PdfDocument({ doc, filename, initialPage, renderFrame }: {
   const percent = Math.round(zoom * 100);
   const fitting = zoomSetting.mode === "fit";
 
-  const controls = (
+  const controls = find.on ? <FindInFile {...find.bar} /> : (
       <div
         role="group"
         aria-label={`${filename} controls`}
         className="flex shrink-0 items-center gap-0.5 [&>*]:shrink-0"
       >
+        <Button type="button" variant="ghost" size="icon" aria-label="Find in this file" title="Find in this file" onClick={find.open}><Search /></Button>
         {pageCount === 1 ? (
           <span className="whitespace-nowrap px-1 text-[length:calc(15px*var(--sheet-type,1))] tabular-nums text-muted-foreground" aria-label="Page 1 of 1">1 / 1</span>
         ) : (
@@ -362,6 +406,7 @@ function PdfDocument({ doc, filename, initialPage, renderFrame }: {
               size="icon"
               aria-label="Previous page"
               title="Previous page"
+              className="@max-[900px]/files:hidden"
               disabled={currentPage <= 1}
               onClick={() => goToPage(currentPage - 1)}
             >
@@ -374,6 +419,7 @@ function PdfDocument({ doc, filename, initialPage, renderFrame }: {
               size="icon"
               aria-label="Next page"
               title="Next page"
+              className="@max-[900px]/files:hidden"
               disabled={currentPage >= pageCount}
               onClick={() => goToPage(currentPage + 1)}
             >
@@ -432,7 +478,8 @@ function PdfDocument({ doc, filename, initialPage, renderFrame }: {
   );
   return renderFrame(
       <div
-        ref={setScroller}
+        ref={attach}
+        data-marked={find.marked ? "" : undefined}
         tabIndex={0}
         role="region"
         aria-label={filename}
@@ -462,11 +509,12 @@ function PdfDocument({ doc, filename, initialPage, renderFrame }: {
         )}
       >
         {firstPage ? (
-          <div className="flex w-max min-w-full flex-col items-center gap-3 p-3">
+          <><div className="flex w-max min-w-full flex-col items-center gap-3 p-3">
             {Array.from({ length: pageCount }, (_, index) => (
               <PdfPage
                 key={index}
                 doc={doc}
+                TextLayer={TextLayer}
                 pageNumber={index + 1}
                 pageCount={pageCount}
                 zoom={zoom}
@@ -475,7 +523,7 @@ function PdfDocument({ doc, filename, initialPage, renderFrame }: {
                 register={registerPage}
               />
             ))}
-          </div>
+          </div><style>{WORDS_CSS}</style></>
         ) : (
           <div role="status" className="flex h-full min-h-[12rem] items-center justify-center text-sm text-muted-foreground">
             <LoaderCircle aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" />
@@ -545,6 +593,7 @@ function releaseCanvases(host: HTMLElement) {
 
 const PdfPage = memo(function PdfPage({
   doc,
+  TextLayer,
   pageNumber,
   pageCount,
   zoom,
@@ -553,6 +602,7 @@ const PdfPage = memo(function PdfPage({
   register,
 }: {
   doc: PDFDocumentProxy;
+  TextLayer: PdfjsLib["TextLayer"];
   pageNumber: number;
   pageCount: number;
   zoom: number;
@@ -567,7 +617,9 @@ const PdfPage = memo(function PdfPage({
   const hostRef = useRef<HTMLDivElement>(null);
   const scale = zoom * PDF_TO_CSS;
 
+  const wanted = near || pageCount <= READ_AHEAD;
   useEffect(() => {
+    if (!wanted) return;
     let active = true;
     doc.getPage(pageNumber).then(
       (loaded) => active && setPage(loaded),
@@ -576,7 +628,7 @@ const PdfPage = memo(function PdfPage({
     return () => {
       active = false;
     };
-  }, [doc, pageNumber]);
+  }, [doc, pageNumber, wanted]);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -660,13 +712,14 @@ const PdfPage = memo(function PdfPage({
         boxRef.current = element;
         register(pageNumber, element);
       }}
-      role="img"
+      role="group"
       aria-label={`Page ${pageNumber} of ${pageCount}`}
       data-page-number={pageNumber}
       style={{ width: Math.round(box.width), height: Math.round(box.height) }}
       className="relative shrink-0 overflow-hidden bg-card shadow-sm ring-1 ring-border"
     >
       <div ref={hostRef} className="absolute inset-0" />
+      {page && near && <PdfWords page={page} TextLayer={TextLayer} scale={scale} />}
       {failed && (
         <p className="absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-muted-foreground">
           Page {pageNumber} could not be displayed.
