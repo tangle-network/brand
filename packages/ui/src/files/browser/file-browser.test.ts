@@ -6,6 +6,7 @@ import { Shelf, filesInside, withFolders } from "./folders";
 import { jsonRows, parseJson } from "./json-reader";
 import { LineIndex, type TextHit } from "./lines";
 import { pathFrom } from "./markdown-reader";
+import { shownPaths } from "./shown-paths";
 import { FileError, OpenBytes, memorySource, readHttp, type FileEvent, type FileSource } from "./source";
 import { FilesStore, SINCE_SEEN, likeliest } from "./store";
 import { LongTable } from "./long-rows";
@@ -341,5 +342,22 @@ describe("a table of any length", () => {
     expect(second![2]).toContain('"a"');
     expect(await find(table, "café")).toEqual([0]);
     expect(await find(table, "said")).toEqual([]);
+  });
+});
+
+describe("folders that go by another name", () => {
+  const names = new Map([["code/a1", "Ada"], ["code/b2/", "Ada"], ["code/c3", "Lin / notes"], ["code/d4", "docs"], ["code/e5", " "], ["gone", "Nobody"]]);
+  const paths = ["code/a1/x.ts", "code/b2/x.ts", "code/c3/deep/y.ts", "code/d4/z.ts", "code/docs/z.ts", "code/e5/", "readme.md"];
+
+  it("shows the names, says which is which when two are alike, and finds the way back", () => {
+    const drawn = shownPaths(paths, names);
+    expect(drawn.paths).toEqual(["code/Ada · a1/x.ts", "code/Ada · b2/x.ts", "code/Lin \u2215 notes/deep/y.ts", "code/docs · d4/z.ts", "code/docs/z.ts", "code/e5/", "readme.md"]);
+    expect(drawn.paths.map(drawn.real)).toEqual(paths);
+    expect(drawn.real("code/Lin \u2215 notes/deep/")).toBe("code/c3/deep/");
+    expect(["code/c3", "code/c3/", "code/c3/deep", "code/e5", "code"].map(drawn.named)).toEqual([true, true, false, false, false]);
+  });
+
+  it("leaves paths alone without names", () => {
+    expect(shownPaths(paths).paths).toBe(paths);
   });
 });
