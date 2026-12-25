@@ -44,7 +44,7 @@ export const useCopied = () => useContext(TakeContext)?.said === "Copied";
 export function TakeItems() {
   const take = useContext(TakeContext);
   return take ? <>
-    {take.copy && <DropdownMenuItem onSelect={take.copy}><Copy aria-hidden />Copy all</DropdownMenuItem>}
-    <DropdownMenuItem onSelect={take.save}><Download aria-hidden />Download</DropdownMenuItem>
+    {take.copy && <DropdownMenuItem onSelect={take.copy}><Copy aria-hidden className="size-4" />Copy all</DropdownMenuItem>}
+    <DropdownMenuItem onSelect={take.save}><Download aria-hidden className="size-4" />Download</DropdownMenuItem>
   </> : null;
 }
