@@ -62,7 +62,7 @@ function WholeTable({ file, path, place, onPlace }: ReaderProps) {
   const cell = "truncate border-b border-border px-3 text-left first:left-0 first:pl-4", shown = open === undefined ? undefined : body[open];
   return <div className="flex h-full min-h-0 flex-col">
     <FileControls>{find.on ? <FindInFile {...find.bar} /> : <>
-      <span className="px-2 whitespace-nowrap text-muted-foreground tabular-nums @max-[640px]/files:hidden">{body.length.toLocaleString()} {body.length === 1 ? "row" : "rows"}</span>
+      <span className="px-2 whitespace-nowrap text-muted-foreground tabular-nums @max-[640px]/files:hidden @max-[560px]/bar:hidden">{body.length.toLocaleString()} {body.length === 1 ? "row" : "rows"}</span>
       <Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={find.open}><Search aria-hidden /></Button></>}</FileControls>
     <div ref={view.box} tabIndex={0} role="region" aria-label={path} className="min-h-0 flex-1 overflow-auto outline-hidden" onScroll={view.onScroll}>
       <table aria-rowcount={body.length + 1} className="min-w-full table-fixed border-separate border-spacing-0 tabular-nums" style={{ width: `${columns.reduce((sum, column) => sum + column.wide, 0)}ch` }}>
