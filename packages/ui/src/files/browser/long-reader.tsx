@@ -22,8 +22,8 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
   const box = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null);
   /** The first line in sight, from 0, and how far it is scrolled under the top edge. */
   const top = useRef({ line: Math.floor(place / LINE), px: place % LINE });
-  const native = useRef(0), settle = useRef<ReturnType<typeof setTimeout>>(undefined), wanted = useRef<number>(undefined);
-  const goNow = useRef<(line: number) => void>(() => undefined);
+  const native = useRef(0), settle = useRef<ReturnType<typeof setTimeout>>(undefined), wanted = useRef<{ line: number; near?: number }>(undefined);
+  const goNow = useRef<(line: number, near?: number) => void>(() => undefined);
   const [high, setHigh] = useState(800);
   const blocks = useRef(new Map<number, { rows: string[]; exact: boolean } | "reading">());
   const widest = useRef(0);
@@ -39,7 +39,7 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
     blocks.current.clear();
     index.build(stop.signal, () => {
       if (index.done) for (const [key, block] of blocks.current) if (block !== "reading" && !block.exact) blocks.current.delete(key);
-      if (wanted.current !== undefined && (index.done || index.readTo >= file.size || wanted.current < index.count * index.readTo / file.size)) { const to = wanted.current; wanted.current = undefined; goNow.current(to); }
+      if (wanted.current !== undefined && (index.done || index.readTo >= file.size || wanted.current.line < index.count * index.readTo / file.size)) { const { line, near } = wanted.current; wanted.current = undefined; goNow.current(line, near); }
       draw();
     }).catch((error: unknown) => { if (!stop.signal.aborted) setFailed(error); });
     return () => stop.abort();
@@ -78,7 +78,7 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
     native.current = element.scrollTop;
   }, [mapped]);
   const go = (line: number, near = 0.35) => {
-    if (!index.done && line > index.count * index.readTo / file.size) { wanted.current = line; draw(); return; }
+    if (!index.done && line > index.count * index.readTo / file.size) { wanted.current = { line, near }; draw(); return; }
     // A line that was still being looked for is no longer where they want to be.
     wanted.current = undefined;
     const last = Math.max(0, index.count - 1);
@@ -178,14 +178,14 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
         : words !== undefined ? <FindInFile words={words} onWords={setWords} count={hits.current.length} at={seek.at} busy={words && seek.readTo < file.size ? `${Math.round(seek.readTo / file.size * 100)}%` : undefined}
           onNext={() => step(1)} onPrevious={() => step(-1)} onClose={() => { setWords(undefined); box.current?.focus(); }} />
         : <>
-          <span role="status" className="px-2 whitespace-nowrap text-muted-foreground tabular-nums @max-[640px]/files:hidden">{wanted.current !== undefined ? `Finding line ${(wanted.current + 1).toLocaleString()}` : counting ?? `${count.toLocaleString()} lines, ${formatBytes(file.size)}`}</span>
+          <span role="status" className="px-2 whitespace-nowrap text-muted-foreground tabular-nums @max-[640px]/files:hidden">{wanted.current !== undefined ? wanted.current.line === Infinity ? "Finding the end" : `Finding line ${(wanted.current.line + 1).toLocaleString()}` : counting ?? `${count.toLocaleString()} lines, ${formatBytes(file.size)}`}</span>
           <Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={() => setWords("")}><Search aria-hidden /></Button>{wrapButton}</>}
     </FileControls>
     <div ref={box} tabIndex={0} role="region" aria-label={path} onScroll={onScroll} className="files-long relative min-h-0 flex-1 overflow-auto bg-card font-mono text-[length:var(--files-code,15px)] text-[var(--code-text)] outline-hidden [overflow-anchor:none]"
       onKeyDown={event => {
         if (event.target !== event.currentTarget) return;
         const by = { ArrowDown: LINE, ArrowUp: -LINE, PageDown: high - LINE * 2, PageUp: LINE * 2 - high, " ": event.shiftKey ? LINE * 2 - high : high - LINE * 2 }[event.key];
-        if (event.key === "Home") go(0, 0); else if (event.key === "End") go(index.count - 1, 0.95); else if (by) { move(by); place_(); settleScroll(); draw(); } else return;
+        if (event.key === "Home") go(0, 0); else if (event.key === "End") go(Infinity, 0.95); else if (by) { move(by); place_(); settleScroll(); draw(); } else return;
         event.preventDefault();
       }}>
       <div aria-hidden style={{ height: tall, position: "absolute", width: 1 }} />
