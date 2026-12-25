@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react";
-import {
-  type DocumentEditorBackend,
-  type DocumentEditorMode,
-  type DocumentEditorPaneCollaborationConfig,
-} from "../editor/document-editor-pane";
+import type {
+  DocumentEditorBackend,
+  DocumentEditorMode,
+  DocumentEditorPaneCollaborationConfig,
+} from "../editor/editor-types";
 import { cn } from "../lib/utils";
 import { ArtifactPane, type ArtifactPaneProps } from "../primitives/artifact-pane";
 import { fileFrameProps, FileNotice } from "./file-card";

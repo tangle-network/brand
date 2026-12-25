@@ -53,11 +53,11 @@ const format = (path: string) => detectFileFormat(path);
 const drawn = (path: string) => format(path) === "image";
 
 export const codeReader: FileReader = {
-  id: "code", label: "Source", reads: file => !file.binary && file.size <= LONG,
+  id: "code", label: "Source", reads: file => !file.binary && file.size <= LONG && format(file.path) !== "pdf",
   Reader: lazy(() => import("./code-reader")),
 };
 export const longReader: FileReader = {
-  id: "long", label: "Source", reads: file => !file.binary && file.size > LONG,
+  id: "long", label: "Source", reads: file => !file.binary && file.size > LONG && format(file.path) !== "pdf",
   Reader: lazy(() => import("./long-reader")),
 };
 
