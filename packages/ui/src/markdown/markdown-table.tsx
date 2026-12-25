@@ -153,7 +153,7 @@ const GRID = [
   "[&_tr]:border-b [&_tr]:border-border/60 [&_tr]:px-3 [&_thead_tr]:border-border [&_tbody>tr:last-child]:border-b-0 [.tangle-prose_&_thead]:border-b-0!",
   "[&[data-markdown-table]_:is(th,td)]:border-b-0! [&[data-markdown-table]_:is(th,td)]:px-0! [&_code]:[overflow-wrap:inherit]",
 ].join(" ");
-/** Four columns or more stand a little closer on a phone. From 800px on, every table has the same gap. */
+/** Four columns or more stand a little closer on a phone. From about 800px on, the gap is the same. */
 const gap = (columns: number) => columns < 4 ? "gap-x-[clamp(0.5rem,2.5%,1.5rem)]" : "gap-x-[clamp(0.375rem,3%_-_4px,1.5rem)]";
 
 const TableColumns = createContext<Column[]>([]);
