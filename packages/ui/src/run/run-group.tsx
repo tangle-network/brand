@@ -47,7 +47,7 @@ function AssistantShell({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-2 px-1 font-medium text-muted-foreground text-[length:calc(13px*var(--sheet-type,1))]">
+      <div className="flex items-center gap-2 px-1 font-medium text-muted-foreground text-[length:calc(15px*var(--sheet-type,1))]">
         <span>{branding.label}</span>
         {isStreaming ? (
           <span className="inline-flex items-center gap-1.5">

@@ -93,6 +93,9 @@ for (const theme of ["light", "dark"]) {
     const strip = page.getByTestId("overflow-row")
     const scrollLeft = () => strip.evaluate((node) => node.scrollLeft)
     expect(await strip.evaluate((node) => node.scrollWidth > node.clientWidth), "the row overflows").toBe(true)
+    // An empty ::after takes the row's gap: the words sit left of centre and every option is 8px wider.
+    const rings = await strip.locator('[role="radio"]').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node, "::after").content))
+    expect(new Set(rings), "an option without focus draws no ring").toEqual(new Set(["none"]))
     await shot(page, testInfo.outputPath(`row-${theme}.png`))
     await expectSelectedClear(strip)
 
@@ -109,3 +112,14 @@ for (const theme of ["light", "dark"]) {
     expect(errors).toEqual([])
   })
 }
+
+test("the focus ring on the last option of a row that fits is not overflow", async ({ page }) => {
+  await openStory(page, "design-bench--spending", "light")
+  const row = page.getByRole("radiogroup", { name: "Hours of compute" })
+  await row.locator('[aria-checked="true"]').focus()
+  await page.keyboard.press("Home")
+  await page.keyboard.press("End")
+  await expect(row.getByRole("radio", { name: "24 h" })).toBeFocused()
+  await expect(row.locator("[data-scroll-cue]")).toHaveCount(0)
+  await expect(row).not.toHaveAttribute("data-overflow-end")
+})

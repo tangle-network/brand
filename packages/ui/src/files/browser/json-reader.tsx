@@ -117,7 +117,7 @@ export default function JsonReader({ file, path, place, onPlace }: ReaderProps) 
       {open.size > 0 ? <Button variant="ghost" size="icon-sm" aria-label="Fold everything" title="Fold everything" onClick={() => setOpen(new Set())}><FoldVertical aria-hidden /></Button>
         : <Button variant="ghost" size="icon-sm" aria-label="Open everything" title="Open everything" onClick={() => setOpen(openings(read.root, MOST))}><UnfoldVertical aria-hidden /></Button>}
       <Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={find.open}><Search aria-hidden /></Button></>}</FileControls>
-    <div ref={view.box} role="tree" aria-label={path} className="h-full overflow-auto py-2 font-mono text-[length:var(--type-code,13px)]" onScroll={view.onScroll}>
+    <div ref={view.box} role="tree" aria-label={path} className="h-full overflow-auto py-2 font-mono text-[length:var(--type-code,15px)]" onScroll={view.onScroll}>
       <div style={{ height: view.from * height }} />
       {rows.slice(view.from, view.to).map((row, i) => {
         const at = view.from + i, folds = row.inside !== undefined && row.inside > 0, wide = open.has(row.way);

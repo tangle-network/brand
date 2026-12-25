@@ -1,3 +1,14 @@
+## 12.0.54
+
+### Patch Changes
+
+- c1b878a: A chat reads at 16px instead of 18. Only an app that wants to keep 18px needs a line in its styles: `body { --transcript-font-size: var(--font-size-lg); }`.
+- c8a4f4e: A model's name no longer repeats the maker its logo shows, long names shorten with the composer, and a composer with one attach action shows it as the button instead of a menu.
+  
+  A long model list draws only the rows in view, so it opens at once and a search keeps up with typing. Each row says its place and how many there are.
+- effeab8: A PDF has its own icon in the file tree, the tabs and the finder. In the PDF reader the zoom number is quiet instead of highlighted while the page fits the width.
+- 8a3a376: The small words that were still 13 and 14px in run, money and code stories, file previews and the file browser, the chat sidebar, command output and the reading page are now 15px.
+
 ## 12.0.53
 
 ### Patch Changes
