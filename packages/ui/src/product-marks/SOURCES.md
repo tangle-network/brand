@@ -70,7 +70,7 @@ Use these marks to identify the named product. Product names and trademarks belo
 | Mistral | [mistral.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/mistral-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Moonshot | [moonshot.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/moonshot.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | NanoClaw | [NanoClaw icon](https://github.com/qwibitai/nanoclaw/blob/main/assets/nanoclaw-icon.png) | Owner mark¹ |
-| NanoCode | [nanocode.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/nanocode.svg) | Owner mark¹ |
+| NanoCode | [nanocode.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/nanocode.svg), white margin trimmed | Owner mark¹ |
 | Nebius | [nebius.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/nebius.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Notion | [notion.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | NVIDIA | [nvidia.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/nvidia-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
