@@ -87,23 +87,25 @@ export const jsonPack: FolderFile = {
 /** The files that open as folders here. A host puts its own first. */
 export const folderFiles: readonly FolderFile[] = [jsonPack];
 
-/** A short mark of what a file says, so that only the files that are different read as changed. */
-function mark(held: Held) {
-  const content = typeof held === "object" && "base64" in held ? held.base64 : held;
-  let sum = 0x811c9dc5;
-  for (let i = 0; i < content.length; i++) sum = Math.imul(sum ^ (typeof content === "string" ? content.charCodeAt(i) : content[i]!), 0x01000193);
-  return `${content.length}:${sum >>> 0}`;
+/** Whether two files say the same, so that only the ones that are different read as changed. */
+function same(a: Held | undefined, b: Held) {
+  if (a === undefined) return false;
+  if (a instanceof Uint8Array && b instanceof Uint8Array) return a.length === b.length && a.every((byte, i) => byte === b[i]);
+  return typeof a === "object" && typeof b === "object" && "base64" in a && "base64" in b ? a.base64 === b.base64 : a === b;
 }
 
-interface Folder { source: FileSource; entries: FileEntry[] }
-async function look(file: OpenBytes, kinds: readonly FolderFile[], under: string): Promise<Folder | undefined> {
+interface Folder { source: FileSource; entries: FileEntry[]; files: ReadonlyMap<string, Held>; read: number }
+/** `last` is what the same file held before. */
+async function look(file: OpenBytes, kinds: readonly FolderFile[], under: string, last?: Folder): Promise<Folder | undefined> {
   for (const kind of kinds) {
     if (!kind.opens({ path: file.path, size: file.size })) continue;
     const files = await kind.unpack(file);
     if (!files) continue;
+    const read = (last?.read ?? 0) + 1, before = new Map(last?.entries.map(entry => [entry.path, entry.version]));
     return {
+      files, read,
       source: { id: file.path, list: async () => [], read: async (path, { from, to }) => { const held = files.get(path); if (held === undefined) throw new FileError("gone"); return part(held, from, to); } },
-      entries: [...files].map(([path, held]) => ({ path: under + path, size: part(held, 0, 0).size, version: mark(held), fixed: true })),
+      entries: [...files].map(([path, held]) => ({ path: under + path, size: part(held, 0, 0).size, version: same(last?.files.get(path), held) ? before.get(under + path) : `${read}`, fixed: true })),
     };
   }
 }
@@ -129,7 +131,7 @@ export function withFolders(outer: FileSource, kinds: readonly FolderFile[] = fo
     if (holding(path)) return false;
     const file = open ?? await OpenBytes.open(outer, path);
     try {
-      const last = folders.get(path), next = await look(file, kinds, `${path}/`);
+      const last = folders.get(path), next = await look(file, kinds, `${path}/`, last);
       if (!next) {
         // It was a folder until it was written again as something else.
         if (last) { folders.delete(path); tell({ type: "changed", entries: [{ path, size: file.size }], removed: last.entries.map(entry => entry.path) }); }
