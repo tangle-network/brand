@@ -3,6 +3,7 @@
 @import "./comparison-table.css";
 @import "./work-reader.css";
 @import "./code-surfaces.css";
+@import "./app-color.css";
 @media (prefers-reduced-motion: no-preference) {
   [data-identicon][data-idle] .tangle-identicon-eyes {
     transform-box: fill-box;

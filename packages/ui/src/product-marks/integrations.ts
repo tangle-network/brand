@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { appArtwork, type ProductArtwork } from "./apps";
 
 /**
@@ -13,9 +14,11 @@ const words = (list: string) => list.trim().split(/\s+/);
 
 /** Other ids for an app whose artwork ships here. */
 const aliases: Readonly<Record<string, string>> = {
-  "apple-messages": "imessage", googlecalendar: "google-calendar", "google-gmail": "gmail", googlemail: "gmail",
-  "jira-cloud": "jira", "jira-data-center": "jira", "notion-database": "notion", "slack-inbound": "slack",
-  "twilio-sms": "twilio", twitter: "x", "whatsapp-business": "whatsapp",
+  "apple-messages": "imessage", "github-app": "github", "google-gmail": "gmail", "google-mail": "gmail",
+  googlecalendar: "google-calendar", googledrive: "google-drive", googlemail: "gmail", googlesheets: "google-sheets",
+  "jira-cloud": "jira", "jira-data-center": "jira", "jira-software": "jira", "linq-whatsapp": "whatsapp", messages: "imessage",
+  "notion-database": "notion", "pager-duty": "pagerduty", "slack-inbound": "slack", "stripe-pack": "stripe",
+  "telegram-bot": "telegram", "twilio-sms": "twilio", twitter: "x", "whatsapp-business": "whatsapp", "x-twitter": "x",
 };
 
 /** Integrations whose picture is not at the catalog's default `<id>.png`. */
@@ -56,7 +59,6 @@ const pictures: Readonly<Record<string, string>> = {
   scrapegraphai: catalog("scrapegraphai.jpg"),
   scrapegrapghai: catalog("scrapegraphai.jpg"),
   sharepoint: catalog("microsoft-sharepoint.png"),
-  "stripe-pack": catalog("stripe.png"),
   supadata: catalog("supadata.svg"),
   webhook: catalog("new-core/webhooks.svg"),
   webhooks: catalog("new-core/webhooks.svg"),
@@ -108,7 +110,7 @@ const withoutPicture = new Set(words(`
   adobe-sign ai amazon-eventbridge amplemarket amplitude autobound avalara aws-cloudwatch aws-lambda azure-event-grid
   azure-service-bus bettercontact bill-com brightdata builtwith cloudbeds cognism common-room contactout crustdata
   csv-files dialpad excel-files factors-ai findymail flow-helper fullenrich gong gravityforms gtm-agent heyreach
-  hightouch http-oauth2 inkbox justcall krisp-call lagrowthmachine leadfeeder leadmagic linq linq-whatsapp mailjet mcp
+  hightouch http-oauth2 inkbox justcall krisp-call lagrowthmachine leadfeeder leadmagic linq mailjet mcp
   modjo mycase nooks ocean-io onespan-sign parquet-files ping-identity plaid polytomic pricelabs queue ramp redshift
   respaid saleshandy scim seamless-ai sendblue serper seven signwell snov-io talkable tavily taxjar theirstack treg
   usergems warmly wedof wiza zenrows zoo zoominfo
@@ -132,4 +134,27 @@ export function integrationArtwork(id: string): IntegrationArtwork {
   const picture = Object.hasOwn(pictures, key) ? pictures[key] : undefined;
   return { urls: picture ? [picture]
     : [catalog(`${encodeURIComponent(key)}.png`), simpleIcon(encodeURIComponent(key.replace(/-/g, "")))] };
+}
+
+/** White where it reaches 4.5:1 on the colour, else black, which then always does. */
+function textOn(color: string) {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255)
+    .map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b <= 1.05 / 4.5 - 0.05 ? "#ffffff" : "#000000";
+}
+
+/**
+ * Props that colour an element for an integration's app. Inside it, use `--app-fill` with `--app-on-fill` text,
+ * `--app-frame` for an item at rest and `--app-row` for a pale row. A black-and-white brand, or an app with no
+ * official colour, gets the neutral frame and row. A logo in its own colours needs `--app-plate` behind it on the fill.
+ */
+export function appColor(id: string): { "data-app-color": "own" | "ink" | "none"; style?: CSSProperties } {
+  const { mark } = integrationArtwork(id);
+  if (!mark?.color || mark.color === "ink") return { "data-app-color": mark?.color ? "ink" : "none" };
+  return {
+    "data-app-color": "own",
+    style: {
+      "--app-color": mark.color, "--app-on-color": textOn(mark.color), ...(!mark.mono && { "--app-plate": "#ffffff" }),
+    } as CSSProperties,
+  };
 }

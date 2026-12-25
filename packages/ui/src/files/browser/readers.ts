@@ -1,0 +1,79 @@
+import { lazy, type ComponentType, type LazyExoticComponent } from "react";
+import { detectFileFormat, fileExtension } from "../file-format";
+import type { FileSource, OpenBytes } from "./source";
+
+/** What a reader is given. It draws one file and puts its own buttons in the bar with `FileControls`. */
+export interface ReaderProps {
+  file: OpenBytes;
+  path: string;
+  source: FileSource;
+  /** Goes there. A new object each time. */
+  target?: { line: number; words?: string };
+  /** Where this person was in the file, and a way to remember it. */
+  place: number;
+  onPlace: (top: number) => void;
+  /** Lines the person picked, counted from 1. */
+  onLines?: (lines: { from: number; to: number } | null) => void;
+  /** Opens another file, for a link inside this one. */
+  onOpen: (path: string) => void;
+  edit?: FileEdit;
+  /** Keeps the newest lines in sight while an agent writes them. */
+  tail?: boolean;
+}
+
+/** Changing a file where its source can be written to. */
+export interface FileEdit {
+  /** Words not saved yet. */
+  draft?: string;
+  /** Someone else wrote the file after this draft was begun. */
+  stale: boolean;
+  /** Keeps a draft, or drops it when there are no words. */
+  change: (text?: string) => void;
+  /** Writes the draft, over a newer version when asked to. */
+  save: (over?: boolean) => Promise<void>;
+}
+
+/** Two versions of a file that is not text, side by side or one over the other. A side is missing when the file was added or deleted. */
+export interface CompareProps { path: string; before?: OpenBytes; after?: OpenBytes }
+
+export interface FileReader {
+  id: string;
+  /** The word on the switch when a file can be read more than one way. */
+  label: string;
+  reads: (file: { path: string; size: number; binary: boolean }) => boolean;
+  Reader: ComponentType<ReaderProps> | LazyExoticComponent<ComponentType<ReaderProps>>;
+  /** Draws two versions of this kind against each other in a review. Without it the review gives both sizes. */
+  Compare?: ComponentType<CompareProps> | LazyExoticComponent<ComponentType<CompareProps>>;
+}
+
+/** Above this a file is read in ranges and shown without colours. */
+export const LONG = 1 << 20;
+const format = (path: string) => detectFileFormat(path);
+/** SVG is drawn by its reader and is also text. */
+const drawn = (path: string) => format(path) === "image";
+
+export const codeReader: FileReader = {
+  id: "code", label: "Source", reads: file => !file.binary && file.size <= LONG,
+  Reader: lazy(() => import("./code-reader")),
+};
+export const longReader: FileReader = {
+  id: "long", label: "Source", reads: file => !file.binary && file.size > LONG,
+  Reader: lazy(() => import("./long-reader")),
+};
+
+/** The kinds this library reads. A host puts its own first: a sealed page, a spreadsheet, a model. */
+export const fileReaders: readonly FileReader[] = [
+  { id: "markdown", label: "Read", reads: file => !file.binary && file.size <= LONG && format(file.path) === "markdown", Reader: lazy(() => import("./markdown-reader")) },
+  { id: "image", label: "Picture", reads: file => drawn(file.path), Reader: lazy(() => import("./media-reader").then(m => ({ default: m.ImageReader }))) },
+  { id: "media", label: "Play", reads: file => ["video", "audio"].includes(format(file.path)), Reader: lazy(() => import("./media-reader").then(m => ({ default: m.PlayReader }))) },
+  { id: "table", label: "Table", reads: file => !file.binary && ["csv", "tsv"].includes(fileExtension(file.path)), Reader: lazy(() => import("./table-reader")) },
+  { id: "pdf", label: "Read", reads: file => format(file.path) === "pdf", Reader: lazy(() => import("./pdf-reader")) },
+  codeReader,
+  longReader,
+];
+
+/** Every way to read a file, the best first. None means it can only be downloaded. */
+export const readersFor = (file: { path: string; size: number; binary: boolean }, readers: readonly FileReader[]) => {
+  const labels = new Set<string>();
+  return readers.filter(reader => reader.reads(file) && !labels.has(reader.label) && labels.add(reader.label));
+};
