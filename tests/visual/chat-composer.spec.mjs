@@ -56,27 +56,31 @@ for (const width of [1440, 390]) {
         await expect(page.getByRole("radio", { name: "OpenCode" })).toHaveAttribute("aria-checked", "true")
 
         await page.getByRole("button", { name: "Model GLM 5.3", exact: true }).click()
-        await expect(mark(page.getByRole("menuitemradio", { name: "GPT-5.2" }), "openai")).toBeVisible()
-        await expect(mark(page.getByRole("menuitemradio", { name: "Claude Sonnet 4.5" }), "anthropic")).toBeVisible()
+        await expect(mark(page.getByRole("option", { name: /^GPT-5.2/ }), "openai")).toBeVisible()
+        await expect(mark(page.getByRole("option", { name: /^Claude Sonnet 4.5/ }), "anthropic")).toBeVisible()
         if (media) {
           await mkdir(media, { recursive: true })
           await page.screenshot({ path: path.join(media, `composer-models-${theme}-${width}.png`) })
         }
-        const older = page.getByRole("menuitem", { name: "More models" })
-        const search = page.getByRole("textbox", { name: "Find a model" })
-        await search.fill("4.1")
-        await expect(page.getByRole("menuitemradio", { name: /GPT-4.1 mini/ })).toBeVisible()
-        await expect(older).toHaveCount(0)
+        const search = page.getByRole("combobox", { name: "Find a model" })
+        const rows = page.getByRole("listbox", { name: "Models" })
+        // Six whole rows without scrolling on a desktop, five on a phone.
+        const whole = () => rows.evaluate(list => {
+          const view = list.getBoundingClientRect()
+          return [...list.querySelectorAll("[role=option]")].filter(row => {
+            const box = row.getBoundingClientRect()
+            return box.top >= view.top - 1 && box.bottom <= Math.min(view.bottom, innerHeight) + 1
+          }).length
+        })
+        await expect.poll(whole).toBeGreaterThanOrEqual(phone ? 5 : 6)
+        await search.fill("gpt 4 1")
+        await expect(page.getByRole("option")).toHaveCount(1)
+        await expect(page.getByRole("option", { name: /GPT-4.1 mini/ })).toBeVisible()
         if (media) await page.screenshot({ path: path.join(media, `composer-search-${theme}-${width}.png`) })
-        await search.press("ArrowDown")
-        await expect(page.getByRole("menuitemradio", { name: /GPT-4.1 mini/ })).toBeFocused()
-        await search.fill("")
-        await older.focus()
-        await page.keyboard.press("ArrowLeft")
-        const model = page.getByRole("menuitemradio", { name: /GPT-6.2 Sol/ })
-        await expect(page.getByRole("menuitemradio", { name: /GLM 5.1/ })).toBeFocused()
-        await model.focus()
-        await page.keyboard.press("Enter")
+        await expect(page.getByRole("option", { name: /GPT-4.1 mini/ })).toHaveAttribute("aria-selected", "true")
+        await search.fill("sol openai")
+        await expect(page.getByRole("option", { name: /GPT-6.2 Sol/ })).toHaveAttribute("aria-selected", "true")
+        await search.press("Enter")
         await expect(page.getByRole("button", { name: "Model GPT-6.2 Sol", exact: true })).toBeVisible()
         const slider = page.getByRole("slider", { name: "Thinking" })
         await slider.focus()
@@ -251,7 +255,7 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
             expect(await sheet.evaluate(el => parseFloat(getComputedStyle(el).paddingBottom))).toBeGreaterThanOrEqual(12)
           }
           await page.getByRole("button", { name: /^Model Archived/ }).click()
-          await expect(page.getByRole("menuitemradio", { name: /Archived/ })).toBeDisabled()
+          await expect(page.getByRole("option", { name: /Archived/ })).toBeDisabled()
         }
         if (media) await page.screenshot({ path: path.join(media, `options-${state}-${theme}-${width}.png`) })
       }
@@ -313,7 +317,7 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
     if (media) await page.screenshot({ path: path.join(media, `thinking-claude-code-opus-${theme}-${width}.png`) })
     const runOn = async (from, to) => {
       await page.getByRole("button", { name: `Runs on ${from}` }).click()
-      await page.getByRole("menuitemradio", { name: to }).click()
+      await page.getByRole("option", { name: to }).click()
       if (media) await page.screenshot({ path: path.join(media, `thinking-${to.toLowerCase().replaceAll(" ", "-")}-${theme}-${width}.png`) })
     }
     await runOn("Claude Code", "Kimi Code")
@@ -327,17 +331,16 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
     await expect(slider).toHaveAttribute("aria-valuetext", "High")
     await runOn("Codex", "OpenCode")
     await page.getByRole("button", { name: "Model GPT-5.2", exact: true }).click()
-    const search = page.getByRole("textbox", { name: "Find a model" })
+    const search = page.getByRole("combobox", { name: "Find a model" })
     await search.fill("missing")
-    await expect(page.getByText("No matches")).toBeVisible()
+    await expect(page.getByText("No model matches. Try a maker, such as DeepSeek.")).toBeVisible()
     await search.fill("moonshot/kimi-k3")
-    await expect(page.getByRole("menuitemradio")).toHaveCount(1)
-    await search.press("ArrowDown")
-    await expect(page.getByRole("menuitemradio", { name: /Kimi K3/ })).toBeFocused()
+    await expect(page.getByRole("option")).toHaveCount(1)
+    await expect(page.getByRole("option", { name: /Kimi K3/ })).toHaveAttribute("aria-selected", "true")
     await page.keyboard.press("Enter")
     await expect(slider).toHaveAttribute("aria-valuetext", "High")
     await page.getByRole("button", { name: "Model Kimi K3", exact: true }).click()
-    await page.getByRole("menuitemradio", { name: /Llama 3.3 70B/ }).click()
+    await page.getByRole("option", { name: /Llama 3.3 70B/ }).click()
     await expect(slider).toHaveCount(0)
     await expect(page.getByText("Llama 3.3 70B has no thinking levels.")).toBeVisible()
     if (media) await page.screenshot({ path: path.join(media, `thinking-none-${theme}-${width}.png`) })
@@ -467,5 +470,44 @@ for (const width of [1440, 390]) {
       expect(await field.evaluate(node => node.scrollHeight <= node.clientHeight)).toBe(true)
       expect((await field.boundingBox()).height).toBeLessThanOrEqual(at.lineHeight + 12)
     })
+  })
+}
+
+for (const width of [1440, 390, 320]) for (const theme of ["dark", "light"]) {
+  test(`two rows with joined logos at ${width} in ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 })
+    await page.goto(`/iframe.html?id=chat-composer--two-rows-with-text&globals=theme:${theme}`)
+    const composer = page.locator(".tc-composer")
+    const who = composer.getByRole("button", { name: "Agent Keeper of the quarterly harbour survey notes, model DeepSeek V4, runs on OpenCode, thinking Medium", exact: true })
+    await expect(who).toHaveAttribute("title", "Keeper of the quarterly harbour survey notes · DeepSeek V4 · OpenCode · Medium thinking")
+    for (const id of ["deepseek", "opencode"]) await expect(mark(who, id)).toBeVisible()
+    const read = () => composer.evaluate(node => {
+      const box = element => element.getBoundingClientRect()
+      const field = box(node.querySelector("textarea"))
+      const buttons = [...node.querySelectorAll(".tc-plus, .tc-control, .tc-send")].map(box)
+      return { rowBelow: buttons.every(button => button.top >= field.bottom), wide: Math.round(node.clientWidth - field.width) <= 26,
+        tall: [...new Set(buttons.map(button => Math.round(button.height)))], inside: buttons.every(button => button.left >= box(node).left && button.right <= box(node).right),
+        apart: buttons.every((button, index) => !index || button.left >= buttons[index - 1].right), sideways: document.documentElement.scrollWidth - innerWidth }
+    })
+    expect(await read()).toEqual({ rowBelow: true, wide: true, tall: [48], inside: true, apart: true, sideways: 0 })
+    if (media) {
+      await mkdir(media, { recursive: true })
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: path.join(media, `two-rows-${theme}-${width}.png`) })
+    }
+    await page.goto(`/iframe.html?id=chat-composer--two-rows&globals=theme:${theme}`)
+    await expect(composer).toBeVisible()
+    expect(await read()).toEqual({ rowBelow: true, wide: true, tall: [48], inside: true, apart: true, sideways: 0 })
+    if (media) {
+      await page.screenshot({ path: path.join(media, `two-rows-rest-${theme}-${width}.png`) })
+      await composer.getByRole("button", { name: /^Agent Disco/ }).click()
+      await page.getByRole("button", { name: /^Runs on / }).click()
+      await expect(page.getByRole("listbox", { name: "Agents" })).toBeVisible()
+      await page.waitForTimeout(500)
+      await page.screenshot({ path: path.join(media, `runs-on-${theme}-${width}.png`) })
+      await page.goto(`/iframe.html?id=chat-composer--choice-states&globals=theme:${theme}`)
+      await expect(page.getByRole("alert")).toBeVisible()
+      await page.screenshot({ path: path.join(media, `choice-states-${theme}-${width}.png`), fullPage: true })
+    }
   })
 }
