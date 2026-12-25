@@ -154,3 +154,19 @@ test("a filtered tree opens every folder, and gives a person's own back after", 
   await expect(row(page, "files")).toHaveAttribute("aria-expanded", "false")
   expect(mine.length).toBeGreaterThan(3)
 })
+
+test("the open file's tab stays in sight when its own buttons take the room", async ({ page }) => {
+  await open(page, "documents", { width: 740 })
+  const strip = page.getByRole("tablist", { name: "Open files" })
+  const others = await page.getByRole("treeitem").filter({ hasNotText: ".pdf" }).all()
+  for (const other of others.slice(0, 3)) await other.click()
+  await page.getByRole("treeitem", { name: /^interview-notes\.pdf/ }).click()
+  await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible()
+  const place = () => tab(page, "interview-notes.pdf").evaluate(node => {
+    const at = node.parentElement.getBoundingClientRect(), room = node.closest("[role=tablist]").getBoundingClientRect()
+    return { before: at.left >= room.left - 1, start: at.left - room.left < room.width / 2, wide: room.width }
+  })
+  await expect.poll(place).toMatchObject({ before: true, start: true })
+  await expect(strip).toBeVisible()
+  await page.screenshot({ path: "test-results/pdf-tab.png" })
+})
