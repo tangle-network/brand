@@ -53,10 +53,17 @@ export function useWrap(): [boolean, () => void] {
   return [wrap, () => { setWrap(!wrap); try { localStorage.setItem(WRAP, wrap ? "0" : "1"); } catch { /* Kept until the page closes. */ } }];
 }
 
+/** Hides a button from the narrow bar beside the tree. A phone keeps it. */
+export const TIGHT = "@min-[641px]/files:@max-[560px]/bar:hidden";
+
 /** Find and wrap. In a narrow bar beside the tree they stand in one menu, so the open file's tab keeps its room. A phone wraps and has no button for it. */
-export function FindAndWrap({ label = "Find in this file", onFind, wrap, onWrap }: { label?: string; onFind: () => void; wrap: boolean; onWrap: () => void }) {
+export function FindAndWrap({ label = "Find in this file", onFind, wrap, onWrap, onDiscard }: {
+  label?: string; onFind: () => void; wrap: boolean; onWrap: () => void;
+  /** While there is something to discard. */
+  onDiscard?: () => void;
+}) {
   return <>
-    <Button variant="ghost" size="icon-sm" className="@min-[641px]/files:@max-[560px]/bar:hidden" aria-label={label} title={label} onClick={onFind}><Search aria-hidden /></Button>
+    <Button variant="ghost" size="icon-sm" className={TIGHT} aria-label={label} title={label} onClick={onFind}><Search aria-hidden /></Button>
     <Button variant="ghost" size="icon-sm" className="@max-[640px]/files:hidden @max-[560px]/bar:hidden" aria-pressed={wrap} aria-label="Wrap long lines" title="Wrap long lines" onClick={onWrap}><WrapText aria-hidden /></Button>
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" className="hidden @min-[641px]/files:@max-[560px]/bar:inline-flex" aria-label="More" title="More"><MoreHorizontal aria-hidden /></Button></DropdownMenuTrigger>
@@ -64,6 +71,7 @@ export function FindAndWrap({ label = "Find in this file", onFind, wrap, onWrap 
       <DropdownMenuContent align="end" onCloseAutoFocus={event => event.preventDefault()}>
         <DropdownMenuItem onSelect={() => setTimeout(onFind)}>{label}</DropdownMenuItem>
         <DropdownMenuCheckboxItem checked={wrap} onCheckedChange={onWrap}>Wrap long lines</DropdownMenuCheckboxItem>
+        {onDiscard && <DropdownMenuItem onSelect={onDiscard}>Discard</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
   </>;

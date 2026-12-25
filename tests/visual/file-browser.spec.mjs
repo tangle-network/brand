@@ -356,6 +356,12 @@ for (const width of [690, 780]) test(`the open file's tab stays readable beside 
   await expect(page.getByRole("search").getByRole("status")).toContainText("1 of")
   await shown("package.json")
   await page.screenshot({ path: `test-results/bar-finding-${width}.png` })
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "More" }).click()
+  await page.screenshot({ path: `test-results/bar-more-${width}.png` })
+  await page.getByRole("menuitem", { name: "Discard" }).click()
+  await expect(tab(page, "package.json")).toHaveAccessibleName("package.json")
+  await shown("package.json")
 })
 
 test("a line of three million characters is read, found in and copied whole", async ({ page, context }) => {
