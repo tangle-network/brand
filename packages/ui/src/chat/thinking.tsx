@@ -125,7 +125,7 @@ export type ThinkingState = ReturnType<typeof useThinking>;
 
 /** The level drawn as bars. Auto and Off light none: neither says how hard the agent thinks. */
 export function ThinkingMeter({ stops, effective }: Pick<ThinkingState, "stops" | "effective">) {
-  const depths = stops.filter(id => !["auto", "none", "off"].includes(id));
+  const depths = stops.filter(id => !["auto", "none", "off"].includes(id.toLowerCase()));
   const level = depths.indexOf(effective ?? "");
   return <span className="tc-meter" aria-hidden>{depths.map((id, index) =>
     <i key={id} data-lit={index <= level} style={{ height: `calc(6px + (var(--tc-bars, 14px) - 6px) * ${index / Math.max(1, depths.length - 1)})` }} />)}</span>;

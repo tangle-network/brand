@@ -215,7 +215,7 @@ export function ChoicePanel({ agent, model, program, thinking, modes = [], onNew
     return <ChoiceRows key="model" kind="model" sections={models} note={model.note} loading={model.loading} error={model.error} onRetry={model.onRetry} noMatches={model.noMatches} onBack={back} onDone={done}
       aside={programAside(program, () => go("program"))} />;
   };
-  const content = <div ref={body} className="tc-panel-body" onKeyDown={keys}>{view === "rest" ? rest() : rows()}</div>;
+  const content = <div ref={body} className="tc-panel-body" onKeyDownCapture={keys}>{view === "rest" ? rest() : rows()}</div>;
   const title = crew ? "Agent, model and thinking" : "Model and thinking";
   const button = <AnswerControl ref={control} agent={who} modelLabel={quiet ? "" : what?.label ?? ""} modelProvider={quiet || !what ? undefined : what.provider ?? modelMaker(what.value)}
     modelIcon={quiet ? undefined : what?.icon} runsOn={quiet ? undefined : gone ?? where} meter={state} level={quiet || gone || setBy ? undefined : state.label} running={running} />;
