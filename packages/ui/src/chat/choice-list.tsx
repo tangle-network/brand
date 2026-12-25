@@ -445,7 +445,7 @@ export function ChoiceField({
   const where = program && chosen(program);
   const detail = selected && !selected.trouble && selected.value !== "" && where ? `Works in ${where.label}` : undefined;
   const words = <ChoiceWords nameId={chosenId} kind={kind} choice={selected ?? { value: "", label: placeholder ?? title }} detail={detail} />;
-  const shape = cn(fieldPresentation, "tc-choice");
+  const shape = cn(fieldPresentation, "tc-choice tc-field");
   if (lockReason !== undefined) return <div className={shape} data-locked id={id}>{words}<small className="tc-row-note">{lockReason}</small></div>;
   const button = trigger ?? <button type="button" id={id} disabled={disabled} className={shape} aria-label={ariaLabel} aria-labelledby={labelledBy}
     data-trouble={selected?.trouble ? "" : undefined} aria-describedby={[describedBy, chosenId].filter(Boolean).join(" ")}>
