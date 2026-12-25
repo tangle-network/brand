@@ -5,7 +5,7 @@ import { Button } from "../../primitives/button";
 import { Input } from "../../primitives/input";
 import { FileBrowser } from "./file-browser";
 import { FileBrowserTree } from "./file-browser-tree";
-import { gigabyteSource, linuxSource, documentsSource, longPaperSource, longTableSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
+import { gigabyteSource, linuxSource, documentsSource, longPaperSource, longLinesSource, longTableSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
 import { RowList, type RowListHandle } from "./row-list";
 import { FileError, readHttp, type FileEntry, type FileSource } from "./source";
 import { Glance } from "./try-it.fixtures";
@@ -41,6 +41,8 @@ export const HugeTree: Story = { render: () => <Over make={linuxSource} title="l
 export const HugeFile: Story = { render: () => <Over make={gigabyteSource} remember={false} /> };
 /** Two million rows, read a screenful at a time. */
 export const LongTable: Story = { render: () => <Over make={longTableSource} remember={false} path="readings.csv" /> };
+/** Text on a few lines of up to three million characters, as a build or an export leaves it. */
+export const LongLines: Story = { render: () => <Over make={longLinesSource} remember={false} path="picture.ts" /> };
 /** A file served over HTTP from `?file=`, for measuring. */
 export const Served: Story = { render: () => <Over remember={false} make={() => {
   const url = new URLSearchParams(location.search).get("file") ?? "/served.log";
@@ -90,6 +92,13 @@ function Crew() {
 }
 /** What happened to each file, and folders that go by a name instead of an id. */
 export const MarksAndNames: Story = { render: () => <Crew /> };
+
+/** The tree in boxes that have no height of their own: a few files, and many. */
+export const TreesWithoutAHeight: Story = { render: () => <div className="space-y-6 p-4">
+  <section aria-label="A few" className="max-w-xs rounded-lg border border-border"><FileBrowserTree entries={crew.map(path => ({ path }))} expanded={["pages/"]} onOpen={() => undefined} label="A few files" /></section>
+  <section aria-label="Many" className="max-w-xs rounded-lg border border-border"><FileBrowserTree entries={Array.from({ length: 5000 }, (_, i) => ({ path: `note-${String(i).padStart(4, "0")}.md` }))} onOpen={() => undefined} label="Many files" /></section>
+  <p>What comes after the trees.</p>
+</div> };
 
 /** Every jump comes with a new count, as it can while a file is still being counted. */
 function Jumps() {

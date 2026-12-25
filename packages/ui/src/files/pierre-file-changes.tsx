@@ -3,6 +3,7 @@ import { parseDiffFromFile, parsePatchFiles, registerCustomCSSVariableTheme, typ
 import { FileDiff } from "@pierre/diffs/react";
 import { Columns2, Rows2 } from "lucide-react";
 import { SYNTAX } from "../lib/code-presentation";
+import { longLineLanguage, longLineOptions } from "./browser/lines";
 import type { FileChangesProps } from "./file-changes";
 import { Sprite, spriteFor } from "../primitives/sprite";
 import { InToolRow } from "../tool-previews/preview-primitives";
@@ -47,7 +48,7 @@ function ChangedFile({ file, initialLayout, named }: { file: FileDiffMetadata; i
   const split = layout === "split";
   return <section aria-label={`Changes for ${file.name}`} className={inRow ? flat : card}>
     <FileDiff fileDiff={file} style={diffStyle}
-      options={{ theme, diffStyle: layout, lineDiffType: "word-alt", diffIndicators: "classic", overflow: "wrap", hunkSeparators: "line-info" }}
+      options={{ ...longLineOptions, theme, diffStyle: layout, lineDiffType: "word-alt", diffIndicators: "classic", overflow: "wrap", hunkSeparators: "line-info" }}
       renderCustomHeader={() => <div className={cn("flex w-full items-center gap-3 text-[var(--chat-ink)]", inRow ? "min-h-11" : "min-h-14 bg-[var(--chat-field)] px-3")}>
         {!inRow && <Sprite name={spriteFor({ filename: file.name })} size={40} />}
         {named && <strong className="min-w-0 flex-1 break-all font-mono text-sm">{file.name}</strong>}
@@ -68,11 +69,11 @@ export default function PierreFileChanges({ path = "File changes", patch, before
   const inRow = useContext(InToolRow);
   const files = useMemo(() => {
     if (patch) {
-      try { return parsePatchFiles(patch, { throwOnError: true }).flatMap(commit => commit.files); }
+      try { return parsePatchFiles(patch, { throwOnError: true }).flatMap(commit => commit.files).map(file => ({ ...file, lang: longLineLanguage(file.additionLines.join(""), file.deletionLines.join("")) })); }
       catch { return []; } // Older tools can return a fragment. Preserve its exact text below.
     }
     if (before === undefined || after === undefined) return [];
-    return [parseDiffFromFile({ name: path, contents: before }, { name: path, contents: after })];
+    return [parseDiffFromFile({ name: path, contents: before }, { name: path, contents: after, lang: longLineLanguage(before, after) })];
   }, [path, patch, before, after]);
   const raw = patch || (before ?? after);
   return <div className="grid min-w-0 gap-3 text-sm text-[var(--chat-ink)]">

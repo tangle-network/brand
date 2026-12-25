@@ -1,5 +1,5 @@
 import { FileTree as Tree, useFileTree } from "@pierre/trees/react";
-import { useEffect, useMemo, useRef, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
 import { fileIcons, treeTones } from "./file-icon";
 import { shownPaths, type ShownPaths } from "./shown-paths";
 import type { FileChange, FileEntry } from "./source";
@@ -186,12 +186,23 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
     return () => cancelAnimationFrame(frame);
   }, [model, open, paths, name]);
 
+  // Only the rows in sight are drawn, so in a box without a height there would be none. This holds the box open for them, up to a limit.
+  const room = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const grow = () => { if (room.current) room.current.style.height = `${model.getVisibleCount() * model.getItemHeight() + 16}px`; };
+    grow();
+    return model.subscribe(grow);
+  }, [model]);
+
   const rowOf = (event: { nativeEvent: Event }) => event.nativeEvent.composedPath().find((node): node is HTMLElement => node instanceof HTMLElement && node.dataset.itemPath !== undefined);
-  return <div className="h-full pt-2" onMouseOver={names && (event => {
+  return <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden" onMouseOver={names && (event => {
     const row = rowOf(event);
     if (row && row.title !== (row.dataset.rowPath ?? "")) row.title = row.dataset.rowPath ?? "";
   })} onClick={event => {
     // The open file's own row: on a phone that is the way back to it.
     if (open && rowOf(event)?.dataset.itemPath === open) onOpen(active!);
-  }}><Tree model={model} style={style} /></div>;
+  }}>
+    <div ref={room} aria-hidden className="pointer-events-none col-start-1 row-start-1 max-h-[min(60dvh,30rem)]" />
+    <div className="col-start-1 row-start-1 min-h-0 pt-2"><Tree model={model} style={style} /></div>
+  </div>;
 }

@@ -111,9 +111,9 @@ export function FileView({ source, path, version, readers, target, tail, places,
   if (!ready) return <Waiting />;
   return <Guard key={`${path}:${again}`} version={version} retry={retry}>
     {labels.length > 1 && <FileControls>
-      <SegmentedControl className="order-first @max-[640px]/files:hidden" size="sm" aria-label="View" value={label!} onValueChange={pick} options={labels.map(value => ({ value, label: value }))} />
+      <SegmentedControl className="order-first @max-[640px]/files:hidden @max-[560px]/bar:hidden" size="sm" aria-label="View" value={label!} onValueChange={pick} options={labels.map(value => ({ value, label: value }))} />
       <Select value={label} onValueChange={pick}>
-        <SelectTrigger size="sm" aria-label="View" className="order-first hidden w-auto gap-1 border-transparent bg-transparent px-2 @max-[640px]/files:flex"><SelectValue /></SelectTrigger>
+        <SelectTrigger size="sm" aria-label="View" className="order-first hidden w-auto gap-1 border-transparent bg-transparent px-2 @max-[640px]/files:flex @max-[560px]/bar:flex"><SelectValue /></SelectTrigger>
         <SelectContent>{labels.map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent>
       </Select>
     </FileControls>}

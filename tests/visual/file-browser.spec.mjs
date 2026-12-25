@@ -278,6 +278,144 @@ test("a jump reaches its row and stays there while the list is still being count
   expect(await read()).toBe(here)
 })
 
+test("a long line opens whole, and finding goes through all of it", async ({ page }) => {
+  await open(page, "long-lines")
+  const code = page.locator(".files-code"), search = page.getByRole("search").getByRole("status"), across = () => code.locator("[data-code]").first().evaluate(element => element.scrollLeft)
+  await expect(page.getByRole("button", { name: "Show full line" })).toBeVisible()
+  await code.locator("[data-line='1']").first().click()
+  await page.keyboard.press("ControlOrMeta+f")
+  await page.keyboard.type("needle")
+  await expect(search).toContainText("1 of 3")
+  let last = -1
+  for (const at of [1, 2, 3]) {
+    await expect(search).toContainText(`${at} of 3`)
+    await expect.poll(across).toBeGreaterThan(last)
+    last = await across()
+    await page.keyboard.press("Enter")
+  }
+  expect(last).toBeGreaterThan(100_000)
+  // Sixty lines, each just short enough to be coloured. Together they are not.
+  await page.evaluate(() => { window.longest = 0; new PerformanceObserver(list => { for (const { duration } of list.getEntries()) window.longest = Math.max(window.longest, duration) }).observe({ type: "longtask" }) })
+  await row(page, "wide.min.js").click()
+  await expect(code.locator("[data-line='1']").first()).toContainText("function t0(")
+  await page.waitForTimeout(1000)
+  expect(await page.evaluate(() => window.longest)).toBeLessThan(1500)
+})
+
+test("finding in the changes goes through all of a long line, on both sides", async ({ page }) => {
+  await open(page, "long-lines")
+  await page.getByRole("radio", { name: /^Changes/ }).or(page.getByRole("tab", { name: /^Changes/ })).click()
+  const code = page.locator(".files-code"), search = page.getByRole("search").getByRole("status")
+  await expect(code.getByText("const picture = ").first()).toBeVisible()
+  await page.keyboard.press("ControlOrMeta+f")
+  await page.keyboard.type("needle")
+  // Three in the line as it was and three as it is.
+  await expect(search).toContainText("1 of 6")
+  for (const at of [2, 3, 4, 5, 6]) { await page.keyboard.press("Enter"); await expect(search).toContainText(`${at} of 6`) }
+  await page.keyboard.press("ControlOrMeta+a")
+  await page.keyboard.type("needle-before")
+  await expect(search).toContainText("1 of 1")
+  await expect.poll(() => code.locator("[data-code]").evaluateAll(codes => Math.max(...codes.map(code => code.scrollLeft)))).toBeGreaterThan(100_000)
+})
+
+for (const width of [690, 780]) test(`the open file's tab stays readable beside its buttons at ${width}`, async ({ page }) => {
+  await open(page, "repository", { width })
+  const shown = async name => {
+    const active = tab(page, name)
+    await expect(active).toHaveAttribute("aria-selected", "true")
+    await expect.poll(() => active.evaluate(tab => {
+      const name = tab.querySelector("span").getBoundingClientRect(), strip = tab.closest("[role=tablist]").getBoundingClientRect()
+      return name.left >= strip.left && name.right <= strip.right + 1 && name.width > 70
+    })).toBe(true)
+    // Every button beside the tabs stands clear of them and inside the panel.
+    const clear = await page.locator("[data-files]").evaluate(files => {
+      const list = files.querySelector("[role=tablist]"), strip = list.getBoundingClientRect(), edge = files.getBoundingClientRect().right
+      return [...files.firstElementChild.querySelectorAll("button, input")].filter(button => !list.contains(button)).map(button => button.getBoundingClientRect())
+        .filter(box => box.width && box.left > strip.left).every(box => box.left >= strip.right - 1 && box.right <= edge)
+    })
+    expect(clear).toBe(true)
+  }
+  await row(page, "package.json").click()
+  await shown("package.json")
+  await row(page, "README.md").click()
+  await shown("README.md")
+  await page.screenshot({ path: `test-results/bar-${width}.png` })
+  await row(page, "package.json").click()
+  await page.getByRole("button", { name: "Edit" }).click()
+  await expect(page.locator(".files-code [contenteditable=true]")).toBeFocused()
+  await page.keyboard.type("x")
+  await shown("package.json")
+  await page.screenshot({ path: `test-results/bar-editing-${width}.png` })
+  await page.getByRole("button", { name: "More" }).click()
+  await page.getByRole("menuitemcheckbox", { name: "Wrap long lines" }).click()
+  await page.getByRole("button", { name: "More" }).click()
+  await expect(page.getByRole("menuitemcheckbox", { name: "Wrap long lines" })).toBeChecked()
+  await page.getByRole("menuitem", { name: "Find in this file" }).click()
+  await expect(page.getByRole("textbox", { name: "Find in this file" })).toBeFocused()
+  await page.keyboard.type("version")
+  await expect(page.getByRole("search").getByRole("status")).toContainText("1 of")
+  await shown("package.json")
+  await page.screenshot({ path: `test-results/bar-finding-${width}.png` })
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "More" }).click()
+  await page.screenshot({ path: `test-results/bar-more-${width}.png` })
+  await page.getByRole("menuitem", { name: "Discard" }).click()
+  await expect(tab(page, "package.json")).toHaveAccessibleName("package.json")
+  await shown("package.json")
+})
+
+test("a line of three million characters is read, found in and copied whole", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await open(page, "long-lines")
+  await row(page, "bundle.min.js").click()
+  const box = page.locator(".files-long"), search = page.getByRole("search").getByRole("status"), here = page.locator(".files-long mark[data-current]")
+  const further = page.getByRole("button", { name: "Further in this line" }), earlier = page.getByRole("button", { name: "Earlier in this line" })
+  await expect(box.locator("[data-line='1'] [data-text]")).toContainText("function t0(")
+  await expect(further).toHaveCount(1)
+  await expect(earlier).toHaveCount(0)
+  for (const wrap of [false, true]) {
+    if (wrap) await page.getByRole("button", { name: "Wrap long lines" }).click()
+    await box.focus()
+    await page.keyboard.press("ControlOrMeta+f")
+    for (const words of ["label-9000", "label-20000", "label-3\""]) {
+      await page.keyboard.press("ControlOrMeta+a")
+      await page.keyboard.type(words)
+      await expect(search).toContainText("1 of 1")
+      await expect(here).toHaveText(words)
+      await expect(here).toBeInViewport({ ratio: 1 })
+    }
+    await page.keyboard.press("Escape")
+    // One part after another, and back.
+    const first = await box.locator("[data-line='1'] [data-text]").textContent()
+    if (wrap) { await box.focus(); await page.keyboard.press("End"); await expect(box.getByText("// the end")).toBeInViewport(); await page.keyboard.press("Home") }
+    await further.evaluate(button => button.click())
+    await expect(earlier).toHaveCount(1)
+    await expect(earlier).toBeInViewport()
+    expect(await box.locator("[data-line='1'] [data-text]").textContent()).not.toBe(first)
+    await earlier.click()
+    await expect(further).toBeInViewport()
+  }
+  await box.locator("[data-line='1'] [data-text]").evaluate(text => getSelection().selectAllChildren(text))
+  await page.keyboard.press("ControlOrMeta+c")
+  await expect.poll(() => page.evaluate(async () => { const text = await navigator.clipboard.readText(); return [text.startsWith("function t0("), text.length > 3_000_000, text.includes("\n")] })).toEqual([true, true, false])
+})
+
+test("a tree in a box without a height shows its rows, up to a limit", async ({ page }) => {
+  await open(page, "trees-without-a-height")
+  const few = page.getByRole("region", { name: "A few" }), many = page.getByRole("region", { name: "Many" }), tall = box => box.evaluate(element => element.clientHeight)
+  await expect(few.getByRole("treeitem").last()).toBeInViewport({ ratio: 1 })
+  const before = await tall(few), rows = await few.getByRole("treeitem").count()
+  await few.getByRole("treeitem").first().click()
+  await expect.poll(() => few.getByRole("treeitem").count()).toBeGreaterThan(rows)
+  await expect(few.getByRole("treeitem").last()).toBeInViewport({ ratio: 1 })
+  expect(await tall(few)).toBeGreaterThan(before)
+  expect(await tall(many)).toBe(480)
+  await many.hover()
+  await page.mouse.wheel(0, 200_000)
+  await expect(page.getByRole("treeitem", { name: "note-4999.md" })).toBeInViewport()
+  await few.screenshot({ path: "test-results/tree-few.png" })
+})
+
 for (const size of [16, 24, 32]) test(`a search lands on its row near the start, the middle and the end, with text of ${size} pixels`, async ({ page }) => {
   // The page's next frame comes late, as on a busy computer: a move that was already on its way must not replace a newer one.
   await page.addInitScript(() => { const next = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = run => window.late ? setTimeout(() => run(performance.now()), 700) : next(run) })

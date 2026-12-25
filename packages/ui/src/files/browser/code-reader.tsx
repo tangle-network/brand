@@ -1,12 +1,12 @@
 import { CodeView, EditProvider, useSearchState, type CodeViewHandle, type SearchSession } from "@pierre/diffs/react";
 import { Editor, type EditorFactory } from "@pierre/diffs/edit";
-import { Search } from "lucide-react";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../primitives/button";
-import { CODE_RULES, CODE_THEME, LINE, codeStyle, editingTheme } from "./code-theme";
+import { CODE_RULES, CODE_THEME, LINE, codeStyle, editingTheme, openLongLines } from "./code-theme";
+import { longLineLanguage, longLineOptions } from "./lines";
 import { troubleOf } from "./source";
-import { BarContext, FileControls, FindInFile, GoToLine, useWrap } from "./file-controls";
+import { BarContext, FileControls, FindAndWrap, FindInFile, GoToLine, TIGHT, useWrap } from "./file-controls";
 import type { ReaderProps } from "./readers";
 
 function Finder({ search, inputRef, host }: { search: SearchSession; inputRef: React.Ref<HTMLInputElement>; host: HTMLElement | null }) {
@@ -27,7 +27,7 @@ export default function CodeReader({ file, path, target, place, onPlace, onLines
   const view = useRef<CodeViewHandle<undefined, undefined>>(null), box = useRef<HTMLDivElement>(null);
   const version = useRef(0), saved = useRef<ReaderProps["file"]>(undefined);
   const { controls, find, line, save: saveKey } = useContext(BarContext);
-  const [finding, setFinding] = useState(false), [going, setGoing] = useState(false), [wrap, wrapButton] = useWrap();
+  const [finding, setFinding] = useState(false), [going, setGoing] = useState(false), [wrap, onWrap] = useWrap();
   const held = edit?.draft !== undefined;
   const [pen, setPen] = useState(held), [saving, setSaving] = useState<"busy" | "conflict" | "failed">();
   const editing = Boolean(edit) && (pen || held);
@@ -43,7 +43,7 @@ export default function CodeReader({ file, path, target, place, onPlace, onLines
   // The editor owns the words once someone types; it is given them once.
   const start = useRef<string>(undefined);
   if (text !== undefined && (!held || start.current === undefined)) start.current = edit?.draft ?? text;
-  const items = useMemo(() => text === undefined ? [] : [{ id: path, type: "file" as const, version: version.current * 2 + Number(editing), edit: editing, file: { name: path, contents: start.current ?? "" } }], [path, text, editing]); // eslint-disable-line react-hooks/exhaustive-deps
+  const items = useMemo(() => text === undefined ? [] : [{ id: path, type: "file" as const, version: version.current * 2 + Number(editing), edit: editing, file: { name: path, contents: start.current ?? "", lang: longLineLanguage(start.current ?? "") } }], [path, text, editing]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (over = false) => {
     const words = edit?.draft;
     if (!edit || words === undefined || saving === "busy") return;
@@ -92,6 +92,8 @@ export default function CodeReader({ file, path, target, place, onPlace, onLines
     return () => { find.current = undefined; line.current = undefined; };
   }, [find, line]);
 
+  useEffect(() => { if (finding) openLongLines(view.current); }, [finding, items]);
+
   // Back to where the person was, once the lines are there to go back to.
   const settled = useRef(false);
   useEffect(() => {
@@ -109,13 +111,13 @@ export default function CodeReader({ file, path, target, place, onPlace, onLines
       {conflict ? <><Button variant="outline" size="sm" onClick={() => void save(true)}>Keep mine</Button><Button variant="outline" size="sm" onClick={drop}>Take theirs</Button></> : <Button variant="outline" size="sm" onClick={() => void save()}>Try again</Button>}
     </div>}
     <FileControls>
-      {edit && (editing ? <><Button variant="ghost" size="sm" onClick={drop}>{held ? "Discard" : "Done"}</Button><Button size="sm" disabled={!held || conflict} loading={saving === "busy"} onClick={() => void save()}>Save</Button></>
-        : <Button variant="ghost" size="sm" onClick={() => setPen(true)}>Edit</Button>)}
+      {edit && <span data-yields className="flex items-center gap-0.5">{editing ? <><Button variant="ghost" size="sm" className={held ? TIGHT : undefined} onClick={drop}>{held ? "Discard" : "Done"}</Button><Button size="sm" className={held ? undefined : TIGHT} disabled={!held || conflict} loading={saving === "busy"} onClick={() => void save()}>Save</Button></>
+        : <Button variant="ghost" size="sm" onClick={() => setPen(true)}>Edit</Button>}</span>}
       {going && <GoToLine onGo={go} onClose={() => setGoing(false)} />}
-      {!going && !finding && <><Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={() => find.current?.()}><Search aria-hidden /></Button>{wrapButton}</>}
+      {!going && !finding && <FindAndWrap onFind={() => find.current?.()} wrap={wrap} onWrap={onWrap} onDiscard={editing && held ? drop : undefined} />}
     </FileControls>
     <CodeView ref={view} containerRef={box} items={items} disableWorkerPool className="files-code min-h-0 flex-1 overflow-auto outline-hidden" style={codeStyle}
-      options={{ theme: editing && ink ? { dark: ink, light: ink } : CODE_THEME, unsafeCSS: CODE_RULES, disableFileHeader: true, overflow: wrap ? "wrap" : "scroll", enableLineSelection: true, itemMetrics: { lineHeight: LINE }, layout: { paddingTop: 10, paddingBottom: 40, gap: 0 },
+      options={{ ...longLineOptions, theme: editing && ink ? { dark: ink, light: ink } : CODE_THEME, unsafeCSS: CODE_RULES, disableFileHeader: true, overflow: wrap ? "wrap" : "scroll", enableLineSelection: true, itemMetrics: { lineHeight: LINE }, layout: { paddingTop: 10, paddingBottom: 40, gap: 0 },
         searchOptions: { disableShortcuts: true }, onSearchStateChange: state => setFinding(Boolean(state)) }}
       renderSearchPanel={(search, inputRef) => <Finder search={search} inputRef={inputRef} host={controls} />}
       onScroll={onPlace} onSelectedLinesChange={selection => onLines?.(selection ? { from: Math.min(selection.range.start, selection.range.end), to: Math.max(selection.range.start, selection.range.end) } : null)}
