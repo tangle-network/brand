@@ -408,10 +408,10 @@ export function dimensions({ type, shape, space, motion }) {
       '3xl': 24,
       container: 16,
       cover: 16,
-      sheet: 16
+      sheet: 16,
+      composer: 26
     }))
-      out['radius-' + key] = round((size * shape.radius) / 128) + 'rem'
-  if (shape.radius !== 8) out['radius-composer'] = round((26 * shape.radius) / 8) + 'px'
+      out['radius-' + key] = round((size * shape.radius) / 8) + 'px'
   if (space.density !== 1) {
     out.spacing = round(4 * space.density) + 'px'
     out['sheet-density'] = String(space.density)

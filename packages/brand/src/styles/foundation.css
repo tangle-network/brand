@@ -63,7 +63,7 @@ html :is([data-sandbox-ui], [data-sandbox-theme], [data-theme], .dark, .light) {
   --icon-sm: 1rem; --icon-md: 1.25rem; --icon-lg: 1.5rem; /* in a 32, 36 and 44 control; a feed action is --icon-md */
 
   /* Radii and strokes. */
-  --radius-composer-ring: 1.25rem;
+  --radius-composer-ring: 20px;
   --stroke-hairline: 1px; --stroke-ring: 1.5px; --stroke-focus: 2px;
 }
 /* Dark only: bg-accent and bg-muted (agent-app's preset inlines hsl(var(--accent))) become the state layer, not the
