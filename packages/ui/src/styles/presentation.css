@@ -158,7 +158,7 @@
 .tangle-data-table-table :is(th, [role="columnheader"]) > button:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 .tangle-data-table-table :is(th, [role="columnheader"])[aria-sort]:not([aria-sort="none"]) { color: hsl(var(--foreground)); }
 /* A row that opens: its toggle leads the row, and what it opens onto spans the table below it. */
-.tangle-data-table-table [data-toggle] { box-sizing: content-box; width: 1.5rem; padding-inline-end: 0; vertical-align: top; }
+.tangle-data-table-table [data-toggle] { box-sizing: border-box; width: calc(1.5rem + var(--tangle-dt-pad-x)); padding-inline-end: 0; vertical-align: top; }
 .tangle-data-toggle { display: flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; padding: 0; color: var(--text-dim); font-size: var(--font-size-xs); line-height: 1; background: none; border: 0; border-radius: var(--radius-sm, 4px); cursor: pointer; }
 .tangle-data-toggle:hover { color: hsl(var(--foreground)); background: var(--state-hover); }
 .tangle-data-toggle:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
