@@ -98,6 +98,7 @@ test("a dropped connection keeps the open file, and a failed list can be read ag
 
 for (const stays of [true, false]) test(`the editor ${stays ? "takes the keyboard however late it is ready" : "leaves the keyboard with someone who has moved on"}`, async ({ page }) => {
   await open(page, "repository")
+  await expect(page.getByRole("article")).toBeVisible()
   await page.keyboard.press("ControlOrMeta+p")
   await page.keyboard.type("composer.tsx")
   await page.keyboard.press("Enter")
