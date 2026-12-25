@@ -2,4 +2,4 @@
 "@tangle-network/ui": patch
 ---
 
-A wide table goes back to fitting its card when it can: when the font arrives late, or when the card gets wider.
+A chat table that is only a few pixels too wide keeps its narrow columns, and a wide one fits its card again when its font arrives late.

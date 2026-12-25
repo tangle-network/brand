@@ -80,6 +80,8 @@ const LONG_TEXT = 32;
 const LONG_WORD = 14;
 /** A line this many characters wide reads well. A longer cell keeps it as `min-w-[20ch]`. */
 const READABLE_TEXT = 20;
+/** A table this few pixels too wide keeps its narrow columns, or it would scroll far for a little. */
+const NEARLY_FITS = 16;
 
 interface Column {
   /** Every non-empty body cell is a figure. */
@@ -157,7 +159,7 @@ const CellColumn = createContext(-1);
 
 /**
  * On which sides a sideways scroller holds more than it shows. It also marks a
- * table that is too wide even with its columns at their narrowest with
+ * table that is clearly too wide even with its columns at their narrowest with
  * `data-scrolls`, which gives its text a readable width. Only the narrow columns
  * are ever compared with the room, so the wide ones cannot keep themselves.
  */
@@ -177,7 +179,7 @@ function useScrollEdges() {
     const fit = () => {
       const at = box.scrollLeft;
       table.removeAttribute("data-scrolls");
-      if (box.scrollWidth > box.clientWidth + 1) table.setAttribute("data-scrolls", "");
+      if (box.scrollWidth > box.clientWidth + NEARLY_FITS) table.setAttribute("data-scrolls", "");
       if (box.scrollLeft !== at) box.scrollLeft = at;
       measure();
     };
