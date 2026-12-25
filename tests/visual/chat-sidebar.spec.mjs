@@ -65,8 +65,12 @@ for (const width of [1440, 390]) {
           text => page.getByRole("complementary").getByText(text, { exact: true }).boundingBox()
         ))
         const navIcon = await page.getByRole("button", { name: "New chat" }).locator("svg").boundingBox()
-        for (const box of bounds) expect(box.x).toBeCloseTo(navIcon.x, 1)
-        expect(navIcon.x).toBeCloseTo(23, 1)
+        // Titles start at the row's inset. An icon sits in the middle of a 36px column that starts there too.
+        for (const box of bounds) expect(box.x).toBeCloseTo(20, 1)
+        expect(navIcon.x).toBeCloseTo(20 + (36 - 27) / 2, 1)
+        const place = await page.getByRole("button", { name: "Field notebook" }).boundingBox()
+        expect(place.height).toBeCloseTo(phone ? 50 : 44, 1)
+        await expect(page.getByRole("complementary").getByRole("navigation")).toHaveCSS("scrollbar-width", "none")
         await expect(recent).toHaveCSS("font-weight", "600")
         const rail = page.getByRole("complementary")
         const ink = await rail.evaluate(node => getComputedStyle(node).color)
@@ -129,8 +133,19 @@ for (const theme of ["dark", "light"]) {
     await page.goto(`/iframe.html?id=chat-sidebar--${theme}-desktop&viewMode=story&args=disclosure:true`)
     const draft = page.getByRole("textbox", { name: "Draft note" })
     await draft.fill("Check the eastern station")
+    // Only the sidebar's edge travels: the page has its final width from the first frame.
+    const widths = page.getByRole("main").evaluate(async main => {
+      const seen = new Set()
+      const end = performance.now() + 500
+      while (performance.now() < end) {
+        await new Promise(requestAnimationFrame)
+        seen.add(Math.round(main.getBoundingClientRect().width))
+      }
+      return [...seen]
+    })
     await page.getByRole("button", { name: "Collapse sidebar" }).click()
-    expect((await page.getByRole("complementary").boundingBox()).width).toBe(64)
+    expect((await widths).length).toBeLessThanOrEqual(2)
+    await expect.poll(async () => (await page.getByRole("complementary").boundingBox()).width).toBe(64)
     const account = page.getByRole("button", { name: /Account for/ })
     await account.focus()
     await page.keyboard.press("Enter")

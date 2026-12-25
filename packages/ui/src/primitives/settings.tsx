@@ -22,7 +22,9 @@ import { StatusGlyph, type StatusTone } from "./status-pill";
  */
 
 const SCROLL_OFFSET = "scroll-mt-[calc(var(--shell-header-height)_+_1rem)]";
-const GUTTER = "px-5 py-4 @max-[34rem]/settings-section:px-4";
+// A settings page sets `--settings-gutter` to 0: its panels carry the inset themselves.
+const GUTTER_X = "px-[var(--settings-gutter,1.25rem)] @max-[34rem]/settings-section:px-[var(--settings-gutter,1rem)]";
+const GUTTER = cn(GUTTER_X, "py-4");
 const DIVIDED = "not-first:border-t not-first:border-[color:var(--border-subtle)]";
 const ERROR_TEXT = "text-[color:var(--surface-danger-text)]";
 
@@ -218,7 +220,7 @@ export function SettingsSection({
       role="region"
       aria-labelledby={titleId}
       data-tone={tone}
-      className={cn("@container/settings-section min-w-0", SCROLL_OFFSET, danger && "border-[color:var(--surface-danger-border)]")}
+      className={cn("tangle-settings-section @container/settings-section min-w-0", SCROLL_OFFSET, danger && "border-[color:var(--surface-danger-border)]")}
     >
       <div className={cn("flex items-start justify-between gap-4 @max-[34rem]/settings-section:flex-wrap", GUTTER)}>
         <div className="min-w-0">
@@ -234,7 +236,7 @@ export function SettingsSection({
       </div>
       {children}
       {footer != null && (
-        <CardFooter className="justify-between gap-3 rounded-b-[inherit] border-t border-[color:var(--border-subtle)] bg-muted px-5 py-3 text-sm leading-5 [&:not(:first-child)]:pt-3 @max-[34rem]/settings-section:px-4">
+        <CardFooter className="justify-between gap-3 rounded-b-[inherit] border-t border-[color:var(--border-subtle)] bg-muted px-[var(--settings-gutter,1.25rem)] py-3 text-sm leading-5 [&:not(:first-child)]:pt-3 @max-[34rem]/settings-section:px-[var(--settings-gutter,1rem)]">
           {footer}
         </CardFooter>
       )}
@@ -301,9 +303,9 @@ function listTracks(columns: SettingsListColumns, narrow: boolean) {
     if (!width || (narrow && slot === "status")) return [];
     return [[slot, narrow && slot === "action" ? "auto" : width]];
   });
-  // A subgrid item's inline padding (px-5, px-4 when narrow) lands on its edge
-  // cells as extra margin, so a fixed edge track grows by it to keep its width.
-  const pad = narrow ? "1rem" : "1.25rem";
+  // A subgrid item's inline padding lands on its edge cells as extra margin,
+  // so a fixed edge track grows by it to keep its width.
+  const pad = `var(--settings-gutter, ${narrow ? "1rem" : "1.25rem"})`;
   return tracks.map(([slot, width], index) => {
     const edge = index === 0 || index === tracks.length - 1;
     return `[${slot}] ${edge && LENGTH.test(width) ? `calc(${width} + ${pad})` : width}`;
@@ -438,7 +440,8 @@ export function SettingsListItem({ leading, title, meta, status, tone, error, ac
   return (
     <li
       className={cn(
-        "col-span-full grid grid-cols-subgrid items-center px-5 py-3 @max-[34rem]/settings-section:px-4",
+        "col-span-full grid grid-cols-subgrid items-center py-3",
+        GUTTER_X,
         DIVIDED,
       )}
     >

@@ -1,0 +1,95 @@
+/* The settings frame. The page is the quiet plane and each subject is one soft panel on it, with no box inside. */
+.tangle-settings-page {
+  container: tangle-settings-page / inline-size;
+  min-height: 100%;
+  background: var(--chat-page);
+  color: var(--chat-ink);
+}
+.tangle-settings-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  width: min(45rem, calc(100% - 40px));
+  margin-inline: auto;
+  padding-block: clamp(var(--space-4, 1rem), 4cqi, 56px) max(var(--space-8, 2rem), env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+.tangle-settings-title[data-variant=page] {
+  padding-block-end: 4px;
+  font-size: var(--type-title, 1.375rem);
+  line-height: var(--type-title-lh, 1.75rem);
+  letter-spacing: -.02em;
+}
+.tangle-settings-back {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--control-height-lg, 2.75rem);
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: var(--radius-control, .5rem);
+  background: var(--chat-panel);
+  box-shadow: var(--shadow-card);
+  color: var(--chat-secondary);
+  font-size: var(--type-secondary, 15px);
+  font-weight: 550;
+  text-decoration: none;
+}
+.tangle-settings-page a:focus-visible { outline: 2px solid var(--chat-focus); outline-offset: 3px; border-radius: 4px; }
+.tangle-settings-back:hover, .tangle-settings-link:hover strong { text-decoration: underline; text-underline-offset: .22em; }
+
+/* A panel, and a SettingsSection, which is one here. Its rows meet the panel's own inset. */
+.tangle-settings-panel, .tangle-settings-page .tangle-settings-section {
+  --settings-gutter: 0px;
+  min-width: 0;
+  padding: clamp(20px, 3cqi, 32px);
+  border: 0;
+  border-radius: var(--radius-xl, 12px);
+  background: var(--chat-panel);
+  box-shadow: var(--shadow-card), 0 8px 24px -8px hsl(var(--shadow-color) / .16);
+}
+.tangle-settings-panel > h2, .tangle-settings-page .tangle-settings-section h2 {
+  margin: 0;
+  font-size: var(--type-section, 1.125rem);
+  line-height: var(--type-section-lh, 1.5rem);
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+.tangle-settings-page .tangle-settings-section > :first-child { padding-top: 0; }
+.tangle-settings-page .tangle-settings-section > :last-child { padding-bottom: 0; }
+.tangle-settings-page .tangle-settings-section > .bg-muted { background: transparent; }
+/* A label stands over its value or its control, and both start on one line down the page. */
+.tangle-settings-page [data-layout=inline] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.tangle-settings-page [data-layout=inline] > :nth-child(2) { align-items: flex-start; justify-content: flex-start; text-align: start; }
+.tangle-settings-page [data-slot=settings-value] { text-align: start; }
+.tangle-settings-page [data-layout] button { max-width: 100%; }
+
+.tangle-settings-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: var(--control-height-lg, 2.75rem);
+  padding: 16px 0;
+  color: var(--chat-ink);
+  text-decoration: none;
+}
+.tangle-settings-panel > h2 + .tangle-settings-link { margin-top: 8px; }
+.tangle-settings-link + .tangle-settings-link { border-top: 1px solid var(--border-subtle); }
+.tangle-settings-link:last-child { padding-bottom: 0; }
+.tangle-settings-link strong { display: block; font-size: var(--type-body, 1rem); line-height: var(--type-body-lh, 1.5rem); font-weight: 560; }
+.tangle-settings-link small {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 4px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--chat-muted);
+  font-size: var(--type-secondary, 15px);
+  line-height: var(--type-secondary-lh, 20px);
+}
+.tangle-settings-link > svg { flex: none; color: var(--accent-text); }
+@container tangle-settings-page (max-width: 32rem) {
+  .tangle-settings-column { width: calc(100% - 32px); }
+}
