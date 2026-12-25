@@ -38,6 +38,7 @@ export {
   type AgentTimelineCustomItem,
   type AgentTimelineTone,
 } from "./agent-timeline";
+export { HandOverCard, handOverOf, type HandOver, type HandOverItem } from "./hand-over";
 export { TRANSCRIPT_TEXT } from "./transcript-text";
 export { WorkActivityList, WorkActivity, type WorkActivityProps } from "./work-activity";
 export { WorkHandoff, WorkHandoffSkeleton, type WorkHandoffProps } from "./work-handoff";
