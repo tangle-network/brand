@@ -105,8 +105,8 @@ export interface ProductArtwork {
   category: "agent" | "maker" | "app";
   src: string;
   mono?: boolean;
-  /** The artwork has its own ground out to the edge, so its corners are rounded. */
-  plate?: boolean;
+  /** The artwork has its own ground out to the edge, so its corners are rounded by this much. */
+  plate?: "24%" | "33%";
 }
 
 export const productArtwork: readonly ProductArtwork[] = [
@@ -125,7 +125,7 @@ export const productArtwork: readonly ProductArtwork[] = [
   { id: "bytedance", label: "ByteDance", category: "maker", src: bytedanceArt },
   { id: "calendly", label: "Calendly", category: "app", src: calendlyArt },
   { id: "cerebras", label: "Cerebras", category: "maker", src: cerebrasArt },
-  { id: "claude-code", label: "Claude Code", category: "agent", src: claudeCodeArt, plate: true },
+  { id: "claude-code", label: "Claude Code", category: "agent", src: claudeCodeArt, plate: "24%" },
   { id: "clickup", label: "ClickUp", category: "app", src: clickupArt },
   { id: "cloudflare", label: "Cloudflare", category: "app", src: cloudflareArt },
   { id: "codex", label: "Codex", category: "agent", src: openaiArt, mono: true },
@@ -138,7 +138,7 @@ export const productArtwork: readonly ProductArtwork[] = [
   { id: "dropbox", label: "Dropbox", category: "app", src: dropboxArt },
   { id: "elevenlabs", label: "ElevenLabs", category: "maker", src: elevenlabsArt, mono: true },
   { id: "exo", label: "Exo", category: "agent", src: exoArt },
-  { id: "factory-droids", label: "Factory Droid", category: "agent", src: factoryDroidsArt, plate: true },
+  { id: "factory-droids", label: "Factory Droid", category: "agent", src: factoryDroidsArt, plate: "24%" },
   { id: "fal", label: "fal", category: "maker", src: falArt },
   { id: "featherless", label: "Featherless", category: "maker", src: featherlessArt },
   { id: "figma", label: "Figma", category: "app", src: figmaArt },
@@ -155,12 +155,12 @@ export const productArtwork: readonly ProductArtwork[] = [
   { id: "goose", label: "Goose", category: "agent", src: gooseArt, mono: true },
   { id: "grok", label: "Grok", category: "agent", src: grokArt, mono: true },
   { id: "groq", label: "Groq", category: "maker", src: groqArt, mono: true },
-  { id: "hermes", label: "Hermes", category: "agent", src: hermesArt, plate: true },
+  { id: "hermes", label: "Hermes", category: "agent", src: hermesArt, plate: "24%" },
   { id: "hubspot", label: "HubSpot", category: "app", src: hubspotArt },
   { id: "huggingface", label: "Hugging Face", category: "maker", src: huggingfaceArt },
   { id: "intercom", label: "Intercom", category: "app", src: intercomArt, mono: true },
   { id: "jira", label: "Jira", category: "app", src: jiraArt },
-  { id: "kimi-code", label: "Kimi Code", category: "agent", src: kimiCodeArt, plate: true },
+  { id: "kimi-code", label: "Kimi Code", category: "agent", src: kimiCodeArt, plate: "33%" },
   { id: "kling", label: "Kling", category: "maker", src: klingArt },
   { id: "lambda", label: "Lambda", category: "maker", src: lambdaArt, mono: true },
   { id: "lightricks", label: "Lightricks", category: "maker", src: lightricksArt, mono: true },
@@ -172,21 +172,21 @@ export const productArtwork: readonly ProductArtwork[] = [
   { id: "minimax", label: "Minimax", category: "maker", src: minimaxArt },
   { id: "mistral", label: "Mistral", category: "maker", src: mistralArt },
   { id: "moonshot", label: "Moonshot", category: "maker", src: moonshotArt, mono: true },
-  { id: "nanoclaw", label: "NanoClaw", category: "agent", src: nanoclawArt, plate: true },
-  { id: "nanocode", label: "NanoCode", category: "agent", src: nanocodeArt, plate: true },
+  { id: "nanoclaw", label: "NanoClaw", category: "agent", src: nanoclawArt, plate: "24%" },
+  { id: "nanocode", label: "NanoCode", category: "agent", src: nanocodeArt, plate: "24%" },
   { id: "nebius", label: "Nebius", category: "maker", src: nebiusArt, mono: true },
   { id: "notion", label: "Notion", category: "app", src: notionArt, mono: true },
   { id: "nvidia", label: "NVIDIA", category: "maker", src: nvidiaArt },
   { id: "openai", label: "OpenAI", category: "maker", src: openaiArt, mono: true },
-  { id: "openclaw", label: "OpenClaw", category: "agent", src: openclawArt, plate: true },
-  { id: "opencode", label: "OpenCode", category: "agent", src: opencodeArt, plate: true },
+  { id: "openclaw", label: "OpenClaw", category: "agent", src: openclawArt, plate: "24%" },
+  { id: "opencode", label: "OpenCode", category: "agent", src: opencodeArt, plate: "24%" },
   { id: "openrouter", label: "OpenRouter", category: "maker", src: openrouterArt },
   { id: "parasail", label: "Parasail", category: "maker", src: parasailArt, mono: true },
   { id: "perplexity", label: "Perplexity", category: "maker", src: perplexityArt },
   { id: "phony", label: "Phony", category: "maker", src: phonyArt },
   { id: "pi", label: "Pi", category: "agent", src: piArt },
   { id: "pika", label: "Pika", category: "maker", src: pikaArt, mono: true },
-  { id: "prime-agent", label: "Prime Agent", category: "agent", src: primeAgentArt, plate: true },
+  { id: "prime-agent", label: "Prime Agent", category: "agent", src: primeAgentArt, plate: "24%" },
   { id: "qwen", label: "Qwen", category: "maker", src: qwenArt },
   { id: "qwen-code", label: "Qwen Code", category: "agent", src: qwenArt },
   { id: "replicate", label: "Replicate", category: "maker", src: replicateArt, mono: true },

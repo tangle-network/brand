@@ -128,8 +128,8 @@
 .tc-ticket[data-highlighted] { outline: 2px solid var(--chat-focus); outline-offset: 1px; background: var(--composer-paper); color: var(--composer-paper-ink); }
 .tc-ticket b { font: 500 calc(15px * var(--sheet-type, 1))/1.4 var(--font-mono); }
 .tc-ticket small { color: var(--composer-paper-meta); }
-/* Every agent's face is in view, four to a row. A long list scrolls in place, with New at its end. */
-.tc-tile-row { display: flex; flex-wrap: wrap; align-items: start; gap: 4px 6px; max-height: 20rem; padding: 4px 4px 10px; overflow: hidden auto; }
+/* Every agent's face is in view, four to a row. A long list scrolls in place, with New at its end: three whole rows and the top of the next. */
+.tc-tile-row { display: flex; flex-wrap: wrap; align-items: start; gap: 4px 6px; max-height: min(22.5rem, 45dvh); padding: 4px 4px 10px; overflow: hidden auto; }
 /* The agents and New share one wrapping row. */
 .tc-agents { display: contents; }
 .tc-agents [role="radio"], .tc-new {
@@ -138,8 +138,8 @@
 .tc-agents [role="radio"]::before { content: none; }
 .tc-agents [role="radio"]:is(:hover, [aria-checked="true"]), .tc-new:hover { background: var(--chat-menu-hover); color: var(--chat-ink); }
 .tc-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(15px * var(--sheet-type, 1)); line-height: calc(18px * var(--sheet-type, 1)); text-align: center; white-space: normal; overflow-wrap: anywhere; }
-/* The face, then two lines of name. */
-.tc-agents .tc-tile { max-height: calc(58px + 2lh); clip-path: inset(-8px -8px 0); }
+/* Two lines of name, then an ellipsis. */
+.tc-tile-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .tc-tile .tc-choice-mark, .tc-new > span { width: 52px; height: 52px; border-radius: 14px; }
 .tc-agents [aria-checked="true"] .tc-choice-mark { box-shadow: 0 0 0 2px var(--chat-menu-hover), 0 0 0 4px var(--composer-ring-a); }
 /* The creature includes its own two-cell inset. Fill the existing logo plate. */
@@ -232,7 +232,7 @@
   .tc-running .tc-team { gap: 2px; }
   .tc-settings-sheet::before { content: ""; width: 40px; height: 5px; background: var(--chat-chip); border-radius: 3px; margin: 0 auto 12px; }
   .tc-settings-sheet .tc-model { min-height: 52px; }
-  .tc-settings.tc-settings-sheet { width: 100%; gap: 0; border-radius: 28px 28px 0 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); }
+  .tc-settings.tc-settings-sheet { width: 100%; max-height: 90dvh; gap: 0; border-radius: 28px 28px 0 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .tc-plus, .tc-send, .tc-control, .tc-plus svg { transition: none; }

@@ -159,15 +159,16 @@ function ChoiceMenu({ value, options, olderModels = [], onChange, kind, note, lo
     <span className="tc-row-name">{selected?.label ?? (model ? "Choose a model" : "Choose an agent")}</span>
     {model && selected && <small>{productMarkLabel(selected.makerLabel ?? selected.provider ?? modelMaker(selected.value))}</small>}
   </>;
+  const name = model ? `Model ${selected?.label ?? "selection"}` : `Runs on ${selected?.label ?? "choose harness"}`;
   if (lockReason !== undefined) return <div className="tc-model" data-locked>{row}<small className="tc-row-note">{lockReason}</small></div>;
   return <DropdownMenu modal={false} dir="rtl" onOpenChange={open => { if (!open) setQuery(""); }}>
     <DropdownMenuTrigger asChild>
       <button type="button" className="tc-model"
-        aria-label={model ? `Model ${selected?.label ?? "selection"}` : `Runs on ${selected?.label ?? "choose harness"}`}>
+        aria-label={name}>
         {shown.moves > 0 && <i key={shown.moves} className="tc-moved" aria-hidden />}{row}<ChevronRight size={16} aria-hidden />
       </button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="start" aria-label={model ? "Models" : "Agents"} aria-describedby={note ? noteId : undefined} collisionPadding={8} className="tc-model-menu" onClickCapture={popControl}
+    <DropdownMenuContent align="start" aria-label={model ? "Models" : name} aria-describedby={note ? noteId : undefined} collisionPadding={8} className="tc-model-menu" onClickCapture={popControl}
       onFocus={event => { if (searchable && event.target === event.currentTarget) input.current?.focus(); }}>
       {searchable && <label className="tc-model-search"><Search size={16} aria-hidden /><input autoFocus ref={input} aria-label={model ? "Find a model" : "Find an agent"}
         placeholder={model ? "Find a model" : "Find an agent"} value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => {
@@ -251,7 +252,7 @@ export function ComposerAgentTiles({ agents, value, onChange, onNew }: {
   onNew?: () => void;
 }) {
   return <div className="tc-tile-row"><SegmentedControl aria-label="Agent" size="lg" className="tc-agents" value={value} onValueChange={onChange}
-    options={agents.map(agent => ({ value: agent.value, label: <span className="tc-tile">{choiceMark(agent, "agent", 36)}{agent.label}</span> }))} />
+    options={agents.map(agent => ({ value: agent.value, label: <span className="tc-tile" title={agent.label}>{choiceMark(agent, "agent", 36)}<span className="tc-tile-name">{agent.label}</span></span> }))} />
     {onNew && <button type="button" className="tc-tile tc-new" onClick={onNew}><span><Plus size={18} aria-hidden /></span>New</button>}
   </div>;
 }

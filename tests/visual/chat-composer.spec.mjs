@@ -358,15 +358,20 @@ for (const width of [1440, 390]) {
         return {
           perRow: Object.values(Object.groupBy(every, tile => Math.round(box(tile).top))).map(tiles => tiles.length),
           sideways: node.scrollWidth - node.clientWidth,
-          faces: [...new Set(every.map(tile => Math.round(box(tile.querySelector(".tc-choice-mark, .tc-new > span, :scope > span")).width)))],
+          faces: [...new Set(every.map(tile => Math.round(box(tile.querySelector(".tc-choice-mark, .tc-new > span")).width)))],
           wider: every.filter(tile => tile.scrollWidth > tile.clientWidth + 1).map(tile => tile.textContent),
+          tall: [...node.querySelectorAll(".tc-tile-name")].filter(name => box(name).height > 2 * parseFloat(getComputedStyle(name).lineHeight) + 1).map(name => name.textContent),
+          cutShort: [...node.querySelectorAll(".tc-tile-name")].filter(name => name.scrollHeight > name.clientHeight + 1).map(name => name.closest("[title]").title),
         }
       })
-      expect(read).toEqual({ perRow: [4, 4, 4, 3], sideways: 0, faces: [52], wider: [] })
+      const { cutShort, ...layout } = read
+      expect(layout).toEqual({ perRow: [4, 4, 4, 3], sideways: 0, faces: [52], wider: [], tall: [] })
+      // Only a name too long for two lines ends early, and its whole name is in the tooltip.
+      for (const name of cutShort) expect(["Shoreline survey lead", "Counterexamplehunter"]).toContain(name)
       const added = row.getByRole("button", { name: "New", exact: true })
       await added.click()
       await expect(tiles).toHaveCount(15)
-      await expect(added).toBeInViewport()
+      await expect(added).toBeInViewport({ ratio: 1 })
     })
   }
 }

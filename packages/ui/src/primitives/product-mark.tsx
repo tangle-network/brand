@@ -102,7 +102,7 @@ export function ProductMark({ name, seed, productId, src, size = 20, decorative,
       aria-label={decorative ? undefined : label} aria-hidden={decorative || undefined}
       data-product-mark={art?.id ?? "fallback"}>
       {art ? !art.mono && <img src={art.src} width={size} height={size} alt="" draggable={false}
-        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", borderRadius: art.plate ? "24%" : undefined }} /> : <Identicon seed={seed || displayName} size="100%" />}
+        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", borderRadius: art.plate }} /> : <Identicon seed={seed || displayName} size="100%" />}
     </span>
   );
 }
