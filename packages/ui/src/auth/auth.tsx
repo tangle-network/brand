@@ -122,7 +122,7 @@ export function UserMenu({
         <button
           type="button"
           className={cn(
-            "flex items-center gap-2 rounded-lg p-1.5 transition-colors hover:bg-accent",
+            "flex items-center gap-2 rounded-md p-1.5 transition-colors hover:bg-accent",
             focusRing,
           )}
         >

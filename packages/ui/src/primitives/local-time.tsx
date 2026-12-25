@@ -24,7 +24,7 @@ export function LocalTime({ at, className, style, ...props }: LocalTimeProps) {
       dateTime={known ? date.toISOString() : undefined}
       title={known && local ? formatFullTime(date) : undefined}
       className={cn("inline-block tabular-nums", className)}
-      style={{ minWidth: "5em", ...style }}
+      style={{ minWidth: "5.5em", ...style }}
       {...props}
     >
       {text}

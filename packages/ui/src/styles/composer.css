@@ -83,7 +83,7 @@
 }
 .tc-plus, .tc-send, .tc-control {
   display: inline-flex; align-items: center; justify-content: center;
-  height: 44px; min-width: 44px; border: 0; border-radius: var(--radius-container, 16px);
+  height: 44px; min-width: 44px; border: 0; border-radius: var(--radius-dialog, 16px);
   color: var(--chat-secondary); background: transparent; cursor: pointer;
 }
 .tc-plus svg { width: 20px; height: 20px; transition: transform var(--duration-settle, 420ms) var(--composer-spring); }
@@ -108,7 +108,7 @@
   outline: 2px solid var(--chat-focus); outline-offset: 2px;
 }
 .tc-settings { width: 368px; max-height: min(80dvh, var(--radix-popover-content-available-height, 80dvh)); overflow-y: auto; padding: 8px; }
-.tc-settings, .tc-attach-menu, .tc-choices-panel, .tc-choices-sheet, .tc-panel { background: var(--chat-popover); color: var(--chat-ink); box-shadow: var(--chat-shadow); border-radius: var(--radius-container, 16px); }
+.tc-settings, .tc-attach-menu, .tc-choices-panel, .tc-choices-sheet, .tc-panel { background: var(--chat-popover); color: var(--chat-ink); box-shadow: var(--chat-shadow); border-radius: var(--radius-dialog, 16px); }
 .tc-attach-menu { width: 420px; max-width: calc(100vw - 16px); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; }
 /* An action's description is the only place that says what it does, so it is never cut. */
 .tc-attach-menu .tc-option-title small { display: block; }
@@ -293,7 +293,7 @@
 .tc-composer[data-rows="two"] > .tc-toolbar > :first-child:not(:last-child) { min-width: 0; margin-inline-end: auto; }
 .tc-composer[data-rows="two"] :is(.tc-plus, .tc-send) { width: 48px; height: 48px; }
 /* A host's own button in the row, such as dictation. */
-.tc-composer[data-rows="two"] .tc-tool { display: inline-grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-container, 16px); color: var(--chat-secondary); }
+.tc-composer[data-rows="two"] .tc-tool { display: inline-grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-dialog, 16px); color: var(--chat-secondary); }
 .tc-composer[data-rows="two"] .tc-tool > svg { width: 25px; height: 25px; }
 .tc-composer[data-rows="two"] .tc-tool:hover { background: var(--chat-control-hover); }
 .tc-composer[data-rows="two"] .tc-send:has(> span:not(.tc-stop-square)) { width: auto; }
@@ -349,16 +349,16 @@
   .tc-running .tc-team { gap: 2px; }
   .tc-settings-sheet::before { content: ""; width: 40px; height: 5px; background: var(--chat-chip); border-radius: 3px; margin: 0 auto 12px; }
   .tc-settings-sheet .tc-model { min-height: 52px; }
-  .tc-choices-sheet { display: flex; max-height: min(85dvh, 640px); padding: 0 0 env(safe-area-inset-bottom); gap: 0; border-radius: 28px 28px 0 0; }
+  .tc-choices-sheet { display: flex; max-height: min(85dvh, 640px); padding: 0 0 env(safe-area-inset-bottom); gap: 0; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; }
   /* A search that shortens the list leaves the sheet where it is. */
   .tc-choices-sheet:has(.tc-choices-search) { height: min(85dvh, 640px); }
   .tc-choices-sheet > .tc-choices { flex: 1; width: 100%; max-height: none; min-height: 0; padding: 12px; }
   .tc-choices-sheet .tc-choices-rows { flex: 1; max-height: none; }
   /* The sheet stands above an on-screen keyboard: --visible-height is the part of the window it leaves free. */
-  .tc-panel.tc-panel-sheet { --tc-most: min(calc(var(--visible-height, 100dvh) * .88), 744px); width: 100%; max-width: none; max-height: var(--tc-most); gap: 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); border-radius: var(--radius-container, 16px) var(--radius-container, 16px) 0 0; }
+  .tc-panel.tc-panel-sheet { --tc-most: min(calc(var(--visible-height, 100dvh) * .88), 744px); width: 100%; max-width: none; max-height: var(--tc-most); gap: 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; }
   .tc-panel-sheet .tc-choices-aside { height: 44px; margin-inline-end: 1px; }
   .tc-panel-sheet .tc-levels { padding: 4px; }
-  .tc-settings.tc-settings-sheet { width: 100%; max-height: 90dvh; gap: 0; border-radius: 28px 28px 0 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); }
+  .tc-settings.tc-settings-sheet { width: 100%; max-height: 90dvh; gap: 0; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); }
 }
 /* iOS zooms the page to a field with smaller text. */
 @media (pointer: coarse) { .tc-choices-search input { font-size: max(16px, 1em); } }

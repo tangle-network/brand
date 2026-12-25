@@ -49,7 +49,10 @@ describe("tokens.css and theme.css agree on every token they both declare", () =
 
   for (const token of shared) {
     it(`${token} carries one value`, () => {
-      expect(theme.get(token)).toBe(runtime.get(token));
+      const value = runtime.get(token) ?? "";
+      // A radius name may point at the shape it belongs to; `@theme` holds the number.
+      const shape = /^var\((--radius-[a-z]+)\)$/.exec(value)?.[1];
+      expect(theme.get(token)).toBe(shape ? runtime.get(shape) : value);
     });
   }
 });
