@@ -1,0 +1,135 @@
+import { appArtwork, type ProductArtwork } from "./apps";
+
+/**
+ * Every integration's logo, by provider id. An app whose artwork ships here is
+ * drawn from the package. The rest name a picture served by a connector catalog,
+ * an icon library or the owner's own site.
+ */
+const catalog = (file: string) => `https://cdn.activepieces.com/pieces/${file}`;
+const simpleIcon = (slug: string) => `https://cdn.simpleicons.org/${slug}`;
+const vector = (name: string) => `https://svgl.app/library/${name}.svg`;
+const siteIcon = (site: string) => `https://www.google.com/s2/favicons?sz=64&domain_url=https://${site}`;
+const words = (list: string) => list.trim().split(/\s+/);
+
+/** Other ids for an app whose artwork ships here. */
+const aliases: Readonly<Record<string, string>> = {
+  "apple-messages": "imessage", googlecalendar: "google-calendar", "google-gmail": "gmail", googlemail: "gmail",
+  "jira-cloud": "jira", "jira-data-center": "jira", "notion-database": "notion", "slack-inbound": "slack",
+  "twilio-sms": "twilio", twitter: "x", "whatsapp-business": "whatsapp",
+};
+
+/** Integrations whose picture is not at the catalog's default `<id>.png`. */
+const pictures: Readonly<Record<string, string>> = {
+  // The catalog's own logo under another file name.
+  "active-campaign": catalog("activecampaign.png"),
+  "amazon-sqs": catalog("aws-sqs.png"),
+  anthropic: catalog("claude.png"),
+  "aws-s3": catalog("amazon-s3.png"),
+  bigquery: catalog("google-bigquery.png"),
+  "cal-com": catalog("cal.com.png"),
+  "chainalysis-api": catalog("chainalysis-api.jpg"),
+  cloutly: catalog("cloutly.svg"),
+  "customer-io": catalog("customerio.png"),
+  emailit: catalog("emailit.svg"),
+  "facebook-leads": catalog("facebook.png"),
+  "facebook-pages": catalog("facebook.png"),
+  figjam: catalog("figma.png"),
+  frame: catalog("frameio.png"),
+  gemini: catalog("google-gemini.png"),
+  gistly: catalog("gistly.svg"),
+  "google-chat": catalog("googlechat.png"),
+  helpscout: catalog("help-scout.png"),
+  heygen: catalog("heygen.jpg"),
+  "hugging-face": catalog("huggingface.svg"),
+  huggingface: catalog("huggingface.svg"),
+  instasent: catalog("instasent.jpg"),
+  jotform: catalog("jotform.svg"),
+  localai: catalog("localai.jpeg"),
+  "microsoft-calendar": catalog("microsoft-outlook.png"),
+  "microsoft-onedrive": catalog("oneDrive.png"),
+  "microsoft-outlook-calendar": catalog("microsoft-outlook.png"),
+  "monday-com": catalog("monday.png"),
+  onedrive: catalog("oneDrive.png"),
+  "outlook-mail": catalog("microsoft-outlook.png"),
+  postgresql: catalog("postgres.png"),
+  s3: catalog("amazon-s3.png"),
+  scrapegraphai: catalog("scrapegraphai.jpg"),
+  scrapegrapghai: catalog("scrapegraphai.jpg"),
+  sharepoint: catalog("microsoft-sharepoint.png"),
+  "stripe-pack": catalog("stripe.png"),
+  supadata: catalog("supadata.svg"),
+  webhook: catalog("new-core/webhooks.svg"),
+  webhooks: catalog("new-core/webhooks.svg"),
+  // Absent from the catalog.
+  ...Object.fromEntries(words(
+    "adp auth0 basecamp bitbucket brex clerk ebay etsy gusto make miro n8n neon opsgenie paychex redis sanity similarweb squarespace surrealdb tiktok wix zoho",
+  ).map((id) => [id, simpleIcon(id)])),
+  "google-analytics": simpleIcon("googleanalytics"),
+  "google-meet": simpleIcon("googlemeet"),
+  "instagram-business": simpleIcon("instagram"),
+  kafka: simpleIcon("apachekafka"),
+  excel: vector("microsoft-excel"),
+  "microsoft-excel": vector("microsoft-excel"),
+  // Microsoft's names written as one word.
+  microsoftexcel: vector("microsoft-excel"),
+  microsoftonedrive: catalog("oneDrive.png"),
+  microsoftoutlook: catalog("microsoft-outlook.png"),
+  microsoftsharepoint: catalog("microsoft-sharepoint.png"),
+  microsoftteams: catalog("microsoft-teams.png"),
+  // The owner's site icon.
+  "adobe-creative-cloud": siteIcon("adobe.com"),
+  adobesign: siteIcon("www.adobe.com/sign.html"),
+  "amazon-ads": siteIcon("advertising.amazon.com"),
+  braze: siteIcon("braze.com"),
+  clio: siteIcon("clio.com"),
+  docuseal: siteIcon("docuseal.com"),
+  google: siteIcon("google.com"),
+  "google-my-business": siteIcon("google.com"),
+  "google-search": siteIcon("google.com"),
+  "linkedin-ads": siteIcon("linkedin.com"),
+  marketo: siteIcon("marketo.com"),
+  "meta-ads": siteIcon("meta.com"),
+  "microsoft-ads": siteIcon("ads.microsoft.com"),
+  "microsoft-graph": siteIcon("graph.microsoft.com"),
+  ph0ny: siteIcon("ph0ny.com"),
+  phony: siteIcon("ph0ny.com"),
+  "pinterest-ads": siteIcon("pinterest.com"),
+  pipedream: siteIcon("pipedream.com"),
+  "reddit-ads": siteIcon("reddit.com"),
+  rippling: siteIcon("rippling.com"),
+  "snapchat-ads": siteIcon("snapchat.com"),
+  "tiktok-ads": siteIcon("tiktok.com"),
+  weaviate: siteIcon("weaviate.io"),
+  "x-ads": siteIcon("x.com"),
+};
+
+/** None of the sources above has a logo for these, so nothing asks for one. */
+const withoutPicture = new Set(words(`
+  adobe-sign ai amazon-eventbridge amplemarket amplitude autobound avalara aws-cloudwatch aws-lambda azure-event-grid
+  azure-service-bus bettercontact bill-com brightdata builtwith cloudbeds cognism common-room contactout crustdata
+  csv-files dialpad excel-files factors-ai findymail flow-helper fullenrich gong gravityforms gtm-agent heyreach
+  hightouch http-oauth2 inkbox justcall krisp-call lagrowthmachine leadfeeder leadmagic linq linq-whatsapp mailjet mcp
+  modjo mycase nooks ocean-io onespan-sign parquet-files ping-identity plaid polytomic pricelabs queue ramp redshift
+  respaid saleshandy scim seamless-ai sendblue serper seven signwell snov-io talkable tavily taxjar theirstack treg
+  usergems warmly wedof wiza zenrows zoo zoominfo
+`));
+
+const apps = new Map(appArtwork.map((art) => [art.id, art]));
+
+export interface IntegrationArtwork {
+  /** Artwork that ships with the package. */
+  mark?: ProductArtwork;
+  /** Remote pictures to try in order when there is no bundled mark. */
+  urls: readonly string[];
+}
+
+/** Find an integration's logo by its provider id, such as "google-drive". */
+export function integrationArtwork(id: string): IntegrationArtwork {
+  const key = id.trim().toLowerCase().replace(/[_\s]+/g, "-");
+  const mark = apps.get(aliases[key] ?? key);
+  if (mark) return { mark, urls: [] };
+  if (!key || withoutPicture.has(key)) return { urls: [] };
+  const picture = Object.hasOwn(pictures, key) ? pictures[key] : undefined;
+  return { urls: picture ? [picture]
+    : [catalog(`${encodeURIComponent(key)}.png`), simpleIcon(encodeURIComponent(key.replace(/-/g, "")))] };
+}
