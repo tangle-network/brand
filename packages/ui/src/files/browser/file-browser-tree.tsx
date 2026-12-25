@@ -1,6 +1,6 @@
 import { FileTree as Tree, useFileTree } from "@pierre/trees/react";
 import { useEffect, useMemo, useRef, type CSSProperties } from "react";
-import { treeTones } from "./file-icon";
+import { fileIcons, treeTones } from "./file-icon";
 import type { FileChange, FileEntry } from "./source";
 
 export interface FileBrowserTreeProps {
@@ -72,7 +72,7 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
   const { model } = useFileTree({
     paths, search: false, stickyFolders: true, flattenEmptyDirectories: true, nameTruncationPriority: "end",
     initialExpansion: changes || (!expanded && paths.length <= 60) ? "open" : "closed", initialExpandedPaths: !changes && expanded ? [...expanded] : undefined,
-    itemHeight: coarse ? 44 : 24, icons: { set: "complete", colored: true }, unsafeCSS: rules,
+    itemHeight: coarse ? 44 : 24, icons: fileIcons, unsafeCSS: rules,
     renderRowDecoration: ({ item, row }) => {
       const { writing, drafts, fresh, changes, folders } = now.current;
       const change = changes.get(item.path);
