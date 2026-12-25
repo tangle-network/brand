@@ -53,11 +53,11 @@ export const Served: Story = { render: () => <Over remember={false} make={() => 
 
 /** The first part of a file comes at once and the rest a second later, as over a slow line. */
 export const SlowRest: Story = { render: () => <Over remember={false} make={() => {
-  const lines = (line: (at: number) => string) => Array.from({ length: 6000 }, (_, at) => line(at)).join("\n");
+  const lines = (line: (at: number) => string) => Array.from({ length: 9000 }, (_, at) => line(at)).join("\n");
   const source = memorySource("slow", {
     "start.txt": "Choose a file.", "notes.md": `# Notes\n\n${lines(at => `Reading ${at} was taken at the river.\n`)}`,
-    "readings.csv": `day,place,degrees\n${lines(at => `${at},river east,${at % 40}`)}`,
-    "readings.json": JSON.stringify(Array.from({ length: 4000 }, (_, at) => ({ day: at, place: "river east", degrees: at % 40 }))),
+    "readings.csv": `day,place,degrees\n${lines(at => `${at},river east,${at % 40},${"dry ".repeat(40)}`)}`,
+    "readings.json": JSON.stringify(Array.from({ length: 9000 }, (_, at) => ({ day: at, place: "river east", degrees: at % 40 }))),
     "readings.ts": lines(at => `export const reading${at} = ${at % 40};`),
   });
   const known = new Set<string>();

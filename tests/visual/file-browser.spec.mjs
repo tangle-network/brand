@@ -518,27 +518,34 @@ test("the whole tree says what happened to each file, and calls a folder by its 
   await page.screenshot({ path: "test-results/pdf-marks-light.png" })
 })
 
-test("a file whose words are still on their way says Opening once, and its page is never white in the dark", async ({ page }) => {
+test("a file whose words are still on their way says Opening once, and its page is never empty or white in the dark", async ({ page }) => {
   await open(page, "slow-rest")
   await expect(page.getByText("Choose a file.")).toBeVisible()
-  for (const [name, words] of [["notes.md", "Reading 1 was taken"], ["readings.csv", "river east"], ["readings.json", "river east"], ["readings.ts", "reading1"]]) {
-    await page.evaluate(() => {
+  // The reader's own code is slow too, as it is the first time.
+  await page.route("**/*.js", async route => { await new Promise(done => setTimeout(done, 300)); await route.continue() })
+  for (const [name, words] of [["notes.md", "article h1"], ["readings.csv", "td, [role=cell]"], ["readings.json", "[data-way]"], ["readings.ts", "[data-line]"]]) {
+    await page.evaluate(words => {
       const start = performance.now(), log = window.opening = []
+      const deep = root => root.querySelector(words) ?? [...root.querySelectorAll("*")].map(element => element.shadowRoot && deep(element.shadowRoot)).find(Boolean)
       const look = () => {
-        const shown = [...document.querySelectorAll("[role=status]")].some(element => element.textContent === "Opening" && element.checkVisibility())
-        if (shown !== (log.at(-1)?.shown ?? false)) log.push({ shown, at: Math.round(performance.now() - start) })
+        const says = [...document.querySelectorAll("[role=status]")].some(element => element.textContent === "Opening" && element.checkVisibility())
+        const now = says ? "opening" : deep(document.querySelector("[data-files]")) ? "words" : "empty"
+        if (now !== log.at(-1)?.now) log.push({ now, at: Math.round(performance.now() - start) })
         if (window.opening === log) requestAnimationFrame(look)
       }
-      look()
-    })
+      window.look = look
+    }, words)
     await row(page, name).click()
+    await page.evaluate(() => window.look())
     const views = []
-    for (let i = 0; i < 6; i++) { views.push((await page.screenshot(i === 3 ? { path: `test-results/opening-${name}.png` } : {})).toString("base64")); await page.waitForTimeout(120) }
-    await expect(page.getByText(words, { exact: false }).first()).toBeVisible()
+    for (let i = 0; i < 8; i++) { views.push((await page.screenshot(i === 5 ? { path: `test-results/opening-${name}.png` } : {})).toString("base64")); await page.waitForTimeout(150) }
+    await expect.poll(() => page.evaluate(() => window.opening.at(-1).now), { timeout: 15_000 }).toBe("words")
     await page.waitForTimeout(300)
     const log = await page.evaluate(() => window.opening)
-    expect(log.map(({ shown }) => shown), name).toEqual([true, false])
-    expect(log[0].at, name).toBeGreaterThan(180)
+    console.log(name, JSON.stringify(log))
+    // The word comes once, and nothing is empty for longer than an eye can see after it.
+    const turns = log.filter(({ now, at }, turn) => now !== "empty" || (log[turn + 1]?.at ?? Infinity) - at > 60)
+    expect(turns.map(({ now }) => now), name).toEqual(["empty", "opening", "words"])
     const white = await page.evaluate(async views => Promise.all(views.map(async view => {
       const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${view}`)).blob())
       const canvas = new OffscreenCanvas(picture.width, picture.height), pen = canvas.getContext("2d")
