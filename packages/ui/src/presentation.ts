@@ -195,7 +195,11 @@ export const dialogPresentation = {
 /** Native-dialog adapter for Hono/static markup. Radix remains the React Dialog/Sheet owner. */
 export function bindDialog(dialog: HTMLDialogElement, trigger: HTMLElement): () => void {
   const sync = () => trigger.setAttribute("aria-expanded", String(dialog.open));
-  const show = () => { if (!dialog.open) dialog.showModal(); sync(); };
+  const show = () => {
+    // Opening gives focus to the first control, and the browser scrolls to it. A long dialog still opens at its top.
+    if (!dialog.open) { dialog.showModal(); dialog.scrollTop = 0; }
+    sync();
+  };
   const close = () => { sync(); trigger.focus(); };
   const click = (event: MouseEvent) => {
     const target = event.target;
