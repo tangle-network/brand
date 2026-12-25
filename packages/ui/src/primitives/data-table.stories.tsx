@@ -59,18 +59,18 @@ const days = [
 const usd = (amount: number) => `$${amount.toFixed(2)}`
 
 // Each level is read when its row opens, as a statement whose charges run to thousands would be.
-function Level({ entries, names, label }: { entries: Entry[]; names: string[]; label: string }) {
+function Level({ entries, names, label, surface }: { entries: Entry[]; names: string[]; label: string; surface?: 'none' }) {
   const [rows, setRows] = useState<Entry[]>()
   useEffect(() => { const read = setTimeout(() => setRows(entries), 400); return () => clearTimeout(read) }, [entries])
   const [name = '', ...deeper] = names
   return (
-    <DataTable label={label} surface="none" loading={!rows} loadingRows={2} rows={rows ?? []} rowKey={(row) => row.id}
+    <DataTable label={label} surface={surface} loading={!rows} loadingRows={2} rows={rows ?? []} rowKey={(row) => row.id}
       columns={[
         { key: 'what', header: name, primary: true, cell: (row) => row.what },
         { key: 'quantity', header: deeper.length > 0 ? 'Holds' : 'Time', align: 'end', width: '8rem', cell: (row) => row.quantity },
         { key: 'amount', header: 'Amount', align: 'end', width: '8rem', cell: (row) => usd(row.amount) },
       ]}
-      expand={deeper.length > 0 ? { label: (row) => `Open ${row.what}`, render: (row) => <Level entries={row.within ?? []} names={deeper} label={row.what} /> } : undefined} />
+      expand={deeper.length > 0 ? { label: (row) => `Open ${row.what}`, render: (row) => <Level entries={row.within ?? []} names={deeper} label={row.what} surface="none" /> } : undefined} />
   )
 }
 export const ThreeLevels: Story = { render: () => <Level entries={days} names={['Day', 'Line', 'Charge']} label="Statement" /> }
