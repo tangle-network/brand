@@ -9,6 +9,8 @@ import { RowList, type RowListHandle } from "./row-list";
 import { RowDetail } from "./table-row";
 
 const HEIGHT = 36, STEP = 12, PAGE = 128;
+/** The room on both sides of a cell, and some to breathe. */
+const SPARE = 36;
 /** A long file is counted this far ahead on its own. Past it, only when someone goes there or searches. */
 const AHEAD = 32 << 20;
 const MOST_HITS = 10_000;
@@ -123,20 +125,21 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
   // Widths come from what the first rows say, so a column of flags is narrow and a column of notes is not.
   const sample = pages.current.get(0)?.rows?.length ? pages.current.get(0)!.rows!.slice(0, 60) : undefined, sampled = Boolean(sample);
   const { usual, numbers, figure } = useMemo(() => {
-    const wide = ruler(area.current), figure = wide("0"), rows = sample ?? [];
+    const wide = ruler(area.current), // Figures in a table are all as wide as the widest one.
+      figure = Math.max(...[..."0123456789"].map(digit => wide(digit))), rows = sample ?? [];
     const numbers = columns.map((_, i) => rows.some(row => row[i]) && rows.every(row => !row[i] || number.test(row[i])));
     const usual = columns.map((name, i) => {
       const cells = i < 400 ? rows.map(row => (row[i] ?? "").slice(0, 60)) : ["00000000"], most = Math.max(0, ...cells.map(cell => cell.length));
       // Every figure in a column of numbers is as wide as the next. Words of one length are not.
       const widest = numbers[i] ? most * figure : Math.max(0, ...cells.filter(cell => cell.length > most - 2).slice(0, 5).map(cell => wide(cell)));
-      return Math.ceil(Math.min(360, Math.max(64, Math.max(wide(name.slice(0, 60), true), widest) + 28)));
+      return Math.ceil(Math.min(360, Math.max(64, Math.max(wide(name.slice(0, 60), true), widest) + SPARE)));
     });
     return { usual, numbers, figure };
   }, [columns, sampled]); // eslint-disable-line react-hooks/exhaustive-deps
   // Numbers grow down a long table. A number cut short is a different number, so its column grows with it.
   const longest = useRef<Record<number, number>>({});
   for (let index = seen.current.from; index < seen.current.to; index++) rowOf(index)?.forEach((cell, i) => { if (numbers[i] && cell.length > (longest.current[i] ?? 0)) longest.current[i] = cell.length; });
-  const widths = usual.map((width, i) => Math.max(width, Math.min(360, Math.ceil((longest.current[i] ?? 0) * figure + 28)))), starts = [0];
+  const widths = usual.map((width, i) => Math.max(width, Math.min(360, Math.ceil((longest.current[i] ?? 0) * figure + SPARE)))), starts = [0];
   for (const width of widths) starts.push(starts.at(-1)! + width);
   const gutter = Math.ceil(Math.max(3, count.toLocaleString().length) * figure + 28), total = starts.at(-1)! + gutter;
   const places = useRef(starts);

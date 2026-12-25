@@ -236,6 +236,8 @@ test("a table of two million rows opens at once, goes to its end, and finds a wo
   await table.focus()
   await page.keyboard.press("End")
   await expect(table.getByText("2000000", { exact: true })).toBeInViewport()
+  // A number cut short is a different number.
+  await expect.poll(() => table.getByText("2000000", { exact: true }).evaluate(cell => cell.scrollWidth - cell.clientWidth)).toBe(0)
   expect(await table.getByRole("row").count()).toBeLessThan(140)
   await page.screenshot({ path: "test-results/table-end.png" })
   await page.getByRole("button", { name: "Find in this file" }).click()
