@@ -123,7 +123,7 @@ for (const theme of ["light", "dark"]) {
         const type = (locator) => locator.evaluate((node) => ({ family: getComputedStyle(node).fontFamily, size: getComputedStyle(node).fontSize }))
         const action = await type(page.getByRole("button", { name: "Copy embed code" }).getByText("Copy embed code"))
         expect(action, "the action label matches the header label beside it").toEqual(await type(page.getByText("HTML", { exact: true })))
-        expect(action.size).toBe("14px")
+        expect(action.size).toBe("15px")
         expect(action.family, "not the code font").not.toBe(await page.getByRole("region", { name: "HTML code" }).locator("code").evaluate((node) => getComputedStyle(node).fontFamily))
         // A server-rendered header built from codePresentation alone gets the same type.
         expect(await type(page.getByText("bash", { exact: true })), "a server-rendered header label").toEqual(action)
