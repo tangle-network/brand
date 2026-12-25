@@ -82,7 +82,7 @@ export function FileView({ source, path, version, readers, target, tail, places,
     let current = true;
     OpenBytes.open(source, path).then(async file => {
       const binary = await file.binary();
-      if (!binary && onFolder && await onFolder(path, file).catch(() => false)) { file.close(); return; }
+      if (onFolder && await onFolder(path, file).catch(() => false)) { file.close(); return; }
       if (!current) { file.close(); return; }
       // The old words are read until the new ones take their place.
       reading.current?.close();

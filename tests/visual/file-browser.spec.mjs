@@ -134,6 +134,17 @@ test("a pack opens as a folder, JSON folds, and records are a table", async ({ p
   await expect(row(page, "the-world-warm.json")).toHaveAttribute("aria-expanded", "true")
 })
 
+test("a zip opens as a folder and each file in it is read", async ({ page }) => {
+  await open(page, "packs")
+  await row(page, "the-world-warm.zip").click()
+  await expect(row(page, "the-world-warm.zip")).toHaveAttribute("aria-expanded", "true")
+  await expect(tab(page, "the-world-warm.zip")).toHaveCount(0)
+  await expect(page.getByRole("tab", { selected: true })).toHaveCount(1)
+  await page.waitForTimeout(800)
+  await page.screenshot({ path: "test-results/zip.png" })
+  await expect(page.getByText("could not be read")).toHaveCount(0)
+})
+
 test("a filtered tree opens every folder, and gives a person's own back after", async ({ page }) => {
   await open(page, "tree-alone")
   await expect(page.getByRole("tree", { name: "Vault" })).toBeVisible()
