@@ -58,7 +58,8 @@ describe("the panel for who answers", () => {
     const search = screen.getByRole("combobox");
     expect(search).toHaveValue("c");
     fireEvent.change(search, { target: { value: "claude" } });
-    expect(names()).toEqual(["Claude Code", "Claude Opus 5.6", "Claude Sonnet 5.6", "Claude Haiku 5.5"]);
+    // The way to add a plan names Claude too, and comes after what a name answers.
+    expect(names().slice(0, 4)).toEqual(["Claude Code", "Claude Opus 5.6", "Claude Sonnet 5.6", "Claude Haiku 5.5"]);
     fireEvent.click(screen.getByRole("option", { name: /Claude Code/ }));
     expect(onChoose).toHaveBeenCalledWith("program", "claude-code");
     await closed();
