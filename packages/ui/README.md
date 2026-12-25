@@ -53,7 +53,7 @@ Import the reader stylesheet after Brand for `WorkHandoff`, `WorkReader` and fil
 @import "@tangle-network/ui/styles/work-reader.css";
 ```
 
-The card chooses its painted picture from the filename. Set `sprite` to choose another shared object, or pass a product mark in `icon` beside the status. Spring is the default look. Set `data-work-look="ink"` for violet surfaces, `"desk"` for raised controls or `"lamp"` for warm light around the picture. Apply the attribute to the document element to include drawers and menus opened in portals.
+The card chooses its icon from the filename. Set `sprite` to choose another, or pass a product mark in `icon` beside the status. Spring is the default look. Set `data-work-look="ink"` for violet surfaces, `"desk"` for raised controls or `"lamp"` for warm light around the picture. Apply the attribute to the document element to include drawers and menus opened in portals.
 
 ### Scan this package
 
@@ -94,16 +94,16 @@ One consequence worth knowing. This is a scan, not a manifest, so a consumer emi
 
 See [`@tangle-network/brand`'s README](https://github.com/tangle-network/brand/blob/main/packages/brand/README.md) for the token-level breakdown, the finer-grained imports, and the fonts, which brand deliberately does not bundle.
 
-### Pictures for work
+### Icons for work
 
-`Sprite` and `spriteFor` are available from `@tangle-network/ui/primitives`. The standard Brand stylesheet includes the two painted sheets. Apps that import individual styles can import `@tangle-network/brand/styles/work-sprites.css`.
+`Sprite` and `spriteFor` are available from `@tangle-network/ui/primitives`. They draw one plain line icon for each kind of file or work. The standard Brand stylesheet includes them. Apps that import individual styles can import `@tangle-network/brand/styles/work-sprites.css`.
 
 ```tsx
-const picture = spriteFor({ filename: "launch-brief.pdf" });
-<Sprite name={picture} size={64} plate />
+const icon = spriteFor({ filename: "launch-brief.pdf" });
+<Sprite name={icon} size={64} plate />
 ```
 
-Pass a file and its optional MIME type, a work kind such as `"spreadsheet"`, or `{ taskId }` for a repeatable assignment. Use 24 or 40 in a row and 64 or 96 for a featured object. Omit `label` beside visible text. Use `idle` while waiting to brighten the object's painted light. The light stays still under reduced motion.
+Pass a file and its optional MIME type, a work kind such as `"spreadsheet"`, or `{ taskId }` for a task. Use 24 or 40 in a row and 64 or 96 for a featured one. Omit `label` beside visible text.
 
 ### Focus treatment
 
