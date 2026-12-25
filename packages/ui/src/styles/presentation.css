@@ -121,6 +121,8 @@
 .tangle-data-table-title { margin: 0; font-size: var(--font-size-sm); font-weight: 600; line-height: calc(1.25rem * var(--sheet-type, 1)); color: hsl(var(--foreground)); }
 .tangle-data-table-meta { margin: 0; font-size: var(--tangle-dt-font-small); line-height: calc(1rem * var(--sheet-type, 1)); color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .tangle-data-table-actions { margin-inline-start: auto; display: flex; align-items: center; gap: 0.5rem; }
+.tangle-data-table-toolbar { flex: 1 0 100%; min-width: 0; margin-top: 0.5rem; }
+.tangle-data-table-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem var(--tangle-dt-pad-x); border-top: 1px solid hsl(var(--border)); font-size: var(--tangle-dt-font); line-height: calc(1.25rem * var(--sheet-type, 1)); color: hsl(var(--muted-foreground)); }
 .tangle-data-table-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .tangle-data-table-scroll:focus-visible { outline: 1px solid var(--focus-border); outline-offset: -1px; box-shadow: inset 0 0 0 3px var(--focus-halo); }
 .tangle-data-table-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--tangle-dt-font); line-height: calc(1.25rem * var(--sheet-type, 1)); font-variant-numeric: tabular-nums; }
@@ -154,6 +156,14 @@
 .tangle-data-table-table :is(th, [role="columnheader"]) > button:hover { color: hsl(var(--foreground)); }
 .tangle-data-table-table :is(th, [role="columnheader"]) > button:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 .tangle-data-table-table :is(th, [role="columnheader"])[aria-sort]:not([aria-sort="none"]) { color: hsl(var(--foreground)); }
+/* A row that opens: its toggle leads the row, and what it opens onto spans the table below it. */
+.tangle-data-table-table [data-toggle] { width: 2rem; vertical-align: top; }
+.tangle-data-toggle { display: flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; padding: 0; color: var(--text-dim); font-size: var(--font-size-xs); line-height: 1; background: none; border: 0; border-radius: var(--radius-sm, 4px); cursor: pointer; }
+.tangle-data-toggle:hover { color: hsl(var(--foreground)); background: var(--state-hover); }
+.tangle-data-toggle:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.tangle-data-table-table tbody > .tangle-data-detail:is(tr) > td { background: color-mix(in oklab, hsl(var(--card)), hsl(var(--foreground)) 3%); }
+/* A plain table inside a detail keeps its own styles: these cells belong to it, not to the records around it. */
+.tangle-data-table-table .tangle-data-detail > td table:not(.tangle-data-table-table) :is(td, th) { all: revert-layer; }
 .tangle-data-table-faint { color: var(--text-dim); }
 .tangle-data-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tangle-data-table-mono { font-family: var(--font-mono); font-size: calc(0.8125rem * var(--sheet-type, 1)); }
@@ -234,6 +244,8 @@
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr > :is(td, th) > .tangle-data-bar { display: inline-grid; width: 55%; min-width: 0; vertical-align: middle; text-align: start; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-empty { display: block; padding: 0; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-empty > td { display: block; padding: 2rem var(--tangle-dt-pad-x); text-align: center; }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > tr > [data-toggle] { width: auto; }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-detail > td { text-align: start; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tfoot { display: block; }
   /* A stacked skeleton row keeps its label beside a bar no wider than the value's half of the row. */
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-loading > td:not([data-primary]) > .tangle-data-skeleton { width: min(var(--tangle-dt-skeleton, 60%), 50%); }
