@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
-import { ChatComposer, ComposerControls } from "./composer";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { ChatComposer, ComposerControls, ComposerModelPicker } from "./composer";
 import { resolveThinkingStop, ThinkingPicker, thinkingStopLabel } from "./thinking";
 
 vi.mock("../hooks/use-phone", () => ({ usePhone: () => false }));
@@ -69,4 +69,77 @@ it("keeps the wish across agents and reports the level that runs", () => {
   // A level the host loads later is the person's saved choice.
   rerender(picker("claude-code", "low"));
   expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "Low");
+});
+
+describe("the one list", () => {
+  const models = [
+    { value: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5", provider: "anthropic", description: "Needs Claude Code", disabled: true, price: "$4/M" },
+    { value: "openai/gpt-5.2", label: "GPT-5.2", provider: "openai", price: "$10/M" },
+    { value: "zai/glm-5.3", label: "GLM 5.3", provider: "zai", description: "Available", price: "$0.60/M" },
+  ];
+  const picker = (props: Partial<React.ComponentProps<typeof ComposerModelPicker>> = {}) => <ComposerModelPicker value="zai/glm-5.3" onChange={() => {}} options={models} {...props} />;
+  const names = () => screen.getAllByRole("option").map(row => row.querySelector(".tc-choice-name")?.textContent);
+  beforeAll(() => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    Element.prototype.scrollIntoView = () => {};
+  });
+
+  it("puts what can be used first, marks the chosen row and says why another cannot be", () => {
+    const onChange = vi.fn();
+    render(picker({ onChange }));
+    fireEvent.click(screen.getByRole("button", { name: "Model GLM 5.3" }));
+    expect(names()).toEqual(["GPT-5.2", "GLM 5.3", "Claude Opus 5.5"]);
+    expect(screen.getByRole("option", { name: /GLM 5.3/ })).toHaveAttribute("aria-checked", "true");
+    // A model with nothing to say about its use names its maker.
+    expect(screen.getByRole("option", { name: /GPT-5.2/ })).toHaveTextContent("GPT-5.2OpenAI$10/M");
+    const held = screen.getByRole("option", { name: /Claude Opus 5.5/ });
+    expect(held).toHaveAttribute("aria-disabled", "true");
+    expect(held).toHaveTextContent("Needs Claude Code");
+    fireEvent.click(held);
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("option", { name: /GPT-5.2/ }));
+    expect(onChange).toHaveBeenCalledWith("openai/gpt-5.2");
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("finds a row by every word typed and says when nothing matches", () => {
+    render(picker({ groups: [{ key: "qwen", label: "Qwen", options: [{ value: "qwen/qwen-3.8", label: "Qwen 3.8", provider: "qwen" }] }] }));
+    fireEvent.click(screen.getByRole("button", { name: "Model GLM 5.3" }));
+    expect(screen.getByRole("group", { name: "Qwen" })).toBeInTheDocument();
+    const search = screen.getByRole("combobox", { name: "Find a model" });
+    fireEvent.change(search, { target: { value: "5-2 openai" } });
+    expect(names()).toEqual(["GPT-5.2"]);
+    fireEvent.change(search, { target: { value: "qwen" } });
+    expect(names()).toEqual(["Qwen 3.8"]);
+    expect(screen.queryByRole("group", { name: "Qwen" })).toBeNull();
+    fireEvent.change(search, { target: { value: "nothing like it" } });
+    expect(screen.getByRole("status")).toHaveTextContent("No model matches. Try a maker, such as DeepSeek.");
+  });
+
+  it("says it is loading, then what failed, and tries again", () => {
+    const onRetry = vi.fn();
+    const { rerender } = render(picker({ loading: true, error: "" }));
+    fireEvent.click(screen.getByRole("button", { name: "Model GLM 5.3" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Loading models…");
+    rerender(picker({ error: "", onRetry }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Couldn’t load the models.");
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+});
+
+it("joins who answers in two rows, and leaves a composer that did not ask as it was", () => {
+  const controls = <ComposerControls agent={{ value: "disco", label: "Disco" }} modelLabel="DeepSeek V4" modelProvider="deepseek" effort={3}
+    harness={{ value: "opencode", options: [{ value: "opencode", label: "OpenCode" }], onChange: () => {} }} />;
+  const box = (twoRows?: boolean) => <ChatComposer twoRows={twoRows} value="" onValueChange={() => {}} onSend={() => {}} controls={controls} />;
+  const { container, rerender } = render(box());
+  const one = screen.getByRole("button", { name: "Agent Disco, model DeepSeek V4, thinking High" });
+  expect(one).toHaveTextContent("DeepSeek V4");
+  expect(container.querySelector(".tc-composer")).not.toHaveAttribute("data-rows");
+  rerender(box(true));
+  const joined = screen.getByRole("button", { name: "Agent Disco, model DeepSeek V4, runs on OpenCode, thinking High" });
+  expect(joined).toHaveAttribute("title", "Disco · DeepSeek V4 · OpenCode · High thinking");
+  expect(joined.querySelector("strong")).toHaveTextContent(/^Disco$/);
+  expect(joined).not.toHaveTextContent("DeepSeek");
+  expect([...joined.querySelectorAll("[data-product-mark]")].map(mark => mark.getAttribute("data-product-mark"))).toEqual(["fallback", "deepseek", "opencode"]);
 });
