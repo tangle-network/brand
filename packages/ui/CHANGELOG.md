@@ -1,3 +1,23 @@
+## 12.0.58
+
+### Patch Changes
+
+- 555d222: A question an agent asked stays readable in the chat: the whole question in normal type, on up to three lines of its own. Commands and paths keep their one line.
+- ede2179: A panel that slides in from an edge has round inner corners and a soft edge, with no line down its side. It stays square where it meets the screen, and on a phone when it covers the whole width.
+  
+  Native radios, checkboxes and sliders are violet instead of the browser's blue.
+
+## 12.0.57
+
+### Patch Changes
+
+- 4491fcb: `FileBar` puts the buttons of a lone `FileView` in the host's own bar and gives it the bar's keys. `FileView` takes `only` to show a file one way, without the switch.
+- f49dd6e: A file that arrives while the file browser is reading its list no longer disappears when the older list comes in.
+- 24b95b7: In a narrow panel the open file's tab stays readable: the view switch gets smaller, and finding, wrapping and discarding move into a More menu.
+- 567a59d: An opened step and what it shows are one rounded shape: one fill, one corner, no card inside a card. File changes shown inside a step are flat, and keep their card on their own. A step's icon is one shape, and the keyboard's ring goes around the whole step.
+- 4a6dd35: `RowList` is exported: a list of any length and any row height that draws only the rows near the screen.
+- d49a214: The input and output of an opened tool step wrap to the width of the step. Their long lines ran off the side on a phone. `CodeBlock` takes `wrap` for this; without it a long line still scrolls sideways.
+
 ## 12.0.56
 
 ### Patch Changes

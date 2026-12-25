@@ -549,6 +549,16 @@ describe("text-bearing accent gradients keep AA at every stop", () => {
   }
 });
 
+describe("corner radii come from one ramp", () => {
+  it("draws radii from one ramp, and the older role names alias it", () => {
+    const ramp = { tag: "4px", control: "8px", card: "12px", dialog: "16px", pill: "999px" };
+    for (const [role, size] of Object.entries(ramp)) expect(resolveIn(DARK, `radius-${role}`), role).toBe(size);
+    for (const [older, role] of [["sm", "tag"], ["md", "control"], ["lg", "card"], ["xl", "card"], ["2xl", "dialog"], ["panel", "dialog"]]) {
+      expect(declIn(DARK, `radius-${older}`)).toBe(`var(--radius-${role})`);
+    }
+  });
+});
+
 describe("data-accent scopes retint the accent and nothing else", () => {
   // Palette plan item 6: a product sets data-accent="<category>" on <html> or a
   // theme boundary. Each hue's roles are generated (gen-ladders.mjs) into the

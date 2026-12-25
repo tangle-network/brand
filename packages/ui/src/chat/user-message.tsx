@@ -1,5 +1,5 @@
 import { toneFor } from "../primitives/tone";
-import { formatUtcTime } from "../utils/format";
+import { LocalTime } from "../primitives/local-time";
 import { TRANSCRIPT_TEXT } from "./transcript-text";
 import { memo, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ChatAuthor, SessionMessage } from "../types/message";
@@ -99,13 +99,11 @@ function BubbleTime({ timestamp, mine = false }: { timestamp: Date; mine?: boole
     ? "text-end @4xl/speech:right-full @4xl/speech:mr-3"
     : "text-start @4xl/speech:left-full @4xl/speech:ml-3";
   return (
-    <time
+    <LocalTime
+      at={timestamp}
       data-user-message-time=""
-      dateTime={Number.isFinite(timestamp.valueOf()) ? timestamp.toISOString() : undefined}
       className={`mt-1.5 block text-sm tabular-nums text-muted-foreground @4xl/speech:absolute @4xl/speech:top-1/2 @4xl/speech:mt-0 @4xl/speech:-translate-y-1/2 @4xl/speech:whitespace-nowrap @4xl/speech:[@media(hover:hover)]:opacity-0 @4xl/speech:transition-opacity @4xl/speech:group-hover:opacity-100 @4xl/speech:group-focus-within:opacity-100 motion-reduce:transition-none ${side}`}
-    >
-      {formatUtcTime(timestamp)}
-    </time>
+    />
   );
 }
 

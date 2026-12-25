@@ -24,6 +24,7 @@ import { type ToolCallData, type ToolCallFeedProps } from "../run/tool-call-feed
 import { ToolCallGroup, ToolCallStep } from "../run/tool-call-step";
 import { statusMeta } from "../run/status-meta";
 import { RunRowShell } from "../run/run-row-shell";
+import { getToolDisplayMetadata } from "../utils/tool-display";
 import { TextShimmer } from "../primitives/text-shimmer";
 import type { ChatAuthor } from "../types/message";
 import type { ToolPart } from "../types/parts";
@@ -348,12 +349,14 @@ function FoldStep({ item, renderToolActions, viewerId }: { item: AgentTimelineFo
   const title = item.summary ?? foldSummary(item.items);
   // What the calls acted on, in order and once each: the row's quiet second half.
   const targets = [...new Set(calls.map(({ call }) => call.detail).filter((detail): detail is string => Boolean(detail)))];
+  const prose = calls.length > 0 && calls.every(({ part }) => part && getToolDisplayMetadata(part).prose);
   return (
     <RunRowShell
       icon={<Sprite name={spriteFor("run")} size={40} />}
       title={running ? <TextShimmer>{title}</TextShimmer> : title}
       description={targets.join(", ") || undefined}
-      descriptionMono
+      descriptionMono={!prose}
+      wrapDescription={prose}
       status={failed.length ? "error" : running ? "running" : "success"}
       durationMs={total > 0 && !running ? total : undefined}
       collapsedError={failed.length ? `${failed.length} failed${firstError ? `: ${firstError}` : ""}` : undefined}

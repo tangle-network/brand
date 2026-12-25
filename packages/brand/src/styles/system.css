@@ -140,18 +140,7 @@
    * action. White text passes on every stop (5.37, 5.39 and 5.18:1). */
   --cta: linear-gradient(90deg, #5b5bd6 0%, #6e56cf 55%, #8e4ec6 100%);
   --cta-hover: linear-gradient(90deg, #5151cd 0%, #654dc4 55%, #8347b9 100%);
-  /* Radius by role, the tokens.css ramp: tag 4, control 8, card 12,
-   * container 16, pill. Chip, field and panel are the older names. */
-  --radius-tag: 4px;
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-container: 16px;
-  --radius-chip: var(--radius-control);
-  --radius-field: var(--radius-card);
-  --radius-panel: var(--radius-container);
-  --radius-cover: 20px;
-  --radius-sheet: 24px;
-  --radius-pill: 999px;
+  /* Corners are the tokens.css scale: tag, control, card, dialog, pill. */
   /* Motion. */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
@@ -336,18 +325,7 @@
    * action. White text passes on every stop (5.37, 5.39 and 5.18:1). */
   --cta: linear-gradient(90deg, #5b5bd6 0%, #6e56cf 55%, #8e4ec6 100%);
   --cta-hover: linear-gradient(90deg, #5151cd 0%, #654dc4 55%, #8347b9 100%);
-  /* Radius by role, the tokens.css ramp: tag 4, control 8, card 12,
-   * container 16, pill. Chip, field and panel are the older names. */
-  --radius-tag: 4px;
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-container: 16px;
-  --radius-chip: var(--radius-control);
-  --radius-field: var(--radius-card);
-  --radius-panel: var(--radius-container);
-  --radius-cover: 20px;
-  --radius-sheet: 24px;
-  --radius-pill: 999px;
+  /* Corners are the tokens.css scale: tag, control, card, dialog, pill. */
   /* Motion. */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);

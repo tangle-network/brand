@@ -226,12 +226,13 @@ export const AllStates: Story = {
   ),
 }
 
-/** Tools as agents name them: a page read, connected apps' actions, and one nobody gave words to. */
+/** Tools as agents name them: a question put to the person, a page read, connected apps' actions, and one nobody gave words to. */
 export const NamedSteps: Story = {
   args: { part: bashComplete },
   render: () => (
     <div className="grid max-w-2xl gap-1 p-6">
       {[
+        step('ask_user', { questions: [{ question: 'May I delete the old exports from 2023 and 2024 to make room for tonight’s, or should I keep them and stop the job?' }] }),
         step('webfetch', { url: 'https://vitest.dev/guide/mocking' }),
         step('github_create_issue', { title: 'Mocking guide has a broken link' }),
         step('mcp__slack-1a2b3c4d-tools__slack_chat_postMessage', { channel: '#docs' }),

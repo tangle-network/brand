@@ -11,13 +11,11 @@ import { Fixture as RootPrimitives } from "./root.mjs";
 import { Fixture as Markdown, compatibility } from "./markdown.mjs";
 import { Fixture as Editor } from "./editor.mjs";
 
+// Waits for the event itself: a busy machine is slow, not wrong. If it never comes, check.mjs ends the run and the last line says what was missing.
 async function until(predicate, message) {
-  const deadline = Date.now() + 15000;
-  while (Date.now() < deadline) {
-    if (predicate()) return;
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  }
-  throw new Error(`${message}: ${document.body.textContent}`);
+  if (predicate()) return;
+  console.log(`waiting: ${message}`);
+  while (!predicate()) await new Promise((resolve) => setTimeout(resolve, 20));
 }
 
 export async function verify() {

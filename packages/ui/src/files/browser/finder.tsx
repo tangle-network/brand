@@ -64,7 +64,7 @@ export function Finder({ entries, source, recent, active, onOpen, onClose }: {
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => { list.current?.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest" }); }, [at]);
   const one = (hit: Hit, i: number) => <div key={i} id={`files-hit-${i}`} role="option" aria-selected={i === at} onMouseMove={() => { if (i !== at) setAt(i); }} onClick={() => go(hit)}
-    className={cn("flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2 py-1 pointer-coarse:min-h-11", i === at && "bg-[var(--ix-sel-bg)]")}>
+    className={cn("flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 py-1 pointer-coarse:min-h-11", i === at && "bg-[var(--ix-sel-bg)]")}>
     <FileIcon path={hit.path} />
     <span className="grid min-w-0 flex-1"><FileName path={hit.path} folder />{hit.text && <span className="truncate text-muted-foreground">{hit.line}: {bold(hit.text, words)}</span>}</span>
     {hit.line && !hit.text && <span className="shrink-0 text-muted-foreground tabular-nums">Line {hit.line.toLocaleString()}</span>}

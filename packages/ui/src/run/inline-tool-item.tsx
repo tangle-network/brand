@@ -10,7 +10,6 @@ import type { ToolPart } from "../types/parts";
 import type { ToolCategory } from "../types/run";
 import type { CustomToolRenderer } from "../types/tool-display";
 import { TextShimmer } from "../primitives/text-shimmer";
-import { InToolRow } from "../tool-previews/preview-primitives";
 import { ExpandedToolDetail } from "./expanded-tool-detail";
 import { RunRowShell, type RunRowStatus } from "./run-row-shell";
 
@@ -86,17 +85,19 @@ export const InlineToolItem = memo(
         ) : glyph}
         title={status === "running" ? <TextShimmer>{title}</TextShimmer> : title}
         description={description}
-        descriptionMono
+        descriptionMono={!meta.prose}
+        wrapDescription={meta.prose}
         wrapCommand={category === "command" && title === meta.title && description === meta.description}
         status={status}
-        durationMs={durationMs}
+        // How long a person took to answer says nothing about the work.
+        durationMs={meta.prose ? undefined : durationMs}
         groupPosition={groupPosition}
         collapsedError={errorText ?? undefined}
         actions={actions}
         className={className}
         contentClassName={contentClassName}
       >
-        <InToolRow.Provider value>{renderToolDetail?.(part) ?? <ExpandedToolDetail part={part} />}</InToolRow.Provider>
+        {renderToolDetail?.(part) ?? <ExpandedToolDetail part={part} />}
       </RunRowShell>
     );
   },

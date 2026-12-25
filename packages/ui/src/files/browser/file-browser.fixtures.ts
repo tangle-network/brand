@@ -262,5 +262,15 @@ export function longLinesSource(): FileSource {
     "picture.ts": `${"const short = 1;\n".repeat(30)}const picture = "needle-first ${"iVBORw0KGgo".repeat(4000)} needle-middle ${"iVBORw0KGgo".repeat(4000)} needle-last";\n${"const shortAgain = 2;\n".repeat(200)}`,
     "wide.min.js": Array.from({ length: 60 }, () => code(15_000)).join("\n"),
   };
-  return memorySource("long-lines", files);
+  const { "picture.ts": picture } = files as { "picture.ts": string };
+  return memorySource("long-lines", files, {
+    versions: [{ id: "before", label: "Since the last commit" }], recalls: false,
+    changes: async () => [{ path: "picture.ts", kind: "modified" }],
+    async read(path, { from, to, version }) {
+      const words = path === "picture.ts" && version ? picture.replace("needle-last", "needle-before") : files[path];
+      if (words === undefined) throw new FileError("gone");
+      const bytes = encoder.encode(words);
+      return { bytes: bytes.subarray(from, to), size: bytes.length };
+    },
+  });
 }
