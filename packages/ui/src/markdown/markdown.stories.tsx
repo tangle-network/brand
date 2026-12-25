@@ -251,6 +251,22 @@ export const CodeBlockNoLanguage: Story = {
   ),
 }
 
+export const CodeBlockLongFirstLine: Story = {
+  name: 'CodeBlock — long first line',
+  render: () => {
+    const code = `curl https://router.tangle.tools/v1/chat/completions --header "Authorization: Bearer $TANGLE_API_KEY" --header "Content-Type: application/json" --data @body.json\n\nexit 0`
+    return (
+      <div className="w-full max-w-[680px] p-4 space-y-4">
+        <CodeBlock code={code} />
+        <CodeBlock code={code} language="bash" />
+        <CodeBlock code={code} highlightLine={1} />
+        <CodeBlock code={code} language="bash" highlightLine={1} />
+        <CodeBlock code={code} language="bash" filename="ask.sh" />
+      </div>
+    )
+  },
+}
+
 export const CodeBlockLight: Story = {
   name: 'CodeBlock — light theme',
   parameters: { backgrounds: { default: 'light' } },

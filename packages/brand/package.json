@@ -62,6 +62,10 @@
       "types": "./src/design-sheet.d.mts",
       "import": "./src/design-sheet.mjs"
     },
+    "./css-validation": {
+      "types": "./src/css-validation.d.mts",
+      "import": "./src/css-validation.mjs"
+    },
     "./social": {
       "types": "./dist/social.d.ts",
       "import": "./dist/social.js",
@@ -78,6 +82,9 @@
     "check:drift": "node --test scripts/tangle-drift.test.mjs",
     "dev": "tsdown --watch",
     "gen:palette": "node scripts/gen-palette.mjs"
+  },
+  "dependencies": {
+    "css-tree": "^3.2.1"
   },
   "peerDependencies": {
     "react": ">=18"
