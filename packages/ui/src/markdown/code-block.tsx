@@ -156,7 +156,8 @@ export const CodeBlock = memo(
           tabIndex={0}
           role="region"
           aria-label={regionName ? `${regionName} code` : "Code"}
-          className={focusRingInset}
+          className={cn("tangle-code-pane", focusRingInset)}
+          data-revealed={revealed ? "" : undefined}
           style={revealed ? { ...codePreStyle, position: "relative" } : codePreStyle}
         >
           {tools}
