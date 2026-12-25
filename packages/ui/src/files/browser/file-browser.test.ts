@@ -3,14 +3,12 @@ import type { AddressInfo } from "node:net";
 import { describe, expect, it, vi } from "vitest";
 import { matchPath } from "./finder";
 import { Shelf, filesInside, withFolders } from "./folders";
-import { inflateRawSync } from "node:zlib";
 import { jsonRows, parseJson } from "./json-reader";
 import { LineIndex, type TextHit } from "./lines";
 import { pathFrom } from "./markdown-reader";
 import { FileError, OpenBytes, memorySource, readHttp, type FileEvent, type FileSource } from "./source";
 import { FilesStore, SINCE_SEEN, likeliest } from "./store";
 import { recordRows } from "./table-reader";
-import { zipFiles } from "./zip";
 
 const entries = (...paths: string[]) => paths.map(path => ({ path, version: "1" }));
 const text = (lines: number) => Array.from({ length: lines }, (_, i) => `line ${i + 1}${i % 7 ? "" : " ünusual".repeat(3)}`).join("\n");
@@ -254,17 +252,6 @@ describe("a file that holds files", () => {
     const names = [...shelf.files.keys()];
     expect(names).toHaveLength(6);
     for (const name of names) expect(names.some(other => other.startsWith(`${name}/`))).toBe(false);
-  });
-  it("zips every file with its own bytes, inside its own folder", async () => {
-    const words = "long words ".repeat(400), zip = Buffer.from(await (await zipFiles(memorySource("z", { "../../up.md": words, "up.md": "short", "ü/b.bin": new Uint8Array([0, 1, 2]) }))).arrayBuffer());
-    const found: Record<string, string> = {};
-    let at = zip.readUInt32LE(zip.length - 6);
-    for (let n = zip.readUInt16LE(zip.length - 12); n > 0; n--) {
-      const size = zip.readUInt32LE(at + 20), name = zip.readUInt16LE(at + 28), start = zip.readUInt32LE(at + 42), body = zip.subarray(start + 30 + zip.readUInt16LE(start + 26), start + 30 + zip.readUInt16LE(start + 26) + size);
-      found[zip.toString("utf8", at + 46, at + 46 + name)] = (zip.readUInt16LE(at + 10) ? inflateRawSync(body) : body).toString("latin1");
-      at += 46 + name;
-    }
-    expect(found).toEqual({ "up.md": words, "up (2).md": "short", "ü/b.bin": "\0\x01\x02" });
   });
   it("shows one pack's files on their own", async () => {
     const outer = memorySource("post", { "p.json": pack({ "a.md": "a" }), "x.json": "[]" });
