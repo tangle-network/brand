@@ -110,7 +110,8 @@ export function RowList({ count, estimate, row, onWindow, handle, header, label,
       if (!body.current) return;
       const now = at.current, height = size(), held = hold.current;
       if (held === "end") { if (now.to >= count) move(height); }
-      else if (held) {
+      // Someone on the way somewhere is not held back. Where they stop is held.
+      else if (held && Math.abs(el.scrollTop - now.y) <= 2) {
         const item = body.current!.children[held.row - now.from] as HTMLElement | undefined, y = item && now.top + item.offsetTop - held.y;
         if (y !== undefined && Math.abs(y - el.scrollTop) > 1) move(y);
       }

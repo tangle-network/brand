@@ -204,7 +204,11 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
         style={{ width: widths[at], flexGrow: at === columns.length - 1 ? 1 : undefined, background: holds ? paper(here ? 28 : 14) : undefined }}>{value}</span>;
     })}
   </>;
-  return <div ref={area} className="flex h-full min-h-0 flex-col tabular-nums">
+  return <div ref={area} className="flex h-full min-h-0 flex-col tabular-nums" onKeyDown={event => {
+    if (event.target !== list.current?.element || event.altKey || event.ctrlKey || event.metaKey || event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    if (event.key === "End") list.current.show(count - 1, "end"); else { setAhead(undefined); list.current.show(0, "top"); }
+  }}>
     <FileControls>{words !== undefined ? <FindInFile inputRef={input} words={words} onWords={setWords} count={found.total} at={many ? index : undefined} busy={needle && !found.done ? `${Math.round(found.at / file.size * 100)}%` : undefined}
       onNext={() => go(1)} onPrevious={() => go(-1)} onClose={() => { setWords(undefined); list.current?.element?.focus(); }} /> : <>
       <span role="status" className="px-2 whitespace-nowrap text-muted-foreground @max-[640px]/files:hidden">{done ? count.toLocaleString() : `About ${Number(count.toPrecision(2)).toLocaleString()}`} {count === 1 ? "row" : "rows"}</span>
