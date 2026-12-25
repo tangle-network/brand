@@ -1,3 +1,10 @@
+## 12.0.42
+
+### Patch Changes
+
+- b6677b2: Show a connector's own logo from one shared list. `IntegrationMark` draws an integration by provider id, with your fallback while a remote picture loads or when there is none, and `integrationArtwork` returns the same choice as data. Discord, Email, Messages, PagerDuty, Reddit and Shopify join the bundled marks.
+- 20fc884: Every row of the composer's Add menu starts its words on the same line. A long description used to squeeze the icon beside it.
+
 ## 12.0.41
 
 ### Patch Changes
