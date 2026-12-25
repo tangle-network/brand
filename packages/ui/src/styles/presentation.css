@@ -337,7 +337,7 @@
   box-shadow: 0 5px 20px -10px var(--focus-halo), var(--shadow-card);
 }
 .tangle-run-row:has(> button:focus-visible) {
-  outline: 2px solid var(--focus-border);
+  outline: 2px solid var(--focus-border); outline-offset: -2px;
   box-shadow: 0 0 0 4px var(--focus-halo);
 }
 .tangle-run-icon:has([data-work-sprite]) { width: 40px; height: 40px; }
