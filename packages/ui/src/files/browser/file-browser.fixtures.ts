@@ -1,4 +1,5 @@
 import { FileError, memorySource, readHttp, type FileChange, type FileEntry, type FileEvent, type FileSource } from "./source";
+import { zipFiles } from "./zip";
 
 /** Real public files the stories read. `.storybook/fixtures/files` holds them; a page that carries its own files sets `window.__files`. */
 type Packed = string | { b64: string };
@@ -106,7 +107,7 @@ function countLines(before: Uint8Array | null | undefined, after: Uint8Array | u
 
 /** The same finished play as one JSON file, the way a post carries it, beside records and a table written from its own words. */
 export function packSource(): FileSource {
-  const files = load("play.pack").then(pack => {
+  const files = load("play.pack").then(async pack => {
     const texts: Record<string, string> = {}, pictures: Record<string, string> = {}, records: Record<string, unknown>[] = [];
     for (const [path, file] of Object.entries(pack.files)) {
       if (typeof file === "string") { texts[path] = file; file.split("\n").forEach((words, line) => { if (words.trim()) records.push({ path, line: line + 1, letters: words.length, words: words.trim() }); }); }
@@ -115,6 +116,7 @@ export function packSource(): FileSource {
     const step = (text: string) => ({ said: text });
     return memorySource("pack", {
       "the-world-warm.json": JSON.stringify({ what: "A finished play, whole.", how_to_unpack: "Write each entry of files to its path.", files: texts, ...(Object.keys(pictures).length && { pictures }), sessions: [{ agent: "Maker", model: "sample", steps: [step("The page reads its data from the file beside it.")] }], counts: { files: Object.keys(texts).length, pictures: Object.keys(pictures).length } }),
+      "the-world-warm.zip": await zipFiles(memorySource("zip", Object.fromEntries(Object.entries(pack.files).map(([path, file]) => [path, unpack(file)])))),
       "records.jsonl": records.map(record => JSON.stringify(record)).join("\n"),
       "index.json": JSON.stringify({ id: 12345678901234567890n.toString(), made: { files: Object.entries(texts).map(([path, text]) => ({ path, letters: text.length, first: text.split("\n", 3) })) }, notes: null, finished: true }, null, 2),
     });
@@ -140,6 +142,26 @@ export function documentsSource(): FileSource {
       return { bytes: bytes.subarray(from, to), size: bytes.length };
     },
   };
+}
+
+/** A paper of 400 pages and several megabytes, made here. `took` hears how much of it was read. */
+export function longPaperSource(took: (bytes: number) => void): FileSource {
+  const pages = 400, objects: string[] = [], at: number[] = [];
+  const filler = `%${"x".repeat(12_000)}\n`;
+  for (let page = 1; page <= pages; page++) {
+    const text = page === 390 ? "The heron waits here" : "A long paper goes on";
+    const words = `BT /F1 24 Tf 72 700 Td (Page ${page}) Tj 0 -40 Td (${text}) Tj ET\n${filler}`;
+    objects.push(`<< /Length ${words.length} >>\nstream\n${words}endstream`);
+  }
+  const first = pages + 1, font = pages * 2 + 1, tree = font + 1, top = tree + 1;
+  for (let page = 0; page < pages; page++) objects.push(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 612 792] /Contents ${page + 1} 0 R /Resources << /Font << /F1 ${font} 0 R >> >> >>`);
+  objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>", `<< /Type /Pages /Count ${pages} /Kids [${Array.from({ length: pages }, (_, page) => `${first + page} 0 R`).join(" ")}] >>`, `<< /Type /Catalog /Pages ${tree} 0 R >>`);
+  let file = "%PDF-1.4\n%\u0080\u0080\u0080\u0080\n";
+  objects.forEach((object, index) => { at.push(file.length); file += `${index + 1} 0 obj\n${object}\nendobj\n`; });
+  const table = file.length;
+  file += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${at.map(place => `${String(place).padStart(10, "0")} 00000 n \n`).join("")}trailer\n<< /Size ${objects.length + 1} /Root ${top} 0 R >>\nstartxref\n${table}\n%%EOF\n`;
+  const bytes = Uint8Array.from(file, letter => letter.charCodeAt(0));
+  return { id: "long-paper", list: async () => [{ path: "long-paper.pdf", size: bytes.length }], read: async (_path, { from, to }) => { took(Math.min(to, bytes.length) - from); return { bytes: bytes.slice(from, to), size: bytes.length }; } };
 }
 
 /** Linux 6.12: 86,680 files. The names are here; each file is read from GitHub when it is opened. */

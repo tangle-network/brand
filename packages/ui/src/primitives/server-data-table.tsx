@@ -77,10 +77,14 @@ export function ServerDataTable<Row>({
   return (
     <DataTable<Row>
       {...table}
-      columns={columns.map(({ sortable, filter: _, ...column }) => ({
+      columns={columns.map(({ sortable, filter, ...column }) => ({
         ...column,
         sort: sortable
-          ? { direction: sort?.key === column.key ? sort.direction : undefined, onSort: () => change({ sort: nextSort(column.key) }) }
+          ? {
+              direction: sort?.key === column.key ? sort.direction : undefined,
+              onSort: () => change({ sort: nextSort(column.key) }),
+              words: filter?.type === "date-range" ? { desc: "newest first", asc: "oldest first" } : column.align === "end" ? { desc: "highest first", asc: "lowest first" } : undefined,
+            }
           : undefined,
       }))}
       actions={
@@ -187,7 +191,7 @@ function FilterControl({ header, filter, value, onChange }: {
     );
   const [from = "", to = ""] = value.split("|");
   const day = (edge: string, current: string, next: (value: string) => string) => (
-    <Input type="date" aria-label={`${header} ${edge}`} value={current} className="min-w-0 px-2.5 py-1 sm:w-[8.5rem]"
+    <Input type="date" aria-label={`${header} ${edge}`} value={current} className="min-w-0 px-2.5 py-1 sm:w-[9.25rem]"
       onChange={(event) => { const range = next(event.target.value); onChange(range === "|" ? "" : range); }} />
   );
   return (
