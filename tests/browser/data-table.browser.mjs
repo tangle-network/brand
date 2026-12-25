@@ -197,6 +197,17 @@ try {
           assert.ok(flow.space > -1 && flow.space < 8, `a stacked value of several nodes keeps its words a space apart, not in columns (${flow.space}px)`);
           assert.equal(flow.words, 1, "no word in a stacked value breaks across lines");
           assert.ok(flow.line < 4, "the nodes of a short stacked value share a line");
+          const sortMenu = frameOf("Runs").getByRole("button", { name: /^Sort/ }), wallTime = runs.getByRole("columnheader", { name: "Wall time" });
+          assert.equal(await sortMenu.count(), 1, "a stacked table offers its sorts in one control");
+          for (const [expected, words] of [["descending", "Sort: Wall time, descending"], ["ascending", "Sort: Wall time, ascending"], ["none", "Sort"]]) {
+            await sortMenu.focus(); await sortMenu.press("Enter");
+            await page.getByRole("menuitemradio", { name: /^Wall time/ }).press("Enter");
+            await page.getByRole("menu").waitFor({ state: "detached" });
+            assert.equal(await wallTime.getAttribute("aria-sort"), expected);
+            assert.equal(await sortMenu.textContent(), words);
+            assert.equal(await sortMenu.evaluate((button) => button === document.activeElement), true, "the control keeps focus after a choice");
+          }
+          assert.equal(await frameOf("Queued runs").getByRole("button", { name: /^Sort/ }).count(), 0, "a table without sorts has no control");
           const open = await runs.locator('tbody tr[aria-current="true"]').evaluate((row) => ({ row: getComputedStyle(row).backgroundColor, cell: getComputedStyle(row.children[1]).backgroundColor }));
           assert.equal(open.row, facts.selected, "a stacked open row takes the selected tint as one block");
           assert.equal(open.cell, "rgba(0, 0, 0, 0)");
@@ -207,6 +218,7 @@ try {
           assert.equal(wide.tab, 0, "its region takes keyboard focus to scroll");
         } else {
           assert.equal(await runs.locator("tbody tr").first().evaluate((row) => getComputedStyle(row).display), "table-row");
+          assert.equal(await frameOf("Runs").getByRole("button", { name: /^Sort(:|$)/ }).count(), 0, "a table with headings shows no sort control");
           const header = runs.getByRole("columnheader", { name: /Wall time/ }), sort = runs.getByRole("button", { name: "Sort by Wall time" });
           for (const [key, expected] of [["Enter", "descending"], ["Space", "ascending"], ["Enter", "none"]]) {
             await sort.focus(); await sort.press(key);
