@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { cn } from "../../lib/utils";
 import { FileTabs } from "../file-tabs";
 import { BarContext } from "./file-controls";
-import { FileBrowserTree } from "./file-browser-tree";
+import { FileBrowserTree, type FileBrowserTreeProps } from "./file-browser-tree";
 import { FileIcon, FileName } from "./file-icon";
 import { FileView, Trouble } from "./file-view";
 import { Finder } from "./finder";
@@ -25,6 +25,10 @@ export interface FileBrowserProps extends Omit<FilesOptions, "overview"> {
   readers?: readonly FileReader[];
   /** Files that open as a folder in the tree. The library's own when it is left out. */
   folders?: readonly FolderFile[];
+  /** What happened to each file, by its path, shown in the whole tree. */
+  marks?: FileBrowserTreeProps["marks"];
+  /** What a folder is called in the tree when its own name is not for reading, by its path. */
+  names?: FileBrowserTreeProps["names"];
   /** Whose files these are, over the tree. */
   title?: ReactNode;
   /** What stands where a file would before one is open: a wall of pictures, a summary. The title goes back to it. */
@@ -41,7 +45,7 @@ export interface FileBrowserProps extends Omit<FilesOptions, "overview"> {
 }
 
 /** Files, from anywhere, of any size: a tree, tabs, a reader for each kind, and one review of every change. */
-export function FileBrowser({ source: given, folders = folderFiles, show = "all", readers, title, overview, actions, onLines, page, findKey = "p", className, style, ...options }: FileBrowserProps) {
+export function FileBrowser({ source: given, folders = folderFiles, show = "all", readers, marks, names, title, overview, actions, onLines, page, findKey = "p", className, style, ...options }: FileBrowserProps) {
   const source = useMemo(() => show === "all" ? withFolders(given, folders) : given, [given, folders, show]);
   const files = useFiles(source, { ...options, overview: Boolean(overview), reviewing: show === "changes" }), { store } = files;
   const root = useRef<HTMLDivElement>(null);
@@ -162,7 +166,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
       <div className="flex min-h-0 flex-1">
         {side && <div className={cn("relative min-h-0 shrink-0", narrow ? "w-full" : "border-r border-border")} style={narrow ? undefined : { width: wide }}>
           {files.state === "ready" ? (reviewing ? changes : files.entries).length === 0 ? <p className="p-4 text-muted-foreground">{reviewing && files.compared !== "ready" ? "" : reviewing ? "Nothing has changed." : "No files yet."}</p>
-            : <FileBrowserTree key={reviewing ? "changes" : "files"} entries={files.entries} changes={reviewing ? changes : undefined} active={reviewing ? reached ?? changes[0]?.path : active} writing={writing?.path} drafts={files.drafts} fresh={fresh}
+            : <FileBrowserTree key={reviewing ? "changes" : "files"} entries={files.entries} changes={reviewing ? changes : undefined} active={reviewing ? reached ?? changes[0]?.path : active} writing={writing?.path} drafts={files.drafts} fresh={fresh} marks={marks} names={names}
                 expanded={store.expanded} onExpanded={reviewing ? undefined : paths => store.keepExpanded(paths)} onOpen={path => { if (reviewing) { setReviewed(path); setReached(path); setBrowsing(false); } else open(path); }} />
             : null}
           {!narrow && <Resize wide={wide} onWide={store.widen} />}
