@@ -132,6 +132,47 @@ export const Table: Story = {
   },
 }
 
+const LEASES = `| No. | Business | Who pays for repairs |
+|---|---|---|
+| 05 | Dallimoth Kayaks | **Silent** — no repairs clause |
+| 36 | Arkwimble Gallery | **Landlord** — all repairs, on the Landlord's account (§6.1) |
+| 37 | Druridaw Dolls | **Tenant** — §9.2: whoever occupies the whole building does repairs (no part sublet) |
+| 38 | Eskerdown Cider | **Split** — Tenant: fittings/pipes/wiring; Landlord: the rest |
+| 39 | Osterquin Toys | **Tenant** — repairs as needed, settles every invoice |
+| 40 | Wrenfallow Radio | **Landlord** — party wall and building (§7.2: Landlord insures) |
+`
+
+const REGIONS = `| Region | Sandboxes | Median start | Failed | Restarted | Largest customer | Notes |
+|---|---:|---:|---:|---:|---|---|
+| Frankfurt | 1,204 | 1.8 s | 3 | 12 | Osterquin | Two hosts replaced on Monday |
+| Ashburn | 2,871 | 1.7 s | 9 | 31 | Wrenfallow | Quiet week |
+| Singapore | 96 | 2.4 s | 0 | 1 | Dallimoth | Opened in November |
+`
+
+const FILES = `| File | Change | Why |
+|---|---|---|
+| \`products/sandbox/web/src/pages/dashboard/sandbox-session/use-desktop-input.ts\` | Edited | Keys typed on the desktop stay there |
+| packages/ui/src/markdown/markdown-table.tsx | Edited | Columns share the width |
+| \`tests/browser/desktop-control.spec.ts\` | Added | \`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\` |
+`
+
+const FOUR = `| Business | Rent | Ends | Who pays for repairs |
+|---|---:|---|---|
+| Arkwimble Gallery | £1,250 | March 2027 | Landlord-only, building insurance included |
+| Eskerdown Cider | £980 | September 2026 | Split between both |
+`
+
+const tables = (width?: number) => () => (
+  <div style={{ width }}>
+    {Object.entries({ LEASES, FOUR, REGIONS, FILES }).map(([name, table]) => <div key={name} data-table={name}><Markdown>{table}</Markdown></div>)}
+  </div>
+)
+
+/** As wide as the chat beside an open sandbox, on a screen of 1440. */
+export const TablesInANarrowChat: Story = { name: 'Tables in a narrow chat', render: tables(346) }
+
+export const TablesAtFullWidth: Story = { name: 'Tables at full width', render: tables() }
+
 export const CodeFences: Story = {
   name: 'Code fences (multiple languages)',
   args: {

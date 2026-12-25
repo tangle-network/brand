@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.31.39
+
+### Patch Changes
+
+- c1b878a: A chat reads at 16px instead of 18. Only an app that wants to keep 18px needs a line in its styles: `body { --transcript-font-size: var(--font-size-lg); }`.
+
 ## 1.31.38
 
 ### Patch Changes

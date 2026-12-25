@@ -1,14 +1,16 @@
 "use client";
 
-import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { PointerEvent, ReactElement, ReactNode, RefObject } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent, PointerEvent, ReactElement, ReactNode, RefObject } from "react";
 import { Command } from "cmdk";
 import { ChevronDown, ChevronRight, Search } from "lucide-react";
 import { usePhone } from "../hooks/use-phone";
 import { fieldPresentation } from "../lib/control-presentation";
 import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
-import { ProductMark, modelMaker, productMarkId, productMarkLabel } from "../primitives/product-mark";
+import { ProductMark, modelMaker, modelName, productMarkId, productMarkLabel } from "../primitives/product-mark";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
+import { moveTarget } from "../primitives/virtual-command";
+import { VirtualList } from "../primitives/virtual-list";
 
 export interface ComposerChoice {
   /** Maker ID for a model whose catalog key or display name is ambiguous. */
@@ -91,6 +93,13 @@ export interface ChoiceListProps {
   footer?: ReactNode;
 }
 
+type Row = { key: string; group: string; heading?: string; choice?: ComposerChoice; position?: number };
+const keyOf = (row: Row) => row.key;
+const heightOf = (row: Row) => row.choice ? 62 : 34;
+const itemOf = (choice: ComposerChoice) => `choice:${choice.value}`;
+/** A list that fills a few screens is drawn whole. A longer one draws the rows in view. */
+const DRAWN_WHOLE = 40;
+
 const nouns = { model: ["Find a model", "models"], agent: ["Find an agent", "agents"] } as const;
 
 /** The one list a model or a coding agent is chosen from. Each row is two lines tall: the logo as tall as both, the name
@@ -106,42 +115,77 @@ export function ChoiceList({ kind, value, options = [], groups = [], onChange, n
     return listed.sort((a, b) => offerable(b.options[0]!) - offerable(a.options[0]!));
   }, [options, groups]);
   const all = useMemo(() => sections.flatMap(group => group.options), [sections]);
-  const terms = searchText(query).split(" ").filter(Boolean);
-  // A search answers in one list without headings.
-  const shown: readonly ComposerChoiceGroup[] = !terms.length ? sections : [{ key: "found", options: usableFirst(all.filter(choice => {
-    const text = searchText([choice.label, choice.value, choice.provider, choice.makerLabel, choice.description, choice.keywords].join(" "));
-    return terms.every(term => text.includes(term));
-  })) }];
-  const found = shown.some(group => group.options.length);
+  const words = useMemo(() => new Map(all.map(choice => [choice,
+    searchText([choice.label, choice.value, choice.provider, choice.makerLabel, choice.description, choice.keywords].join(" "))])), [all]);
+  const { rows, count, usable } = useMemo(() => {
+    const terms = searchText(query).split(" ").filter(Boolean);
+    // A search answers in one list without headings.
+    const shown: readonly ComposerChoiceGroup[] = !terms.length ? sections
+      : [{ key: "found", options: usableFirst(all.filter(choice => terms.every(term => words.get(choice)!.includes(term)))) }];
+    const rows: Row[] = [], usable: { value: string; group?: { value: string; label: string } }[] = [];
+    let count = 0;
+    for (const group of shown) {
+      if (group.label) rows.push({ key: `heading:${group.key}`, group: group.key, heading: group.label });
+      for (const choice of group.options) {
+        rows.push({ key: `${group.key}:${itemOf(choice)}`, group: group.label ? group.key : "", choice, position: ++count });
+        if (!choice.disabled) usable.push({ value: itemOf(choice), group: group.label ? { value: group.key, label: group.label } : undefined });
+      }
+    }
+    return { rows, count, usable };
+  }, [sections, all, words, query]);
   const searchable = kind === "model" || all.length > 8;
   const failed = error != null;
   // It opens at the choice in use, or at the top when that one cannot be used and another is wanted.
-  const start = all.find(choice => choice.value === value)?.disabled ? undefined : `choice:${value}`;
+  const [highlight, setHighlight] = useState<string | undefined>(`choice:${value}`);
+  const [moves, setMoves] = useState(0);
+  const active = usable.some(item => item.value === highlight) ? highlight : usable[0]?.value;
+  const target = rows.find(row => row.choice && itemOf(row.choice) === active)?.key;
+  const scroller = useRef<HTMLDivElement>(null);
+  const prefix = useId();
+  const idOf = (item: string) => `${prefix}-${encodeURIComponent(item)}`;
+  const activeId = active && idOf(active);
+  const move = (event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
+    const next = moveTarget(usable, active, event, true);
+    if (!next) return;
+    event.preventDefault();
+    setMoves(count => count + 1);
+    setHighlight(next);
+  };
+  const search = (next: string) => { setQuery(next); setHighlight(next ? undefined : `choice:${value}`); setMoves(count => count + 1); };
   const state = loading ? "loading" : failed ? "failed" : "ready";
-  return <Command className="tc-choices" shouldFilter={false} loop label={find} defaultValue={start} data-state={state}>
+  return <Command className="tc-choices" shouldFilter={false} vimBindings={false} label={find} data-state={state}
+    value={active ?? ""} onValueChange={next => { if (usable.some(item => item.value === next)) setHighlight(next); }} onKeyDown={move}>
     {searchable && <label className="tc-choices-search"><Search size={18} aria-hidden />
-      <Command.Input ref={input} placeholder={find} value={query} onValueChange={setQuery} /></label>}
+      <Command.Input asChild ref={input} placeholder={find} value={query} onValueChange={search}>
+        <input aria-activedescendant={activeId} />
+      </Command.Input></label>}
     {note && <p className="tc-choices-note">{note}</p>}
-    <Command.List className="tc-choices-rows" label={kind === "model" ? "Models" : "Agents"} onPointerOver={nameCutText}>
+    <Command.List ref={scroller} className="tc-choices-rows" label={kind === "model" ? "Models" : "Agents"} onPointerOver={nameCutText}>
       {loading ? <>
         <p role="status" className="sr-only">Loading {many}…</p>
         {Array.from({ length: 6 }, (_, row) => <div key={row} className="tc-choice tc-choice-waiting" aria-hidden><i /><span><i /><i /></span></div>)}
       </> : failed ? <div role="alert" className="tc-choices-say">
         <p>{error || `Couldn’t load the ${many}.`}</p>
         {onRetry && <button type="button" onClick={() => { input.current?.focus(); onRetry(); }}>Retry</button>}
-      </div> : found ? shown.map(group => {
-        const rows = group.options.map(choice => {
+      </div> : count ? <VirtualList items={rows} keyOf={keyOf} estimate={heightOf} overscan={240} scroller={scroller} virtualize={count > DRAWN_WHOLE}
+        target={target} targetRevision={moves} targetAlign="nearest" keepMounted={target}
+        groups={{ keyOf: row => row.group, render: (key, children) => key
+          ? <div role="group" aria-label={rows.find(row => row.group === key && row.heading)?.heading}>{children}</div> : children }}
+        render={({ heading, choice, position }) => {
+          if (!choice) return <div cmdk-group-heading="" aria-hidden>{heading}</div>;
           const detail = detailOf(choice, kind);
-          return <Command.Item key={choice.value} value={`choice:${choice.value}`} disabled={choice.disabled} className="tc-choice"
-            data-choice={choice.value} aria-checked={choice.value === value} onSelect={() => onChange(choice.value)}>
-            <ChoiceMark choice={choice} kind={kind} />
-            <span className="tc-choice-words"><span className="tc-choice-name">{choice.label}</span>
-              {detail && <small className="tc-choice-detail">{detail}</small>}</span>
-            {choice.price && <Price price={choice.price} />}
+          return <Command.Item asChild value={itemOf(choice)} disabled={choice.disabled} onSelect={() => onChange(choice.value)}>
+            <div id={idOf(itemOf(choice))} className="tc-choice" data-choice={choice.value} aria-checked={choice.value === value}
+              aria-posinset={position} aria-setsize={count}>
+              <ChoiceMark choice={choice} kind={kind} />
+              <span className="tc-choice-words"><span className="tc-choice-name" title={choice.label}>{kind === "model" ? modelName(choice.label) : choice.label}</span>
+                {detail && <small className="tc-choice-detail">{detail}</small>}</span>
+              {choice.price && <Price price={choice.price} />}
+            </div>
           </Command.Item>;
-        });
-        return group.label ? <Command.Group key={group.key} heading={group.label}>{rows}</Command.Group> : <Fragment key={group.key}>{rows}</Fragment>;
-      }) : <p role="status" className="tc-choices-say">{!all.length ? `No ${many} available.`
+        }} />
+      : <p role="status" className="tc-choices-say">{!all.length ? `No ${many} available.`
         : noMatches?.(query.trim()) ?? (kind === "model" ? "No model matches. Try a maker, such as DeepSeek." : "No agent matches.")}</p>}
     </Command.List>
     {footer && <div className="tc-choices-foot">{footer}</div>}
@@ -244,7 +288,7 @@ export function ComposerChoicePicker({
   const detail = selected && detailOf(selected, kind);
   const words = <>
     {selected && <ChoiceMark choice={selected} kind={kind} />}
-    <span className="tc-row-name" id={chosenId}>{selected?.label ?? nothing}{field && detail && <small>{detail}</small>}</span>
+    <span className="tc-row-name" id={chosenId} title={selected?.label}>{selected ? model ? modelName(selected.label) : selected.label : nothing}{field && detail && <small>{detail}</small>}</span>
     {selected?.price && <Price price={selected.price} />}
   </>;
   const shape = ["tc-model", field && fieldPresentation, field && "tc-field"].filter(Boolean).join(" ");
