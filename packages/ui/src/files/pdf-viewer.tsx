@@ -440,18 +440,14 @@ function PdfDocument({ doc, TextLayer, filename, initialPage, renderFrame }: {
             <ZoomOut />
           </Button>
           {/* The zoom level doubles as the fit-to-width control, which keeps
-              the toolbar to one row at 360px. Pressed while fitting. */}
+              the toolbar to one row at 360px. */}
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            aria-label={`${percent}%, fit to width`}
-            title="Fit to width"
-            aria-pressed={fitting}
-            className={cn(
-              "min-w-12 px-1.5 tabular-nums",
-              fitting && "bg-primary/10 text-[var(--accent-text)] hover:text-[var(--accent-text)]",
-            )}
+            aria-label={`${percent}%, ${fitting ? "fits the width" : "fit to width"}`}
+            title={fitting ? "Fits the width" : "Fit to width"}
+            className="min-w-12 px-1.5 font-normal text-muted-foreground tabular-nums"
             onClick={() => {
               readPosition();
               setZoomSetting({ mode: "fit" });

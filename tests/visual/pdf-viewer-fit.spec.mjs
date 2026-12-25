@@ -9,11 +9,11 @@ test("large plot sheets fit the phone and return to responsive fit after manual 
   const canvas = reader.getByRole("group", { name: "Page 1 of 6" }).locator("canvas")
   const zoomIn = page.getByRole("button", { name: "Zoom in" })
   const zoomOut = page.getByRole("button", { name: "Zoom out" })
-  const fit = page.getByRole("button", { name: /fit to width/ })
+  const fit = page.getByRole("button", { name: /%, fit/ })
 
   async function expectFit() {
     await expect(canvas).toBeVisible()
-    await expect(fit).toHaveAttribute("aria-pressed", "true")
+    await expect(fit).toHaveAccessibleName(/fits the width$/)
     await expect.poll(() => reader.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
     await expect.poll(async () => Math.abs(
       await reader.evaluate(el => el.clientWidth - 24) - (await canvas.boundingBox()).width,
