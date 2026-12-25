@@ -261,6 +261,7 @@
   /* A stacked heading is one line: the group at its start, its labelled values at its end. */
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-group:is(tr) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; background: color-mix(in oklab, hsl(var(--card)), hsl(var(--foreground)) 3%); }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-group > th { text-align: start; }
+  .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody > .tangle-data-group > td::before { max-width: none; }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tbody + tbody > .tangle-data-group { border-top: 1px solid hsl(var(--border)); }
   .tangle-data-table[data-layout="stack"] .tangle-data-table-table > tfoot { display: block; }
   /* A stacked skeleton row keeps its label beside a bar no wider than the value's half of the row. */
