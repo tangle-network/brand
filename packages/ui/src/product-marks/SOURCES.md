@@ -29,8 +29,10 @@ Use these marks to identify the named product. Product names and trademarks belo
 | DeepInfra | [deepinfra.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/deepinfra-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | DeepSeek Harness | Uses the DeepSeek mark listed below. | [MIT](./LobeHub-LICENSE.txt) |
 | DeepSeek | [deepseek.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/deepseek-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Discord | [discord-icon](https://www.npmjs.com/package/@iconify-json/logos/v/1.2.15) | [CC0-1.0](https://github.com/gilbarbara/logos/blob/main/LICENSE.txt) |
 | Dropbox | [dropbox.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | ElevenLabs | [elevenlabs.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/elevenlabs.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Email | An envelope glyph drawn by Tangle for inbound email. It names no company. | MIT |
 | Exo | [exo.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/exo.svg) | Owner mark¹ |
 | Factory Droid | [factory-droids.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/factory-droids.svg) | Owner mark¹ |
 | fal | [fal.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/fal-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
@@ -61,6 +63,7 @@ Use these marks to identify the named product. Product names and trademarks belo
 | Linear | [linear.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | Luma | [luma.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/luma-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | MailChimp | [mailchimp.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Messages | [imessage.svg](https://github.com/simple-icons/simple-icons/blob/16.34.0/icons/imessage.svg) | [CC0-1.0](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md) |
 | Meta | [meta.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/meta-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Microsoft | [microsoft.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/microsoft-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Minimax | [minimax.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/minimax-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
@@ -75,6 +78,7 @@ Use these marks to identify the named product. Product names and trademarks belo
 | OpenClaw | [openclaw.png](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/openclaw.png) | Owner mark¹ |
 | OpenCode | [opencode.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/opencode.svg) | Owner mark¹ |
 | OpenRouter | [openrouter.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/openrouter-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| PagerDuty | [pagerduty.svg](https://github.com/simple-icons/simple-icons/blob/16.34.0/icons/pagerduty.svg) | [CC0-1.0](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md) |
 | Parasail | [parasail.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/parasail.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Perplexity | [perplexity.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/perplexity-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Phony | [phony.svg](https://github.com/tangle-network/tangle-router/blob/19f39f0b0742f86f1870e76b90469d9d6f7b0174/public/assets/providers/phony.svg) | Owner mark¹ |
@@ -83,10 +87,12 @@ Use these marks to identify the named product. Product names and trademarks belo
 | Prime Agent | [prime-agent.png](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/public/images/harness/prime-agent.png) | Owner mark¹ |
 | Qwen Code | Uses the Qwen mark listed below. | [MIT](./LobeHub-LICENSE.txt) |
 | Qwen | [qwen.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/qwen-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Reddit | [reddit.svg](https://github.com/simple-icons/simple-icons/blob/16.34.0/icons/reddit.svg) | [CC0-1.0](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md) |
 | Replicate | [replicate.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/replicate.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Runway | [runway.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/runway.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | SambaNova | [sambanova.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/sambanova-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Sentry | [sentry.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
+| Shopify | [shopify.svg](https://github.com/simple-icons/simple-icons/blob/16.34.0/icons/shopify.svg) | [CC0-1.0](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md) |
 | Slack | [slack.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | Stability AI | [stability.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/stability-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Stripe | [stripe.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
@@ -111,3 +117,7 @@ Use these marks to identify the named product. Product names and trademarks belo
 ¹ The source distributes this product mark without a separate artwork licence. No additional trademark or artwork rights are granted here.
 
 ² The [website renderer](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/components/home/HubMark.astro) identifies its path collections as SVG Logos (Iconify 1.2.15) and Simple Icons 16.34.0. See the [SVG Logos licence](https://github.com/gilbarbara/logos/blob/main/LICENSE.txt) and [Simple Icons licence](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md).
+
+## Remote pictures
+
+`integrations.ts` lists the integrations whose logo is not bundled. Each address is a connector catalog, an icon library or the owner's site icon. Check that a new address answers with an image before adding it. An id that no source has a logo for goes in `withoutPicture`, so pages do not request a missing file.
