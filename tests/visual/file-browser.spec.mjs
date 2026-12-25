@@ -231,6 +231,31 @@ test("a long PDF opens on part of the file, and find goes to a page far down", a
   await page.screenshot({ path: "test-results/pdf-far.png" })
 })
 
+test("a jump reaches its row and stays there while the list is still being counted", async ({ page }) => {
+  await open(page, "jumps-while-counting")
+  const count = async () => Number((await page.getByRole("status").textContent()).replaceAll(",", "")), at = row => page.locator(`[data-row="${row}"]`)
+  for (const [name, row] of [["End"], ["Row 1,000,000", 1_000_000], ["End"], ["Home", 1], ["Row 1,999,900", 1_999_900], ["End"]]) {
+    await page.getByRole("button", { name, exact: true }).click()
+    await expect(at(row ?? await count())).toBeInViewport({ ratio: 1 })
+    const y = row && (await at(row).boundingBox()).y
+    for (const change of ["Longer", "Longer", "Shorter", "Longer", "Shorter"]) {
+      await page.getByRole("button", { name: change }).click()
+      await expect(at(row ?? await count())).toBeInViewport({ ratio: 1 })
+      if (row) expect(Math.abs((await at(row).boundingBox()).y - y)).toBeLessThan(2)
+    }
+  }
+  // Someone who scrolls away is left where they are.
+  await at(await count()).hover()
+  await page.mouse.wheel(0, -4000)
+  await expect(at(await count())).not.toBeInViewport()
+  await page.waitForTimeout(400)
+  const read = () => page.locator("[data-row]").evaluateAll(rows => rows.find(row => row.getBoundingClientRect().top >= row.closest("[role=group]").getBoundingClientRect().top)?.dataset.row)
+  const here = await read()
+  await page.getByRole("button", { name: "Longer" }).click()
+  await page.getByRole("button", { name: "Longer" }).click()
+  expect(await read()).toBe(here)
+})
+
 for (const size of [16, 24, 32]) test(`a search lands on its row near the start, the middle and the end, with text of ${size} pixels`, async ({ page }) => {
   // The page's next frame comes late, as on a busy computer: a move that was already on its way must not replace a newer one.
   await page.addInitScript(() => { const next = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = run => window.late ? setTimeout(() => run(performance.now()), 700) : next(run) })
