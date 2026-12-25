@@ -85,9 +85,9 @@ export function ModeRow({ label, description, on, onChange, agent }: ComposerMod
 export type PanelChoices = Pick<ChoiceListProps, "value" | "options" | "groups" | "onChange" | "note" | "onQuery">;
 
 export interface ChoicePanelProps {
-  /** Leave it out in a chat with one agent. */
+  /** Leave it out in a chat with one agent. The only agent of a host is named on the button, without a row to change it. */
   agent?: PanelChoices;
-  model: PanelChoices & Pick<ChoiceListProps, "loading" | "error" | "onRetry">;
+  model: PanelChoices & Pick<ChoiceListProps, "loading" | "error" | "onRetry" | "noMatches">;
   /** The coding agent the model works in. Its list opens from the list of models. */
   program?: PanelChoices;
   thinking?: ComposerThinking;
@@ -130,6 +130,7 @@ export function ChoicePanel({ agent, model, program, thinking, modes = [], onNew
   const answered = useRef(false);
 
   const who = agent && chosen(agent);
+  const crew = agent && (count(agent) > 1 || onNewAgent) ? agent : undefined;
   const quiet = Boolean(model.loading || model.error != null || (!count(model) && !model.value));
   const what = chosen(model) ?? (model.value ? { value: model.value, label: model.value } : undefined);
   const where = program && chosen(program);
@@ -169,7 +170,7 @@ export function ChoicePanel({ agent, model, program, thinking, modes = [], onNew
     if (target === input && typed) input?.setSelectionRange(typed.length, typed.length);
   }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const agents = useSections("agent", agent ?? { value: "", onChange: () => {} });
+  const agents = useSections("agent", crew ?? { value: "", onChange: () => {} });
   const models = useSections("model", model);
   const programs = useSections("program", program ?? { value: "", onChange: () => {} });
   const all = useMemo((): ChoiceSection[] => [...agents, ...models, ...programs.map(section => ({ ...section,
@@ -198,7 +199,7 @@ export function ChoicePanel({ agent, model, program, thinking, modes = [], onNew
     <button type="button" className="tc-choice" data-opens={kind} data-trouble={wrong ? "" : undefined} aria-haspopup="listbox" onClick={() => go(kind)}>
       <ChoiceWords choice={choice} kind={kind} detail={detail} /><ChevronDown size={18} aria-hidden /></button>;
   const rest = () => gone ? <><div className="tc-choice" data-trouble=""><ChoiceWords choice={gone} kind="program" /></div>{settle}</> : <>
-    {agent && row("agent", who ?? { value: "", label: "Choose an agent" })}
+    {crew && row("agent", who ?? { value: "", label: "Choose an agent" })}
     {model.loading ? <><p role="status" className="sr-only">Loading models…</p><WaitingRow /></>
       : model.error != null ? <><p role="alert" className="tc-choices-say">{model.error || "Couldn’t load the models."}</p>
         {model.onRetry && <Button size="lg" className="tc-panel-settle" data-alone="" onClick={model.onRetry}>Try again</Button>}</>
@@ -209,17 +210,17 @@ export function ChoicePanel({ agent, model, program, thinking, modes = [], onNew
     {!quiet && modes.length > 0 && <div className="tc-modes">{modes.map(mode => <ModeRow key={mode.id} {...mode} />)}</div>}
   </>;
   const rows = () => {
-    if (view === "any") return <ChoiceRows key="any" kind="model" searchable sections={all} find={agent ? "Find an agent or a model" : "Find a model"} typed={typed}
+    if (view === "any") return <ChoiceRows key="any" kind="model" searchable sections={all} find={crew ? "Find an agent or a model" : "Find a model"} typed={typed}
       hold={470} noMatches={query => `Nothing here is called “${query}”.`} onQuery={agent?.onQuery} onBack={back} onCleared={back} onDone={done} />;
     if (view === "agent") return <ChoiceRows key="agent" kind="agent" sections={agents} note={agent?.note} onQuery={agent?.onQuery} onBack={back} onDone={done}
       aside={onNewAgent && <button type="button" className="tc-choices-aside" onClick={() => { done(); onNewAgent(); }}><Plus size={18} aria-hidden />New agent</button>} />;
     if (view === "program") return <ChoiceRows key="program" kind="program" sections={programs} note={program?.note} onBack={back} onDone={done} />;
-    return <ChoiceRows key="model" kind="model" sections={models} note={model.note} loading={model.loading} error={model.error} onRetry={model.onRetry} onBack={back} onDone={done}
+    return <ChoiceRows key="model" kind="model" sections={models} note={model.note} loading={model.loading} error={model.error} onRetry={model.onRetry} noMatches={model.noMatches} onBack={back} onDone={done}
       aside={where && count(program) > 1 && <button type="button" className="tc-choices-aside" aria-haspopup="listbox" aria-label={`Works in ${where.label}. Change`} title="The program it works in" onClick={() => go("program")}>
         <ChoiceMark choice={where} kind="program" />{where.label}<ChevronDown size={18} aria-hidden /></button>} />;
   };
   const content = <div ref={body} className="tc-panel-body" onKeyDown={keys}>{view === "rest" ? rest() : rows()}</div>;
-  const title = agent ? "Agent, model and thinking" : "Model and thinking";
+  const title = crew ? "Agent, model and thinking" : "Model and thinking";
   const button = <AnswerControl ref={control} agent={who} modelLabel={quiet ? "" : what?.label ?? ""} modelProvider={quiet || !what ? undefined : what.provider ?? modelMaker(what.value)}
     modelIcon={quiet ? undefined : what?.icon} runsOn={quiet ? undefined : gone ?? where} meter={state} level={quiet || gone || setBy ? undefined : state.label} running={running} />;
   if (phone) return <Sheet open={open} onOpenChange={change}><SheetTrigger asChild>{button}</SheetTrigger>

@@ -470,7 +470,8 @@ function ChoiceControl({
   const selected = [...options, ...groups.flatMap(group => group.options)].find(choice => choice.value === value);
   const chosenId = useId();
   const field = appearance === "field";
-  const nothing = placeholder ?? { model: "Choose a model", agent: "Choose an agent", program: "Choose a program" }[kind];
+  const title = { model: "Choose a model", agent: "Choose an agent", program: "Choose a program" }[kind];
+  const nothing = placeholder ?? title;
   const words = field ? <ChoiceWords nameId={chosenId} kind={kind} choice={selected ?? { value: "", label: nothing }} /> : <>
     {selected && <ChoiceMark choice={selected} kind={kind} />}
     <span className="tc-row-name" id={chosenId} title={selected?.label}>{selected ? kind === "model" ? modelName(selected.label) : selected.label : nothing}</span>
@@ -484,7 +485,6 @@ function ChoiceControl({
     {shown.moves > 0 && <i key={shown.moves} className="tc-moved" aria-hidden />}{words}
     {field ? <>{selected?.price && <Price price={selected.price} />}<ChevronDown size={18} aria-hidden /></> : <ChevronRight size={16} aria-hidden />}
   </button>;
-  const title = nouns[kind].title;
   const passEscape = (event: Event) => {
     if (open || !closeAround) return;
     event.preventDefault();
