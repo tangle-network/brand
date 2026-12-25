@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { configurePdfViewer, type PdfViewerConfig } from "./pdf-loader";
+import { configurePdfViewer, type PdfViewerConfig } from "./pdf-config";
 import { PdfViewer } from "./pdf-viewer";
 
 // Served by .storybook/main.ts from .storybook/fixtures.

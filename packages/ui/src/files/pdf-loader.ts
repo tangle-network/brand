@@ -39,33 +39,9 @@
 
 import type * as Pdfjs from "pdfjs-dist";
 import { isMissingPeerError, rethrow } from "../lib/optional-peer";
+import { pdfViewerConfig } from "./pdf-config";
 
 export type PdfjsLib = typeof Pdfjs;
-
-export interface PdfViewerConfig {
-  /**
-   * URL of `pdfjs-dist/legacy/build/pdf.worker.min.mjs` from the installed
-   * pdfjs-dist, served by the app. Moves PDF parsing off the main thread.
-   */
-  workerSrc?: string;
-  /**
-   * Base URL, ending in `/`, under which the app serves the `wasm/`, `cmaps/`,
-   * `standard_fonts/` and `iccs/` directories of the installed pdfjs-dist.
-   * Needed for scanned pages, CJK text and non-embedded fonts.
-   */
-  assetsUrl?: string;
-}
-
-let config: PdfViewerConfig = {};
-
-/**
- * Sets the page-wide pdf.js worker and asset locations. Call it once, before
- * the first `PdfViewer` renders; a worker set afterwards applies only when no
- * document has loaded the main-thread worker yet.
- */
-export function configurePdfViewer(next: PdfViewerConfig): void {
-  config = { ...next };
-}
 
 /**
  * The optional peer behind `PdfViewer`. `scripts/validate-dist.mjs` reads this
@@ -126,6 +102,7 @@ export function loadPdfjs(): Promise<PdfjsLib> {
     throw error;
   });
   return pending.then(async (pdfjs) => {
+    const config = pdfViewerConfig();
     const { GlobalWorkerOptions } = pdfjs;
     if (config.workerSrc) {
       GlobalWorkerOptions.workerSrc = config.workerSrc;
@@ -155,6 +132,7 @@ export interface PdfAssetParams {
 
 /** `getDocument` asset options for the configured `assetsUrl`, or none. */
 export function pdfAssetParams(): PdfAssetParams {
+  const config = pdfViewerConfig();
   if (!config.assetsUrl) return {};
   // pdf.js joins file names onto these with plain concatenation, and a
   // worker resolves a relative URL against its own script, so make it absolute.
