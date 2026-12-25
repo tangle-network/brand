@@ -5,7 +5,7 @@ import { SegmentedControl } from "../../primitives/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../primitives/select";
 import { cn } from "../../lib/utils";
 import { FileTabs } from "../file-tabs";
-import { BarContext } from "./file-controls";
+import { BarContext, useBar } from "./file-controls";
 import { FileBrowserTree, type FileBrowserTreeProps } from "./file-browser-tree";
 import { FileIcon, FileName } from "./file-icon";
 import { FileView, Trouble } from "./file-view";
@@ -51,8 +51,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   const root = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false), [browse, setBrowsing] = useState<boolean>(), [finding, setFinding] = useState(false);
   const [controls, setControls] = useState<HTMLElement | null>(null);
-  const find = useRef<(() => void) | undefined>(undefined), line = useRef<(() => void) | undefined>(undefined), save = useRef<(() => void) | undefined>(undefined);
-  const bar = useMemo(() => ({ controls, find, line, save }), [controls]);
+  const { bar, press } = useBar(controls);
   const { active, tabs, fresh, reviewing, changes, since, writing, following, folded, wide } = files;
   // A file nobody asked for does not hide the list from someone who came to see it.
   const browsing = browse ?? (files.guessed && !reviewing);
@@ -93,11 +92,8 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
     const command = event.metaKey || event.ctrlKey, key = event.key.toLowerCase();
     if (command && !event.altKey && !event.shiftKey) {
       if (key === findKey && !one) setFinding(true);
-      else if (key === "f" && find.current) find.current();
       else if (key === "b" && !one) { if (narrow) setBrowsing(!browsing); else store.fold(); }
-      else if (key === "s" && save.current) save.current();
-      else if (event.ctrlKey && key === "g" && line.current) line.current();
-      else return;
+      else { press(event); return; }
       event.preventDefault();
       event.stopPropagation();
     } else if (reviewing && !command && !(event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]"))) {
@@ -134,8 +130,8 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   </Select>);
   const finder = <Button variant="ghost" size="icon-sm" aria-label="Find a file" title={`Find a file (${mac() ? "⌘" : "Ctrl+"}${findKey.toUpperCase()})`} onClick={() => setFinding(true)}><Search aria-hidden /></Button>;
   const folder = !narrow && <Button variant="ghost" size="icon-sm" aria-label={folded ? "Show the tree" : "Hide the tree"} title={`${folded ? "Show" : "Hide"} the tree (${mac() ? "⌘" : "Ctrl+"}B)`} aria-expanded={!folded} onClick={() => store.fold()}><PanelLeft aria-hidden /></Button>;
-  const agent = writing && (following ? <Button variant="ghost" size="sm" aria-pressed onClick={() => store.follow(false)} className="gap-1.5"><Crosshair aria-hidden /><span className="@max-[640px]/files:sr-only">Following</span></Button>
-    : <Button variant="ghost" size="sm" onClick={() => store.follow(true)} title={`Writing ${writing.path}`} className="gap-1.5"><Crosshair aria-hidden /><span className="@max-[640px]/files:sr-only">Follow</span></Button>);
+  const agent = writing && (following ? <Button variant="ghost" size="sm" aria-pressed onClick={() => store.follow(false)} className="gap-1.5"><Crosshair aria-hidden /><span className="@max-[640px]/files:sr-only @max-[560px]/bar:sr-only">Following</span></Button>
+    : <Button variant="ghost" size="sm" onClick={() => store.follow(true)} title={`Writing ${writing.path}`} className="gap-1.5"><Crosshair aria-hidden /><span className="@max-[640px]/files:sr-only @max-[560px]/bar:sr-only">Follow</span></Button>);
   const name = active && <span className="flex min-w-0 flex-1 items-center gap-2 px-1"><FileIcon path={active} /><span className="min-w-0 font-medium"><FileName path={active} /></span></span>;
   const words = overview ? <Button variant="ghost" size="sm" className="min-w-0 font-medium" aria-current={active === undefined || undefined} onClick={() => { store.leave(); setBrowsing(false); }}><span className="truncate">{title ?? "Files"}</span></Button>
     : <span className="min-w-0 truncate px-2 font-medium">{title ?? (only ? "Changes" : "Files")}</span>;
@@ -153,14 +149,16 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
           {bare ? <>{switcher || words}<span className="flex-1" />{finder}{!browsing && <Button variant="ghost" size="icon-sm" aria-label="All files" onClick={() => setBrowsing(true)}><PanelLeft aria-hidden /></Button>}{browsing && (active || reviewing || overview) && <Button variant="ghost" size="icon-sm" aria-label="Close the tree" onClick={() => setBrowsing(false)}><X aria-hidden /></Button>}</>
             : <><Button variant="ghost" size="icon-sm" aria-label="All files" onClick={() => setBrowsing(true)}><ArrowLeft aria-hidden /></Button>{reviewing ? points : name}</>}
         </div>}
+        <div className={cn("flex min-w-0 items-stretch @container/bar", narrow && !one ? "contents" : "flex-1")}>
         {one ? <div className={cn(row, "flex-1 px-2")}>{name}</div>
           : !narrow && (reviewing ? <div className={cn(row, "flex-1 px-2")}>{points}<span className={cn("px-1 whitespace-nowrap text-muted-foreground tabular-nums", !alone && "@max-[900px]/files:hidden")}>{changes.length ? `${passed.size} of ${changes.length} seen` : ""}</span></div>
-            : <FileTabs className="h-auto flex-1 self-stretch shadow-none" activeId={active} onSelect={open} onClose={store.close} icon={tab => <FileIcon path={tab.path} />} tabs={tabs.map(path => ({ id: path, path, name: path.slice(path.lastIndexOf("/") + 1), dirty: files.drafts.has(path) }))} />)}
-        <div className={cn(row, "shrink-0 px-1.5", narrow && bare && "hidden")}>
+            : <FileTabs className="h-auto min-w-32 flex-1 self-stretch shadow-none" activeId={active} onSelect={open} onClose={store.close} icon={tab => <FileIcon path={tab.path} />} tabs={tabs.map(path => ({ id: path, path, name: path.slice(path.lastIndexOf("/") + 1), dirty: files.drafts.has(path) }))} />)}
+        {/* The open file's own name comes before any button. In a narrow bar an open search takes the place of the others; Save keeps its key. */}
+        <div className={cn(row, "ml-auto px-1.5 @max-[560px]/bar:[&:has([role=search])_:is([aria-label=View],[data-yields])]:hidden", narrow && "shrink-0", narrow && bare && "hidden")}>
           {agent}
           <div ref={setControls} className={cn(row, "gap-0.5")} />
           {actions && <span aria-hidden className="mx-1 h-5 w-px bg-border @max-[640px]/files:hidden" />}{actions}
-        </div>
+        </div></div>
       </div>
       {!files.online && <p role="status" className="shrink-0 border-b border-border px-4 py-2">The connection is gone. What you have open is the last copy.</p>}
       <div className="flex min-h-0 flex-1">

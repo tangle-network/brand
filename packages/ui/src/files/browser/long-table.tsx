@@ -223,7 +223,7 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
   }}>
     <FileControls>{words !== undefined ? <FindInFile inputRef={input} words={words} onWords={setWords} count={found.total} at={many ? index : undefined} busy={needle && !found.done ? `${Math.round(found.at / file.size * 100)}%` : undefined}
       onNext={() => go(1)} onPrevious={() => go(-1)} onClose={() => { setWords(undefined); list.current?.element?.focus(); }} /> : <>
-      <span role="status" className="px-2 whitespace-nowrap text-muted-foreground @max-[640px]/files:hidden">{done ? count.toLocaleString() : `About ${Number(count.toPrecision(2)).toLocaleString()}`} {count === 1 ? "row" : "rows"}</span>
+      <span role="status" className="px-2 whitespace-nowrap text-muted-foreground @max-[640px]/files:hidden @max-[560px]/bar:hidden">{done ? count.toLocaleString() : `About ${Number(count.toPrecision(2)).toLocaleString()}`} {count === 1 ? "row" : "rows"}</span>
       <Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={() => setWords("")}><Search aria-hidden /></Button></>}</FileControls>
     <RowList handle={list} role="table" label={path} count={count} estimate={HEIGHT} width={total} onWindow={onWindow} onScrollX={onScrollX} className="flex-1"
       header={<div role="row" className="sticky top-0 z-[2] flex min-w-full border-b border-border bg-card font-semibold" style={{ width: total, height: HEIGHT }}>

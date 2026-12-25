@@ -286,6 +286,9 @@ export const CommandPreview = memo(
       output.stderr.length > 0 ||
       (errorText !== undefined && errorText.length > 0);
 
+    // In a row the command and its output share the row's one surface.
+    const rule = embedded ? undefined : "border-t border-[var(--border-subtle)]";
+
     const promptLine = (
       <>
         <span aria-hidden="true" className="shrink-0 select-none text-muted-foreground">
@@ -353,7 +356,7 @@ export const CommandPreview = memo(
         )}
 
         {expanded && hasBody ? (
-          <div id={bodyId} className="border-t border-[var(--border-subtle)]">
+          <div id={bodyId} className={rule}>
             {output.stdout ? (
               <OutputRegion
                 label="stdout"
@@ -365,14 +368,14 @@ export const CommandPreview = memo(
               <OutputRegion
                 label="stderr"
                 text={output.stderr}
-                className="border-t border-[var(--border-subtle)] text-[var(--surface-danger-text)]"
+                className={cn(rule, "text-[var(--surface-danger-text)]")}
               />
             ) : null}
             {errorText ? (
               <OutputRegion
                 label="error"
                 text={errorText}
-                className="border-t border-[var(--border-subtle)] text-[var(--surface-danger-text)]"
+                className={cn(rule, "text-[var(--surface-danger-text)]")}
               />
             ) : null}
           </div>

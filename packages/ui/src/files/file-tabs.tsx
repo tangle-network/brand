@@ -125,7 +125,7 @@ export function FileTabs({ tabs, activeId, onSelect, onClose, icon, label = "Ope
             key={tab.id}
             title={tab.path}
             className={cn(
-              "group relative flex h-[calc(100%-0.375rem)] max-w-72 shrink-0 items-center rounded-t-lg border border-b-0 text-sm",
+              "group relative flex h-[calc(100%-0.375rem)] max-w-[min(18rem,100%)] shrink-0 items-center rounded-t-lg border border-b-0 text-sm",
               controlMotion,
               isActive
                 ? "border-border bg-card text-foreground"

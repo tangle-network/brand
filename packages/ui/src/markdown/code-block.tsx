@@ -31,6 +31,8 @@ export interface CodeBlockProps extends HTMLAttributes<HTMLDivElement> {
   /** The file the code belongs to, shown beside the language and copy action. */
   filename?: string;
   showLineNumbers?: boolean;
+  /** Break a long line to fit the block, for text to read more than code. Otherwise it scrolls sideways. */
+  wrap?: boolean;
   /** Show the built-in copy action when no custom actions are supplied. */
   showCopy?: boolean;
   /** One-based line to mark and reveal inside the code pane. Use --code-max-height to bound a long file. */
@@ -67,7 +69,7 @@ const CodeLine = memo(function CodeLine({ line, number, last, current }: {
  * plain code first (and on the server), then highlights once its grammar loads.
  */
 export const CodeBlock = memo(
-  ({ code: defaultCode, language: defaultLanguage, label, filename: defaultFilename, examples, metadata, showCopy = true, showLineNumbers = false, highlightLine, light, className, children, ...props }: CodeBlockProps) => {
+  ({ code: defaultCode, language: defaultLanguage, label, filename: defaultFilename, examples, metadata, wrap, showCopy = true, showLineNumbers = false, highlightLine, light, className, children, ...props }: CodeBlockProps) => {
     const pane = useRef<HTMLPreElement>(null);
     const [selected,setSelected]=useState(0);
     const tabId=useId(),tabList=useRef<HTMLDivElement>(null);
@@ -124,7 +126,7 @@ export const CodeBlock = memo(
     }, [revealed, selectedIndex]);
 
     const tools = hasTools && (
-      <span className={cn(codePresentation.header, !filename && !revealed && codePresentation.corner)}>
+      <span className={cn(codePresentation.header, !filename && !revealed && !wrap && codePresentation.corner)}>
         {filename && <span className="flex min-w-0 items-center gap-1.5">
           <FileCode2 aria-hidden className="size-4 shrink-0" />
           <span className="min-w-0 truncate font-mono" title={filename}>{filename}</span>
@@ -138,7 +140,7 @@ export const CodeBlock = memo(
 
     return (
       <div
-        className={cn(codePresentation.root, className)}
+        className={cn(codePresentation.root, wrap && "tangle-code-wraps", className)}
         data-highlighted={isHighlighted ? "true" : undefined}
         {...props}
         {...mode}

@@ -1,13 +1,12 @@
 import { CodeView, EditProvider, useSearchState, type CodeViewHandle, type SearchSession } from "@pierre/diffs/react";
 import { Editor, type EditorFactory } from "@pierre/diffs/edit";
-import { Search } from "lucide-react";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../primitives/button";
 import { CODE_RULES, CODE_THEME, LINE, codeStyle, editingTheme, openLongLines } from "./code-theme";
 import { longLineLanguage, longLineOptions } from "./lines";
 import { troubleOf } from "./source";
-import { BarContext, FileControls, FindInFile, GoToLine, useWrap } from "./file-controls";
+import { BarContext, FileControls, FindAndWrap, FindInFile, GoToLine, TIGHT, useWrap } from "./file-controls";
 import type { ReaderProps } from "./readers";
 
 function Finder({ search, inputRef, host }: { search: SearchSession; inputRef: React.Ref<HTMLInputElement>; host: HTMLElement | null }) {
@@ -28,7 +27,7 @@ export default function CodeReader({ file, path, target, place, onPlace, onLines
   const view = useRef<CodeViewHandle<undefined, undefined>>(null), box = useRef<HTMLDivElement>(null);
   const version = useRef(0), saved = useRef<ReaderProps["file"]>(undefined);
   const { controls, find, line, save: saveKey } = useContext(BarContext);
-  const [finding, setFinding] = useState(false), [going, setGoing] = useState(false), [wrap, wrapButton] = useWrap();
+  const [finding, setFinding] = useState(false), [going, setGoing] = useState(false), [wrap, onWrap] = useWrap();
   const held = edit?.draft !== undefined;
   const [pen, setPen] = useState(held), [saving, setSaving] = useState<"busy" | "conflict" | "failed">();
   const editing = Boolean(edit) && (pen || held);
@@ -112,10 +111,10 @@ export default function CodeReader({ file, path, target, place, onPlace, onLines
       {conflict ? <><Button variant="outline" size="sm" onClick={() => void save(true)}>Keep mine</Button><Button variant="outline" size="sm" onClick={drop}>Take theirs</Button></> : <Button variant="outline" size="sm" onClick={() => void save()}>Try again</Button>}
     </div>}
     <FileControls>
-      {edit && (editing ? <><Button variant="ghost" size="sm" onClick={drop}>{held ? "Discard" : "Done"}</Button><Button size="sm" disabled={!held || conflict} loading={saving === "busy"} onClick={() => void save()}>Save</Button></>
-        : <Button variant="ghost" size="sm" onClick={() => setPen(true)}>Edit</Button>)}
+      {edit && <span data-yields className="flex items-center gap-0.5">{editing ? <><Button variant="ghost" size="sm" className={held ? TIGHT : undefined} onClick={drop}>{held ? "Discard" : "Done"}</Button><Button size="sm" className={held ? undefined : TIGHT} disabled={!held || conflict} loading={saving === "busy"} onClick={() => void save()}>Save</Button></>
+        : <Button variant="ghost" size="sm" onClick={() => setPen(true)}>Edit</Button>}</span>}
       {going && <GoToLine onGo={go} onClose={() => setGoing(false)} />}
-      {!going && !finding && <><Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={() => find.current?.()}><Search aria-hidden /></Button>{wrapButton}</>}
+      {!going && !finding && <FindAndWrap onFind={() => find.current?.()} wrap={wrap} onWrap={onWrap} onDiscard={editing && held ? drop : undefined} />}
     </FileControls>
     <CodeView ref={view} containerRef={box} items={items} disableWorkerPool className="files-code min-h-0 flex-1 overflow-auto outline-hidden" style={codeStyle}
       options={{ ...longLineOptions, theme: editing && ink ? { dark: ink, light: ink } : CODE_THEME, unsafeCSS: CODE_RULES, disableFileHeader: true, overflow: wrap ? "wrap" : "scroll", enableLineSelection: true, itemMetrics: { lineHeight: LINE }, layout: { paddingTop: 10, paddingBottom: 40, gap: 0 },

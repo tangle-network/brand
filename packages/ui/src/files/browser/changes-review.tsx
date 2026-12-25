@@ -1,6 +1,6 @@
 import { parseDiffFromFile, type CodeViewItem, type FileDiffMetadata } from "@pierre/diffs";
 import { CodeView, useSearchState, type CodeViewHandle, type SearchSession } from "@pierre/diffs/react";
-import { ChevronRight, Columns2, Search } from "lucide-react";
+import { ChevronRight, Columns2 } from "lucide-react";
 import { Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../primitives/button";
@@ -9,7 +9,7 @@ import { formatBytes } from "../../utils/format";
 import { cn } from "../../lib/utils";
 import { CODE_RULES, CODE_THEME, LINE, codeStyle, openLongLines } from "./code-theme";
 import { longLineLanguage, longLineOptions } from "./lines";
-import { BarContext, FileControls, FindInFile, useWrap } from "./file-controls";
+import { BarContext, FileControls, FindAndWrap, FindInFile, useWrap } from "./file-controls";
 import { FileIcon, FileName } from "./file-icon";
 import { LONG, type CompareProps, type FileReader } from "./readers";
 import { FileError, OpenBytes, type FileChange, type FileSource } from "./source";
@@ -62,7 +62,7 @@ export default function ChangesReview({ source, changes, earlier, versionOf, see
   const [diffs, setDiffs] = useState<ReadonlyMap<string, Read>>(new Map());
   const [folded, setFolded] = useState<ReadonlyMap<string, boolean>>(new Map());
   const [split, setSplit] = useState(() => { try { return localStorage.getItem(SPLIT) === "1"; } catch { return false; } });
-  const [finding, setFinding] = useState(false), [wrap, wrapButton] = useWrap();
+  const [finding, setFinding] = useState(false), [wrap, onWrap] = useWrap();
   const { controls, find } = useContext(BarContext);
   const view = useRef<CodeViewHandle<undefined, undefined>>(null);
   useEffect(() => { find.current = () => { setFinding(true); view.current?.openSearch({ mode: "find" }); }; return () => { find.current = undefined; }; }, [find]);
@@ -118,7 +118,7 @@ export default function ChangesReview({ source, changes, earlier, versionOf, see
   return <>
     <FileControls>
       {!finding && <>
-        <Button variant="ghost" size="icon-sm" aria-label="Find in changes" title="Find in changes" onClick={() => find.current?.()}><Search aria-hidden /></Button>{wrapButton}
+        <FindAndWrap label="Find in changes" onFind={() => find.current?.()} wrap={wrap} onWrap={onWrap} />
         <Button variant="ghost" size="icon-sm" className="@max-[900px]/files:hidden" aria-pressed={split} aria-label="Side by side" title="Side by side" onClick={() => { setSplit(!split); try { localStorage.setItem(SPLIT, split ? "0" : "1"); } catch { /* Kept until the page closes. */ } }}><Columns2 aria-hidden /></Button></>}
     </FileControls>
     <CodeView ref={view} items={items} disableWorkerPool className="files-code h-full overflow-auto outline-hidden" style={codeStyle}
