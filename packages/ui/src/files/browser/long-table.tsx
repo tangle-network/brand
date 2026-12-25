@@ -86,6 +86,9 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
   // number. Once the count is done the same row goes back under the reader.
   const [ahead, setAhead] = useState<Near>(), asking = useRef(false);
   const count = ahead ? ahead.count : done || !table.at ? table.count : Math.round(table.count / table.at * file.size);
+  /** Takes the person to a row. Whatever was on its way to another one gives up. */
+  const turn = useRef(0);
+  const goTo = useCallback((row: number, where?: "middle" | "top" | "end") => { turn.current++; list.current?.show(row, where); }, []);
   const state = useRef({ count, ahead });
   state.current = { count, ahead };
   /** False when these rows are counted, and can be asked for by number. */
@@ -106,12 +109,12 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
   useEffect(() => {
     if (!done || !ahead) return;
     // Someone who went to the end is still at the end. Anyone else keeps the row at the top of the screen.
-    const end = list.current?.atEnd(), top = list.current?.top() ?? 0, row = ahead.rows[top - ahead.base];
+    const end = list.current?.atEnd(), top = list.current?.top() ?? 0, row = ahead.rows[top - ahead.base], mine = turn.current;
     void (row && !end ? table.rowAt(row.at) : Promise.resolve(Math.min(end ? Infinity : top, table.count - 1))).then(exact => {
       setAhead(undefined);
-      requestAnimationFrame(() => list.current?.show(exact, end ? "end" : "top"));
+      requestAnimationFrame(() => { if (turn.current === mine) goTo(exact, end ? "end" : "top"); });
     }, () => setAhead(undefined));
-  }, [done, ahead, table]);
+  }, [done, ahead, table, goTo]);
   const rowOf = (index: number) => ahead ? ahead.rows[index - ahead.base]?.cells : pages.current.get(Math.floor(index / PAGE))?.rows?.[index % PAGE];
 
   const seen = useRef({ from: 0, to: 0 });
@@ -119,8 +122,14 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
   // Rows counted since are now asked for by number.
   const counted = table.count;
   useEffect(() => { const { from, to } = seen.current; if (to && !beyond(from, to)) want(from, to); }, [counted, columns, ahead, want, beyond]);
-  const started = useRef(false);
-  useEffect(() => { const row = Math.floor(place / HEIGHT); if (!started.current && row > 0 && row < counted) { started.current = true; list.current?.show(row, "top"); } }, [counted, place]);
+  // Where they were last time, once that row is counted, for someone who has not gone anywhere since.
+  const last = useRef(Math.floor(place / HEIGHT));
+  useEffect(() => {
+    const row = last.current;
+    if (!row || row >= counted) return;
+    last.current = 0;
+    if (!turn.current && !list.current?.top()) goTo(row, "top");
+  }, [counted, goTo]);
 
   // Widths come from what the first rows say, so a column of flags is narrow and a column of notes is not.
   const sample = pages.current.get(0)?.rows?.length ? pages.current.get(0)!.rows!.slice(0, 60) : undefined, sampled = Boolean(sample);
@@ -184,7 +193,7 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
     if (hit === undefined) return;
     let current = true;
     setAhead(undefined);
-    list.current?.show(hit);
+    goTo(hit);
     // The words can stand in a column that is off to the side.
     void table.read(hit, hit + 1).then(([row]) => {
       const at = row?.findIndex(cell => cell.toLowerCase().includes(needle)) ?? -1, element = list.current?.element, starts = places.current;
@@ -210,7 +219,7 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
   return <div ref={area} className="flex h-full min-h-0 flex-col tabular-nums" onKeyDown={event => {
     if (event.target !== list.current?.element || event.altKey || event.ctrlKey || event.metaKey || event.key !== "Home" && event.key !== "End") return;
     event.preventDefault();
-    if (event.key === "End") list.current.show(count - 1, "end"); else { setAhead(undefined); list.current.show(0, "top"); }
+    if (event.key === "End") goTo(count - 1, "end"); else { setAhead(undefined); goTo(0, "top"); }
   }}>
     <FileControls>{words !== undefined ? <FindInFile inputRef={input} words={words} onWords={setWords} count={found.total} at={many ? index : undefined} busy={needle && !found.done ? `${Math.round(found.at / file.size * 100)}%` : undefined}
       onNext={() => go(1)} onPrevious={() => go(-1)} onClose={() => { setWords(undefined); list.current?.element?.focus(); }} /> : <>

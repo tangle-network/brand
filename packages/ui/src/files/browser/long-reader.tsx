@@ -79,6 +79,8 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
   }, [mapped]);
   const go = (line: number, near = 0.35) => {
     if (!index.done && line > index.count * index.readTo / file.size) { wanted.current = line; draw(); return; }
+    // A line that was still being looked for is no longer where they want to be.
+    wanted.current = undefined;
     const last = Math.max(0, index.count - 1);
     top.current = { line: Math.max(0, Math.min(line, last) - Math.floor(fit * near)), px: 0 };
     place_(); settleScroll(); draw();
@@ -99,6 +101,7 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
     const element = box.current!;
     const by = element.scrollTop - native.current;
     if (!by) return;
+    wanted.current = undefined;
     native.current = element.scrollTop;
     // A nudge moves the text by what the hand moved. A drag of the bar goes to that part of the file.
     if (Math.abs(by) < high * 1.5 || total <= TALLEST && !wrap) {
