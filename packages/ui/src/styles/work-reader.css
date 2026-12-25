@@ -91,7 +91,7 @@
 [data-work-handoff]:has(:focus-visible) { outline: 2px solid var(--chat-focus); outline-offset: 2px; box-shadow: var(--work-focus-shadow); }
 [data-work-secondary] { position: relative; z-index: 1; }
 [data-work-handoff][data-ticket] {
-  min-height: 56px; padding: 8px; gap: 10px; border-radius: 10px;
+  min-height: 56px; padding: 8px 8px 8px 12px; gap: 10px; border-radius: 10px;
   background: var(--ticket-paper); color: var(--ticket-ink);
   box-shadow: 0 1px 0 var(--ticket-edge), inset 0 0 0 1px var(--ticket-edge), var(--shadow-card);
 }
