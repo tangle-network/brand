@@ -31,7 +31,7 @@ Work sits in a thick rounded frame. A tab hangs from its lower edge and holds wh
 
 ![A renamed column waiting for an answer, in its app's green, and a desktop a person is driving, in Tangle's violet](design-bible/frame.webp)
 
-The words, the logo and the button carry the meaning. Two quiet frames look alike, so their colour never has to.
+The words, the logo and the button carry the meaning. Colour only helps: the quiet frames look almost the same.
 
 ### An app lends its own colour
 
@@ -92,7 +92,7 @@ Controls in one row share one height, and logos and words in a picker are as lar
 | Red `--surface-danger-text` | Refused or failed | The words and lines of the failure itself |
 | Green `--surface-success-text` | Added or passed | Ticks and added lines. Finished work is not painted green |
 
-At most one strong frame on a screen, because only one thing is most urgent. A frame in an app's colour always carries that app's logo, and a violet one says on its tab that you have control. Red and green as a state are never a frame.
+At most one strong frame on a screen, because only one thing is most urgent. A frame in an app's colour has that app's logo on it or beside it, and a violet one says on its tab that you have control. Red and green as a state are never a frame.
 
 An app's colour comes from the shared list of apps: never mix your own. It is the one people know the app by, recognisably the same in light and dark, and not red where the app has another. When the app has no colour, or no app is involved, the frame stays quiet. The logo or a plain icon, the hand and its place at the top do the work.
 
@@ -118,7 +118,7 @@ Show the real screen when there is one: the terminal, the browser, the page bein
 
 When there is none, you may stage it: a drawing that gains a part for each part built, rooms that agents walk between.
 
-![A scheduling library drawn as a dial while it is written: each ring is a part, each green block a passing test](design-bible/staged.webp)
+<img src="design-bible/staged.webp" width="460" alt="A scheduling library drawn as a dial while it is written: each ring is a part, each green block a passing test">
 
 Every name, number and file in a scene comes from the run, and someone other than its author checks that each sentence is true. It is plainly a drawing, never a copy of a screenshot. Pressing anything opens the real step. It stands still while the agent does.
 
@@ -173,7 +173,7 @@ The [copy bible](copy-bible.md) has the voice and the product words. The [post b
 
 ### Phone
 
-![The same Home and workflow at phone width](design-bible/phone.webp)
+<img src="design-bible/phone.webp" width="620" alt="The same Home and workflow at phone width">
 
 A phone gets the same order and the same work, not less of it. The frame fills the width and its tab becomes a bar along the bottom. A map runs down the page. Tables keep the columns that matter and drop the rest. Everything you can press is at least 44 px tall. The page never scrolls sideways; a wide thing inside it may.
 
