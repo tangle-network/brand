@@ -129,7 +129,7 @@ describe("the one list", () => {
 });
 
 it("joins who answers in two rows, and leaves a composer that did not ask as it was", () => {
-  const controls = <ComposerControls agent={{ value: "disco", label: "Disco" }} modelLabel="DeepSeek V4" modelProvider="deepseek" effort="high"
+  const controls = <ComposerControls agent={{ value: "disco", label: "Disco" }} modelLabel="DeepSeek V4" modelProvider="deepseek" effort={3}
     harness={{ value: "opencode", options: [{ value: "opencode", label: "OpenCode" }], onChange: () => {} }} />;
   const box = (twoRows?: boolean) => <ChatComposer twoRows={twoRows} value="" onValueChange={() => {}} onSend={() => {}} controls={controls} />;
   const { container, rerender } = render(box());

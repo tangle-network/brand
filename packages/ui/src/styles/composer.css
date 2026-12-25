@@ -253,6 +253,10 @@
 .tc-composer[data-rows="two"] > .tc-toolbar { gap: 4px; }
 .tc-composer[data-rows="two"] > .tc-toolbar > :first-child:not(:last-child) { min-width: 0; margin-inline-end: auto; }
 .tc-composer[data-rows="two"] :is(.tc-plus, .tc-send) { width: 48px; height: 48px; }
+/* A host's own button in the row, such as dictation. */
+.tc-composer[data-rows="two"] .tc-tool { display: inline-grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-container, 16px); color: var(--chat-secondary); }
+.tc-composer[data-rows="two"] .tc-tool > svg { width: 25px; height: 25px; }
+.tc-composer[data-rows="two"] .tc-tool:hover { background: var(--chat-control-hover); }
 .tc-composer[data-rows="two"] .tc-send:has(> span:not(.tc-stop-square)) { width: auto; }
 .tc-composer[data-rows="two"] .tc-send { margin-inline-start: 4px; }
 .tc-composer[data-rows="two"] .tc-plus > svg { width: 24px; height: 24px; }
