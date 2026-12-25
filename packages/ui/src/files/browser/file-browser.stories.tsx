@@ -109,6 +109,23 @@ function InItsOwnBar() {
 /** A page with a bar of its own, and one way to read the file. */
 export const OneFileInItsOwnBar: Story = { render: () => <InItsOwnBar /> };
 
+/** Folders that are read when they are opened. `late` never answers the first time. */
+export const FoldersReadLater: Story = { render: () => <Later /> };
+function Later() {
+  const inside: Record<string, string[]> = { data: ["data/readings.csv", "data/raw/"], "data/raw": ["data/raw/july.csv"], late: ["late/found.md"] };
+  const [read, setRead] = useState<Record<string, string[]>>({}), [notes, setNotes] = useState<ReadonlyMap<string, string>>(new Map([["brief.md", "In part"]])), tried = useRef(new Set<string>());
+  const entries = useMemo(() => {
+    const list = (paths: string[]): string[] => paths.flatMap(path => path.endsWith("/") && read[path.slice(0, -1)] ? list(read[path.slice(0, -1)]!) : [path]);
+    return list(["brief.md", "data/", "late/"]).map(path => ({ path }));
+  }, [read]);
+  const note = (path: string, word?: string) => setNotes(notes => { const next = new Map(notes); if (word) next.set(path, word); else next.delete(path); return next; });
+  const [open, setOpen] = useState<string>();
+  return <div className="h-dvh w-72 bg-card"><FileBrowserTree label="Folders" entries={entries} notes={notes} active={open} onOpen={setOpen} expanded={[]} onFolder={(path, opened) => {
+    if (!opened || read[path]) return;
+    note(path, "Reading");
+    setTimeout(() => { if (path === "late" && !tried.current.has(path)) { tried.current.add(path); note(path, "Open again"); } else { note(path); setRead(read => ({ ...read, [path]: inside[path]! })); } }, 300);
+  }} /></div>;
+}
 export const TreeAlone: Story = { render: () => <Alone /> };
 
 const crew = ["agents/7f3a91c2/src/parse.ts", "agents/7f3a91c2/src/parse.test.ts", "agents/7f3a91c2/notes.md", "agents/b04e6d18/web/table.tsx", "agents/b04e6d18/web/old-table.tsx", "agents/c9921f05/plan/", "agents/c9921f05/plan/outline.md", "pages/Findings.md", "pages/2026-05-03-how-readers-move-between-tables-and-notes.md", "pages/Sources.md"];

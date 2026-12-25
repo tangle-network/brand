@@ -14,6 +14,8 @@ export interface FileBrowserTreeProps {
   fresh?: ReadonlyMap<string, "new" | "changed">;
   /** What happened to each file, by its path, shown in the whole tree. A deleted file has a row when `entries` lists it. */
   marks?: ReadonlyMap<string, FileChange["kind"]>;
+  /** A word or two beside a name, by its path: how much of a file was read, or that a folder is still being read or could not be. List a folder that is not read yet as `folder/`, and read it when `onFolder` says it was opened. */
+  notes?: ReadonlyMap<string, string>;
   /** What a folder is called when its own name is not for reading, by its path. The path is still said and shown on pointing. */
   names?: ReadonlyMap<string, string>;
   /** Open folders from last time. Without them the top folders of a small tree start open. */
@@ -86,11 +88,11 @@ const pathOf = (drawn: ShownPaths, row: { path: string; flattenedSegments?: read
   [row, ...row.flattenedSegments ?? []].some(({ path }) => drawn.named(drawn.real(path))) ? drawn.real(row.path).replace(/\/$/, "") : undefined;
 
 /** Folders and files. Ninety thousand paths draw as fast as ninety. */
-export function FileBrowserTree({ entries, changes, active, writing, drafts, fresh, marks, names, expanded, onExpanded, unfolded = false, onFolder, onOpen, label }: FileBrowserTreeProps) {
+export function FileBrowserTree({ entries, changes, active, writing, drafts, fresh, marks, notes, names, expanded, onExpanded, unfolded = false, onFolder, onOpen, label }: FileBrowserTreeProps) {
   const drawn = useMemo(() => shownPaths((changes ?? entries).map(entry => entry.path), names), [changes, entries, names]), { paths } = drawn;
   const inside = useMemo(() => marksInside(marks), [marks]);
-  const now = useRef({ active, writing, drafts, fresh, marks, inside, drawn, onOpen, onExpanded, onFolder, unfolded, changes: new Map<string, FileChange>(), folders: new Map<string, number>() });
-  now.current = { ...now.current, active, writing, drafts, fresh, marks, inside, drawn, onOpen, onExpanded, onFolder, unfolded };
+  const now = useRef({ active, writing, drafts, fresh, marks, notes, inside, drawn, onOpen, onExpanded, onFolder, unfolded, changes: new Map<string, FileChange>(), folders: new Map<string, number>() });
+  now.current = { ...now.current, active, writing, drafts, fresh, marks, notes, inside, drawn, onOpen, onExpanded, onFolder, unfolded };
   useMemo(() => {
     now.current.changes = new Map((changes ?? []).map(change => [change.path, change]));
     const folders = new Map<string, number>();
@@ -107,7 +109,7 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
     initialExpansion: changes || (!expanded && paths.length <= 60) ? "open" : "closed", initialExpandedPaths: !changes && expanded ? expanded.map(drawn.show) : undefined,
     itemHeight: coarse ? 44 : 24, icons: fileIcons, unsafeCSS: rules,
     renderRowDecoration: ({ item, row }) => {
-      const { writing, drafts, fresh, marks, inside, changes, folders, drawn } = now.current;
+      const { writing, drafts, fresh, marks, notes, inside, changes, folders, drawn } = now.current;
       const path = drawn.real(item.path), folder = row.kind === "directory" ? path.replace(/\/?$/, "/") : undefined;
       const change = changes.get(path);
       if (path === writing) return { text: "Writing", parts: [{ text: "Writing", color: "var(--accent-text)" }] };
@@ -118,6 +120,8 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
       const also = pathOf(drawn, row);
       const plain = also ? { text: "", title: also } : null;
       if (changes.size) return plain;
+      const note = notes?.get(path.replace(/\/$/, ""));
+      if (note) return { text: note, title: [note, also].filter(Boolean).join(", ") };
       const news = folder ? !row.isExpanded && folders.get(folder) : 0;
       if (news) return { text: `${news} new`, title: [`${news} new or changed since you last looked`, also].filter(Boolean).join(", "), parts: [{ text: `${news} new`, color: "var(--accent-text)" }] };
       const held = folder && inside.get(folder);
@@ -160,7 +164,7 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
   useEffect(() => {
     const host = model.getFileTreeContainer();
     if (host) model.render({ fileTreeContainer: host });
-  }, [model, writing, drafts, fresh, marks, names, changes]);
+  }, [model, writing, drafts, fresh, marks, notes, names, changes]);
 
   const name = label ?? (changes ? "Changed files" : "Files");
   const open = active && drawn.show(active);

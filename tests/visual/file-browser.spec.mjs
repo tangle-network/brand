@@ -587,3 +587,20 @@ test("every open file can be copied whole and saved, and a short table fits a ph
     expect((await saved).suggestedFilename()).toBe("route.py")
   }
 })
+
+test("a folder is read when it is opened, and says so beside its name", async ({ page }) => {
+  await open(page, "folders-read-later", { width: 390 })
+  await expect(page.getByRole("treeitem", { name: /^brief\.md/ })).toContainText("In part")
+  await row(page, "data").click()
+  await expect(row(page, "data")).toContainText("Reading")
+  await expect(row(page, "readings.csv")).toBeVisible()
+  await expect(row(page, "data")).not.toContainText("Reading")
+  await row(page, "raw").click()
+  await expect(row(page, "july.csv")).toBeVisible()
+  await row(page, "late").click()
+  await expect(row(page, "late")).toContainText("Open again")
+  await page.screenshot({ path: "test-results/take-later-390.png" })
+  await row(page, "late").click()
+  await row(page, "late").click()
+  await expect(row(page, "found.md")).toBeVisible()
+})
