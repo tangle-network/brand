@@ -124,7 +124,7 @@ export const CodeBlock = memo(
     }, [revealed, selectedIndex]);
 
     const tools = hasTools && (
-      <span className={codePresentation.header}>
+      <span className={cn(codePresentation.header, !filename && !revealed && codePresentation.corner)}>
         {filename && <span className="flex min-w-0 items-center gap-1.5">
           <FileCode2 aria-hidden className="size-4 shrink-0" />
           <span className="min-w-0 truncate font-mono" title={filename}>{filename}</span>

@@ -218,6 +218,22 @@ function desktopStep(tool: string, { status, input, output }: ToolPart["state"])
 }
 
 // ---------------------------------------------------------------------------
+// What an agent puts to the person
+// ---------------------------------------------------------------------------
+
+/** The question and plan tools, bare or under a server's name. */
+const PERSON_TOOL = /(?:^|[_./:-])(ask_?user(?:_?question)?|request_plan)$/;
+
+/** A question or a plan put to the person. An MCP server's name is not theirs to read. */
+function personStep(tool: string, { status, input }: ToolPart["state"]): ToolDisplayMetadata {
+  const done = status === "completed";
+  if (tool === "request_plan") return { title: done ? "Proposed a plan" : "Proposing a plan" };
+  const [first] = (input as { questions?: unknown[] } | null | undefined)?.questions ?? [];
+  const question = extractString(first, "question") ?? extractString(input, "question");
+  return { title: done ? "Asked" : "Asking", description: question && truncateCommand(question) };
+}
+
+// ---------------------------------------------------------------------------
 // Main metadata resolver
 // ---------------------------------------------------------------------------
 
@@ -236,6 +252,9 @@ export function getToolDisplayMetadata(part: ToolPart): ToolDisplayMetadata {
   const desktopTool = DESKTOP_TOOL.exec(name)?.[1];
   const step = desktopTool && desktopStep(desktopTool, part.state);
   if (step) return step;
+
+  const personTool = PERSON_TOOL.exec(name)?.[1];
+  if (personTool) return personStep(personTool, part.state);
 
   switch (name) {
     case "bash":

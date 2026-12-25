@@ -2,6 +2,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import postcss from "postcss";
+import { assertScopedHasSelectors } from "../packages/brand/src/css-validation.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const packageDirectory = join(root, "packages", "ui");
@@ -264,6 +266,28 @@ if (untypedSizeClasses.length > 0) {
   process.exit(1);
 }
 
+// Both packages ship their stylesheets as written, so an app gets every rule here. Chrome checks a `:has()` on the page
+// or on a bare element against the whole document at each change, and an app that refuses such a rule then cannot build.
+const unscopedRules = [];
+for (const name of ["brand", "ui"]) {
+  const styles = join(root, "packages", name, "src");
+  for (const file of readdirSync(styles, { recursive: true }).filter((entry) => entry.endsWith(".css"))) {
+    const from = join(styles, file);
+    postcss.parse(readFileSync(from, "utf8"), { from }).walkRules(/:has\(/i, (rule) => {
+      try {
+        assertScopedHasSelectors(postcss.root().append(rule.clone()));
+      } catch {
+        unscopedRules.push(`${relative(root, from)}:${rule.source.start.line}: ${rule.selector}`);
+      }
+    });
+  }
+}
+if (unscopedRules.length > 0) {
+  console.error("validate-dist: give the element that :has() is on a class or an attribute:");
+  for (const entry of unscopedRules) console.error(`  ${entry}`);
+  process.exit(1);
+}
+
 const forbiddenCss = ["tokens.css", "globals.css", "styles.css"].filter((name) =>
   existsSync(join(distDirectory, name)),
 );
@@ -276,5 +300,5 @@ if (forbiddenCss.length > 0) {
 console.log(
   `validate-dist: ok (${Object.keys(manifest.exports).length} exports, ${targetCount} files, ` +
     `${declaredOptionalPeers.length} optional peers, ${deferredOptionalPeers.length} of them ` +
-    `dynamic-only and caught, no CSS leak, ${emittedFiles.length} files scanned)`,
+    `dynamic-only and caught, no CSS leak, every :has() scoped, ${emittedFiles.length} files scanned)`,
 );

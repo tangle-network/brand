@@ -17,7 +17,7 @@ const server = await createServer({
   plugins: [{ name: "data-table-fixture", configureServer(vite) {
     vite.middlewares.use("/data-table", (_req, res) => {
       res.setHeader("content-type", "text/html");
-      res.end(`<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><body><div id="root"></div><script type="module" src="/${fixture}"></script></body></html>`);
+      res.end(`<!doctype html><html><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><body><div id="root"></div><script type="module" src="/${fixture}"></script></body></html>`);
     });
   } }],
 });
