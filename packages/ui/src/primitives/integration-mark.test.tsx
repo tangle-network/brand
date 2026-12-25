@@ -15,6 +15,12 @@ describe("IntegrationMark", () => {
       expect(queryByTestId("plug")).toBeNull();
     });
 
+  it("carries the first letter for a logo that is only a word", () => {
+    const { container } = draw("zapier");
+    expect(container.querySelector(".tangle-wordmark")?.getAttribute("data-letter")).toBe("Z");
+    expect(container.querySelector('[data-product-mark="zapier"]')).toBeTruthy();
+  });
+
   it("holds the fallback until a remote picture loads, and tries the next address when one fails", () => {
     const { container, queryByTestId } = draw("attio");
     const img = () => container.querySelector("img");

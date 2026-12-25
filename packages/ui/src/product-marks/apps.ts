@@ -38,7 +38,7 @@ import xArt from "./x.svg";
 import youtubeArt from "./youtube.svg";
 import zapierArt from "./zapier.svg";
 import zendeskArt from "./zendesk.svg";
-import zoomArt from "./zoom.svg";
+import zoomArt from "./zoom.png";
 
 export interface ProductArtwork {
   id: string;
@@ -48,6 +48,8 @@ export interface ProductArtwork {
   mono?: boolean;
   /** The artwork has its own ground out to the edge, so its corners are rounded by this much. */
   plate?: "24%" | "33%";
+  /** The only official icon is the whole word, which is too small to read below 40px. IntegrationMark draws the first letter there. */
+  wordmark?: boolean;
   /** The official colour the app is best known by, or "ink" for a black-and-white brand. Unset when there is no official one. */
   color?: `#${string}` | "ink";
 }
@@ -92,7 +94,7 @@ export const appArtwork: readonly ProductArtwork[] = [
   { id: "whatsapp", label: "WhatsApp", category: "app", src: whatsappArt, color: "#25d366" },
   { id: "x", label: "X", category: "app", src: xArt, mono: true, color: "ink" },
   { id: "youtube", label: "YouTube", category: "app", src: youtubeArt, color: "#ff0033" },
-  { id: "zapier", label: "Zapier", category: "app", src: zapierArt, color: "#ff4f00" },
+  { id: "zapier", label: "Zapier", category: "app", src: zapierArt, wordmark: true, color: "#ff4f00" },
   { id: "zendesk", label: "Zendesk", category: "app", src: zendeskArt, mono: true },
   { id: "zoom", label: "Zoom", category: "app", src: zoomArt },
 ];
