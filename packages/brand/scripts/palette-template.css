@@ -27,7 +27,7 @@
 [data-theme="website"],
 .light,
 .dark {
-  color-scheme: dark; accent-color: var(--brand-primary); /* A native radio, checkbox or slider is violet, not the browser's blue. */
+  color-scheme: dark; accent-color: var(--accent-text); /* A native radio, checkbox or slider is violet, not the browser's blue. */
   --hsl-background: @palette-hsl-background@;
   --hsl-input: @palette-hsl-input@; --field-border: @palette-field-border@;
   --hsl-card: @palette-hsl-card@; --chat-progress-pulse: @palette-chat-progress-pulse@; --chat-progress-track: @palette-chat-progress-track@;
