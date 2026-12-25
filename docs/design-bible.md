@@ -224,6 +224,5 @@ They do not follow these rules yet. Fix the part, then delete its row.
 |---|---|---|
 | 15 px floor | Without `foundation.css`, controls have 12 and 14 px text and a chat has 18 | Load `foundation.css` |
 | An app's colour, or a quiet frame | `ComputerFrame` takes no app, and is amber for anything that waits | Colour the item's row and logo with `appColor`; keep the frame quiet |
-| The question is never cut off | The tab holds three lines | Put a longer question inside the frame |
 | A violet outline on an option, a dark line under a tab | `SegmentedControl` colours the word; the shared tab's line is violet | Change the shared part first |
 | The hand, the staged scene, a map with results and a plus on each line | Prototypes only | An ink disc with a hand icon; the real screen; `WorkflowGraphLazy` |
