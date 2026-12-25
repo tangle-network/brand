@@ -12,6 +12,8 @@ export interface Snapshot {
   tabs: readonly string[];
   /** The open file. */
   active?: string;
+  /** Nobody chose the open file yet: the browser did. Where there is room for one thing, the list then stands first. */
+  guessed: boolean;
   /** Where to go in it. A new object each time, so asking for the same line twice goes there twice. */
   target?: { path: string; line: number; words?: string };
   /** The file an agent is writing. */
@@ -92,7 +94,7 @@ export class FilesStore {
     this.seen = new Map(Object.entries(this.kept.seen ?? {}));
     this.places = new Map(Object.entries(this.kept.places ?? {}));
     this.snapshot = {
-      entries: [], state: "loading", online: true, tabs: [], following: false, fresh: new Map(), reviewing: false, changes: [], compared: "loading",
+      entries: [], state: "loading", online: true, tabs: [], guessed: false, following: false, fresh: new Map(), reviewing: false, changes: [], compared: "loading",
       folded: this.kept.folded ?? false, wide: this.kept.wide ?? 288, drafts: new Map(),
     };
   }
@@ -116,8 +118,8 @@ export class FilesStore {
     this.saving = setTimeout(() => this.write(), 200);
   }
   private write() {
-    const { tabs, active, folded, wide } = this.snapshot;
-    const kept: Kept = { ...this.kept, tabs: [...tabs], active, folded, wide, seen: Object.fromEntries(this.seen), places: Object.fromEntries([...this.places].slice(-200)) };
+    const { tabs, active, guessed, folded, wide } = this.snapshot;
+    const kept: Kept = { ...this.kept, tabs: tabs.filter(tab => !guessed || tab !== active), active: guessed ? undefined : active, folded, wide, seen: Object.fromEntries(this.seen), places: Object.fromEntries([...this.places].slice(-200)) };
     try { storage()?.setItem(this.key, JSON.stringify(kept)); } catch { /* A private window forgets when it closes. */ }
   }
 
@@ -148,12 +150,12 @@ export class FilesStore {
       this.set({ entries, state: "ready", online: true, tabs: kept, fresh: this.freshness(entries) });
       this.keep({ seen: {} });
       const asked = this.options.path;
-      const next = first
-        ? asked && (this.byPath.has(asked) ? asked : undefined) || (this.kept.active && this.byPath.has(this.kept.active) ? this.kept.active : undefined)
-          || (this.options.overview ? undefined : kept[0] || likeliest(entries, { start: this.options.start, writing: this.snapshot.writing?.path, fresh: this.snapshot.fresh }))
+      const chosen = first
+        ? asked && (this.byPath.has(asked) ? asked : undefined) || (this.kept.active && this.byPath.has(this.kept.active) ? this.kept.active : undefined) || (this.options.overview ? undefined : kept[0])
         : this.snapshot.active;
+      const next = chosen ?? (first && !this.options.overview ? likeliest(entries, { start: this.options.start, writing: this.snapshot.writing?.path, fresh: this.snapshot.fresh }) : undefined);
       if (this.options.reviewing) this.review(true);
-      else if (next) this.open(next, { quietly: true });
+      else if (next) this.open(next, { quietly: true, guessed: next !== chosen ? next !== this.options.start : this.snapshot.guessed });
       if (this.snapshot.since && !this.options.reviewing) void this.compare(this.snapshot.since);
     } catch (error) {
       // The person is told what they can do about it; this tells the developer why.
@@ -210,7 +212,7 @@ export class FilesStore {
     this.keep();
   }
 
-  open = (path: string, { line, words, quietly, following }: { line?: number; words?: string; quietly?: boolean; following?: boolean } = {}) => {
+  open = (path: string, { line, words, quietly, following, guessed = false }: { line?: number; words?: string; quietly?: boolean; following?: boolean; guessed?: boolean } = {}) => {
     if (this.options.reviewing) { if (!quietly) this.options.onOpen?.(path); return; }
     const { tabs, active } = this.snapshot;
     let next = tabs.includes(path) ? tabs : [...tabs, path];
@@ -219,24 +221,27 @@ export class FilesStore {
       next = next.filter(tab => tab !== spare);
     }
     this.set({
-      tabs: next, active: path, reviewing: false,
+      tabs: next, active: path, guessed, reviewing: false,
       following: following ?? (quietly ? this.snapshot.following : false),
       ...(line ? { target: { path, line, words } } : {}),
     });
     if (this.byPath.has(path)) this.markSeen(path);
     this.keep();
-    if (path !== active) this.options.onOpen?.(path);
+    if (path !== active && !guessed) this.options.onOpen?.(path);
   };
 
+  /** Someone is reading what the browser chose, so it is theirs now. */
+  settle = () => { const { active, guessed } = this.snapshot; if (guessed && active !== undefined) { this.set({ guessed: false }); this.options.onOpen?.(active); this.keep(); } };
+
   /** Back to the overview. The tabs stay. */
-  leave = () => { this.set({ active: undefined, reviewing: false, following: false }); this.options.onOpen?.(undefined); this.keep(); };
+  leave = () => { this.set({ active: undefined, guessed: false, reviewing: false, following: false }); this.options.onOpen?.(undefined); this.keep(); };
 
   close = (path: string) => {
     const { tabs, active } = this.snapshot, at = tabs.indexOf(path);
     if (at < 0) return;
     const next = tabs.filter(tab => tab !== path), beside = next[at] ?? next[at - 1];
     // Unsaved words outlive their tab; the tree still says so.
-    this.set({ tabs: next, active: active === path ? beside : active });
+    this.set({ tabs: next, active: active === path ? beside : active, ...(active === path && { guessed: false }) });
     if (active === path) { if (beside) this.markSeen(beside); this.options.onOpen?.(beside); }
     this.keep();
   };

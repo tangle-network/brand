@@ -206,3 +206,24 @@ describe("a source that is a live disk", () => {
     await vi.waitFor(() => expect(store.snapshot).toMatchObject({ compared: "ready", changes: [] }));
   });
 });
+
+describe("a file nobody chose", () => {
+  const source = memorySource("guess", { "README.md": "read", "a.ts": "code" });
+  const opened = async (options = {}) => { const onOpen = vi.fn(), store = new FilesStore(source, { remember: false, onOpen, ...options }); store.start(); await vi.waitFor(() => expect(store.snapshot.state).toBe("ready")); return { store, onOpen }; };
+  it("opens as a guess, and is not told as a choice until someone reads it", async () => {
+    const { store, onOpen } = await opened();
+    expect([store.snapshot.active, store.snapshot.guessed]).toEqual(["README.md", true]);
+    await store.load();
+    expect(store.snapshot.guessed).toBe(true);
+    expect(onOpen).not.toHaveBeenCalled();
+    store.settle();
+    expect(store.snapshot.guessed).toBe(false);
+    expect(onOpen).toHaveBeenCalledWith("README.md");
+  });
+  it("is no guess when the host or the person named it", async () => {
+    for (const options of [{ path: "a.ts" }, { start: "a.ts" }]) expect((await opened(options)).store.snapshot).toMatchObject({ active: "a.ts", guessed: false });
+    const { store } = await opened();
+    store.open("a.ts");
+    expect(store.snapshot.guessed).toBe(false);
+  });
+});
