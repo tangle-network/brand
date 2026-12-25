@@ -167,7 +167,7 @@ export function RunRowShell({
               {!isRunning && durationMs != null ? (
                 <span
                   data-run-row-duration=""
-                  className={cn("ml-auto shrink-0 font-mono text-sm tabular-nums text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100", command && !open && "@max-[30rem]/run-row:sr-only")}
+                  className={cn("ml-auto shrink-0 font-mono text-sm tabular-nums text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100", !open && "@max-[30rem]/activity-row:sr-only")}
                 >
                   {formatDuration(durationMs)}
                 </span>

@@ -42,7 +42,7 @@ test.describe("Opening a tool in the transcript", () => {
     expect(Math.abs(left)).toBeLessThan(1)
     await expect(paths.first()).toHaveText(".github/workflows/deploy-preview.yml")
     await page.screenshot({ path: "test-results/path-after.png" })
-    await paths.evaluateAll(spans => spans.forEach(span => span.removeAttribute("dir")))
+    await paths.evaluateAll(spans => spans.forEach(span => { span.removeAttribute("dir"); span.parentElement.querySelector("[data-run-row-duration]").classList.remove("@max-[30rem]/activity-row:sr-only") }))
     await page.screenshot({ path: "test-results/path-before.png" })
   })
 
