@@ -5,7 +5,7 @@ import { Button } from "../../primitives/button";
 import { Input } from "../../primitives/input";
 import { FileBrowser } from "./file-browser";
 import { FileBrowserTree } from "./file-browser-tree";
-import { gigabyteSource, linuxSource, documentsSource, longPaperSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
+import { gigabyteSource, linuxSource, documentsSource, longPaperSource, longTableSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
 import { FileError, readHttp, type FileEntry, type FileSource } from "./source";
 import { Glance } from "./try-it.fixtures";
 import { sealedPage } from "./sealed-page.fixtures";
@@ -38,6 +38,8 @@ export const LongPaper: Story = { render: () => <Over remember={false} path="lon
 export const HugeTree: Story = { render: () => <Over make={linuxSource} title="linux 6.12" start="Makefile" /> };
 /** One text file of a gigabyte, read in ranges. */
 export const HugeFile: Story = { render: () => <Over make={gigabyteSource} remember={false} /> };
+/** Two million rows, read a screenful at a time. */
+export const LongTable: Story = { render: () => <Over make={longTableSource} remember={false} path="readings.csv" /> };
 /** A file served over HTTP from `?file=`, for measuring. */
 export const Served: Story = { render: () => <Over remember={false} make={() => {
   const url = new URLSearchParams(location.search).get("file") ?? "/served.log";
