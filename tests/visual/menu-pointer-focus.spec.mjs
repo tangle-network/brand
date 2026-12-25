@@ -59,6 +59,9 @@ const inSight = (locator) => locator.evaluate((node) => {
   const box = node.getBoundingClientRect(), at = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
   return box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth && (node === at || node.contains(at))
 })
+/** Turns the wheel until `done`. One turn moves a box by less than its own height. */
+const wheelUntil = (page, done) => expect(async () => { await page.mouse.wheel(0, 300); expect(await done()).toBe(true) }).toPass({ timeout: 15_000, intervals: [120] })
+const atEnd = (locator) => locator.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop < 2)
 const settled = (locator) => expect.poll(() => locator.evaluate((node) => getComputedStyle(node).opacity === "1" && node.getAnimations().every((motion) => motion.playState !== "running"))).toBe(true)
 
 for (const theme of ["light", "dark"]) for (const [width, height] of [[1440, 900], [1024, 600], [390, 844], [390, 500]]) {
@@ -100,8 +103,7 @@ for (const theme of ["light", "dark"]) for (const [width, height] of [[1440, 900
 
       const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2
       await page.mouse.move(x, y)
-      await page.mouse.wheel(0, 300)
-      await expect.poll(scrolled, "the wheel scrolls it").toBeGreaterThan(100)
+      await wheelUntil(page, async () => await scrolled() > 100)
       await check("after the wheel")
       const wheeled = await scrolled()
       await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] })
@@ -115,8 +117,7 @@ for (const theme of ["light", "dark"]) for (const [width, height] of [[1440, 900
         await page.keyboard.press("PageDown")
         await expect.poll(scrolled, "Page Down scrolls it").toBeGreaterThan(touched)
       }
-      await page.mouse.wheel(0, 100_000)
-      await expect.poll(() => box.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop)).toBeLessThan(2)
+      await wheelUntil(page, () => atEnd(box))
       await page.mouse.wheel(0, 500)
       await page.waitForTimeout(150)
       expect(await page.evaluate(() => scrollY), "the page behind stays").toBe(0)
@@ -146,8 +147,7 @@ for (const theme of ["light", "dark"]) for (const [width, height] of [[1440, 900
     await page.screenshot({ path: testInfo.outputPath("Long-title-open.png") })
     const rect = await box.boundingBox()
     await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 3)
-    await page.mouse.wheel(0, 100_000)
-    await expect.poll(() => box.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop)).toBeLessThan(2)
+    await wheelUntil(page, () => atEnd(box))
     for (const button of buttons) expect(await inSight(button), "also at its end").toBe(true)
   })
 }
