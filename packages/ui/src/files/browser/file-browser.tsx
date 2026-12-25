@@ -18,8 +18,8 @@ const ChangesReview = lazy(() => import("./changes-review"));
 
 export interface FileBrowserProps extends Omit<FilesOptions, "overview"> {
   source: FileSource;
-  /** Everything, or one file with its name and controls, for a card in a chat. */
-  show?: "all" | "file";
+  /** Everything, one file with its name and controls for a card in a chat, or only the changes for a page that has its own place for files. */
+  show?: "all" | "file" | "changes";
   /** Readers for kinds the host draws itself. They come before the built-in ones. */
   readers?: readonly FileReader[];
   /** Whose files these are, over the tree. */
@@ -39,14 +39,14 @@ export interface FileBrowserProps extends Omit<FilesOptions, "overview"> {
 
 /** Files, from anywhere, of any size: a tree, tabs, a reader for each kind, and one review of every change. */
 export function FileBrowser({ source, show = "all", readers, title, overview, actions, onLines, page, findKey = "p", className, style, ...options }: FileBrowserProps) {
-  const files = useFiles(source, { ...options, overview: Boolean(overview) }), { store } = files;
+  const files = useFiles(source, { ...options, overview: Boolean(overview), reviewing: show === "changes" }), { store } = files;
   const root = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false), [browsing, setBrowsing] = useState(false), [finding, setFinding] = useState(false);
   const [controls, setControls] = useState<HTMLElement | null>(null);
   const find = useRef<(() => void) | undefined>(undefined), line = useRef<(() => void) | undefined>(undefined), save = useRef<(() => void) | undefined>(undefined);
   const bar = useMemo(() => ({ controls, find, line, save }), [controls]);
   const { active, tabs, fresh, reviewing, changes, since, writing, following, folded, wide } = files;
-  const one = show === "file", compares = Boolean(source.changes) && !one, side = !one && (narrow ? browsing : !folded);
+  const one = show === "file", only = show === "changes", compares = Boolean(source.changes) && !one, side = !one && (narrow ? browsing : !folded);
   /** On a phone, the bar stands over the tree or the overview rather than over a file. */
   const bare = browsing || !active && !reviewing;
 
@@ -76,7 +76,7 @@ export function FileBrowser({ source, show = "all", readers, title, overview, ac
   // The open file's own changes: against the chosen point, or since this person last read it.
   const entry = active === undefined ? undefined : store.byPath.get(active);
   const point = since && since !== SINCE_SEEN ? since : undefined;
-  const was = active === undefined || !compares ? undefined : point ? changes.some(change => change.path === active) ? point : undefined : store.seenVersion(active) !== entry?.version ? store.seenVersion(active) : undefined;
+  const was = active === undefined || !compares ? undefined : point ? changes.some(change => change.path === active) ? point : undefined : source.recalls === false ? undefined : store.seenVersion(active) !== entry?.version ? store.seenVersion(active) : undefined;
   const own = useMemo(() => active === undefined ? [] : [{ path: active, kind: changes.find(change => change.path === active)?.kind ?? "modified" as const }], [active, changes]);
 
   const keys = (event: KeyboardEvent | globalThis.KeyboardEvent) => {
@@ -114,19 +114,20 @@ export function FileBrowser({ source, show = "all", readers, title, overview, ac
 
   const edit = useMemo(() => !source.write || active === undefined ? undefined : { draft: files.drafts.get(active), stale: store.stale(active), change: (text?: string) => store.draft(active, text), save: (over?: boolean) => store.save(active, over) }, [source, store, active, files.drafts, files.entries]);
 
-  const switcher = compares && <SegmentedControl size="sm" aria-label="Show" value={reviewing ? "changes" : "files"} onValueChange={value => review(value === "changes")}
+  const switcher = compares && !only && <SegmentedControl size="sm" aria-label="Show" value={reviewing ? "changes" : "files"} onValueChange={value => review(value === "changes")}
     options={[{ value: "files", label: "Files" }, { value: "changes", label: "Changes", adornment: reviewing && count ? <span className="tabular-nums text-muted-foreground">{count}</span> : undefined }]} />;
-  const points = compares && reviewing && <Select value={since} onValueChange={value => { void store.compare(value); setThrough({ since: value, paths: new Map() }); setReviewed(undefined); setReached(undefined); }}>
+  const alone = source.recalls === false && source.versions?.length === 1 ? source.versions[0] : undefined;
+  const points = compares && reviewing && (alone ? <span className="min-w-0 truncate px-2 font-medium">{alone.label}</span> : <Select value={since} onValueChange={value => { void store.compare(value); setThrough({ since: value, paths: new Map() }); setReviewed(undefined); setReached(undefined); }}>
     <SelectTrigger size="sm" aria-label="Compare with" className="w-auto min-w-0 max-w-64 gap-1.5 border-transparent bg-transparent text-[length:inherit] font-medium hover:bg-[var(--ix-hover-bg)]"><SelectValue /></SelectTrigger>
-    <SelectContent>{(source.versions ?? []).map(({ id, label }) => <SelectItem key={id} value={id}>{label}</SelectItem>)}<SelectItem value={SINCE_SEEN}>Since you last looked</SelectItem></SelectContent>
-  </Select>;
+    <SelectContent>{(source.versions ?? []).map(({ id, label }) => <SelectItem key={id} value={id}>{label}</SelectItem>)}{source.recalls !== false && <SelectItem value={SINCE_SEEN}>Since you last looked</SelectItem>}</SelectContent>
+  </Select>);
   const finder = <Button variant="ghost" size="icon-sm" aria-label="Find a file" title={`Find a file (${mac() ? "⌘" : "Ctrl+"}${findKey.toUpperCase()})`} onClick={() => setFinding(true)}><Search aria-hidden /></Button>;
   const folder = !narrow && <Button variant="ghost" size="icon-sm" aria-label={folded ? "Show the tree" : "Hide the tree"} title={`${folded ? "Show" : "Hide"} the tree (${mac() ? "⌘" : "Ctrl+"}B)`} aria-expanded={!folded} onClick={() => store.fold()}><PanelLeft aria-hidden /></Button>;
   const agent = writing && (following ? <Button variant="ghost" size="sm" aria-pressed onClick={() => store.follow(false)} className="gap-1.5"><Crosshair aria-hidden /><span className="@max-[640px]/files:sr-only">Following</span></Button>
     : <Button variant="ghost" size="sm" onClick={() => store.follow(true)} title={`Writing ${writing.path}`} className="gap-1.5"><Crosshair aria-hidden /><span className="@max-[640px]/files:sr-only">Follow</span></Button>);
   const name = active && <span className="flex min-w-0 flex-1 items-center gap-2 px-1"><FileIcon path={active} /><span className="min-w-0 font-medium"><FileName path={active} /></span></span>;
   const words = overview ? <Button variant="ghost" size="sm" className="min-w-0 font-medium" aria-current={active === undefined || undefined} onClick={() => { store.leave(); setBrowsing(false); }}><span className="truncate">{title ?? "Files"}</span></Button>
-    : <span className="min-w-0 truncate px-2 font-medium">{title ?? "Files"}</span>;
+    : <span className="min-w-0 truncate px-2 font-medium">{title ?? (only ? "Changes" : "Files")}</span>;
   const row = "flex min-w-0 items-center gap-1";
 
   return <BarContext.Provider value={bar}>
@@ -153,7 +154,7 @@ export function FileBrowser({ source, show = "all", readers, title, overview, ac
       {!files.online && <p role="status" className="shrink-0 border-b border-border px-4 py-2">The connection is gone. What you have open is the last copy.</p>}
       <div className="flex min-h-0 flex-1">
         {side && <div className={cn("relative min-h-0 shrink-0", narrow ? "w-full" : "border-r border-border")} style={narrow ? undefined : { width: wide }}>
-          {files.state === "ready" ? (reviewing ? changes : files.entries).length === 0 ? <p className="p-4 text-muted-foreground">{reviewing ? "Nothing has changed." : "No files yet."}</p>
+          {files.state === "ready" ? (reviewing ? changes : files.entries).length === 0 ? <p className="p-4 text-muted-foreground">{reviewing && files.compared !== "ready" ? "" : reviewing ? "Nothing has changed." : "No files yet."}</p>
             : <FileBrowserTree key={reviewing ? "changes" : "files"} entries={files.entries} changes={reviewing ? changes : undefined} active={reviewing ? reached ?? changes[0]?.path : active} writing={writing?.path} drafts={files.drafts} fresh={fresh}
                 expanded={store.expanded} onExpanded={reviewing ? undefined : paths => store.keepExpanded(paths)} onOpen={path => { if (reviewing) { setReviewed(path); setReached(path); setBrowsing(false); } else open(path); }} />
             : null}
@@ -161,6 +162,7 @@ export function FileBrowser({ source, show = "all", readers, title, overview, ac
         </div>}
         <div className={cn("min-h-0 min-w-0 flex-1 bg-card", narrow && side && "hidden")} onWheelCapture={stay} onPointerDownCapture={stay}>
           {files.state === "loading" ? <Slow /> : files.state !== "ready" ? <Trouble trouble={files.state} retry={() => void store.load()} />
+            : reviewing && files.compared !== "ready" && !changes.length ? files.compared === "loading" ? <Slow /> : <Trouble trouble={files.compared} retry={() => { if (since) void store.compare(since); }} />
             : reviewing ? <Suspense fallback={<Slow />}><ChangesReview readers={readers} source={source} changes={changes} earlier={earlier} versionOf={versionOf} seen={passed} onSeen={pass} onOpen={open} active={reviewed} onActive={setReached} /></Suspense>
             : active === undefined ? overview ?? <p className="grid h-full place-items-center p-6 text-muted-foreground">{files.entries.length ? "Choose a file." : "No files yet."}</p>
             : <FileView source={source} path={active} version={entry?.version} readers={readers} target={target} tail={following} edit={edit} places={places} onOpen={open} onLines={onLines && (lines => onLines(active, lines))}

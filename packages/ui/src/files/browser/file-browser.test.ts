@@ -74,13 +74,13 @@ it("follows links between documents", () => {
 
 it("reads the start and any part of a gigabyte over HTTP without fetching the rest", async () => {
   const ROW = 64, size = 1 << 30, row = (line: number) => `row ${line}`.padEnd(ROW - 1) + "\n";
-  let sent = 0;
+  let sent = 0, hides = false;
   const server = createServer((request, response) => {
     const [, from = "0", to = ""] = /bytes=(\d+)-(\d+)/.exec(request.headers.range ?? "") ?? [];
     const start = Number(from), end = Math.min(size, Number(to || size - 1) + 1), first = Math.floor(start / ROW);
     const body = Buffer.from(Array.from({ length: Math.ceil(end / ROW) - first }, (_, i) => row(first + i)).join("")).subarray(start - first * ROW, end - first * ROW);
     sent += body.length;
-    response.writeHead(206, { "content-range": `bytes ${start}-${end - 1}/${size}`, "access-control-allow-origin": "*" }).end(body);
+    response.writeHead(206, { ...(!hides && { "content-range": `bytes ${start}-${end - 1}/${size}` }), "access-control-allow-origin": "*" }).end(body);
   });
   await new Promise<void>(done => server.listen(0, "127.0.0.1", done));
   try {
@@ -91,6 +91,9 @@ it("reads the start and any part of a gigabyte over HTTP without fetching the re
     expect(sent).toBeLessThan(2 << 20);
     const last = new TextDecoder().decode(await file.read(size - ROW, size));
     expect(last.trim()).toBe(`row ${size / ROW - 1}`);
+    expect(sent).toBeLessThan(4 << 20);
+    hides = true;
+    expect(await readHttp(url, { from: 0, to: 64, size })).toMatchObject({ size });
     expect(sent).toBeLessThan(4 << 20);
   } finally { server.close(); }
 });
@@ -172,5 +175,34 @@ describe("what a browser remembers", () => {
     up = true;
     await store.load();
     expect(store.snapshot).toMatchObject({ state: "ready", active: "a" });
+  });
+});
+
+describe("a source that is a live disk", () => {
+  const live = (changes: FileSource["changes"]) => { let tell: (event: FileEvent) => void = () => undefined; return { tell: (event: FileEvent) => tell(event), source: { ...memorySource("live", { "a.ts": "1", "b.ts": "2" }), recalls: false as const, versions: [{ id: "HEAD", label: "Since the last commit" }], changes, watch: (hear: typeof tell) => { tell = hear; return () => undefined; } } }; };
+  it("shows only the changes, and gives a chosen file to the page", async () => {
+    const onOpen = vi.fn(), { source } = live(async () => [{ path: "a.ts", kind: "modified" }]);
+    const store = new FilesStore(source, { remember: false, reviewing: true, onOpen });
+    store.start();
+    await vi.waitFor(() => expect(store.snapshot.compared).toBe("ready"));
+    expect(store.snapshot).toMatchObject({ reviewing: true, since: "HEAD", tabs: [], changes: [{ path: "a.ts" }] });
+    expect(onOpen).not.toHaveBeenCalled();
+    store.open("a.ts");
+    expect(onOpen).toHaveBeenCalledWith("a.ts");
+    expect(store.snapshot.reviewing).toBe(true);
+  });
+  it("says a comparison failed, keeps the last one, and reads it again after a commit", async () => {
+    const changes = vi.fn<NonNullable<FileSource["changes"]>>().mockRejectedValueOnce(new FileError("offline")).mockResolvedValueOnce([{ path: "a.ts", kind: "modified" }]).mockRejectedValueOnce(new FileError("busy")).mockResolvedValue([]);
+    const { source, tell } = live(changes), store = new FilesStore(source, { remember: false, reviewing: true });
+    store.start();
+    await vi.waitFor(() => expect(store.snapshot.compared).toBe("offline"));
+    const again = () => tell({ type: "changed", entries: [] });
+    again();
+    await vi.waitFor(() => expect(store.snapshot.changes).toHaveLength(1));
+    again();
+    await vi.waitFor(() => expect(store.snapshot.compared).toBe("busy"));
+    expect(store.snapshot.changes).toHaveLength(1);
+    again();
+    await vi.waitFor(() => expect(store.snapshot).toMatchObject({ compared: "ready", changes: [] }));
   });
 });

@@ -10,7 +10,7 @@ Own authorized push, PR, conflict resolution, review, merge, and release.
 For package releases, verify the tested artifact was published through the maintained workflow.
 When the task includes application adoption, finish the dependency update and verify the served consumer.
 
-For product design, start with the [design bible's creation process](docs/design-bible.md#from-intent-to-a-working-product), then use the [Brand guidelines](docs/brand-guidelines.md).
+Before designing or building a screen, read the [design bible](docs/design-bible.md).
 Which package owns a component, and which document owns a rule: [package boundary](docs/brand-guidelines.md#package-boundary).
 Build and critique complete journeys with useful defaults before extracting new primitives.
-Keep measurement in the existing [evidence contract](docs/design-evidence-contract.md), not a new gate or duplicated policy.
+Check a changed screen against the [evidence contract](docs/design-evidence-contract.md). Put pictures and recordings of a change in its pull request, not in `docs/`.

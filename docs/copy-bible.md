@@ -43,11 +43,13 @@ A subline exists only to add a fact the headline lacks. If it restates, delete i
 
 ## Charts and benchmark pages
 
-Name the task where the reader compares results. Keep the prompt within reach. Lead with the finding the data supports. Group the measures someone needs to check it. See [chart anatomy](component-anatomy.md#chart) for the comparison and the evidence behind each mark.
+Name the task where the reader compares results. Keep the prompt within reach. Lead with the finding the data supports. Group the measures someone needs to check it. The [design bible](design-bible.md#charts) says when to draw one.
 
 - Put the unit and direction in the axis or column name, such as “Time to first reply (ms)”. Cut subtitles, method captions, run IDs, commits and “lower is better” badges.
 - The title names the thing in the reader's nouns: "Lifecycle, base image", "First reply, from create".
 - Draw the uncertainty on the chart. A latency row is a p50 dot, a p95 diamond and each one's 95% confidence band, with p50, p95 and n lined up at the row's end.
+- Call it a benchmark only with at least three independent runs of each task for every entrant, under the same conditions. Count runs as `n`, never turns or rounds.
+- Bars start at zero. No submission, no valid grade and a tie are three different results; show which.
 - A score board is columns: model and harness across, score up, a confidence whisker on each.
 - Hover, focus and tap reveal the same detail. Keep the value and unit together. Let a long title wrap inside the viewport.
 - One row per entrant. A second run is history, not a second row.
@@ -61,7 +63,7 @@ A marketing page carries no source, date, version, method or "recorded on produc
 
 ## Rivals
 
-Name each provider and show its logo. Compare the same workload, CPU class and count, memory, sandbox disk, durable storage and period. Show every comparable result when inputs change, including a lower rival price. Mark an unavailable match explicitly. Never recommend a rival or explain its plan in a footnote. Keep dated rate sources with the calculation. The [receipt](component-anatomy.md#receipt) owns the interaction.
+Name each provider and show its logo. Compare the same workload, CPU class and count, memory, sandbox disk, durable storage and period. Show every comparable result when inputs change, including a lower rival price. Mark an unavailable match explicitly. Never recommend a rival or explain its plan in a footnote. Keep dated rate sources with the calculation. Put the choices on the face of the price, work out every row from the same inputs in one update, and keep the columns still while digits change.
 
 Count and price **sandboxes**. Several coding agents can use one sandbox. Use dollars with a unit and enough precision to distinguish small hourly rates. Lead a pricing page with plans, what each includes and the cost of the reader's configuration. Cut countdowns of how many hours a top-up might buy.
 
