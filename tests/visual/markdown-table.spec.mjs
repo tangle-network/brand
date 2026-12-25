@@ -48,8 +48,8 @@ test("seven columns fit the full width", async ({ page }) => {
 test("a heading stands on the side its column does", async ({ page }) => {
   await tables(page, "tables-at-full-width", "16px")
   const sides = await page.locator('[data-table="TIMES"] tr').evaluateAll((rows) => rows.map((row) => [...row.children].map((cell) => getComputedStyle(cell).textAlign)))
-  // Figures go right, mixed text stays left, and the author's own choice wins over both.
-  const expected = ["left", "right", "right", "left", "left"]
+  // Figures go right and mixed text stays left. The author's own side wins over both: left for the numbers, right for what waited.
+  const expected = ["left", "left", "right", "right", "right", "left"]
   expect(sides).toEqual([expected, expected, expected])
   await page.locator('[data-table="TIMES"]').screenshot({ path: "test-results/table-times.png" })
 })
