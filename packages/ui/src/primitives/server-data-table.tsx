@@ -103,8 +103,7 @@ export function ServerDataTable<Row>({
         ) : undefined
       }
       empty={
-        error ??
-        (active > 0 && !table.loading ? (
+        table.loading ? empty : error ?? (active > 0 ? (
           <div className="flex flex-col items-center gap-2 text-muted-foreground">
             <span>No results match these filters.</span>
             <Button type="button" variant="bare" className="text-[var(--accent-text)] text-sm underline hover:no-underline" onClick={clear}>
