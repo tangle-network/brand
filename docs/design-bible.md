@@ -42,7 +42,7 @@ Slack work is Slack purple, WhatsApp is green, a GitHub problem is dark like Git
 | Wrong | Right |
 |---|---|
 | ![Amber around the group, the steps and the bars](design-bible/needs-you-wrong.webp) | ![One strong frame on the most urgent item, a small hand on the others](design-bible/needs-you-right.webp) |
-| Amber on the group, the steps and the bars. Everything shouts, so nothing is urgent. | One strong frame, on the item with a deadline. The rest are pale, with a small hand, a sentence and a button. |
+| Amber on the group, the steps and the bars. Everything shouts, so nothing is urgent. | One strong frame, on the most urgent item, which stands first. The rest are pale, with a small hand, a sentence and a button. |
 
 ### The map is the workflow
 
@@ -86,7 +86,7 @@ Controls in one row share one height, and logos and words in a picker are as lar
 |---|---|---|
 | Violet `--btn-primary-bg`, words `--accent-text` | Tangle's own: something to press, what is chosen, work under way, or that you are driving | Buttons, links, a chosen option, the ring on a step at work, the frame while you have control |
 | Lavender `--pc-agent`, grey `--pc-idle` | An agent has it; nobody has it | Quiet frames |
-| An app's own | This is about that app | Its step, its item, the frame when that item is the urgent one |
+| An app's own, from `appColor("slack")` | This is about that app | Its step, its item, the frame when that item is the urgent one |
 | Ink `--hsl-foreground` | A person | The hand, the bar of a run that waits for someone, the ring on a chosen picture |
 | Pale yellow `#ffedb8`, dark `#5a4510` | Look exactly here | The cell or the line, inside the work, like a highlighter |
 | Red `--surface-danger-text` | Refused or failed | The words and lines of the failure itself |
@@ -94,7 +94,7 @@ Controls in one row share one height, and logos and words in a picker are as lar
 
 At most one strong frame on a screen, because only one thing is most urgent. A frame in an app's colour has that app's logo on it or beside it, and a violet one says on its tab that you have control. Red and green as a state are never a frame.
 
-An app's colour comes from the shared list of apps: never mix your own. It is the one people know the app by, recognisably the same in light and dark, and not red where the app has another. When the app has no colour, or no app is involved, the frame stays quiet. The logo or a plain icon, the hand and its place at the top do the work.
+An app's colour comes from the shared list of apps: the one official colour people know it by, the same in light and dark. Never mix your own. When the app has no colour, or no app is involved, the frame stays quiet. The logo or a plain icon, the hand and its place at the top do the work.
 
 Beside every colour stands a word, a logo or a shape that says the same. A coloured ring replaces the edge of the thing it marks, with no strip between them.
 
@@ -173,7 +173,7 @@ The [copy bible](copy-bible.md) has the voice and the product words. The [post b
 
 ### Phone
 
-<img src="design-bible/phone.webp" width="620" alt="The same Home and workflow at phone width">
+<img src="design-bible/phone.webp" width="620" alt="One question at phone width, on Home and in its workflow">
 
 A phone gets the same order and the same work, not less of it. The frame fills the width and its tab becomes a bar along the bottom. A map runs down the page. Tables keep the columns that matter and drop the rest. Everything you can press is at least 44 px tall. The page never scrolls sideways; a wide thing inside it may.
 
@@ -212,7 +212,7 @@ Turn quiet frames down to a deep shade, so the work inside stays the brightest t
 | Layers, hover, focus | [Surfaces and states](surfaces-and-states.md) |
 | The app around a page | `SidebarLayout` from `@tangle-network/sandbox-ui/dashboard`. For a chat app, `AgentWorkspaceLayout` from `@tangle-network/agent-app/workspace-react` with `ChatSidebar` from `@tangle-network/ui/chat` |
 | The frame and its tab | `ComputerFrame` and `ControlTab` from `@tangle-network/ui/computer`. Do not restyle the tab |
-| An app's logo | `IntegrationMark` from `@tangle-network/ui/primitives` |
+| An app's logo and colour | `IntegrationMark` and `appColor` from `@tangle-network/ui/primitives`, with the [list of colours and their sources](../packages/ui/src/product-marks/SOURCES.md#app-colours) |
 | A workflow drawn as a graph | `WorkflowGraphLazy` from `@tangle-network/sandbox-ui/workflows` |
 | Which package owns any other part | [The ownership table](brand-guidelines.md#package-boundary) |
 
@@ -223,7 +223,7 @@ They do not follow these rules yet. Fix the part, then delete its row.
 | Rule | Today | Until then |
 |---|---|---|
 | 15 px floor | Without `foundation.css`, controls have 12 and 14 px text and a chat has 18 | Load `foundation.css` |
-| An app's colour, or a quiet frame | `ComputerFrame` is amber for anything that waits. The list of apps has logos and no colours | A quiet frame with the logo and the hand |
+| An app's colour, or a quiet frame | `ComputerFrame` takes no app, and is amber for anything that waits | Colour the item's row and logo with `appColor`; keep the frame quiet |
 | The question is never cut off | The tab holds three lines | Put a longer question inside the frame |
 | A violet outline on an option, a dark line under a tab | `SegmentedControl` colours the word; the shared tab's line is violet | Change the shared part first |
 | The hand, the staged scene, a map with results and a plus on each line | Prototypes only | An ink disc with a hand icon; the real screen; `WorkflowGraphLazy` |
