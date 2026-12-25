@@ -48,7 +48,7 @@ export interface ProductArtwork {
   mono?: boolean;
   /** The artwork has its own ground out to the edge, so its corners are rounded by this much. */
   plate?: "24%" | "33%";
-  /** The only official icon is the whole word, which is too small to read below 40px. IntegrationMark draws the first letter there. */
+  /** The only official icon is the whole word, which is too small to read below 40px. ArtworkMark draws the first letter there. */
   wordmark?: boolean;
   /** The official colour the app is best known by, or "ink" for a black-and-white brand. Unset when there is no official one. */
   color?: `#${string}` | "ink";

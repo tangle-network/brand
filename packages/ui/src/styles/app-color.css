@@ -20,7 +20,7 @@
 }
 
 /* A logo that is only a word: its first letter on the app's colour, until there is room to read the word. */
-.tangle-wordmark { display: grid; flex: 0 0 auto; container-type: size; }
+.tangle-wordmark { container-type: size; }
 .tangle-wordmark > span { display: none; }
 .tangle-wordmark::before {
   content: attr(data-letter); display: grid; place-items: center; border-radius: 17%;
