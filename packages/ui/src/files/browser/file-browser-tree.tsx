@@ -71,7 +71,7 @@ const rules = `
   [data-item-section="spacing-item"] { opacity: .8; }
   [data-item-section="decoration"] { font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground)); flex: none; overflow: visible; }
   [data-item-section="decoration"] > span { overflow: visible; }
-  [data-row-kind="deleted"] [data-item-section="content"] { text-decoration: line-through; color: hsl(var(--muted-foreground)); }
+  [data-row-kind="deleted"] [data-item-section="content"] > :not([data-item-section]) { text-decoration: line-through; color: hsl(var(--muted-foreground)); }
 `;
 
 const kindOf = ({ changes, marks, drawn }: { changes: ReadonlyMap<string, FileChange>; marks?: ReadonlyMap<string, FileChange["kind"]>; drawn: ShownPaths }, path: string) => {

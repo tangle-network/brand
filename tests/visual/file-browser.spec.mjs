@@ -263,6 +263,10 @@ test("the whole tree says what happened to each file, and calls a folder by its 
   await expect(at("notes.md")).toBeVisible()
   await expect(at("old-table.tsx, Deleted")).toBeVisible()
   await expect(at("agents, 3 changed")).toHaveAttribute("aria-expanded", "true")
+  // The file's name is struck through, and the word beside it is not.
+  const struck = node => { for (let at = node; at && at.dataset.type !== "item"; at = at.parentElement) if (getComputedStyle(at).textDecorationLine === "line-through") return true; return false }
+  expect(await at("old-table.tsx, Deleted").getByText("Deleted").first().evaluate(struck)).toBe(false)
+  expect(await at("old-table.tsx, Deleted").locator("[data-item-section=content] > :first-child").evaluate(struck)).toBe(true)
   // The name is what is read; the path is still said, and shown on pointing.
   const parser = at("Parser, 2 changed, agents/7f3a91c2")
   await parser.hover()
