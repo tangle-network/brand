@@ -108,7 +108,6 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
     place_(); settleScroll(); draw();
   };
   goNow.current = go;
-  hitNow.current = toHit;
   const openPart = (line: number, known: TextRow, from: number, edge: "match" | "start" | "end") => {
     index.part(known, from).then(part => {
       parts.current.set(line, part);
@@ -118,6 +117,7 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
     }, setFailed);
   };
   const toHit = (hit: TextHit) => { go(hit.line); aim.current = { line: hit.line, edge: "match" }; draw(); };
+  hitNow.current = toHit;
   const move = (by: number) => {
     const at = top.current;
     let { line } = at, px = at.px + by;

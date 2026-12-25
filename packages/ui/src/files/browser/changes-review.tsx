@@ -8,7 +8,7 @@ import { Checkbox } from "../../primitives/checkbox";
 import { formatBytes } from "../../utils/format";
 import { cn } from "../../lib/utils";
 import { CODE_RULES, CODE_THEME, LINE, codeStyle, openLongLines } from "./code-theme";
-import { longLineOptions } from "./lines";
+import { longLineLanguage, longLineOptions } from "./lines";
 import { BarContext, FileControls, FindInFile, useWrap } from "./file-controls";
 import { FileIcon, FileName } from "./file-icon";
 import { LONG, type CompareProps, type FileReader } from "./readers";
@@ -80,7 +80,7 @@ export default function ChangesReview({ source, changes, earlier, versionOf, see
         try {
           const [before, after] = await Promise.all([side(source, path, was, kind === "added"), side(source, path, undefined, kind === "deleted")]);
           result = before.text === undefined || after.text === undefined ? { key, note: `${before.size ? formatBytes(before.size) + " to " : ""}${formatBytes(after.size)}. Not text that can be compared.`, sides: { path, before: before.file, after: after.file } }
-            : { key, diff: parseDiffFromFile({ name: path, contents: before.text, cacheKey: `${path}:${key}:a` }, { name: path, contents: after.text, cacheKey: `${path}:${key}:b` }) };
+            : { key, diff: parseDiffFromFile({ name: path, contents: before.text, cacheKey: `${path}:${key}:a` }, { name: path, contents: after.text, lang: longLineLanguage(before.text, after.text), cacheKey: `${path}:${key}:b` }) };
         } catch { result = { key, note: "This change could not be read." }; }
         if (current) setDiffs(all => new Map(all).set(path, result));
       }

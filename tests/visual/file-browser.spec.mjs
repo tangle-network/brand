@@ -280,7 +280,7 @@ test("a jump reaches its row and stays there while the list is still being count
 
 test("a long line opens whole, and finding goes through all of it", async ({ page }) => {
   await open(page, "long-lines")
-  const code = page.locator(".files-code"), search = page.getByRole("search").getByRole("status"), across = () => code.evaluate(element => element.scrollLeft)
+  const code = page.locator(".files-code"), search = page.getByRole("search").getByRole("status"), across = () => code.locator("[data-code]").first().evaluate(element => element.scrollLeft)
   await expect(page.getByRole("button", { name: "Show full line" })).toBeVisible()
   await code.locator("[data-line='1']").first().click()
   await page.keyboard.press("ControlOrMeta+f")
@@ -294,6 +294,12 @@ test("a long line opens whole, and finding goes through all of it", async ({ pag
     await page.keyboard.press("Enter")
   }
   expect(last).toBeGreaterThan(100_000)
+  // Sixty lines, each just short enough to be coloured. Together they are not.
+  await page.evaluate(() => { window.longest = 0; new PerformanceObserver(list => { for (const { duration } of list.getEntries()) window.longest = Math.max(window.longest, duration) }).observe({ type: "longtask" }) })
+  await row(page, "wide.min.js").click()
+  await expect(code.locator("[data-line='1']").first()).toContainText("function t0(")
+  await page.waitForTimeout(1000)
+  expect(await page.evaluate(() => window.longest)).toBeLessThan(1500)
 })
 
 test("a line of three million characters is read, found in and copied whole", async ({ page, context }) => {

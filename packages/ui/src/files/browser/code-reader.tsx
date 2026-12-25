@@ -5,7 +5,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../primitives/button";
 import { CODE_RULES, CODE_THEME, LINE, codeStyle, editingTheme, openLongLines } from "./code-theme";
-import { longLineOptions } from "./lines";
+import { longLineLanguage, longLineOptions } from "./lines";
 import { troubleOf } from "./source";
 import { BarContext, FileControls, FindInFile, GoToLine, useWrap } from "./file-controls";
 import type { ReaderProps } from "./readers";
@@ -44,7 +44,7 @@ export default function CodeReader({ file, path, target, place, onPlace, onLines
   // The editor owns the words once someone types; it is given them once.
   const start = useRef<string>(undefined);
   if (text !== undefined && (!held || start.current === undefined)) start.current = edit?.draft ?? text;
-  const items = useMemo(() => text === undefined ? [] : [{ id: path, type: "file" as const, version: version.current * 2 + Number(editing), edit: editing, file: { name: path, contents: start.current ?? "" } }], [path, text, editing]); // eslint-disable-line react-hooks/exhaustive-deps
+  const items = useMemo(() => text === undefined ? [] : [{ id: path, type: "file" as const, version: version.current * 2 + Number(editing), edit: editing, file: { name: path, contents: start.current ?? "", lang: longLineLanguage(start.current ?? "") } }], [path, text, editing]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (over = false) => {
     const words = edit?.draft;
     if (!edit || words === undefined || saving === "busy") return;

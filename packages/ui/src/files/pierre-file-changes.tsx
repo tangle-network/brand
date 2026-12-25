@@ -3,7 +3,7 @@ import { parseDiffFromFile, parsePatchFiles, registerCustomCSSVariableTheme, typ
 import { FileDiff } from "@pierre/diffs/react";
 import { Columns2, Rows2 } from "lucide-react";
 import { SYNTAX } from "../lib/code-presentation";
-import { longLineOptions } from "./browser/lines";
+import { longLineLanguage, longLineOptions } from "./browser/lines";
 import type { FileChangesProps } from "./file-changes";
 import { Sprite, spriteFor } from "../primitives/sprite";
 
@@ -61,11 +61,11 @@ function ChangedFile({ file, initialLayout }: { file: FileDiffMetadata; initialL
 export default function PierreFileChanges({ path = "File changes", patch, before, after, initialLayout = "unified" }: FileChangesProps) {
   const files = useMemo(() => {
     if (patch) {
-      try { return parsePatchFiles(patch, { throwOnError: true }).flatMap(commit => commit.files); }
+      try { return parsePatchFiles(patch, { throwOnError: true }).flatMap(commit => commit.files).map(file => ({ ...file, lang: longLineLanguage(file.additionLines.join(""), file.deletionLines.join("")) })); }
       catch { return []; } // Older tools can return a fragment. Preserve its exact text below.
     }
     if (before === undefined || after === undefined) return [];
-    return [parseDiffFromFile({ name: path, contents: before }, { name: path, contents: after })];
+    return [parseDiffFromFile({ name: path, contents: before }, { name: path, contents: after, lang: longLineLanguage(before, after) })];
   }, [path, patch, before, after]);
   const raw = patch || (before ?? after);
   return <div className="grid min-w-0 gap-3 text-sm text-[var(--chat-ink)]">

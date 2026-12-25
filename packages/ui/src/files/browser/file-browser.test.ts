@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { matchPath } from "./finder";
 import { Shelf, filesInside, withFolders } from "./folders";
 import { jsonRows, parseJson } from "./json-reader";
-import { LINE_PART, LineIndex, type TextHit } from "./lines";
+import { LINE_PART, LineIndex, longLineLanguage, type TextHit } from "./lines";
 import { pathFrom } from "./markdown-reader";
 import { shownPaths } from "./shown-paths";
 import { FileError, OpenBytes, memorySource, readHttp, type FileEvent, type FileSource } from "./source";
@@ -67,6 +67,11 @@ describe("a very long line", () => {
       expect(parts).toBeGreaterThan(250);
       expect(await index.whole(row) === long).toBe(true);
     }
+  });
+  it("leaves the colours off when many lines are long, and on otherwise", () => {
+    expect(longLineLanguage(Array(60).fill("x".repeat(15_000)).join("\n"))).toBe("text");
+    expect(longLineLanguage(`${"const a = 1;\n".repeat(50_000)}${"x".repeat(80_000)}`)).toBeUndefined();
+    expect(longLineLanguage("", "x".repeat(200_000))).toBe("text");
   });
   it("gives a match its place in the line, also past the first megabyte", async () => {
     const index = await read(true), hits: TextHit[] = [];

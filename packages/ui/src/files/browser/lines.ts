@@ -6,6 +6,18 @@ const NEWLINE = 10;
 export const LINE_PART = 16_384;
 /** For any code or diff renderer. A longer line gets a button that opens all of it, and keeps one colour: colouring one very long line stops the page for minutes. */
 export const longLineOptions = { tokenizeMaxLineLength: LINE_PART } as const;
+/** The `lang` for a code or diff renderer: plain when much of the text stands on long lines, as in minified code, because a screen of those takes seconds to colour. */
+export function longLineLanguage(...texts: string[]): "text" | undefined {
+  for (const text of texts) {
+    let long = 0;
+    for (let at = 0; at < text.length;) {
+      const next = text.indexOf("\n", at), end = next < 0 ? text.length : next;
+      if (end - at > 1000 && (long += end - at) > 100_000) return "text";
+      at = end + 1;
+    }
+  }
+  return undefined;
+}
 
 /** Where some words stand. Both numbers are bytes: from the start of the file and of the line. */
 export interface TextHit { line: number; at: number; column: number }
