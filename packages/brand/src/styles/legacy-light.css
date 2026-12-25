@@ -32,6 +32,7 @@
 .light,
 .dark {
     color-scheme: dark;
+    accent-color: var(--accent-text);
     --hsl-background: 246.6667 31.0345% 5.6863%;
     --hsl-input: 243.3333 20.4545% 17.2549%;
     --field-border: #78779a;
