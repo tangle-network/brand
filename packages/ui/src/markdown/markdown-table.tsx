@@ -120,7 +120,7 @@ const PROSE_CELL = "[.tangle-prose_&]:px-3! [.tangle-prose_&]:py-2! [.tangle-pro
 const GRID = [
   "grid w-full gap-x-[clamp(0.5rem,2.5%,1.5rem)]",
   "[&_:is(thead,tbody,tr)]:col-span-full [&_:is(thead,tbody,tr)]:grid [&_:is(thead,tbody,tr)]:grid-cols-subgrid",
-  "[&_tr]:border-b [&_tr]:border-border/60 [&_tr]:px-3 [&_thead_tr]:border-border [&_tbody>tr:last-child]:border-b-0",
+  "[&_tr]:border-b [&_tr]:border-border/60 [&_tr]:px-3 [&_thead_tr]:border-border [&_tbody>tr:last-child]:border-b-0 [.tangle-prose_&_thead]:border-b-0!",
   "[&[data-markdown-table]_:is(th,td)]:border-b-0! [&[data-markdown-table]_:is(th,td)]:px-0! [&_code]:[overflow-wrap:inherit]",
 ].join(" ");
 
