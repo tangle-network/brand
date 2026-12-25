@@ -660,7 +660,7 @@ describe("shadow, radius and loop period are one role each", () => {
   });
 
   it("draws radii from one ramp, and the older role names alias it", () => {
-    const ramp = { tag: "0.25rem", control: "0.5rem", card: "0.75rem", dialog: "1rem", pill: "999px" };
+    const ramp = { tag: "4px", control: "8px", card: "12px", dialog: "16px", pill: "999px" };
     for (const [role, size] of Object.entries(ramp)) expect(resolveIn(DARK, `radius-${role}`), role).toBe(size);
     for (const [older, role] of [["sm", "tag"], ["md", "control"], ["lg", "card"], ["xl", "card"], ["2xl", "dialog"], ["panel", "dialog"]]) {
       expect(declIn(DARK, `radius-${older}`)).toBe(`var(--radius-${role})`);
