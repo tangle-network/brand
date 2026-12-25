@@ -6,7 +6,7 @@ import { expect, test } from "playwright/test"
 async function tables(page, story, fontSize) {
   await page.setViewportSize({ width: 760, height: 900 })
   await page.goto(`/iframe.html?id=markdown-markdown--${story}&viewMode=story&globals=theme:light`)
-  await page.locator("[data-markdown-table]").nth(3).waitFor()
+  await page.locator("[data-markdown-table]").nth(4).waitFor()
   return page.evaluate(async (fontSize) => {
     for (const table of document.querySelectorAll("[data-markdown-table]")) table.style.setProperty("font-size", fontSize, "important")
     await document.fonts.ready
@@ -43,4 +43,13 @@ for (const fontSize of ["15px", "16px"]) {
 test("seven columns fit the full width", async ({ page }) => {
   const { REGIONS } = await tables(page, "tables-at-full-width", "16px")
   expect(REGIONS).toEqual({ hidden: 0, fades: false, broken: [] })
+})
+
+test("a heading stands on the side its column does", async ({ page }) => {
+  await tables(page, "tables-at-full-width", "16px")
+  const sides = await page.locator('[data-table="TIMES"] tr').evaluateAll((rows) => rows.map((row) => [...row.children].map((cell) => getComputedStyle(cell).textAlign)))
+  // Figures go right and mixed text stays left. The author's own side wins over both: left for the numbers, right for what waited.
+  const expected = ["left", "left", "right", "right", "right", "left"]
+  expect(sides).toEqual([expected, expected, expected])
+  await page.locator('[data-table="TIMES"]').screenshot({ path: "test-results/table-times.png" })
 })

@@ -96,6 +96,28 @@ test("a dropped connection keeps the open file, and a failed list can be read ag
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible()
 })
 
+test("the editor takes the keyboard however late it is ready", async ({ page }) => {
+  await open(page, "repository")
+  await expect(page.getByRole("article")).toBeVisible()
+  await page.keyboard.press("ControlOrMeta+p")
+  await page.keyboard.type("composer.tsx")
+  await page.keyboard.press("Enter")
+  await expect(page.locator(".files-code [data-line='1']").first()).toBeVisible()
+  // The language of the next file, and its colours, come later than the person.
+  let free, held = 0
+  const later = new Promise(done => { free = done })
+  await page.route(/\.js(\?|$)/, async route => { held++; await later; await route.continue() })
+  await row(page, "package.json").click()
+  await page.getByRole("button", { name: "Edit" }).click()
+  await expect.poll(() => held).toBeGreaterThan(0)
+  await page.waitForTimeout(2500)
+  free()
+  const words = page.locator(".files-code [contenteditable=true]")
+  await expect(words).toBeFocused()
+  await page.keyboard.type("mine ")
+  await expect(words.locator("[data-line='1']")).toContainText("mine {")
+})
+
 test("a person edits, saves, and is asked when someone else wrote the file", async ({ page }) => {
   await open(page, "repository")
   await row(page, "package.json").click()
@@ -229,6 +251,31 @@ test("a long PDF opens on part of the file, and find goes to a page far down", a
   await expect(page.getByRole("group", { name: "Page 390 of 400", exact: true })).toBeInViewport()
   await expect.poll(async () => (await marks(page)).now).toBe("heron waits")
   await page.screenshot({ path: "test-results/pdf-far.png" })
+})
+
+test("a jump reaches its row and stays there while the list is still being counted", async ({ page }) => {
+  await open(page, "jumps-while-counting")
+  const count = async () => Number((await page.getByRole("status").textContent()).replaceAll(",", "")), at = row => page.locator(`[data-row="${row}"]`)
+  for (const [name, row] of [["End"], ["Row 1,000,000", 1_000_000], ["End"], ["Home", 1], ["Row 1,999,900", 1_999_900], ["End"]]) {
+    await page.getByRole("button", { name, exact: true }).click()
+    await expect(at(row ?? await count())).toBeInViewport({ ratio: 1 })
+    const y = row && (await at(row).boundingBox()).y
+    for (const change of ["Longer", "Longer", "Shorter", "Longer", "Shorter"]) {
+      await page.getByRole("button", { name: change }).click()
+      await expect(at(row ?? await count())).toBeInViewport({ ratio: 1 })
+      if (row) expect(Math.abs((await at(row).boundingBox()).y - y)).toBeLessThan(2)
+    }
+  }
+  // Someone who scrolls away is left where they are.
+  await at(await count()).hover()
+  await page.mouse.wheel(0, -4000)
+  await expect(at(await count())).not.toBeInViewport()
+  await page.waitForTimeout(400)
+  const read = () => page.locator("[data-row]").evaluateAll(rows => rows.find(row => row.getBoundingClientRect().top >= row.closest("[role=group]").getBoundingClientRect().top)?.dataset.row)
+  const here = await read()
+  await page.getByRole("button", { name: "Longer" }).click()
+  await page.getByRole("button", { name: "Longer" }).click()
+  expect(await read()).toBe(here)
 })
 
 for (const size of [16, 24, 32]) test(`a search lands on its row near the start, the middle and the end, with text of ${size} pixels`, async ({ page }) => {
