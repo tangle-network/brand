@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.31.37
+
+### Patch Changes
+
+- 07fd309: `@tangle-network/brand/css-validation` exports `assertScopedHasSelectors`, which finds a `:has()` on the page or on a bare element. The package's own build runs it on every stylesheet Brand and UI ship.
+- 24e9ca1: Dark cards, menus and tooltips have no bright line along their top edge.
+- ee1d952: Work under way is violet everywhere: the dot and count in a chat list, the line above the message box, the file an agent has open, and the light on a wire. It was amber in those places and violet in others. A design sheet's `working` colour still changes all of them.
+
 ## 1.31.36
 
 ### Patch Changes

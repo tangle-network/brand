@@ -1,3 +1,19 @@
+## 12.0.48
+
+### Patch Changes
+
+- 07fd309: A code block says itself that its copy button stands on the corner, so its styles no longer make the browser read the whole page again at each change. An app that refuses such rules builds again.
+- 24e9ca1: Dark cards, menus and tooltips have no bright line along their top edge.
+- e239cc0: A `ComputerFrame` that waits for a person is no longer amber. Pass `app` and it takes that app's colour, with the app's logo and a raised hand on its tab. Without an app, or with a red one or one that has no colour, it is grey. `PaneSwitcher` marks a waiting pane with the hand, and so does the hand-over card in a chat. `--pc-needs` and `--pc-on-needs` are gone.
+- 7dbec3d: A question on a `ComputerFrame` tab is shown whole. The tab grows with it, and the button moves below words it has no room beside. The screen of a `fill` frame gives up the height.
+- 496b450: A table group's label stays in one piece beside its total on a phone.
+- 9780a32: A `DataTable` whose rows open no longer draws a stray placeholder bar in its toggle column while its rows load, and its columns stay put when they arrive.
+- e0935f4: A state has one mark and one colour in lists and in tables: "Needs you" is the raised hand on its disc, "Running" is violet, and "Failed" is the same red in dark tables.
+- ee1d952: Work under way is violet everywhere: the dot and count in a chat list, the line above the message box, the file an agent has open, and the light on a wire. It was amber in those places and violet in others. A design sheet's `working` colour still changes all of them.
+- 58a2d15: An app whose build refuses `:has()` on a bare element accepts the data table again. Tables look the same.
+- f2d25d6: Keep the tab of a `ComputerFrame` at one width, so its button no longer moves while the words beside it change and a click on it lands.
+- f963d9d: `ProductMark` also shows Zapier as a "Z" below 40px, as `IntegrationMark` does.
+
 ## 12.0.47
 
 ### Patch Changes
