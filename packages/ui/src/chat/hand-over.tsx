@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import type { ToolPart } from "../types/parts";
 import { isDesktopTool } from "../utils/tool-display";
 import { cn } from "../lib/utils";
+import { NeedsYou } from "../primitives/needs-you";
 import { TRANSCRIPT_TEXT } from "./transcript-text";
 
 export interface HandOverItem {
@@ -43,8 +44,6 @@ export function handOverOf({ tool, state }: Pick<ToolPart, "tool" | "state">): H
   };
 }
 
-const RING = "m-[3px] block size-3.5 rounded-full border-2";
-
 /** What the agent did, what is left for the person, and what has not happened yet. */
 export function HandOverCard({ ask, items, outcome }: HandOver) {
   const rows = items.some(({ state }) => state === "yours") ? items : [...items, { label: ask, state: "yours" as const }];
@@ -56,12 +55,12 @@ export function HandOverCard({ ask, items, outcome }: HandOver) {
             <span className="flex h-[1lh] items-center">
               {state === "done" ? (
                 <Check aria-label="Done" className="size-5 text-[var(--run-pass)]" strokeWidth={1.75} />
+              ) : state === "yours" ? (
+                <span role="img" aria-label="Yours to do">
+                  <NeedsYou size={20} />
+                </span>
               ) : (
-                <i
-                  role="img"
-                  aria-label={state === "yours" ? "Yours to do" : "Next"}
-                  className={cn(RING, state === "yours" ? "border-[var(--pc-needs,#f6bd4b)]" : "border-border")}
-                />
+                <i role="img" aria-label="Next" className="m-[3px] block size-3.5 rounded-full border-2 border-border" />
               )}
             </span>
             <span className={cn("flex flex-wrap justify-between gap-x-4", state === "yours" && "font-semibold")}>

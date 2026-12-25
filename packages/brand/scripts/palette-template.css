@@ -307,7 +307,7 @@
   --field-edge: var(--field-border);
   --field-placeholder: var(--text-muted);
   --shadow-raised: var(--shadow-card); --shadow-well: 0 0 0 0 transparent;
-  --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --edge-highlight: 0 0 0 0 transparent;
   /* State layers: the ink at a fixed opacity, so a state is one step off any plane it lands on
      (1.11-1.25:1), and muted ink on a hovered or selected plane keeps 4.5:1. surfaces-and-states.md. */
   --state-hover: hsl(var(--hsl-foreground) / 0.06); --state-selected: hsl(var(--hsl-foreground) / 0.08);
@@ -784,7 +784,7 @@
   --border-subtle: @palette-border-subtle@; --border-default: @palette-border-default@; --border-hover: @palette-border-hover@; --border-strong: @palette-border-strong@;
   --field-border: @palette-field-border@; --border-accent: @palette-border-accent@; --border-accent-hover: @palette-border-accent-hover@;
   --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.45), 0 10px 24px -14px hsl(var(--shadow-color) / 0.6); --shadow-raised: 0 1px 2px hsl(var(--shadow-color) / 0.35);
-  --shadow-well: inset 0 1px 2px hsl(var(--shadow-color) / 0.5); --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-well: inset 0 1px 2px hsl(var(--shadow-color) / 0.5); --edge-highlight: 0 0 0 0 transparent;
   --field-fill: initial; --field-edge: var(--field-border); --field-placeholder: var(--text-dim); /* Use the Hospitality wells. */
   --accent-text: @palette-accent-text@; --accent-surface-soft: @palette-accent-surface-soft@; --accent-surface-strong: @palette-accent-surface-strong@;
   --accent-gradient-strong: @palette-accent-gradient-strong@; --brand-primary: @palette-brand-primary@; --brand-cool: @palette-brand-cool@; --brand-glow: @palette-brand-glow@; --brand-vibrant: @palette-brand-vibrant@;

@@ -23,7 +23,7 @@
     "pulse": ["#b1a9ff", "#8c83e5"]
   },
   "finish": {
-    "shadow": ["0 16px 40px rgb(0 0 0 / .5), 0 2px 8px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .06)", "0 16px 40px rgb(24 22 48 / .16), 0 2px 8px rgb(24 22 48 / .08), 0 0 0 1px rgb(24 22 48 / .07)"],
-    "lift": ["inset 0 1px 0 rgb(255 255 255 / .04)", "0 1px 2px rgb(24 22 48 / .06), 0 6px 24px rgb(24 22 48 / .05)"]
+    "shadow": ["0 16px 40px rgb(0 0 0 / .5), 0 2px 8px rgb(0 0 0 / .35)", "0 16px 40px rgb(24 22 48 / .16), 0 2px 8px rgb(24 22 48 / .08), 0 0 0 1px rgb(24 22 48 / .07)"],
+    "lift": ["0 0 0 0 rgb(0 0 0 / 0)", "0 1px 2px rgb(24 22 48 / .06), 0 6px 24px rgb(24 22 48 / .05)"]
   }
 }

@@ -97,7 +97,7 @@
 /* ---------- TerminalStage ---------- */
 .sr-stage { position: relative; min-width: 0; background: var(--sr-ink); border: 1px solid var(--sr-ink-edge); border-radius: 16px; overflow: hidden; color: var(--sr-ink-text);
   box-shadow: var(--shadow-overlay); color-scheme: dark; }
-.sr-stage-h { display: flex; align-items: center; gap: 12px; min-width: 0; height: 52px; padding: 0 18px; background: var(--chat-panel); box-shadow: inset 0 1px color-mix(in srgb, var(--sr-ink-bright) 8%, transparent); border-bottom: 1px solid var(--sr-ink-line); font: 500 calc(13px * var(--sheet-type, 1))/1 var(--sr-mono); }
+.sr-stage-h { display: flex; align-items: center; gap: 12px; min-width: 0; height: 52px; padding: 0 18px; background: var(--chat-panel); border-bottom: 1px solid var(--sr-ink-line); font: 500 calc(13px * var(--sheet-type, 1))/1 var(--sr-mono); }
 .sr-stage-h strong { flex: none; font: 600 var(--type-secondary, 15px)/1 var(--sr-sans); color: var(--sr-ink-bright); white-space: nowrap; }
 .sr-stage-model { flex: none; color: var(--terminal-foreground); white-space: nowrap; }
 .sr-stage-id { min-width: 0; color: var(--terminal-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -219,7 +219,7 @@
 
 /* ---------- RunOutcomes ---------- */
 .sr-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 18px; min-width: 0; }
-.sr-out-row { display: flex; flex-direction: column; align-items: stretch; gap: 16px; min-width: 0; padding: 22px; border-radius: 20px; border: 1px solid var(--sr-edge); background: var(--chat-panel); box-shadow: inset 0 1px color-mix(in srgb, var(--chat-ink) 7%, transparent), var(--shadow-overlay); }
+.sr-out-row { display: flex; flex-direction: column; align-items: stretch; gap: 16px; min-width: 0; padding: 22px; border-radius: 20px; border: 1px solid var(--sr-edge); background: var(--chat-panel); box-shadow: var(--shadow-overlay); }
 .sr-out-verdict { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-width: 0; }
 .sr-out-reading { min-width: 0; }
 .sr-out-verdict h3 { margin: 0; font: 650 calc(clamp(26px, 3vw, 40px) * var(--sheet-type, 1))/1.1 var(--sr-sans); letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

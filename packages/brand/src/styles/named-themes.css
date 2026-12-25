@@ -160,7 +160,7 @@
   --surface-neutral-bg: var(--depth-3);
   --surface-neutral-border: var(--border-subtle);
   --shadow-overlay: 0 2px 6px rgb(0 0 0/.3), 0 16px 40px rgb(0 0 0/.5);
-  --shadow-card: inset 0 1px 0 rgb(255 255 255 / .04);
+  --shadow-card: 0 0 0 0 rgb(0 0 0 / 0);
   --chat-progress-track: hsl(245 19.3548% 24.3137%);
   --chat-progress-pulse: hsl(245.5814 100% 83.1373%);
   --hsl-card-foreground: var(--hsl-foreground);
@@ -419,7 +419,7 @@
   --surface-neutral-bg: var(--depth-3);
   --surface-neutral-border: var(--border-subtle);
   --shadow-overlay: 0 18px 44px -14px rgb(0 0 0/.75), 0 4px 14px -6px rgb(0 0 0/.55), inset 0 1px 0 rgb(255 255 255/.07);
-  --shadow-card: inset 0 1px 0 rgb(255 255 255 / .04);
+  --shadow-card: 0 0 0 0 rgb(0 0 0 / 0);
   --chat-progress-track: hsl(244.8 31.6456% 30.9804%);
   --chat-progress-pulse: hsl(246 100% 88.2353%);
   --hsl-card-foreground: var(--hsl-foreground);
@@ -946,7 +946,7 @@
   --border-subtle: hsl(var(--hsl-border)); --border-default: hsl(var(--hsl-border)); --border-hover: rgb(248 255 249 / 0.28); --border-strong: #919d93;
   --field-border: #919d93; --border-accent: color-mix(in srgb, var(--brand-cool) 35%, transparent); --border-accent-hover: color-mix(in srgb, var(--brand-cool) 50%, transparent);
   --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.45), 0 10px 24px -14px hsl(var(--shadow-color) / 0.6); --shadow-raised: 0 1px 2px hsl(var(--shadow-color) / 0.35);
-  --shadow-well: inset 0 1px 2px hsl(var(--shadow-color) / 0.5); --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-well: inset 0 1px 2px hsl(var(--shadow-color) / 0.5); --edge-highlight: 0 0 0 0 transparent;
   --field-fill: initial; --field-edge: var(--field-border); --field-placeholder: var(--text-dim); /* Use the Hospitality wells. */
   --accent-text: hsl(152.9464 91.8033% 47.8431%); --accent-surface-soft: color-mix(in srgb, var(--accent-text) 7%, transparent); --accent-surface-strong: color-mix(in srgb, var(--btn-primary-bg) 30%, transparent);
   --accent-gradient-strong: linear-gradient(135deg, var(--btn-primary-bg), var(--btn-primary-hover)); --brand-primary: hsl(152.7273 65.2174% 50.3922%); --brand-cool: hsl(152.7869 85.1163% 42.1569%); --brand-glow: var(--accent-text); --brand-vibrant: var(--brand-primary);
