@@ -32,7 +32,7 @@ export interface RunRowShellProps {
   description?: string;
   /** Render the description in mono (tools) vs prose (reasoning). */
   descriptionMono?: boolean;
-  /** Give the description its own up to three lines under the title. */
+  /** Give the description up to three lines of its own under the title, and all of them once open. */
   wrapDescription?: boolean;
   /** When the row itself is at most 30rem wide (a phone or a narrow panel), give a shell command two lines in place of the repeated tool name. */
   wrapCommand?: boolean;
@@ -116,7 +116,7 @@ export function RunRowShell({
           data-run-preview=""
           className={cn(
             "min-w-0 text-[length:var(--transcript-font-size)] text-[var(--text-secondary)] transition-colors group-hover:text-foreground",
-            wrapDescription ? "line-clamp-3 break-words" : "flex-1 truncate",
+            wrapDescription ? cn("break-words", !open && "line-clamp-3") : "flex-1 truncate",
             descriptionMono && "font-mono text-[length:max(.9375rem,calc(var(--transcript-font-size)*.9375))]",
             command && "@max-[30rem]/run-row:line-clamp-2 @max-[30rem]/run-row:whitespace-normal @max-[30rem]/run-row:break-all @max-[30rem]/run-row:text-clip",
           )}

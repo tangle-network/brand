@@ -89,7 +89,8 @@ export const InlineToolItem = memo(
         wrapDescription={meta.prose}
         wrapCommand={category === "command" && title === meta.title && description === meta.description}
         status={status}
-        durationMs={durationMs}
+        // How long a person took to answer says nothing about the work.
+        durationMs={meta.prose ? undefined : durationMs}
         groupPosition={groupPosition}
         collapsedError={errorText ?? undefined}
         actions={actions}
