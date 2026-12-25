@@ -66,6 +66,7 @@ for (const theme of ["light", "dark"]) for (const [width, height] of [[1440, 900
     await page.setViewportSize({ width, height })
     await page.goto(`${LONG}&globals=theme:${theme}`)
     const client = await page.context().newCDPSession(page)
+    await client.send("Emulation.setTouchEmulationEnabled", { enabled: true })
     const surfaces = [
       { open: "Edit the post", role: "dialog", title: "Edit the post", buttons: ["Keep the old text", "Save", "Close"] },
       { open: "Withdraw the post", role: "alertdialog", title: "Withdraw this post?", buttons: ["Keep it", "Withdraw"] },
@@ -83,13 +84,17 @@ for (const theme of ["light", "dark"]) for (const [width, height] of [[1440, 900
       await settled(box)
       const stay = [...surface.buttons.map((name) => box.getByRole("button", { name, exact: true })), ...(surface.title ? [box.getByRole("heading", { name: surface.title })] : [])]
       const check = async (when) => {
-        for (const part of stay) expect(await inSight(part), `${surface.open}, ${when}: ${await part.textContent()}`).toBe(true)
+        for (const [index, part] of stay.entries()) {
+          expect(await inSight(part), `${surface.open}, ${when}: ${await part.textContent()}`).toBe(true)
+          expect(await part.evaluate((node) => Math.round(node.getBoundingClientRect().top)), `${surface.open}, ${when}: stays in its place`).toBe(places[index])
+        }
       }
       const scrolled = () => box.evaluate((node) => Math.round(node.scrollTop))
       const rect = await box.evaluate((node) => node.getBoundingClientRect().toJSON())
       expect(rect.top, `${surface.open}: top`).toBeGreaterThanOrEqual(0)
       expect(rect.bottom, `${surface.open}: bottom`).toBeLessThanOrEqual(height)
       expect(await scrolled(), `${surface.open} opens at its top`).toBe(0)
+      const places = await Promise.all(stay.map((part) => part.evaluate((node) => Math.round(node.getBoundingClientRect().top))))
       await check("open")
       await page.screenshot({ path: testInfo.outputPath(`${surface.open.replaceAll(" ", "-")}-open.png`) })
 

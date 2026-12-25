@@ -55,7 +55,7 @@ export function fitWindow(box: HTMLElement): () => void {
     }
     return "Canvas";
   };
-  /** Holds a part at one edge. Its colour also covers the padding between it and that edge, where text would show. */
+  /** Holds a part `at` this far inside the padding of the box, where the browser measures a sticky edge from. Its colour also covers the padding between it and that edge, where text would show. */
   const hold = (element: HTMLElement, edge: "top" | "bottom", at: number, padding: number) => {
     const color = surface(element), height = Math.max(1, element.offsetHeight), out = edge === "top" ? -1 : 1;
     const covers = [`0 ${-out * BREATHING}px 0 ${color}`];
@@ -84,12 +84,12 @@ export function fitWindow(box: HTMLElement): () => void {
     const footed = footer?.offsetHeight ?? 0;
     kept = { top, bottom };
     if (footer && footed + bottom < room / 2 && canStay(footer)) {
-      hold(footer, "bottom", bottom, bottom);
+      hold(footer, "bottom", 0, bottom);
       kept.bottom = bottom + footed + BREATHING;
     } else release(footer);
     if (title && top + headed + kept.bottom < room * 0.75 && canStay(header ?? title)) {
-      if (header) hold(header, "top", top - (header.offsetHeight - headed), top);
-      hold(title, "top", top, top);
+      if (header) hold(header, "top", headed - header.offsetHeight, top);
+      hold(title, "top", 0, top);
       kept.top = top + headed + BREATHING;
     } else { release(title); release(header); }
     const button = box.querySelector<HTMLElement>(':scope > [data-dialog-part="close"]');
@@ -103,7 +103,7 @@ export function fitWindow(box: HTMLElement): () => void {
     // It takes no room: its margins give back its height and the gap after it.
     const lift = close.top - top;
     set(button, {
-      position: "sticky", order: "-1", top: `${close.top}px`, right: "auto", "z-index": "20", "align-self": "flex-end", "flex-shrink": "0",
+      position: "sticky", order: "-1", top: `${lift}px`, right: "auto", "z-index": "20", "align-self": "flex-end", "flex-shrink": "0",
       "margin-top": `${lift}px`, "margin-right": `${close.right - px(style.paddingRight)}px`,
       "margin-bottom": `${-lift - button.offsetHeight - px(style.rowGap)}px`,
     });
