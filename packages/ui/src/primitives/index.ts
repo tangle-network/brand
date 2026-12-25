@@ -329,6 +329,6 @@ export { Command, defaultFilter } from "cmdk";
 
 export { VirtualList, collectionTarget, type VirtualListProps } from "./virtual-list";
 export { VirtualCommand, type VirtualCommandItem, type VirtualCommandProps } from "./virtual-command";
-export { ProductMark, modelMaker, type ProductMarkProps } from "./product-mark";
+export { ProductMark, modelMaker, productMarkId, type ProductMarkProps } from "./product-mark";
 
 export { Sprite, spriteFor, type SpriteProps, type SpriteName, type WorkKind } from "./sprite";
