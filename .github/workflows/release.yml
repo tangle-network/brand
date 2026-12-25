@@ -24,12 +24,13 @@ jobs:
     permissions:
       contents: read
     outputs:
-      needed: ${{ steps.registry.outputs.needed }}
+      commit: ${{ steps.registry.outputs.commit }}
       versioning: ${{ steps.registry.outputs.versioning }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '22'
@@ -38,10 +39,11 @@ jobs:
         id: registry
         run: |
           node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process'
           import { readdirSync, readFileSync, existsSync, appendFileSync } from 'node:fs'
           const versioning = readdirSync('.changeset').some(file => file.endsWith('.md') && file !== 'README.md')
-          let needed = false
-          if (!versioning) for (const directory of readdirSync('packages')) {
+          const unpublished = []
+          for (const directory of readdirSync('packages')) {
             const path = `packages/${directory}/package.json`
             if (!existsSync(path)) continue
             const { name, version, private: isPrivate } = JSON.parse(readFileSync(path, 'utf8'))
@@ -52,10 +54,20 @@ jobs:
             if (response.ok) {
               const published = await response.json()
               if (published.name !== name || published.version !== version) throw new Error('Unexpected registry version')
-            }
-            needed ||= response.status === 404
+            } else unpublished.push(path)
           }
-          appendFileSync(process.env.GITHUB_OUTPUT, `needed=${needed}\nversioning=${versioning}\n`)
+          // Publish from the merge that set the version, even when this run is for a later push.
+          const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+          const versionAt = (commit, path) => {
+            try { return JSON.parse(git('show', `${commit}:${path}`)).version } catch { return undefined }
+          }
+          const commit = unpublished.length
+            ? git('rev-list', '--first-parent', 'HEAD', '--', ...unpublished).trim().split('\n')
+              .find(sha => unpublished.some(path => versionAt(sha, path) !== versionAt(`${sha}^`, path)))
+            : ''
+          if (commit === undefined) throw new Error('Cannot find the merge that set the unpublished version')
+          console.log({ unpublished, commit, versioning })
+          appendFileSync(process.env.GITHUB_OUTPUT, `commit=${commit}\nversioning=${versioning}\n`)
           NODE
 
   version:
@@ -95,12 +107,13 @@ jobs:
 
   release:
     needs: publish-check
-    if: needs.publish-check.outputs.needed == 'true'
+    if: needs.publish-check.outputs.commit != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.publish-check.outputs.commit }}
           fetch-depth: 0
 
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
@@ -145,14 +158,16 @@ jobs:
         with:
           directories: packages/brand packages/ui
 
-      - name: Create release PR or publish
+      # With a changeset present the action would open a release PR instead of publishing.
+      # The version job does that, so a change that landed since cannot hold this release.
+      - name: Set aside changesets for the next release
+        run: find .changeset -name '*.md' ! -name README.md -delete
+
+      - name: Publish
         id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           publish-script: pnpm release
-          version-script: pnpm version-packages
-          commit-message: "chore(release): publish packages"
-          pr-title: "chore(release): publish packages"
           push-with-git-cli: true
         # No NODE_AUTH_TOKEN: with `id-token: write` and configured npm trusted
         # publishers for @tangle-network/brand and @tangle-network/ui, npm
@@ -167,8 +182,8 @@ jobs:
   reconcile:
     needs: [publish-check, release]
     if: >-
-      always() && github.ref == 'refs/heads/main' && needs.publish-check.outputs.versioning == 'false' &&
-      (needs.release.result == 'success' || needs.release.result == 'skipped')
+      always() && github.ref == 'refs/heads/main' && (needs.release.result == 'success' ||
+      (needs.release.result == 'skipped' && needs.publish-check.outputs.versioning == 'false'))
     runs-on:
       group: public-app-production
       labels: [self-hosted, Linux, X64, ci-deploy]
@@ -195,9 +210,6 @@ jobs:
       # Changesets reports only versions published in this run. On a retry after
       # npm succeeded, that list is empty. Rebuild the mirror plan from the
       # versioned package manifests and fetch npm's immutable tarballs instead.
-      # When changesets are pending, the action opened or updated the release PR
-      # and published nothing: the checkout holds that PR's unpublished versions,
-      # so every reconcile step waits for the run that merges it.
       - name: Fetch and verify npm release artifacts
         run: |
           set -euo pipefail
