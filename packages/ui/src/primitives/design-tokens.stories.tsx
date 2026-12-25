@@ -89,21 +89,6 @@ export const Colors: Story = {
         </div>
 
         <div>
-          <h2 className="text-foreground font-semibold text-lg mb-1">Glass Morphism</h2>
-          <p className="text-muted-foreground text-sm mb-4">Layered transparency system</p>
-          <div className="bg-mesh rounded-xl p-6 flex gap-4">
-            <div className="glass-card rounded-xl p-4 flex-1">
-              <div className="text-foreground text-sm font-medium mb-1">glass-card</div>
-              <div className="text-muted-foreground text-xs">65% opacity · 16px blur</div>
-            </div>
-            <div className="glass-card-strong rounded-xl p-4 flex-1">
-              <div className="text-foreground text-sm font-medium mb-1">glass-card-strong</div>
-              <div className="text-muted-foreground text-xs">85% opacity · 24px blur</div>
-            </div>
-          </div>
-        </div>
-
-        <div>
           <h2 className="text-foreground font-semibold text-lg mb-1">Typography</h2>
           <p className="text-muted-foreground text-sm mb-4">Geist (UI) · Outfit (display) · Geist Mono (code)</p>
           <div className="space-y-3">
@@ -115,18 +100,6 @@ export const Colors: Story = {
             </div>
             <div style={{ fontFamily: 'var(--font-mono)' }} className="text-foreground text-sm text-[var(--code-string)]">
               {'const agent = await sandbox.run({ model: "gpt-4o" })'}
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <h2 className="text-foreground font-semibold text-lg mb-1">Gradients</h2>
-          <p className="text-muted-foreground text-sm mb-4">Brand gradient system</p>
-          <div className="space-y-3">
-            <div className="rounded-lg h-12" style={{ background: 'var(--tangle-gradient)' }} />
-            <div className="rounded-lg h-12" style={{ background: 'var(--accent-gradient-strong)' }} />
-            <div className="text-gradient-sandbox text-3xl font-bold">
-              Gradient Text
             </div>
           </div>
         </div>

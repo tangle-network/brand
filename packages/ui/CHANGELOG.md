@@ -1,3 +1,9 @@
+## 12.0.46
+
+### Patch Changes
+
+- 3290e1f: A chat says how many fields or steps an agent did in one go on a sandbox's desktop, instead of the tool's name.
+
 ## 12.0.45
 
 ### Patch Changes
