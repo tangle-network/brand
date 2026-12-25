@@ -157,8 +157,10 @@ export function SegmentedControl<T extends string = string>({
   const measureOverflow = React.useCallback(() => {
     const strip = stripRef.current
     if (!strip) return
-    const start = strip.scrollLeft > 1
-    const end = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1
+    // A row that wraps cannot scroll. Its focus ring reaches past the last option, which is not overflow.
+    const scrolls = getComputedStyle(strip).overflowX !== "visible"
+    const start = scrolls && strip.scrollLeft > 1
+    const end = scrolls && strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1
     setOverflow((prev) => (prev.start === start && prev.end === end ? prev : { start, end }))
   }, [])
 

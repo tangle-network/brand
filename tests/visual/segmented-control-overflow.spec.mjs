@@ -112,3 +112,14 @@ for (const theme of ["light", "dark"]) {
     expect(errors).toEqual([])
   })
 }
+
+test("the focus ring on the last option of a row that fits is not overflow", async ({ page }) => {
+  await openStory(page, "design-bench--spending", "light")
+  const row = page.getByRole("radiogroup", { name: "Hours of compute" })
+  await row.locator('[aria-checked="true"]').focus()
+  await page.keyboard.press("Home")
+  await page.keyboard.press("End")
+  await expect(row.getByRole("radio", { name: "24 h" })).toBeFocused()
+  await expect(row.locator("[data-scroll-cue]")).toHaveCount(0)
+  await expect(row).not.toHaveAttribute("data-overflow-end")
+})
