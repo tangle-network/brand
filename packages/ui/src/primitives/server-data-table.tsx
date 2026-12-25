@@ -5,6 +5,7 @@ import { Button } from "./button";
 import { DataTable, type DataTableColumn, type DataTableProps } from "./data-table";
 import { Input } from "./input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
+import { cn } from "../lib/utils";
 
 /**
  * `DataTable` for a list the server pages, sorts and filters. The caller holds one query, reads the rows it names and
@@ -169,9 +170,10 @@ function Pager({ query: { page, pageSize }, count, full, past, late, loading, pa
   return (
     <>
       <div role="status" aria-live="polite" className={late ? "min-w-[20ch] tabular-nums" : undefined}>{shown.current}</div>
-      <div className="flex items-center gap-2">
-        <span className="flex items-center gap-1">
-          Rows
+      <div className={cn("flex items-center gap-2", late && "@max-[28rem]/tangle-data-table:w-full @max-[28rem]/tangle-data-table:flex-wrap")}>
+        <span className={cn("flex items-center gap-1", late && "@max-[22rem]/tangle-data-table:w-full")}>
+          {/* On a phone the turns need the room, and the control has its own name. */}
+          {late ? <span className="@max-[28rem]/tangle-data-table:hidden">Rows</span> : "Rows"}
           <Select value={String(pageSize)} onValueChange={(value) => change({ pageSize: Number(value) })}>
             <SelectTrigger size="compact" aria-label="Rows per page" className="w-[4.5rem]"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -180,7 +182,7 @@ function Pager({ query: { page, pageSize }, count, full, past, late, loading, pa
           </Select>
         </span>
         {turn(last === null ? current - 1 : Math.min(current - 1, last), "← Prev")}
-        <span className={late ? "min-w-[9ch] text-center tabular-nums" : undefined}>{last === null || past ? current : <>{current} / {last}</>}</span>
+        <span className={late ? "min-w-[8ch] text-center tabular-nums @max-[28rem]/tangle-data-table:min-w-0 @max-[28rem]/tangle-data-table:flex-1" : undefined}>{last === null || past ? current : <>{current} / {last}</>}</span>
         {turn(current + 1, "Next →")}
       </div>
     </>
