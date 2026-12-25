@@ -149,10 +149,12 @@ export function ChoiceList({ kind, value, options = [], groups = [], onChange, n
 }
 
 const GAP = 8;
+/** One more line of a footer, which often waits for an account to be read. */
+const FOOTER_LINE = 36;
 
 /** Keeps the list on the screen: beside its row when there is room, else under its trigger, moved up over it until it
- *  fits. Its top is fixed on opening, so a search that shortens the list does not move the field being typed in, and a
- *  footer that grows later takes its room from the rows (`--tc-room`). */
+ *  fits. Its top is fixed on opening, so nothing moves under a hand: a search may shorten the list, and a footer may
+ *  grow by a line. One that grows by more takes its room from the rows (`--tc-room`). */
 function Place({ anchor, beside, state, onPlace }: {
   anchor: RefObject<HTMLElement | null>; beside: boolean; state: string; onPlace: (place: ListPlace) => void;
 }) {
@@ -163,7 +165,7 @@ function Place({ anchor, beside, state, onPlace }: {
     if (!trigger || !list || !view) return;
     const at = trigger.getBoundingClientRect();
     list.style.removeProperty("--tc-room");
-    const lowest = Math.max(GAP, view.innerHeight - GAP - list.offsetHeight);
+    const lowest = Math.max(GAP, view.innerHeight - GAP - list.offsetHeight - (list.querySelector(".tc-choices-foot") ? FOOTER_LINE : 0));
     const side = beside && at.right + list.offsetWidth + 2 * GAP <= view.innerWidth ? "right"
       : beside && at.left - list.offsetWidth - 2 * GAP >= 0 ? "left" : "bottom";
     const top = Math.min(side === "bottom" ? at.bottom + GAP : at.top, lowest);
