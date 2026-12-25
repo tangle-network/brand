@@ -29,6 +29,8 @@ export type CustomToolRenderer = (part: ToolPart) => ReactNode | null;
 export interface ToolDisplayMetadata {
   title: string;
   description?: string;
+  /** The description is a sentence put to the person, not a path or a command. */
+  prose?: boolean;
   /** The connected app the call was about, by its integration id. Its logo stands on the row. */
   app?: string;
   /** The tool's exact name, when the title only puts it into words. The opened details show it. */
