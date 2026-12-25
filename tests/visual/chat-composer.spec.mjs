@@ -82,8 +82,6 @@ for (const width of [1440, 390]) {
         await expect(page.getByRole("option", { name: /GPT-6.2 Sol/ })).toHaveAttribute("aria-selected", "true")
         await search.press("Enter")
         await expect(page.getByRole("button", { name: "Model GPT-6.2 Sol", exact: true })).toBeVisible()
-        // Escape closes what is on top, so the list has to be gone before it can close the settings.
-        await expect(rows).toHaveCount(0)
         const slider = page.getByRole("slider", { name: "Thinking" })
         await slider.focus()
         await page.keyboard.press("End")
@@ -137,6 +135,32 @@ for (const width of [1440, 390]) {
       })
     })
   }
+}
+
+for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
+  test(`Escape gives the keyboard back to the button at any moment at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+    await page.goto(`/iframe.html?id=chat-composer--${theme}-${width === 390 ? "phone" : "desktop"}&viewMode=story`)
+    // The list takes a second to come and go, so each key below lands while it does.
+    await page.addStyleTag({ content: ".tc-choices-panel, .tc-choices-sheet { animation-duration: 1s !important; }" })
+    const trigger = page.getByRole("button", { name: /^Agent OpenCode/ })
+    const closed = async () => {
+      await expect(trigger).toBeFocused()
+      await expect(page.locator(".tc-settings")).toHaveCount(0)
+    }
+    await trigger.click()
+    await page.keyboard.press("Escape")
+    await closed()
+    // Choosing a model closes the list, and so does Escape. The next Escape closes the settings.
+    for (const key of ["Enter", "Escape"]) {
+      await trigger.click()
+      await page.getByRole("button", { name: /^Model / }).click()
+      await expect(page.getByRole("option", { selected: true })).toBeVisible()
+      await page.keyboard.press(key)
+      await page.keyboard.press("Escape")
+      await closed()
+    }
+  })
 }
 
 const draftStates = ["empty", "whitespace", "focus", "typed", "multiline", "mention", "completion", "ime",
