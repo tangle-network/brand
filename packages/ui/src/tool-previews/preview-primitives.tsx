@@ -2,6 +2,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "../lib/utils";
 
+/** True inside an opened run row, which already names the tool and draws the surface. */
 export const InToolRow = createContext(false);
 
 export interface PreviewCardProps {

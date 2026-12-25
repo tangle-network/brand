@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import * as Collapsible from "@radix-ui/react-collapsible";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/utils";
+import { InToolRow } from "../tool-previews/preview-primitives";
 import { formatDuration } from "../utils/format";
 
 export type RunRowStatus = "running" | "success" | "error" | "idle";
@@ -55,7 +56,7 @@ const SHAPE_CLASS: Record<
   NonNullable<RunRowShellProps["groupPosition"]>,
   string
 > = {
-  single: "rounded-[18px]",
+  single: "rounded-[var(--radius-lg)]",
   first: "rounded-t-[var(--radius-lg)] rounded-b-[var(--radius-sm)]",
   middle: "rounded-[var(--radius-sm)]",
   last: "rounded-t-[var(--radius-sm)] rounded-b-[var(--radius-lg)]",
@@ -104,7 +105,8 @@ export function RunRowShell({
           data-state={open ? "open" : "closed"}
           className={cn(
             "tangle-run-row min-w-0 flex-1 overflow-hidden border",
-            SHAPE_CLASS[groupPosition],
+            // An opened row and what it shows are one shape.
+            SHAPE_CLASS[open ? "single" : groupPosition],
             className,
           )}
         >
@@ -124,8 +126,7 @@ export function RunRowShell({
                 aria-hidden
                 data-run-row-status={status === "error" ? "error" : undefined}
                 className={cn(
-                  "tangle-run-icon relative flex size-7 shrink-0 items-center justify-center rounded-[9px]",
-                  "group-focus-visible/run-row:outline-2 group-focus-visible/run-row:outline-[var(--focus-border)] group-focus-visible/run-row:ring-3 group-focus-visible/run-row:ring-[var(--focus-halo)]",
+                  "tangle-run-icon relative flex size-7 shrink-0 items-center justify-center",
                   status === "error" ? "text-[var(--surface-danger-text)]" : "text-[var(--transcript-tool-accent,var(--accent-text))]",
                 )}
               >
@@ -187,7 +188,7 @@ export function RunRowShell({
           {expandable ? (
             <Collapsible.Content className="overflow-hidden data-[state=open]:animate-slideDown data-[state=closed]:animate-slideUp">
               <div className={cn("tangle-run-body", contentClassName)}>
-                {children}
+                <InToolRow.Provider value>{children}</InToolRow.Provider>
               </div>
             </Collapsible.Content>
           ) : null}
