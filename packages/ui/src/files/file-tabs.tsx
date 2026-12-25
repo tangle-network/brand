@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
-import { Sprite, spriteFor } from "../primitives/sprite";
+import { FileIcon } from "./browser/file-icon";
 import { focusRingInset } from "../lib/focus";
 import { controlMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
@@ -133,7 +133,7 @@ export function FileTabs({ tabs, activeId, onSelect, onClose, icon, label = "Ope
               onClick={() => onSelect(tab.id)}
               className={cn("flex h-full min-w-0 items-center gap-1.5 rounded-t-lg pl-3", onClose ? "pr-1" : "pr-3", focusRingInset)}
             >
-              {icon ? icon(tab) : <Sprite name={spriteFor({ filename: tab.name })} size={24} />}
+              {icon ? icon(tab) : <FileIcon path={tab.name} />}
               <span className="flex min-w-0">
                 <span className="overflow-hidden text-ellipsis whitespace-pre">{head}</span>
                 {tail && <span className="shrink-0 whitespace-pre">{tail}</span>}

@@ -8,7 +8,7 @@ import { formatBytes } from "../utils/format";
 
 import { useState } from "react";
 import { Folder, FolderOpen, ChevronRight } from "lucide-react";
-import { Sprite, spriteFor } from "../primitives/sprite";
+import { FileIcon } from "./browser/file-icon";
 import { cn } from "../lib/utils";
 
 export interface FileNode {
@@ -103,7 +103,7 @@ function TreeNode({ node, depth, selectedPath, onSelect, defaultExpanded }: Tree
       <button
         type="button"
         className={cn(
-          "flex items-center gap-1.5 w-full text-left px-2 py-[2px] cursor-pointer text-[length:calc(13px*var(--sheet-type,1))] transition-colors",
+          "flex min-h-7 items-center gap-1.5 w-full text-left px-2 py-[2px] cursor-pointer text-[length:calc(13px*var(--sheet-type,1))] transition-colors",
           "appearance-none bg-transparent border-none",
           "hover:bg-accent",
           isSelected ? "bg-primary/15 text-foreground" : "text-foreground",
@@ -122,7 +122,7 @@ function TreeNode({ node, depth, selectedPath, onSelect, defaultExpanded }: Tree
         )}
         {!isDir && <span className="w-3" />}
         {isDir ? <DirectoryIcon aria-hidden className="h-4 w-4 shrink-0 text-primary" />
-          : <Sprite name={spriteFor({ filename: node.name, mimeType: node.mimeType })} size={24} />}
+          : <FileIcon path={node.name} />}
         <span className="truncate">{node.name}</span>
         {node.size !== undefined && !isDir && (
           <span className="text-muted-foreground text-xs ml-auto tabular-nums">

@@ -30,4 +30,9 @@ describe("ProductMark", () => {
   ])("resolves the maker of %s", (model, expected) => {
     expect(modelMaker(model)).toBe(expected);
   });
+
+  it("carries the first letter for a logo that is only a word", () => {
+    const { container } = render(<ProductMark name="Zapier" size={14} />);
+    expect(container.querySelector('[data-product-mark="zapier"]')?.getAttribute("data-letter")).toBe("Z");
+  });
 });
