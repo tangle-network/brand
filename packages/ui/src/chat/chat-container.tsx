@@ -21,6 +21,7 @@ import {
   AgentTimeline,
   type AgentTimelineItem,
 } from "./agent-timeline";
+import { HandOverCard, handOverOf } from "./hand-over";
 import { InlineThinkingItem } from "../run/inline-thinking-item";
 import { getToolDisplayMetadata, isDesktopTool } from "../utils/tool-display";
 import { extractOpenUISchema } from "../openui/schema";
@@ -240,12 +241,18 @@ function buildTimelineItems(
     parts.forEach((part, index) => {
       const itemId = `${message.id}-${index}`;
 
-      if (part.type === "tool") {
+      const handOver = part.type === "tool" ? handOverOf(part) : undefined;
+      if (part.type === "tool" && !handOver) {
         toolBuffer.push(part);
         return;
       }
 
       flushToolBuffer(index);
+
+      if (handOver) {
+        items.push({ id: itemId, kind: "custom", content: <HandOverCard {...handOver} /> });
+        return;
+      }
 
       // A note is neither an assistant reply nor an OpenUI instruction.
       if (part.type === "text" && part.synthetic) {

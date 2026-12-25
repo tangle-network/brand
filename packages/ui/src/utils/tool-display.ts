@@ -155,6 +155,7 @@ const DESKTOP_STEPS: Record<string, StepWords> = {
   focus_window: ["Switching windows", "Switched windows"],
   move_resize_window: ["Moving a window", "Moved a window"],
   close_window: ["Closing a window", "Closed a window"],
+  hand_over: ["Handing over", "Handed over"],
 };
 
 /** The actions of `computer_use`, which works by position on the screen. */

@@ -165,6 +165,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* What a person has to do is read whole, so it may take a line more. */
+.cf:is([data-control="needs"], [data-control="you"]) .cf-say {
+  max-height: 3lh;
+  line-height: 1.2;
+}
+.cf:is([data-control="needs"], [data-control="you"]) .cf-say em {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 .cf-actions {
   display: flex;
   flex: none;
