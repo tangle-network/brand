@@ -122,6 +122,10 @@ Use these marks to identify the named product. Product names and trademarks belo
 
 A logo's file type can change when a better official file replaces it. Codex went from PNG to SVG in 12.0.39, and Zoom from SVG to PNG in 12.0.43. Code that saves these logos to files must read the type from the picture, never assume it.
 
+## Dark pages
+
+`inkOnDark` marks a logo whose own colours are too dark to see on a dark page: most of it has less than 3:1 contrast with the surface. It is drawn in the text colour there and keeps its colours on a light page. Datadog, Trello, Cohere, DeepInfra, Fireworks and Qwen have it. A dark logo with a light figure of its own, such as Exo or Zoom, does not need it.
+
 ## Remote pictures
 
 `integrations.ts` lists the integrations whose logo is not bundled. Each address is a connector catalog, an icon library or the owner's site icon. Check that a new address answers with an image before adding it. An id that no source has a logo for goes in `withoutPicture`, so pages do not request a missing file.
