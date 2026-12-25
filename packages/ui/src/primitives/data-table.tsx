@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { dataTablePresentation as part } from "../presentation";
 import { cn } from "../lib/utils";
@@ -46,6 +48,10 @@ interface FrameOptions {
   meta?: React.ReactNode;
   /** Controls at the end of the title row. */
   actions?: React.ReactNode;
+  /** Controls on their own line under the title row, such as filters. */
+  toolbar?: React.ReactNode;
+  /** A line under the table, such as page controls. */
+  pager?: React.ReactNode;
   density?: DataTableDensity;
   layout?: DataTableLayout;
   /** `none` drops the card when the table already sits on one. */
@@ -74,13 +80,14 @@ export interface DataTableFrameProps
   scrollRef?: React.Ref<HTMLDivElement>;
 }
 
-function FrameHead({ title, meta, actions, titleAs: Title = "h3" }: Pick<FrameOptions, "title" | "meta" | "actions" | "titleAs">) {
-  if (title == null && meta == null && actions == null) return null;
+function FrameHead({ title, meta, actions, toolbar, titleAs: Title = "h3" }: Pick<FrameOptions, "title" | "meta" | "actions" | "toolbar" | "titleAs">) {
+  if (title == null && meta == null && actions == null && toolbar == null) return null;
   return (
     <div className={part.head}>
       {title != null && <Title className={part.title}>{title}</Title>}
       {meta != null && <p className={part.meta}>{meta}</p>}
       {actions != null && <div className={part.actions}>{actions}</div>}
+      {toolbar != null && <div className={part.toolbar}>{toolbar}</div>}
     </div>
   );
 }
@@ -89,7 +96,7 @@ function FrameHead({ title, meta, actions, titleAs: Title = "h3" }: Pick<FrameOp
 const DataTableFrame = React.forwardRef<HTMLDivElement, DataTableFrameProps>(
   (
     {
-      label, title, meta, actions, density = "default", layout = "scroll", surface = "card", titleAs, loading,
+      label, title, meta, actions, toolbar, pager, density = "default", layout = "scroll", surface = "card", titleAs, loading,
       children, tableProps, as = "table", scrollRef, className, ...props
     },
     ref,
@@ -128,8 +135,9 @@ const DataTableFrame = React.forwardRef<HTMLDivElement, DataTableFrameProps>(
         className={cn(part.root, className)}
         {...props}
       >
-        <FrameHead title={title} meta={meta} actions={actions} titleAs={titleAs} />
+        <FrameHead title={title} meta={meta} actions={actions} toolbar={toolbar} titleAs={titleAs} />
         {body}
+        {pager != null && <div className={part.pager}>{pager}</div>}
         {/* A table that reads its rows (`loading` given, true or false) keeps one live region, present before it speaks and
             outside the busy table body (a reader may hold a busy subtree's changes until it settles), so the read start is
             heard; a table that never loads adds none. */}
@@ -144,6 +152,15 @@ const DataTableFrame = React.forwardRef<HTMLDivElement, DataTableFrameProps>(
 );
 DataTableFrame.displayName = "DataTableFrame";
 
+/** Rows that open onto a full-width detail row, from a toggle in a leading column. */
+export interface DataTableExpand<Row> {
+  render: (row: Row) => React.ReactNode;
+  /** The accessible name of a row's toggle. */
+  label: (row: Row) => string;
+  /** A row this refuses has no toggle. Every row opens by default. */
+  can?: (row: Row) => boolean;
+}
+
 export interface DataTableProps<Row> extends FrameOptions, Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "children"> {
   /** Attributes for the `<table>`. */
   tableProps?: DataTableElementProps;
@@ -154,7 +171,8 @@ export interface DataTableProps<Row> extends FrameOptions, Omit<React.HTMLAttrib
   rowProps?: (row: Row, index: number) => React.HTMLAttributes<HTMLTableRowElement> & { [key: `data-${string}`]: string | number | boolean | undefined };
   /** Shown in place of rows when there are none. A string becomes the empty state's title. */
   empty?: React.ReactNode;
-  /** Skeleton rows drawn while `loading` and no rows are read yet; 5 by default. */
+  expand?: DataTableExpand<Row>;
+  /** Skeleton rows drawn while `loading` and no rows are read yet; 5 by default. With 0, `empty` stands in for them. */
   loadingRows?: number;
   /** A `<tfoot>` row, such as totals; one node per column or one spanning node. */
   footer?: React.ReactNode;
@@ -164,14 +182,24 @@ const sortGlyph = (direction?: "asc" | "desc") => (direction === "asc" ? "↑" :
 const ariaSort = (direction?: "asc" | "desc") => (direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none");
 
 /** A table of records from its columns and rows. Rows stack under 40rem unless `layout="scroll"`. */
-function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, loadingRows = 5, footer, layout = "stack", ...frame }: DataTableProps<Row>) {
+function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, expand, loadingRows = 5, footer, layout = "stack", ...frame }: DataTableProps<Row>) {
   const columns = given.filter((column): column is DataTableColumn<Row> => Boolean(column));
   const hasWidths = columns.some((column) => column.width);
+  const span = columns.length + (expand ? 1 : 0);
+  const detailId = React.useId();
+  const [open, setOpen] = React.useState<ReadonlySet<React.Key>>(() => new Set());
+  const toggle = (key: React.Key) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
   return (
     // Explicit roles: a stacked row is display:block, and browsers drop a table's implicit roles with its display.
     <DataTableFrame layout={layout} {...frame} tableProps={{ role: "table", ...frame.tableProps }}>
       {hasWidths && (
         <colgroup>
+          {expand && <col />}
           {columns.map((column) => (
             <col key={column.key} style={column.width ? { width: column.width } : undefined} />
           ))}
@@ -179,6 +207,11 @@ function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, loading
       )}
       <thead role="rowgroup">
         <tr role="row">
+          {expand && (
+            <th role="columnheader" scope="col" data-toggle="">
+              <span className={part.srOnly}>Details</span>
+            </th>
+          )}
           {columns.map((column) => (
             <th
               key={column.key}
@@ -206,37 +239,66 @@ function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, loading
         </tr>
       </thead>
       <tbody role="rowgroup">
-        {rows.length === 0 && frame.loading ? (
+        {rows.length === 0 && frame.loading && loadingRows > 0 ? (
           <DataTableLoading
             rows={loadingRows}
-            columns={columns.map((column) => ({
-              align: column.align,
-              primary: column.primary,
-              label: column.primary ? undefined : column.label ?? (typeof column.header === "string" ? column.header : undefined),
-            }))}
+            columns={[
+              ...(expand ? [{}] : []),
+              ...columns.map((column) => ({
+                align: column.align,
+                primary: column.primary,
+                label: column.primary ? undefined : column.label ?? (typeof column.header === "string" ? column.header : undefined),
+              })),
+            ]}
           />
         ) : rows.length === 0 ? (
-          <DataTableEmpty colSpan={columns.length} {...(typeof empty === "string" || empty == null ? { title: (empty as string | undefined) ?? "Nothing here yet" } : { children: empty })} />
+          <DataTableEmpty colSpan={span} {...(typeof empty === "string" || empty == null ? { title: (empty as string | undefined) ?? "Nothing here yet" } : { children: empty })} />
         ) : (
           rows.map((row, index) => {
-            const attributes = rowProps?.(row, index);
+            const key = rowKey(row, index);
+            const canOpen = expand !== undefined && (expand.can?.(row) ?? true);
+            const isOpen = canOpen && open.has(key);
+            const id = `${detailId}-${index}`;
             return (
-              <tr key={rowKey(row, index)} role="row" {...attributes}>
-                {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    role="cell"
-                    data-column={column.key}
-                    data-label={column.primary ? undefined : column.label ?? (typeof column.header === "string" ? column.header : undefined)}
-                    data-align={column.align === "start" ? undefined : column.align}
-                    data-primary={column.primary || undefined}
-                    data-nowrap={column.nowrap || undefined}
-                    className={column.className}
-                  >
-                    {column.cell(row, index)}
-                  </td>
-                ))}
-              </tr>
+              <React.Fragment key={key}>
+                <tr role="row" {...rowProps?.(row, index)}>
+                  {expand && (
+                    <td role="cell" data-toggle="">
+                      {canOpen && (
+                        <button
+                          type="button"
+                          className={part.toggle}
+                          aria-expanded={isOpen}
+                          aria-controls={isOpen ? id : undefined}
+                          aria-label={expand.label(row)}
+                          onClick={() => toggle(key)}
+                        >
+                          <span aria-hidden="true">{isOpen ? "▾" : "▸"}</span>
+                        </button>
+                      )}
+                    </td>
+                  )}
+                  {columns.map((column) => (
+                    <td
+                      key={column.key}
+                      role="cell"
+                      data-column={column.key}
+                      data-label={column.primary ? undefined : column.label ?? (typeof column.header === "string" ? column.header : undefined)}
+                      data-align={column.align === "start" ? undefined : column.align}
+                      data-primary={column.primary || undefined}
+                      data-nowrap={column.nowrap || undefined}
+                      className={column.className}
+                    >
+                      {column.cell(row, index)}
+                    </td>
+                  ))}
+                </tr>
+                {isOpen && (
+                  <tr role="row" id={id} className={part.detail}>
+                    <td role="cell" colSpan={span}>{expand?.render(row)}</td>
+                  </tr>
+                )}
+              </React.Fragment>
             );
           })
         )}

@@ -1,3 +1,31 @@
+## 12.0.41
+
+### Patch Changes
+
+- b006a83: When an agent hands a part-done form to a person, the transcript shows a card with what it filled in, what is left for them and what has not happened yet. `handOverOf` reads the same from a tool call. On the computer's tab, what a person has to do takes a second line instead of being cut off.
+
+## 12.0.40
+
+### Patch Changes
+
+- 45cb605: The composer's Add menu shows each action's whole description on its own line. The account button no longer cuts the tails off letters. A host with a wider column can set `--composer-max-width`.
+- 9b09a51: `ServerDataTable` is `DataTable` for a list the server pages, sorts and filters: the caller holds one query and the table draws its filters, sortable headers and page controls. `DataTable` rows can open onto a detail row with `expand`, and a table or frame takes a `toolbar` under its title and a `pager` under its rows.
+
+## 12.0.39
+
+### Patch Changes
+
+- 392bcac: `ComposerAgentTiles` keeps every agent's face in view: four larger faces to a row, names on two lines, and a long list that scrolls in place with New at its end. Disco drew this over the shared picker with its own stylesheet; every composer now has it.
+- 889da78: The composer's settings use one row for the model and the agent: the same 24px logo, the same 15px text, the same menu. Logos with their own background have rounded corners.
+  
+  `ComposerControls` takes `modes`: ways of working one agent has beside its thinking levels. A mode of another agent names that agent, and choosing it changes the agent's row, which lights once. Both menus take a `note` that heads the list, such as "Another agent starts a new chat", and `harness` takes a `lockReason`. An agent list of more than eight has a search. `runsOnPicker` still works and is deprecated.
+  
+  What an app that already uses the composer will notice:
+  
+  - Text in the settings, the menus and the agent tiles is 15px instead of 13px. An app that sets its own size on `.tc-control`, `.tc-model` or `.tc-model small` should drop that rule, or its rows and tiles will differ.
+  - Codex's `ProductMark` is now the one-colour knot and follows the text colour. It was a picture with a white margin.
+  - The agent row shows the agent's name alone. It said "Runs on" first. The button's accessible name still starts with "Runs on", and so does the menu's, which was "Harnesses".
+
 ## 12.0.38
 
 ### Patch Changes

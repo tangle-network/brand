@@ -144,6 +144,7 @@ export {
 export type {
   DataTableProps,
   DataTableColumn,
+  DataTableExpand,
   DataTableFrameProps,
   DataTableDensity,
   DataTableLayout,
@@ -156,6 +157,13 @@ export type {
   DataTableLoadingProps,
   DataTableLoadingColumn,
 } from "./data-table";
+export { ServerDataTable } from "./server-data-table";
+export type {
+  DataTableFilter,
+  DataTableQuery,
+  ServerDataTableColumn,
+  ServerDataTableProps,
+} from "./server-data-table";
 
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs";
 

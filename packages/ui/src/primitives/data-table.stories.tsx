@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
+import { useState } from 'react'
 import { DataTable, DataTableBar, DataTableMoney, DataTableStatus, type DataTableColumn } from './data-table'
+import { ServerDataTable, type DataTableQuery } from './server-data-table'
 
 const meta: Meta = { title: 'Primitives/DataTable', parameters: { layout: 'padded' } }
 export default meta
@@ -28,3 +30,21 @@ export const Compact: Story = { render: () => <DataTable label="Runs" density="c
 export const Loading: Story = { render: () => <DataTable label="Runs" title="Runs" meta="reading" columns={columns} rows={[]} rowKey={(run) => run.id} loading empty="No runs yet" /> }
 export const Refreshing: Story = { render: () => <DataTable label="Runs" title="Runs" meta="reading again" columns={columns} rows={runs} rowKey={(run) => run.id} loading /> }
 export const Empty: Story = { render: () => <DataTable label="Runs" title="Runs" columns={columns} rows={[]} rowKey={(run) => run.id} empty="No runs yet" /> }
+
+function ServerRuns() {
+  const [query, setQuery] = useState<DataTableQuery>({ page: 1, pageSize: 25, sort: { key: 'usd', direction: 'desc' }, filters: {} })
+  // Stands in for the server: it filters, sorts and pages what the query names.
+  const matching = runs.filter((run) => (!query.filters.state || run.state === query.filters.state) && run.best.includes(query.filters.best ?? ''))
+  const sorted = query.sort ? [...matching].sort((a, b) => ((a.usd ?? 0) - (b.usd ?? 0)) * (query.sort?.direction === 'asc' ? 1 : -1)) : matching
+  return (
+    <ServerDataTable label="Runs" title="Runs" query={query} onQueryChange={setQuery} total={sorted.length} rows={sorted.slice((query.page - 1) * query.pageSize, query.page * query.pageSize)} rowKey={(run) => run.id} empty="No runs yet"
+      expand={{ label: (run) => `Show run ${run.id}`, can: (run) => run.tries !== null, render: (run) => `${run.tries} tries` }}
+      columns={[
+        { key: 'run', header: 'Run', primary: true, cell: (run) => run.id, filter: { type: 'date-range' } },
+        { key: 'state', header: 'Ending', cell: (run) => <DataTableStatus status={run.state}>{run.word}</DataTableStatus>, filter: { type: 'select', allLabel: 'All endings', options: [{ value: 'live', label: 'Live' }, { value: 'failed', label: 'Failed' }] } },
+        { key: 'best', header: 'Best check', cell: (run) => run.best, filter: { type: 'text', placeholder: 'Search checks…' } },
+        { key: 'usd', header: 'API-equiv.', align: 'end', sortable: true, cell: (run) => <DataTableMoney value={run.usd} qualifier={run.qualifier} /> },
+      ]} />
+  )
+}
+export const PagedByTheServer: Story = { render: () => <ServerRuns /> }
