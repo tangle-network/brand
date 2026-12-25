@@ -69,6 +69,8 @@ const rules = `
   [data-type="item"][data-file-tree-sticky-row="true"] { background: var(--files-side, var(--surface-chrome)); }
   [data-type="item"][data-item-focused="true"]:not(:focus-visible):before { outline: none; }
   [data-item-section="spacing-item"] { opacity: .8; }
+  /* A name too long for its row loses its beginning, which its neighbours share, and never the part before the extension. */
+  [data-item-section="content"] [data-truncate-priority] { display: inline; }
   [data-item-section="decoration"] { font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground)); flex: none; overflow: visible; }
   [data-item-section="decoration"] > span { overflow: visible; }
   [data-row-kind="deleted"] [data-item-section="content"] > :not([data-item-section]) { text-decoration: line-through; color: hsl(var(--muted-foreground)); }
