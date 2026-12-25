@@ -77,7 +77,7 @@ export function WorkReader({ title, kind = "conversation", layout = "reading", n
   }, [scrollRef]);
   return <Sheet open={open} onOpenChange={onOpenChange}>
     <SheetContent hideCloseButton aria-describedby={undefined} data-work-reader={kind} data-reader-layout={layout}
-      className="w-full gap-0 border-l-0 bg-card sm:w-[min(76vw,56rem)] sm:max-w-none sm:border-l"
+      className="w-full gap-0 bg-card sm:w-[min(76vw,56rem)] sm:max-w-none"
       onOpenAutoFocus={event => {
         event.preventDefault();
         opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;

@@ -85,15 +85,16 @@ describe("getToolDisplayMetadata", () => {
     expect(getToolDisplayMetadata({ ...rest, state: { ...state, status: "running" } }).title).toBe("Clicking");
   });
 
-  const asked = { questions: [{ question: "May I delete the old exports?", options: [{ label: "Yes" }] }] };
+  const question = "May I delete the old exports to make room for tonight's, or should I stop the job?";
+  const asked = { questions: [{ question, options: [{ label: "Yes" }] }] };
   it.each([
-    ["tangle-interaction-b3c84849d863_ask_user", asked, "Asked", "May I delete the old exports?"],
-    ["mcp__tangle-interaction-b3c84849d863__ask_user", asked, "Asked", "May I delete the old exports?"],
-    ["AskUserQuestion", asked, "Asked", "May I delete the old exports?"],
+    ["tangle-interaction-b3c84849d863_ask_user", asked, "Asked", question],
+    ["mcp__tangle-interaction-b3c84849d863__ask_user", asked, "Asked", question],
+    ["AskUserQuestion", asked, "Asked", question],
     ["ask_user", { question: "Which branch?" }, "Asked", "Which branch?"],
     ["tangle-interaction-b3c84849d863_request_plan", { plan: "1. Read" }, "Proposed a plan", undefined],
   ])("says that %s reached the person, not the tool's name", (tool, input, title, description) => {
-    expect(getToolDisplayMetadata(part(tool, input))).toEqual({ title, description });
+    expect(getToolDisplayMetadata(part(tool, input))).toEqual({ title, description, prose: description && true });
   });
 
   // Names the agents we run give their own tools.

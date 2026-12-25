@@ -140,7 +140,7 @@
   gap: 0;
   padding: 0;
   border: 0;
-  border-radius: 0 24px 24px 0;
+  border-radius: 0 var(--radius-container) var(--radius-container) 0;
   overflow: hidden;
   box-shadow: var(--chat-drawer-shadow);
 }

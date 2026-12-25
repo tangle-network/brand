@@ -52,7 +52,7 @@ export const Separators: Story = {
 export const Sheets: Story = {
   render: () => (
     <div className="flex gap-2">
-      {(['left', 'right', 'bottom'] as const).map((side) => (
+      {(['left', 'right', 'top', 'bottom'] as const).map((side) => (
         <Sheet key={side}>
           <SheetTrigger asChild>
             <Button variant="outline">Open {side}</Button>
