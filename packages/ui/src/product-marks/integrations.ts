@@ -146,8 +146,9 @@ function textOn(color: string) {
 /** Red, as Asana and YouTube are, on a frame around a question would look like a failure. */
 function isRed(color: string) {
   const [r, g, b] = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
-  const spread = Math.max(r, g, b) - Math.min(r, g, b);
-  return r > g && r > b && spread > 60 && Math.abs(g - b) / spread < 0.2;
+  const spread = r - Math.min(g, b);
+  const lean = (g - b) / spread;
+  return spread > 60 && r > Math.max(g, b) && lean > -0.4 && lean < 0.2;
 }
 
 /** The colouring for a frame that waits for a person: the app's, or nothing when it has no colour or a red one. */
