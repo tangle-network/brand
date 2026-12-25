@@ -94,7 +94,7 @@ Controls in one row share one height, and logos and words in a picker are as lar
 
 At most one strong frame on a screen, because only one thing is most urgent. A frame in an app's colour has that app's logo on it or beside it, and a violet one says on its tab that you have control. Red and green as a state are never a frame.
 
-An app's colour comes from the shared list of apps: the one official colour people know it by, the same in light and dark. Never mix your own. When the app has no colour, or no app is involved, the frame stays quiet. The logo or a plain icon, the hand and its place at the top do the work.
+An app's colour comes from the shared list of apps: the one official colour people know it by, the same in light and dark. Never mix your own. When the app has no colour, or its colour is red, or no app is involved, the frame stays quiet. A red frame around a question looks like a failure. The logo or a plain icon, the hand and its place at the top do the work.
 
 Beside every colour stands a word, a logo or a shape that says the same. A coloured ring replaces the edge of the thing it marks, with no strip between them.
 
