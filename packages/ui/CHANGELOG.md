@@ -1,3 +1,16 @@
+## 12.0.56
+
+### Patch Changes
+
+- f92e348: Escape closes the message box settings even when it is pressed while a model or agent list is still closing.
+- 206c47e: In a table in a chat, a number and its unit stay on one line, as in "1.5 s". "1 h 20 min" may break after "1 h".
+- 5f86819: Going to the end, the start, a match or a line in a long file always gets there and stays there until the person moves, also while the file is still being counted. Before, End could leave someone at the top.
+- ac213b9: A very long line can be read, found in and copied whole, in files of any size. Every reader shows 16,384 characters of a line at a time; `longLineOptions` from `@tangle-network/ui/files` gives a code or diff renderer the same limit, and `longLineLanguage` leaves the colours off a file with many long lines. `FileBrowserTree` shows its rows in a box that has no height of its own, up to 480 pixels.
+- debd6d0: No more strips down one side of a thing. A quotation is indented and quieter, a file ticket is plain paper, and the running line and printed output in a code example stand on a fill. An app can refuse new strips in its own build with `sideStrips` from `@tangle-network/brand/side-strips`.
+- 3a14061: An agent's tile in the message box settings shows one focus ring instead of two.
+- f45751b: A step never shows a tool's code name. Agents' own tools read in plain words ("Read a web page"), a connected app's action shows its name and logo ("GitHub: create issue"), and any other name is split into words. The opened details keep the exact name.
+- 983020a: In a table in a chat, a heading always stands on the same side as its column, also when the Markdown sets that side. Times, sizes and counts such as "12 min", "1.4 GB" and "300 tokens" are figures and go right. Columns of mixed text stay left.
+
 ## 12.0.55
 
 ### Patch Changes
