@@ -23,7 +23,7 @@ const waiting = [
 export const BesideWork: Story = {
   render: () => (
     <section className="max-w-2xl text-foreground">
-      <h2 className="flex items-center gap-2.5 text-[22px] font-semibold"><NeedsYou size={26} />3 need you</h2>
+      <h2 className="flex items-center gap-2.5 text-xl font-semibold"><NeedsYou size={26} />3 need you</h2>
       <ul className="mt-3 divide-y divide-border">
         {waiting.map(([app, title, detail, action], index) => (
           <li key={app} className="flex items-center gap-4 py-3">
@@ -33,7 +33,7 @@ export const BesideWork: Story = {
             </span>
             <span className="min-w-0 flex-1">
               <b className="block text-base font-semibold">{title}</b>
-              <span className="text-[15px] text-muted-foreground">{detail}</span>
+              <span className="text-[length:var(--type-secondary)] text-muted-foreground">{detail}</span>
             </span>
             <Button variant={index === 0 ? "default" : "outline"}>{action}</Button>
           </li>
