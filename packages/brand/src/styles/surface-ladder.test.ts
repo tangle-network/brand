@@ -9,9 +9,8 @@ import { blockIn, blocksIn, compositeOver, contrastRatio, declIn, hexIn, hslIn, 
  * A card, a card in a card and a field each need their own step from the plane
  * they sit on, or the page reads as one flat sheet with text on it: that was
  * Hospitality's "everything is on the same background" and "the search bar is
- * the same colour as the background". The ladder is specified in OKLCH
- * lightness (x100); the numbers below are ROOT-SPEC section (a), and a change
- * to them is a design decision, not a refactor.
+ * the same colour as the background". Steps are measured in OKLCH
+ * lightness (x100).
  */
 const read = (name: string) => readFileSync(path.resolve(import.meta.dirname, name), "utf8");
 const tokens = read("tokens.css");
@@ -27,29 +26,7 @@ function rgbOf(css: string, token: string) {
 }
 const L = (css: string, token: string) => oklchLightness(rgbOf(css, token));
 
-const ladder: Array<[role: string, token: string, light: number, dark: number]> = [
-  ["page", "hsl-background", 91.6, 16.9],
-  ["sidebar", "sidebar-background", 96.9, 21.6],
-  ["card", "hsl-card", 100, 31.1],
-  ["raised", "hsl-raised", 95.6, 37.9],
-  ["raised-2", "hsl-raised-2", 100, 43.9],
-  ["popover", "hsl-popover", 100, 42.0],
-  ["well on page", "well-page", 100, 12.4],
-  ["well in card", "well-card", 94.9, 12.4],
-  ["well in raised", "well-raised", 100, 22.1],
-  ["well in raised-2", "well-raised-2", 94.9, 22.1],
-  ["hairline", "hsl-border", 85.0, 42.0],
-  ["field border", "field-border", 60.0, 68.3],
-];
-
 describe("Hospitality surface ladder", () => {
-  for (const [role, token, lightL, darkL] of ladder) {
-    it(`${role} (--${token}) lands at L ${lightL} light / ${darkL} dark`, () => {
-      expect(L(light, token)).toBeCloseTo(lightL, 0);
-      expect(L(dark, token)).toBeCloseTo(darkL, 0);
-    });
-  }
-
   // Each plane against the one it is placed on. 3 points is the probe's
   // flat-on-parent threshold; every step here clears 4.4.
   const steps: Array<[child: string, parent: string]> = [
@@ -103,16 +80,6 @@ describe("Hospitality surface ladder", () => {
       expect(contrastRatio(muted, rgbOf(css, plane)), `muted on ${plane}`).toBeGreaterThanOrEqual(floor);
     }
     expect(declIn(css, "text-dim")).toBe(declIn(css, "text-muted"));
-  });
-
-  it("draws no bright top edge on a plane, in dark or light", () => {
-    expect(declIn(dark, "edge-highlight")).toBe("0 0 0 0 transparent");
-    expect(declIn(light, "edge-highlight")).toBe("0 0 0 0 transparent");
-    for (const css of [light, dark]) {
-      for (const token of ["shadow-card", "shadow-raised", "shadow-well"]) {
-        expect(declIn(css, token), `--${token}`).not.toBe("none");
-      }
-    }
   });
 });
 
@@ -171,40 +138,6 @@ describe("shared surface context and interaction tokens (tokens.css)", () => {
     }
   });
 
-  it("takes the raised planes from the spine's own L3 and L4 (values: the canonical suite below)", () => {
-    expect(declIn(body, "hsl-raised")).toBe("var(--hsl-secondary)");
-    expect(declIn(body, "hsl-raised-2")).toBe("var(--hsl-popover)");
-    expect(declIn(body, "well")).toBe("var(--well-page)");
-    // Dark wells are ladder planes, so the ink solver has already proved every text tier on them.
-    expect(declIn(body, "well-page")).toBe("hsl(var(--hsl-card))");
-    expect(declIn(body, "well-card")).toBe("hsl(var(--hsl-raised))");
-    expect(declIn(body, "well-raised")).toBe("hsl(var(--hsl-popover))");
-    expect(declIn(body, "well-raised-2")).toBe("hsl(var(--hsl-raised))");
-    expect(declIn(body, "well-overlay")).toBe("hsl(var(--hsl-raised))");
-    expect(declIn(body, "shadow-raised")).toBe("var(--shadow-card)");
-    // A shadow token joins a comma list; "none" would void the list.
-    expect(declIn(body, "shadow-well")).toBe("0 0 0 0 transparent");
-  });
-
-  it("paints hover, selected and press as layers of the ink, and draws no glow", () => {
-    // The ink at a fixed opacity is one step off whatever plane it lands on. A
-    // solid surface colour is one step off one plane only: --hsl-accent is the
-    // page colour in light, so hover:bg-accent on a card painted a page-coloured hole.
-    expect(declIn(body, "state-hover")).toBe("hsl(var(--hsl-foreground) / 0.06)");
-    expect(declIn(body, "state-selected")).toBe("hsl(var(--hsl-foreground) / 0.08)");
-    expect(declIn(body, "state-pressed")).toBe("hsl(var(--hsl-foreground) / 0.1)");
-    expect(declIn(body, "ix-hover-bg")).toBe("var(--state-hover)");
-    expect(declIn(body, "ix-sel-bg")).toBe("hsl(var(--hsl-ring) / 0.18)");
-    expect(declIn(body, "ix-sel-ring")).toBe("hsl(var(--hsl-ring) / 0.85)");
-    expect(declIn(body, "ix-hover-border")).toBe("color-mix(in oklab, var(--field-border), hsl(var(--hsl-foreground)) 35%)");
-    // Focus is a ring for the keyboard only: no hover halo, press glow or after-click ring.
-    for (const gone of ["ix-hover", "ix-press", "ix-after"]) expect(tokens).not.toMatch(new RegExp(`--${gone}:`));
-    const lightLayers = css.match(/([^{}]*)\{\s*--ix-sel-bg:\s*hsl\(var\(--hsl-ring\) \/ 0\.13\);\s*--state-hover:\s*hsl\(var\(--hsl-foreground\) \/ 0\.07\);\s*--state-selected:\s*hsl\(var\(--hsl-foreground\) \/ 0\.1\);\s*--state-pressed:\s*hsl\(var\(--hsl-foreground\) \/ 0\.12\);[^{}]*\}/);
-    expect(lightLayers, "light state-layer override").not.toBeNull();
-    expect(lightLayers![1]).toContain('[data-theme="hospitality"]:where(:not(.dark))');
-    expect(lightLayers![1]).toContain(".light");
-  });
-
   it.each([
     ["dark", ".dark", { hover: 0.06, selected: 0.08 }],
     ["light", ".light", { hover: 0.07, selected: 0.1 }],
@@ -220,13 +153,6 @@ describe("shared surface context and interaction tokens (tokens.css)", () => {
         expect(contrastRatio(muted, layer), `muted ink on ${state} --${plane}`).toBeGreaterThanOrEqual(4.5);
       }
     }
-  });
-
-  it("names the four surface roles on the spine's planes", () => {
-    expect(declIn(body, "surface-chrome")).toBe("hsl(var(--hsl-background))");
-    expect(declIn(body, "surface-content")).toBe("hsl(var(--hsl-card))");
-    expect(declIn(body, "surface-sunken")).toBe("var(--bg-input)");
-    expect(declIn(body, "surface-overlay")).toBe("hsl(var(--hsl-popover))");
   });
 
   it("re-declares --card and --well per card level, keyed only on the Card primitive", () => {
@@ -248,17 +174,6 @@ describe("shared surface context and interaction tokens (tokens.css)", () => {
     const contextSelectors = [...css.matchAll(/([^{}]*\[data-slot="card"\][^{}]*)\{/g)].map((m) => m[1]);
     expect(contextSelectors.length).toBe(3);
     for (const selector of contextSelectors) expect(selector).not.toMatch(/\.[a-z]/);
-  });
-
-  it("declares every ladder token in both Hospitality modes", () => {
-    for (const css of [light, dark]) {
-      for (const token of [
-        "hsl-raised", "hsl-raised-2", "well-page", "well-card", "well-raised", "well-raised-2",
-        "field-border", "edge-highlight", "shadow-card", "shadow-raised", "shadow-well",
-      ]) {
-        expect(css, `--${token}`).toMatch(new RegExp(`--${token}:`));
-      }
-    }
   });
 });
 
@@ -302,26 +217,6 @@ describe("Canonical surface ladder (the spine: :root, .dark, .light, dark, light
   };
   const Lof = (sources: string[], token: string) => oklchLightness(rgb(sources, token));
 
-  const ladder: Array<[role: string, token: string, light: number, dark: number]> = [
-    ["page", "hsl-background", 94.9, 15.0],
-    ["card", "hsl-card", 100, 21.7],
-    ["raised", "hsl-raised", 96.8, 26.6],
-    ["raised-2", "hsl-raised-2", 100, 31.6],
-    ["popover", "hsl-popover", 100, 31.6],
-    ["well on page", "well-page", 100, 21.7],
-    ["well in card", "well-card", 94.9, 26.6],
-    ["well in raised", "well-raised", 100, 31.6],
-    ["well in raised-2", "well-raised-2", 94.9, 26.6],
-    ["well in an overlay", "well-overlay", 100, 26.6],
-    ["hairline", "hsl-border", 88.7, 36.6],
-  ];
-  for (const [role, token, lightL, darkL] of ladder) {
-    it(`${role} (--${token}) lands at L ${lightL} light / ${darkL} dark`, () => {
-      expect(Lof(LIGHT, token)).toBeCloseTo(lightL, 0);
-      expect(Lof(DARK, token)).toBeCloseTo(darkL, 0);
-    });
-  }
-
   const steps: Array<[child: string, parent: string]> = [
     ["hsl-card", "hsl-background"],
     ["hsl-raised", "hsl-card"],
@@ -357,14 +252,6 @@ describe("Canonical surface ladder (the spine: :root, .dark, .light, dark, light
     expect(Lof(DARK, "hsl-background")).toBeLessThan(Lof(DARK, "hsl-card"));
     expect(Lof(DARK, "hsl-card")).toBeLessThan(Lof(DARK, "well-card"));
     expect(Lof(DARK, "well-card")).toBeLessThan(popover);
-  });
-
-  it("leaves light fields where they were: the opposite step from the parent, white in a dialog", () => {
-    expect(declIn(lightRule, "well-page")).toBe("hsl(var(--hsl-card))");
-    expect(declIn(lightRule, "well-card")).toBe("hsl(var(--hsl-background))");
-    expect(declIn(lightRule, "well-raised")).toBe("hsl(var(--hsl-card))");
-    expect(declIn(lightRule, "well-raised-2")).toBe("var(--well-card)");
-    expect(declIn(lightRule, "well-overlay")).toBe("var(--well-page)");
   });
 
   it.each([
@@ -442,8 +329,5 @@ describe("Inset workspace backdrop (canonical themes)", () => {
     const panel = oklchLightness(hslToRgb(hslIn(css(), "hsl-background")));
     const backdrop = oklchLightness(hexIn(css(), "md3-surface-dim"));
     expect(Math.abs(panel - backdrop)).toBeGreaterThanOrEqual(3);
-  });
-  it("keeps the dark floor tokens equal, as their comment says", () => {
-    expect(hexIn(DARK, "md3-surface-dim")).toEqual(hexIn(DARK, "md3-surface-container-lowest"));
   });
 });

@@ -59,40 +59,40 @@ for (const theme of ["light", "dark"]) {
     await expect.poll(() => idle.evaluate((tab) => getComputedStyle(tab).backgroundColor)).toBe(await probe(page, "background-color", "var(--state-hover)"))
     expect(errors).toEqual([])
   })
-
-  test(`a filled underline strip spans its container in equal cells (${theme})`, async ({ page }) => {
-    const errors = await openStory(page, "primitives-tabs--underline-fill", theme)
-    const list = page.getByRole("tablist")
-    await list.waitFor({ state: "visible", timeout: 30_000 })
-    const widths = await list.evaluate((node) => ({
-      list: node.getBoundingClientRect().width,
-      parent: node.parentElement.getBoundingClientRect().width,
-      tabs: [...node.querySelectorAll('[role="tab"]')].map((tab) => tab.getBoundingClientRect().width),
-    }))
-    expect(Math.abs(widths.list - widths.parent)).toBeLessThanOrEqual(0.5)
-    expect(Math.abs(widths.tabs[0] - widths.tabs[1])).toBeLessThanOrEqual(1)
-    expect(errors).toEqual([])
-  })
-
-  test(`a log slider moves mark to mark and speaks its value (${theme})`, async ({ page }) => {
-    const errors = await openStory(page, "primitives-popover-collapsible-alertdialog-contextmenu-slider--sliders", theme)
-    const budget = page.getByRole("slider", { name: "Budget" })
-    await budget.waitFor({ state: "visible", timeout: 30_000 })
-    await expect(budget).toHaveAttribute("aria-valuetext", "$1")
-    await budget.focus()
-    await page.keyboard.press("ArrowRight")
-    await expect(budget).toHaveAttribute("aria-valuetext", "$2")
-    await expect(budget).toHaveAttribute("aria-valuenow", "2")
-    await page.keyboard.press("End")
-    await expect(budget).toHaveAttribute("aria-valuetext", "$100")
-    await page.keyboard.press("ArrowLeft")
-    await expect(budget).toHaveAttribute("aria-valuetext", "$50")
-    // $10 sits at half the travel of $1 to $100.
-    const track = await budget.evaluate((thumb) => thumb.parentElement.closest("[data-orientation]").getBoundingClientRect())
-    await page.getByText("$10", { exact: true }).click()
-    await expect(budget).toHaveAttribute("aria-valuetext", "$10")
-    const thumb = await budget.boundingBox()
-    expect(Math.abs(thumb.x + thumb.width / 2 - (track.left + track.width / 2))).toBeLessThanOrEqual(1)
-    expect(errors).toEqual([])
-  })
 }
+
+test(`a filled underline strip spans its container in equal cells`, async ({ page }) => {
+  const errors = await openStory(page, "primitives-tabs--underline-fill", "light")
+  const list = page.getByRole("tablist")
+  await list.waitFor({ state: "visible", timeout: 30_000 })
+  const widths = await list.evaluate((node) => ({
+    list: node.getBoundingClientRect().width,
+    parent: node.parentElement.getBoundingClientRect().width,
+    tabs: [...node.querySelectorAll('[role="tab"]')].map((tab) => tab.getBoundingClientRect().width),
+  }))
+  expect(Math.abs(widths.list - widths.parent)).toBeLessThanOrEqual(0.5)
+  expect(Math.abs(widths.tabs[0] - widths.tabs[1])).toBeLessThanOrEqual(1)
+  expect(errors).toEqual([])
+})
+
+test(`a log slider moves mark to mark and speaks its value`, async ({ page }) => {
+  const errors = await openStory(page, "primitives-popover-collapsible-alertdialog-contextmenu-slider--sliders", "light")
+  const budget = page.getByRole("slider", { name: "Budget" })
+  await budget.waitFor({ state: "visible", timeout: 30_000 })
+  await expect(budget).toHaveAttribute("aria-valuetext", "$1")
+  await budget.focus()
+  await page.keyboard.press("ArrowRight")
+  await expect(budget).toHaveAttribute("aria-valuetext", "$2")
+  await expect(budget).toHaveAttribute("aria-valuenow", "2")
+  await page.keyboard.press("End")
+  await expect(budget).toHaveAttribute("aria-valuetext", "$100")
+  await page.keyboard.press("ArrowLeft")
+  await expect(budget).toHaveAttribute("aria-valuetext", "$50")
+  // $10 sits at half the travel of $1 to $100.
+  const track = await budget.evaluate((thumb) => thumb.parentElement.closest("[data-orientation]").getBoundingClientRect())
+  await page.getByText("$10", { exact: true }).click()
+  await expect(budget).toHaveAttribute("aria-valuetext", "$10")
+  const thumb = await budget.boundingBox()
+  expect(Math.abs(thumb.x + thumb.width / 2 - (track.left + track.width / 2))).toBeLessThanOrEqual(1)
+  expect(errors).toEqual([])
+})

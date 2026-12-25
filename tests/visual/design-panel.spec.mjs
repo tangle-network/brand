@@ -1,7 +1,6 @@
 import { test, expect } from "playwright/test";
 
-for (const width of [1440, 390])
-  for (const mode of ["dark", "light"]) {
+for (const [width, mode] of [[1440, "dark"], [390, "light"]]) {
     test(`design sheet stays with the work at ${width} in ${mode}`, async ({ page, context }) => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });

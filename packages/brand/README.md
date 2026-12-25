@@ -235,8 +235,3 @@ supply it for informative marks. React uses the same geometry in `TangleKnot`;
 `label=""` makes it decorative while the existing default accessible name remains.
 Consumers must remove their copied paths and palette/type definitions on adoption.
 
-`scripts/design-contract-proof.mjs` measures real React and Hono rendering with
-one set of recipes. It captures 390/1440px light/dark, contrast, font loading,
-contained width, reduced motion, control roles and path parity. `DESIGN_FONT_DIR`
-points to a consumer's self-hosted font assets; `DESIGN_EVIDENCE` selects a retained
-output directory. The baseline Hono capture explicitly records the prior export gap.

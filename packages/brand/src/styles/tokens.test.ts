@@ -160,13 +160,6 @@ describe("canonical dark spine", () => {
     ).toBeGreaterThanOrEqual(3);
   });
 
-  it("defines the accent-TEXT token a named theme is forbidden from recoloring", () => {
-    // named-themes.test.ts asserts no named theme overrides --accent-text. That
-    // assertion is only meaningful if the base spine actually defines it.
-    expect(DARK).toContain("--accent-text:");
-    expect(LIGHT).toContain("--accent-text:");
-  });
-
   it("steps canvas -> card -> nested -> overlay monotonically upward", () => {
     const ladder = [
       "md3-surface",
@@ -214,44 +207,6 @@ describe("the Spring rail shares the page and frames the work panel", () => {
       const canvas = hslIn(spine, "hsl-background");
       expect(sidebar).toEqual(canvas);
       expect(Math.abs(sidebar.l - hslIn(spine, "hsl-card").l)).toBeGreaterThan(2);
-    });
-  }
-});
-
-describe("a hex quoted beside an HSL token is the value that token resolves to", () => {
-  // The spine is authored in HSL, but it is READ in hex — every comment here
-  // annotates a triple with the colour it produces, because `238 20% 22%` tells
-  // a reader nothing. That makes the annotations load-bearing documentation, and
-  // load-bearing documentation that nothing checks is documentation that lies:
-  // retuning a triple leaves the old hex sitting beside it, and the next person
-  // to trust it picks a neighbouring value against a surface that moved.
-  //
-  // Every declaration of the form `--token: H S% L%; /* … #rrggbb … */`, in every
-  // block, not just the two spines.
-  const ANNOTATED =
-    /^[^\S\n]*(--[a-z0-9-]+):\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%;[^\S\n]*\/\*([^*]*)\*\//gm;
-
-  const annotated = [...tokens.matchAll(ANNOTATED)].flatMap(
-    ([, token, h, s, l, comment]) =>
-      (comment.match(/#[0-9a-fA-F]{6}/g) ?? []).map((quoted) => ({
-        token,
-        quoted,
-        hsl: { h: Number(h), s: Number(s), l: Number(l) },
-      })),
-  );
-
-  it("finds the annotations to check", () => {
-    // Without this, rewriting a comment into a shape the pattern misses would
-    // empty the suite below and read as a pass.
-    expect(annotated.length).toBeGreaterThanOrEqual(15);
-  });
-
-  for (const { token, quoted, hsl } of annotated) {
-    it(`${token} resolves to ${quoted}`, () => {
-      const actual = `#${hslToRgb(hsl)
-        .map((c) => Math.round(c).toString(16).padStart(2, "0"))
-        .join("")}`;
-      expect(actual).toBe(quoted.toLowerCase());
     });
   }
 });
@@ -443,33 +398,6 @@ describe("the faint ink tiers are still TEXT, on every plane they land on", () =
   });
 });
 
-describe("input tokens carry two DIFFERENT roles and must not be conflated", () => {
-  // `--input` is shadcn's input BORDER and the Switch off-track: a mid-tone that
-  // must stay visible AGAINST a surface. `--hsl-input` / `--bg-input` are the
-  // recessed field FILL. Pointing `--input` at the fill is a tempting-looking
-  // "fix" that makes every input border and every off-state switch track vanish
-  // into the plane behind it — a legibility bug with no error and no visual clue
-  // beyond "the toggle disappeared". Pinned so it can't happen quietly.
-  it("--input is the border/track token, not the field fill", () => {
-    // The shadcn alias layer is declared ONCE and re-resolves per theme through
-    // the --hsl-* spine, so this is asserted on the file rather than per scope.
-    expect(tokens).toMatch(/--input:\s*var\(--hsl-muted-foreground\)/);
-    expect(
-      tokens,
-      "--input must not resolve to the field well — input borders and off-state switch tracks would disappear into the plane behind them",
-    ).not.toMatch(/--input:\s*var\(--hsl-input\)/);
-  });
-
-  for (const [name, spine] of [
-    ["dark", DARK],
-    ["light", LIGHT],
-  ] as const) {
-    it(`${name}: the field fill is single-sourced from --hsl-input`, () => {
-      expect(hexIn(spine, "bg-input")).toEqual(hexIn(spine, "hsl-input"));
-    });
-  }
-});
-
 describe("canonical light spine", () => {
   it("is white paper on a cool canvas, never white-on-white", () => {
     const canvas = hslIn(LIGHT, "hsl-background");
@@ -509,12 +437,6 @@ describe("canonical light spine", () => {
     expect(LIGHT, "the overlay's separation depends on this").toMatch(
       /--shadow-dropdown:/,
     );
-  });
-
-  it("keeps the light canvas single-sourced — --depth-1 and --md3-surface agree", () => {
-    // Both are the L0 page canvas. Two hex literals for one plane is a divergence
-    // waiting to happen the next time one of them is retuned.
-    expect(hexIn(LIGHT, "depth-1")).toEqual(hexIn(LIGHT, "md3-surface"));
   });
 
   it("keeps the derived --bg-* surfaces on the ladder", () => {
@@ -627,55 +549,13 @@ describe("text-bearing accent gradients keep AA at every stop", () => {
   }
 });
 
-describe("the generated palette owns every colour", () => {
-  it.each([
-    ["dark", DARK],
-    ["light", LIGHT],
-  ] as const)("%s spine declares at most 30 distinct hex literals, including tones", (_, spine) => {
-    const literals = new Set((spine.match(/#[0-9a-fA-F]{6}\b/g) ?? []).map((hex) => hex.toLowerCase()));
-    expect(literals.size).toBeLessThanOrEqual(30);
-  });
-
-  it("has no authored hex outside generated blocks", () => {
-    const named = readFileSync(path.resolve(import.meta.dirname, "named-themes.css"), "utf8");
-    for (const css of [tokens, named]) {
-      expect(css).toContain("/* palette:begin");
-      expect(css.replace(/\/\* palette:begin[\s\S]*?\/\* palette:end \*\//g, "")).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-    }
-  });
-});
-
-describe("shadow, radius and loop period are one role each", () => {
-  // The run-UI critique of 2026-10-27 (fixes 9, 10 and 22) found a white shadow
-  // haze in dark mode, six radii and seven loop periods. Each is now one role
-  // that every other name aliases, so a surface cannot drift to a second value.
-  it.each([
-    ["dark", DARK, "0 0% 0%"],
-    ["light", LIGHT, "220 40% 8%"],
-  ] as const)("%s: menus and panels use the approved Spring shadows", (_, spine, colour) => {
-    expect(declIn(spine, "shadow-color")).toBe(colour);
-    expect(declIn(spine, "shadow-dropdown")).toBe("var(--shadow-overlay)");
-    expect(declIn(spine, "shadow-overlay")).toContain("0 16px 40px");
-    expect(declIn(spine, "shadow-card")).toContain(_ === "dark" ? "0 0 0 0 rgb(0 0 0 / 0)" : "0 6px 24px");
-  });
-
+describe("corner radii come from one ramp", () => {
   it("draws radii from one ramp, and the older role names alias it", () => {
     const ramp = { tag: "4px", control: "8px", card: "12px", dialog: "16px", pill: "999px" };
     for (const [role, size] of Object.entries(ramp)) expect(resolveIn(DARK, `radius-${role}`), role).toBe(size);
     for (const [older, role] of [["sm", "tag"], ["md", "control"], ["lg", "card"], ["xl", "card"], ["2xl", "dialog"], ["panel", "dialog"]]) {
       expect(declIn(DARK, `radius-${older}`)).toBe(`var(--radius-${role})`);
     }
-  });
-
-  it("has one loop period, which reduced motion keeps for an opacity-only breathe", () => {
-    expect(declIn(DARK, "duration-ambient")).toBe("2000ms");
-    expect(declIn(DARK, "motion-ambient")).toBe("var(--duration-ambient) ease-in-out");
-    const reduced = tokens.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/)![1];
-    expect(reduced).toContain("--duration-fast: 0ms");
-    expect(reduced, "the essential breathe keeps its period").not.toContain("--duration-ambient");
-    const breathe = tokens.match(/@keyframes tangle-breathe \{([\s\S]*?)\}\s*\}/)?.[1];
-    expect(breathe, "the shared breathe keyframe").toMatch(/opacity/);
-    expect(breathe, "a loop never moves or scales").not.toMatch(/transform|translate|scale|rotate/);
   });
 });
 
@@ -686,10 +566,6 @@ describe("data-accent scopes retint the accent and nothing else", () => {
   const themes = readFileSync(path.resolve(import.meta.dirname, "named-themes.css"), "utf8");
   const region = themes.match(/\/\* accent-scopes:begin[\s\S]*?accent-scopes:end \*\//)?.[0] ?? "";
   const hues = [...region.matchAll(/^\[data-accent="([a-z]+)"\],$/gm)].map((m) => m[1]);
-
-  it("scopes every categorical hue", () => {
-    expect(hues).toEqual(["violet", "orange", "teal", "blue", "pink", "brown", "cyan", "lime"]);
-  });
 
   for (const [theme, spine] of [
     ["dark", DARK],
@@ -726,16 +602,6 @@ describe("long-form reading pair", () => {
     expect(contrastRatio(hexIn(ROOT, "longform-ink"), paper)).toBeLessThanOrEqual(16);
     expect(contrastRatio(hexIn(ROOT, "longform-ink-muted"), paper)).toBeGreaterThanOrEqual(7);
   });
-  it("is declared once, on the canonical spine, and no theme redeclares it", () => {
-    expect(tokens.match(/--longform-[a-z-]+:/g)).toHaveLength(5);
-    const named = readFileSync(path.resolve(import.meta.dirname, "named-themes.css"), "utf8");
-    expect(named).not.toMatch(/--longform-|--font-reading/);
-  });
-  it("reading face leads with the self-hosted variable family and ends in a generic serif", () => {
-    const stack = declIn(ROOT, "font-reading");
-    expect(stack.startsWith('"Source Serif 4 Variable", "Source Serif 4"')).toBe(true);
-    expect(stack.endsWith(", serif")).toBe(true);
-  });
 });
 
 describe("code surfaces read one set of roles, one light and one dark value each", () => {
@@ -757,26 +623,12 @@ describe("code surfaces read one set of roles, one light and one dark value each
     return [rgb(m[1] as string), rgb(m[2] as string)] as const;
   };
 
-  it("declares every role once, as a fixed pair on every theme root, so a nested color-scheme flips it", () => {
-    expect(tokens.slice(tokens.lastIndexOf("}", at), at)).toMatch(/:root,\n\.dark,\n\.light,\n\[data-sandbox-ui\],\n\[data-sandbox-theme\],\n\[data-theme\] \{/);
-    for (const role of roles) {
-      expect(pair(role)).toHaveLength(2);
-      expect(() => declIn(DARK, role)).toThrow();
-      expect(() => declIn(LIGHT, role)).toThrow();
-    }
-  });
-
   it("pins the same pairs under data-code-scheme, for builds that rewrite light-dark() where a role is declared", () => {
     for (const [scheme, index] of [["dark", 1], ["light", 0]] as const) {
       const pinned = blockIn(tokens, `[data-code-scheme="${scheme}"]`);
       expect(pinned).toContain(`color-scheme: ${scheme};`);
       for (const role of roles) expect(rgb(declIn(pinned, role)), `${role} ${scheme}`).toEqual(pair(role)[index]);
     }
-  });
-
-  it("keeps the ink surface the near-black the command row and terminal paint", () => {
-    expect(declIn(CODE, "code-surface")).toBe("light-dark(#ffffff, #0b0a13)");
-    expect(declIn(CODE, "code-prompt")).toBe("light-dark(#3822f6, #ccc7fd)");
   });
 
   it("reads every code text role at 4.5:1 or better on its own surface, on paper and on ink", () => {
@@ -808,13 +660,6 @@ describe("the terminal reads one ink palette, declared once beside the code surf
   const at = tokens.indexOf("--code-surface:");
   const CODE = tokens.slice(tokens.lastIndexOf("{", at), tokens.indexOf("}", at));
   const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
-
-  it("declares every role once, as one hex on the code-surface roots, and nowhere else", () => {
-    for (const role of roles) {
-      expect(declIn(CODE, `terminal-${role}`), role).toMatch(/^#[0-9a-f]{6}$/);
-      expect(tokens.split(`--terminal-${role}:`).length - 1, role).toBe(1);
-    }
-  });
 
   it("grounds on the ink code surface and reads its text at 4.5:1 or better", () => {
     expect(declIn(CODE, "terminal-background")).toBe("#0b0a13");

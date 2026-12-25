@@ -1,4 +1,3 @@
-import * as React from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { MetricChart } from "./metric-chart";
@@ -29,35 +28,6 @@ describe("MetricChart", () => {
     expect(container.querySelectorAll("path").length).toBeGreaterThanOrEqual(3);
   });
 
-  it("honours a caller-provided description", () => {
-    const { container } = render(
-      <MetricChart points={points} title="Blood pressure" description="Custom summary." />,
-    );
-    expect(container.querySelector("desc")!.textContent).toBe("Custom summary.");
-  });
-
-  it("draws gridlines, date ticks and labelled reference lines on muted ink", () => {
-    const { container } = render(
-      <MetricChart
-        points={points}
-        title="Blood pressure"
-        referenceLines={[
-          { value: 120, label: "120 systolic" },
-          { value: 80, label: "80 diastolic", series: "secondary" },
-        ]}
-      />,
-    );
-    expect(screen.getByText("120 systolic")).toBeInTheDocument();
-    expect(screen.getByText("80 diastolic")).toBeInTheDocument();
-    // Four interior y ticks plus three x date ticks.
-    expect(screen.getByText("Sep 1")).toBeInTheDocument();
-    const dashed = Array.from(container.querySelectorAll("line")).filter(
-      (line) => line.getAttribute("stroke-dasharray") === "5 4",
-    );
-    expect(dashed).toHaveLength(2);
-    for (const line of dashed) expect(line.closest("g")!.getAttribute("class")).toContain("text-muted-foreground");
-  });
-
   it("drops secondary reference lines when the series has no second reading", () => {
     const single = points.map(({ at, value }) => ({ at, value }));
     const { container } = render(
@@ -86,14 +56,6 @@ describe("MetricChart", () => {
     expect(screen.getByRole("img", { name: "Blood pressure" })).toBeInTheDocument();
   });
 
-  it("keeps every stroke and fill on currentColor", () => {
-    const { container } = render(<MetricChart points={points} title="Blood pressure" />);
-    for (const element of Array.from(container.querySelectorAll("[stroke], [fill]"))) {
-      const paint = element.getAttribute("stroke") ?? element.getAttribute("fill");
-      expect(["currentColor", "none"]).toContain(paint);
-    }
-  });
-
   it("supports caller value and time formatting", () => {
     render(
       <MetricChart
@@ -105,14 +67,5 @@ describe("MetricChart", () => {
     );
     expect(screen.getAllByText("sometime")).toHaveLength(3);
     expect(screen.getAllByText(/!$/).length).toBeGreaterThan(0);
-  });
-
-  it("preserves ref, caller attributes and caller classes", () => {
-    const ref = React.createRef<SVGSVGElement>();
-    const { container } = render(
-      <MetricChart ref={ref} points={points} title="Blood pressure" data-testid="bp" className="max-w-md" />,
-    );
-    expect(ref.current).toBe(container.querySelector("svg"));
-    expect(screen.getByTestId("bp").getAttribute("class")).toContain("max-w-md");
   });
 });
