@@ -2,6 +2,7 @@ import { ChevronRight, Search, UnfoldVertical, FoldVertical } from "lucide-react
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "../../primitives/button";
 import { FileControls, FindInFile } from "./file-controls";
+import { Opening } from "./opening";
 import type { ReaderProps } from "./readers";
 import { useFind, useRows } from "./rows";
 
@@ -103,7 +104,7 @@ export default function JsonReader({ file, path, place, onPlace }: ReaderProps) 
   useEffect(() => { if (hit) setOpen(was => { const next = new Set(was); for (let at = hit.lastIndexOf("/"); at > 0; at = hit.lastIndexOf("/", at - 1)) next.add(hit.slice(0, at)); return next.size === was.size ? was : next; }); }, [hit]);
   useEffect(() => { const row = hit === undefined ? -1 : rows.findIndex(row => row.way === hit); if (row >= 0) view.show(row); }, [hit, rows]); // eslint-disable-line react-hooks/exhaustive-deps
   if (failed !== undefined) return <div className="flex h-full min-h-0 flex-col"><p role="status" className="shrink-0 border-b border-border px-4 py-2">This is not finished JSON. Here is what the file says.</p><pre className="min-h-0 flex-1 overflow-auto px-4 py-3 font-mono whitespace-pre-wrap [overflow-wrap:anywhere]">{failed.slice(0, 200_000)}</pre></div>;
-  if (!read) return null;
+  if (!read) return <Opening />;
   const toggle = (way: Way) => setOpen(was => { const next = new Set(was); if (!next.delete(way)) next.add(way); return next; });
   const keys = (event: React.KeyboardEvent<HTMLElement>, at: number) => {
     const row = rows[at]!, move = { ArrowDown: at + 1, ArrowUp: at - 1 }[event.key];

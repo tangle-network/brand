@@ -4,6 +4,7 @@ import { Button } from "../../primitives/button";
 import { fileExtension } from "../file-format";
 import { parseCsv } from "../file-preview";
 import { FileControls, FindInFile } from "./file-controls";
+import { Opening } from "./opening";
 import type { ReaderProps } from "./readers";
 import { said, useFind, useRows } from "./rows";
 import { RowDetail } from "./table-row";
@@ -58,7 +59,7 @@ function WholeTable({ file, path, place, onPlace }: ReaderProps) {
   const search = useCallback((needle: string) => (rows ?? []).slice(1).flatMap((row, line) => { const at = row.findIndex(cell => cell?.toLowerCase().includes(needle)); return at < 0 ? [] : [{ line, at }]; }), [rows]);
   const find = useFind(search), hit = find.hit, view = useRows(body.length, HEIGHT, place, onPlace);
   useEffect(() => { if (hit) { view.show(hit.line); view.box.current?.querySelectorAll("th")[hit.at]?.scrollIntoView({ block: "nearest", inline: "center" }); } }, [hit]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!rows) return null;
+  if (!rows) return <Opening />;
   const cell = "truncate border-b border-border px-3 text-left first:left-0 first:pl-4", shown = open === undefined ? undefined : body[open];
   return <div className="flex h-full min-h-0 flex-col">
     <FileControls>{find.on ? <FindInFile {...find.bar} /> : <>

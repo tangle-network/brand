@@ -9,6 +9,7 @@ import { BarContext, useBar } from "./file-controls";
 import { FileBrowserTree, type FileBrowserTreeProps } from "./file-browser-tree";
 import { FileIcon, FileName } from "./file-icon";
 import { FileView, Trouble } from "./file-view";
+import { Opening } from "./opening";
 import { Finder } from "./finder";
 import { folderFiles, withFolders, type FolderFile } from "./folders";
 import type { FileReader } from "./readers";
@@ -170,12 +171,12 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
           {!narrow && <Resize wide={wide} onWide={store.widen} />}
         </div>}
         <div className={cn("min-h-0 min-w-0 flex-1 bg-card", narrow && side && "hidden")} onWheelCapture={stay} onPointerDownCapture={stay}>
-          {files.state === "loading" ? <Slow /> : files.state !== "ready" ? <Trouble trouble={files.state} retry={() => void store.load()} />
-            : reviewing && files.compared !== "ready" && !changes.length ? files.compared === "loading" ? <Slow /> : <Trouble trouble={files.compared} retry={() => { if (since) void store.compare(since); }} />
-            : reviewing ? <Suspense fallback={<Slow />}><ChangesReview readers={readers} source={source} changes={changes} earlier={earlier} versionOf={versionOf} seen={passed} onSeen={pass} onOpen={open} active={reviewed} onActive={setReached} /></Suspense>
+          {files.state === "loading" ? <Opening /> : files.state !== "ready" ? <Trouble trouble={files.state} retry={() => void store.load()} />
+            : reviewing && files.compared !== "ready" && !changes.length ? files.compared === "loading" ? <Opening /> : <Trouble trouble={files.compared} retry={() => { if (since) void store.compare(since); }} />
+            : reviewing ? <Suspense fallback={<Opening />}><ChangesReview readers={readers} source={source} changes={changes} earlier={earlier} versionOf={versionOf} seen={passed} onSeen={pass} onOpen={open} active={reviewed} onActive={setReached} /></Suspense>
             : active === undefined ? overview ?? <p className="grid h-full place-items-center p-6 text-muted-foreground">{files.entries.length ? "Choose a file." : "No files yet."}</p>
             : <FileView source={source} path={active} version={entry?.version} readers={readers} target={target} tail={following} onFolder={source.enter && store.enter} edit={edit} places={places} onOpen={open} onLines={onLines && (lines => onLines(active, lines))}
-                extra={was && compares ? { label: "Changes", children: <Suspense fallback={<Slow />}><ChangesReview single readers={readers} source={source} changes={own} earlier={() => was} versionOf={versionOf} /></Suspense> } : undefined} />}
+                extra={was && compares ? { label: "Changes", children: <Suspense fallback={<Opening />}><ChangesReview single readers={readers} source={source} changes={own} earlier={() => was} versionOf={versionOf} /></Suspense> } : undefined} />}
         </div>
       </div>
       {finding && <Finder entries={files.entries} source={source} recent={[...tabs].reverse()} active={active} onOpen={open} onClose={() => { setFinding(false); root.current?.focus(); }} />}
@@ -184,12 +185,6 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
 }
 
 const mac = () => typeof navigator !== "undefined" && /Mac|iP/.test(navigator.platform);
-
-function Slow() {
-  const [late, setLate] = useState(false);
-  useEffect(() => { const wait = setTimeout(() => setLate(true), 400); return () => clearTimeout(wait); }, []);
-  return <div role="status" className="grid h-full place-items-center text-muted-foreground">{late && "Opening"}</div>;
-}
 
 /** The tree's edge. It drags, and the arrow keys move it. */
 function Resize({ wide, onWide }: { wide: number; onWide: (wide: number) => void }) {

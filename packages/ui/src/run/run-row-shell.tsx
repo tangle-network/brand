@@ -97,6 +97,7 @@ export function RunRowShell({
 
   const isRunning = status === "running";
   const command = wrapCommand && description && !isRunning;
+  const path = !wrapCommand && !wrapDescription && typeof description === "string" && /^(?!\S*:\/\/)\S*\/\S+$/.test(description) ? description : undefined;
   const expandable = children != null;
   const words = (
     <>
@@ -114,14 +115,18 @@ export function RunRowShell({
       {description ? (
         <span
           data-run-preview=""
+          // A path is cut at its start, because its end says which file it is.
+          dir={path ? "rtl" : undefined}
+          title={path}
           className={cn(
+            path && "text-left",
             "min-w-0 text-[length:var(--transcript-font-size)] text-[var(--text-secondary)] transition-colors group-hover:text-foreground",
             wrapDescription ? cn("break-words", !open && "line-clamp-3") : "flex-1 truncate",
             descriptionMono && "font-mono text-[length:max(.9375rem,calc(var(--transcript-font-size)*.9375))]",
             command && "@max-[30rem]/run-row:line-clamp-2 @max-[30rem]/run-row:whitespace-normal @max-[30rem]/run-row:break-all @max-[30rem]/run-row:text-clip",
           )}
         >
-          {description}
+          {path ? <bdi dir="ltr">{path}</bdi> : description}
         </span>
       ) : null}
     </>
@@ -171,7 +176,7 @@ export function RunRowShell({
               {!isRunning && durationMs != null ? (
                 <span
                   data-run-row-duration=""
-                  className={cn("ml-auto shrink-0 font-mono text-sm tabular-nums text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100", command && !open && "@max-[30rem]/run-row:sr-only")}
+                  className={cn("ml-auto shrink-0 font-mono text-sm tabular-nums text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100", !open && "@max-[30rem]/activity-row:sr-only")}
                 >
                   {formatDuration(durationMs)}
                 </span>
