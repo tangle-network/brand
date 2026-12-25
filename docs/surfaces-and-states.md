@@ -159,7 +159,7 @@ An underline tab strip is one rule. Every label keeps one weight (semibold); the
 | `PopoverContent` | `chatMenuSurface` for `--chat-popover`, `--chat-ink`, `--chat-shadow` and the shared 16px radius |
 | `Card` | `data-slot="card"` + `--edge-highlight`, `--shadow-card`; `hover` or `interactive` adds `ixControl` |
 | `CardDescription` | `line-clamp-2` as a guard; short copy is the fix |
-| `SegmentedControl` row | well track; items `ixControlSoft` with a raised thumb and accent text for the chosen value |
+| `SegmentedControl` row | well track; items `ixControlSoft`; the chosen value has a violet outline, a pale fill and heavier ink |
 | `SegmentedControl` tabs, `TabsTrigger` underline | `ixTabUnderline` on the trigger, `ixTabBar` on the label |
 | `TabsTrigger` default | a raised thumb on the track |
 | `TabsTrigger` pills | `ixControlSoft` + `ixSelected` |

@@ -46,7 +46,7 @@ for (const theme of ["light", "dark"]) {
     })
     expect(facts.background, "no tinted box behind the selected tab").toBe("rgba(0, 0, 0, 0)")
     expect(facts.color).toBe(await probe(page, "color", "hsl(var(--foreground))"))
-    expect(facts.bar).toBe(await probe(page, "background-color", "hsl(var(--hsl-ring))"))
+    expect(facts.bar).toBe(await probe(page, "background-color", "hsl(var(--foreground))"))
     expect(facts.barHeight).toBe(3)
     expect(Math.abs(facts.barWidth - facts.labelWidth), "the bar is the label's width").toBeLessThanOrEqual(0.5)
     expect(Math.abs(facts.barBottom - facts.tabBottom), "the bar sits on the strip's rule").toBeLessThanOrEqual(0.5)

@@ -61,20 +61,21 @@ export const ixSelected =
 /**
  * Underline tab: the label is the muted ink at rest and the primary ink when
  * hovered or selected, over a state layer on hover. No tinted box. The selected
+ * label is also heavier, by a stroke that leaves its width alone. The selected
  * bar is `ixTabBar`, drawn under the label alone.
  */
 export const ixTabUnderline =
   "hover:bg-[var(--state-hover)] hover:text-foreground " +
-  "data-[state=active]:text-foreground aria-checked:text-foreground";
+  "data-[state=active]:text-foreground data-[state=active]:[-webkit-text-stroke:.35px_currentColor] aria-checked:text-foreground";
 
 /**
- * The selected tab's bar: 3px of the accent, the width of the label, on the
+ * The selected tab's bar: 3px of ink, the width of the label, on the
  * strip's rule. Goes on the label element inside a trigger that carries
  * `group/tab`; the label must reach the trigger's bottom edge.
  */
 export const ixTabBar =
   "relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-transparent " +
-  "group-data-[state=active]/tab:after:bg-[hsl(var(--hsl-ring))] group-aria-checked/tab:after:bg-[hsl(var(--hsl-ring))]";
+  "group-data-[state=active]/tab:after:bg-foreground group-aria-checked/tab:after:bg-foreground";
 
 /** Floating choice surfaces share the Brand overlay elevation and leave room at the viewport edges. */
 export const choiceSurface =
