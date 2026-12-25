@@ -124,7 +124,7 @@
   gap: 12px;
   width: 100%;
   min-width: 0;
-  padding: 0 12px 0 18px;
+  padding-inline: 18px 12px;
   color: var(--on);
   transition: color 0.3s;
 }
@@ -239,7 +239,7 @@
 }
 .cf:not([data-size="lg"]) .cf-tab {
   gap: 9px;
-  padding: 0 10px 0 12px;
+  padding-inline: 12px 10px;
 }
 @media (max-width: 640px) {
   .cf[data-tab] {
@@ -257,7 +257,7 @@
   }
   .cf .cf-tab {
     gap: 9px;
-    padding: 0 10px 0 12px;
+    padding-inline: 12px 10px;
   }
 }
 :is(.cf-parked, .cf-pointer svg) {
