@@ -111,6 +111,11 @@ const editFile: ToolPart = {
   },
 }
 
+const step = (tool: string, input: unknown, output = 'Done'): ToolPart => ({
+  type: 'tool', id: tool, tool,
+  state: { status: 'completed', input, output, time: { start: NOW - 900, end: NOW - 300 } },
+})
+
 // --
 
 const meta: Meta<typeof InlineToolItem> = {
@@ -217,6 +222,23 @@ export const AllStates: Story = {
       <InlineToolItem part={bashRunning} groupPosition="single" />
       <p className="text-xs font-mono text-muted-foreground px-1 pt-2">Error</p>
       <InlineToolItem part={bashError} groupPosition="single" />
+    </div>
+  ),
+}
+
+/** Tools as agents name them: a page read, connected apps' actions, and one nobody gave words to. */
+export const NamedSteps: Story = {
+  args: { part: bashComplete },
+  render: () => (
+    <div className="grid max-w-2xl gap-1 p-6">
+      {[
+        step('webfetch', { url: 'https://vitest.dev/guide/mocking' }),
+        step('github_create_issue', { title: 'Mocking guide has a broken link' }),
+        step('mcp__slack-1a2b3c4d-tools__slack_chat_postMessage', { channel: '#docs' }),
+        step('gmail-5e6f7a8b-send_gmail_messages_send', { subject: 'Broken link' }),
+        step('google_sheets_append_row', { title: 'Links' }),
+        step('custom_probe', { query: 'links' }),
+      ].map((part) => <InlineToolItem key={part.id} part={part} />)}
     </div>
   ),
 }

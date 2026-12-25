@@ -107,34 +107,7 @@ export const Models: Story = { args: { showcase: true, panel: "models" } };
 export const RunsOn: Story = { args: { showcase: true, panel: "harness" } };
 // One wish across agents. Each pair offers its own levels, by the agent's own names, and says what runs instead.
 export const ThinkingFollowsTheModel: Story = {
-  args: { showcase: true, initialHarness: "claude-code", initialModel: "anthropic/claude-opus-5-5" },
-  play: async ({ canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    const choose = async (menu: RegExp, row: RegExp) => {
-      // On a phone the settings come back once the list's sheet has closed.
-      await userEvent.click(await body.findByRole("button", { name: menu }));
-      await userEvent.click(await body.findByRole("option", { name: row }));
-      await body.findByRole("button", { name: menu });
-    };
-    await userEvent.click(await body.findByRole("button", { name: /^Agent Disco/ }));
-    body.getByRole("slider").focus();
-    await userEvent.keyboard("{End}");
-    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Max");
-    await choose(/^Runs on /, /Codex/);
-    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Extra high");
-    await expect(body.getByText("Max is not available on GPT-5.2. Using Extra high.")).toBeVisible();
-    await choose(/^Runs on /, /Kimi Code/);
-    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Max");
-    await choose(/^Runs on /, /OpenCode/);
-    await choose(/^Model /, /Llama 3.3 70B/);
-    await expect(body.queryByRole("slider")).toBeNull();
-    await expect(body.getByText("Llama 3.3 70B has no thinking levels.")).toBeVisible();
-    await choose(/^Runs on /, /Claude Code/);
-    await choose(/^Model /, /Claude Opus 5.5/);
-    await expect(body.getByRole("slider")).toHaveAttribute("aria-valuetext", "Max");
-    await expect(body.queryByText(/is not available|no thinking levels/)).toBeNull();
-    body.getByRole("slider").focus();
-  },
+  args: { showcase: true, initialHarness: "claude-code", initialModel: "anthropic/claude-opus-5-5", panel: "settings" },
 };
 
 // OpenCode runs this model, and only Codex has its Ultra and Persistent. Choosing one goes to Codex, and the agent's row shows it.

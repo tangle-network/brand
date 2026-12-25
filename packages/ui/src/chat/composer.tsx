@@ -16,7 +16,7 @@ import { Switch } from "../primitives/switch";
 import { Wire } from "../story/run/wire";
 import { inertAttribute } from "./inert-attribute";
 import type { HarnessType } from "@tangle-network/agent-interface/harness";
-import { ChoiceMark, ComposerChoicePicker, type ComposerChoice, type ComposerChoicePickerProps } from "./choice-list";
+import { ChoiceMark, CloseAround, ComposerChoicePicker, type ComposerChoice, type ComposerChoicePickerProps } from "./choice-list";
 import { type ThinkingModel, ThinkingMeter, ThinkingScale, useThinking } from "./thinking";
 
 export {
@@ -177,6 +177,7 @@ export function ComposerControls({
   const state = useThinking(thinking ?? (effort === undefined ? undefined : {
     stops: legacyStops, wish: legacyStops[effort], onWishChange: id => onEffortChange?.(legacyStops.findIndex(stop => stop === id) as ComposerEffort),
   }), modelLabel);
+  const [open, setOpen] = useState(false);
   const own = effortPicker !== undefined;
   const running = modes.filter(mode => mode.on && !mode.agent);
   const setsThinking = running.find(mode => mode.setsThinking);
@@ -213,14 +214,14 @@ export function ComposerControls({
   </button>;
   const reasoning = own ? effortPicker : (thinking || effort !== undefined) &&
     <ThinkingScale {...state} estimate={estimate} disabled={!thinking && !onEffortChange} setBy={setsThinking?.label} />;
-  const content = <>{agentPicker}{modelPicker}{runsOnPicker ?? (harness && <ComposerChoicePicker {...harness} kind="agent" />)}{reasoning}
-    {modes.length > 0 && <div className="tc-modes">{modes.map(mode => <ModeRow key={mode.id} {...mode} />)}</div>}</>;
-  if (phone) return <Sheet><SheetTrigger asChild>{trigger}</SheetTrigger>
+  const content = <CloseAround.Provider value={() => setOpen(false)}>{agentPicker}{modelPicker}{runsOnPicker ?? (harness && <ComposerChoicePicker {...harness} kind="agent" />)}{reasoning}
+    {modes.length > 0 && <div className="tc-modes">{modes.map(mode => <ModeRow key={mode.id} {...mode} />)}</div>}</CloseAround.Provider>;
+  if (phone) return <Sheet open={open} onOpenChange={setOpen}><SheetTrigger asChild>{trigger}</SheetTrigger>
     <SheetContent side="bottom" aria-describedby={undefined} className="tc-settings tc-settings-sheet" onClickCapture={popControl}>
       <SheetTitle className="sr-only">{panelLabel}</SheetTitle>{content}
     </SheetContent>
   </Sheet>;
-  return <Popover><PopoverTrigger asChild>{trigger}</PopoverTrigger>
+  return <Popover open={open} onOpenChange={setOpen}><PopoverTrigger asChild>{trigger}</PopoverTrigger>
     <PopoverContent align="end" sideOffset={8} collisionPadding={8} className="tc-settings" onClickCapture={popControl} aria-label={panelLabel}>{content}</PopoverContent>
   </Popover>;
 }
