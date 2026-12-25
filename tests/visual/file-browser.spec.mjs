@@ -564,7 +564,13 @@ test("every open file can be copied whole and saved, and a short table fits a ph
   const code = "def length(stops):\n    return sum(stops)\n"
   for (const width of [390, 1000, 1440]) {
     await open(page, "small-work", { width })
-    const list = async () => { const back = page.getByRole("button", { name: "All files" }); if (await back.isVisible()) await back.click() }
+    const list = async () => {
+      const back = page.getByRole("button", { name: "All files" })
+      if (!await back.isVisible()) return
+      await back.click()
+      // The button is gone, and the keyboard is still in the browser.
+      expect(await page.evaluate(() => !!document.activeElement.closest("[data-files]"))).toBe(true)
+    }
     await list()
     await expect(row(page, "uncrossing.webm")).toBeVisible()
     for (const name of ["uncrossing.webm", "street.mp3", "map.png"]) await expect.poll(() => row(page, name).locator("svg use").evaluate(mark => {
