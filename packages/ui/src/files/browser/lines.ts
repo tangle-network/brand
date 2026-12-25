@@ -2,10 +2,27 @@ import type { OpenBytes } from "./source";
 
 const CHUNK = 1 << 20;
 const NEWLINE = 10;
-/** Lines longer than this are cut on the screen. Copying and downloading give the whole line. */
-export const LONGEST_LINE = 20_000;
+/** The page shows this much of a line at a time, in every reader. Finding, copying and downloading always work on the whole line. */
+export const LINE_PART = 16_384;
+/** For any code or diff renderer. A longer line gets a button that opens all of it, and keeps one colour: colouring one very long line stops the page for minutes. */
+export const longLineOptions = { tokenizeMaxLineLength: LINE_PART } as const;
+/** The `lang` for a code or diff renderer: plain when much of the text stands on long lines, as in minified code, because a screen of those takes seconds to colour. */
+export function longLineLanguage(...texts: string[]): "text" | undefined {
+  for (const text of texts) {
+    let long = 0;
+    for (let at = 0; at < text.length;) {
+      const next = text.indexOf("\n", at), end = next < 0 ? text.length : next;
+      if (end - at > 1000 && (long += end - at) > 100_000) return "text";
+      at = end + 1;
+    }
+  }
+  return undefined;
+}
 
+/** Where some words stand. Both numbers are bytes: from the start of the file and of the line. */
 export interface TextHit { line: number; at: number; column: number }
+/** A line, or as much of a long one as the page shows. `at` is the byte the line starts at, `from` how far into it the text begins. */
+export interface TextRow { text: string; at: number; from: number; to: number; more: boolean }
 
 /** Lets the page draw and answer the keyboard between slices of a long read. */
 const breathe = () => new Promise<void>(done => {
@@ -88,23 +105,50 @@ export class LineIndex {
   }
 
   /** Text of `many` lines from `line` on. */
-  async lines(line: number, many: number): Promise<{ from: number; exact: boolean; rows: string[] }> {
+  async lines(line: number, many: number): Promise<{ from: number; exact: boolean; rows: TextRow[] }> {
     const start = await this.offsetOf(line);
-    const rows: string[] = [], decoder = new TextDecoder();
-    let at = start.at, rest: Uint8Array | undefined;
+    const rows: TextRow[] = [];
+    let at = start.at, begun = start.at, rest: Uint8Array | undefined;
     while (rows.length < many && at < this.file.size) {
       const bytes = await this.file.read(at, at + 65536);
       at += bytes.length;
       let from = 0;
       for (let found = bytes.indexOf(NEWLINE); found >= 0 && rows.length < many; found = bytes.indexOf(NEWLINE, from)) {
-        rows.push(cut(decoder, rest, bytes.subarray(from, found)));
+        rows.push(shown(join(rest, bytes.subarray(from, found)), begun));
         rest = undefined;
         from = found + 1;
+        begun = at - bytes.length + from;
       }
-      if (rows.length < many && from < bytes.length) rest = rest && rest.length > LONGEST_LINE * 4 ? rest : join(rest, bytes.subarray(from));
+      if (rows.length === many || from === bytes.length) continue;
+      if (!rest || rest.length <= LINE_PART) rest = join(rest, bytes.subarray(from));
+      // The rest of a line that is already long enough to show is not read, once the count says where the next one starts.
+      if (rest.length > LINE_PART && start.exact && this.done) {
+        const next = await this.offsetOf(start.line + rows.length + 1);
+        if (next.at < this.file.size) { rows.push(shown(rest, begun)); rest = undefined; at = begun = next.at; } else at = this.file.size;
+      }
     }
-    if (rows.length < many && at >= this.file.size) rows.push(rest ? cut(decoder, undefined, rest) : "");
+    if (rows.length < many && at >= this.file.size) rows.push(shown(rest ?? new Uint8Array(), begun));
     return { from: start.line, exact: start.exact, rows };
+  }
+
+  /** Another part of a long line. */
+  async part(row: TextRow, from: number): Promise<TextRow> {
+    const start = Math.max(0, from), bytes = await this.file.read(row.at + start, Math.min(this.file.size, row.at + start + LINE_PART + 4));
+    const end = bytes.indexOf(NEWLINE), line = end < 0 ? bytes : bytes.subarray(0, end);
+    let skip = 0;
+    while (start > 0 && skip < 4 && (line[skip]! & 0xc0) === 0x80) skip++;
+    return shown(line.subarray(skip), row.at, start + skip);
+  }
+  /** All of a line, however long. */
+  async whole(row: TextRow): Promise<string> {
+    const parts: Uint8Array[] = [];
+    for (let at = row.at; at < this.file.size;) {
+      const bytes = await this.file.read(at, at + CHUNK), end = bytes.indexOf(NEWLINE);
+      parts.push(end < 0 ? bytes : bytes.subarray(0, end));
+      if (end >= 0) break;
+      at += bytes.length;
+    }
+    return (await new Blob(parts as BlobPart[]).text()).replace(/\r$/, "");
   }
 
   /** Every place the words stand, in order, without holding the file. */
@@ -112,7 +156,7 @@ export class LineIndex {
     const needle = words.toLowerCase();
     if (!needle) return;
     const overlap = new TextEncoder().encode(needle).length + 4;
-    let line = 0, counted = 0, carry = new Uint8Array(), found: TextHit[] = [], last = 0;
+    let line = 0, start = 0, counted = 0, carry = new Uint8Array(), found: TextHit[] = [], last = 0;
     for (let at = 0; at < this.file.size && !signal.aborted; at += CHUNK) {
       const fresh = await this.file.read(at, at + CHUNK), bytes = join(carry, fresh), base = at - carry.length;
       if (signal.aborted) return;
@@ -128,10 +172,11 @@ export class LineIndex {
           if (next < 0 || next >= hit) break;
           line++;
           counted = next + 1;
+          start = base + counted;
         }
-        found.push({ line, at: base + hit, column: hit - (bytes.lastIndexOf(NEWLINE, hit - 1) + 1) });
+        found.push({ line, at: base + hit, column: base + hit - start });
       }
-      for (let next = bytes.indexOf(NEWLINE, counted); next >= 0 && next < end; next = bytes.indexOf(NEWLINE, counted)) { line++; counted = next + 1; }
+      for (let next = bytes.indexOf(NEWLINE, counted); next >= 0 && next < end; next = bytes.indexOf(NEWLINE, counted)) { line++; counted = next + 1; start = base + counted; }
       carry = bytes.slice(end);
       counted = Math.max(0, counted - end);
       if (performance.now() - last > 120 || at + CHUNK >= this.file.size) {
@@ -144,6 +189,7 @@ export class LineIndex {
   }
 }
 
+const decoder = new TextDecoder();
 const latinDecoder = new TextDecoder("latin1");
 const latin = (bytes: Uint8Array) => latinDecoder.decode(bytes);
 
@@ -154,9 +200,11 @@ function join(a: Uint8Array | undefined, b: Uint8Array): Uint8Array<ArrayBuffer>
   return out;
 }
 
-function cut(decoder: TextDecoder, before: Uint8Array | undefined, bytes: Uint8Array): string {
-  const line = before ? join(before, bytes) : bytes;
-  const text = decoder.decode(line.length > LONGEST_LINE * 4 ? line.subarray(0, LONGEST_LINE * 4) : line);
-  const end = text.endsWith("\r") ? -1 : undefined;
-  return text.length > LONGEST_LINE ? text.slice(0, LONGEST_LINE) : end ? text.slice(0, end) : text;
+/** A line's text, as much as the page shows, without half a letter at the end. */
+function shown(bytes: Uint8Array, at: number, from = 0): TextRow {
+  const more = bytes.length > LINE_PART;
+  let end = more ? LINE_PART : bytes.length;
+  while (more && end > LINE_PART - 4 && (bytes[end]! & 0xc0) === 0x80) end--;
+  if (!more && bytes[end - 1] === 13) end--;
+  return { text: decoder.decode(bytes.subarray(0, end)), at, from, to: from + end, more };
 }

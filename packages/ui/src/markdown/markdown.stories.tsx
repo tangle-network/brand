@@ -168,9 +168,16 @@ const TIMES = `| No. | Step | Took | Waited | Size | Next |
 | 36 | Check | 1 h 20 min | not at all | 310 MB | when someone asks |
 `
 
+const SPEEDS = `| Model | First word | Whole answer | Speed | What it is good at |
+|---|---|---|---|---|
+| Small | 0.4 s | 1.5 s | 88 tok/s | short answers, in about 2 s each |
+| Middle | 1.5 s | 12 min | 41 tok/s | everyday work |
+| Large | about 3 s | 1 h 20 min | 9 tok/s | long research, for up to 90 min |
+`
+
 const tables = (width?: number) => () => (
   <div style={{ width }}>
-    {Object.entries({ LEASES, FOUR, REGIONS, FILES, TIMES }).map(([name, table]) => <div key={name} data-table={name}><Markdown>{table}</Markdown></div>)}
+    {Object.entries({ LEASES, FOUR, REGIONS, FILES, TIMES, SPEEDS }).map(([name, table]) => <div key={name} data-table={name}><Markdown>{table}</Markdown></div>)}
   </div>
 )
 
