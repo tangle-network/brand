@@ -38,20 +38,23 @@ const SheetOverlay = React.forwardRef<
 ));
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
+/** A side panel as wide as the screen is a page there, so it is square. */
+const squarePage = "[&.inset-0]:rounded-none max-sm:[&.w-full]:rounded-none";
+
 const sheetVariants = cva(
   [
-    "fixed z-50 flex flex-col gap-4 border-border bg-popover text-popover-foreground shadow-[var(--shadow-overlay)]",
+    "fixed z-50 flex flex-col gap-4 overflow-hidden bg-popover text-popover-foreground shadow-[0_0_0_1px_hsl(var(--border)),var(--shadow-overlay)]",
     surfaceMotion,
   ],
   {
     variants: {
       side: {
         right:
-          "top-[var(--visible-top,0px)] right-0 bottom-0 h-full max-h-[var(--visible-height,100%)] w-3/4 border-l sm:max-w-sm",
-        left: "top-[var(--visible-top,0px)] bottom-0 left-0 h-full max-h-[var(--visible-height,100%)] w-3/4 border-r sm:max-w-sm",
-        top: `inset-x-0 top-[var(--visible-top,0px)] h-auto ${fitsWindow} border-b`,
+          `top-[var(--visible-top,0px)] right-0 bottom-0 h-full max-h-[var(--visible-height,100%)] w-3/4 rounded-l-[var(--radius-container)] sm:max-w-sm ${squarePage}`,
+        left: `top-[var(--visible-top,0px)] bottom-0 left-0 h-full max-h-[var(--visible-height,100%)] w-3/4 rounded-r-[var(--radius-container)] sm:max-w-sm ${squarePage}`,
+        top: `inset-x-0 top-[var(--visible-top,0px)] h-auto ${fitsWindow} rounded-b-[var(--radius-container)]`,
         bottom:
-          `inset-x-0 bottom-[var(--visible-bottom,0px)] h-auto ${fitsWindow} border-t`,
+          `inset-x-0 bottom-[var(--visible-bottom,0px)] h-auto ${fitsWindow} rounded-t-[var(--radius-container)]`,
       },
     },
     defaultVariants: { side: "right" },
