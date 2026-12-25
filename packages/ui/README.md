@@ -193,6 +193,24 @@ A TypeScript consumer resolves these entries through the emitted declarations, a
 
 Because the peers now resolve at first render rather than at build time, a missing one surfaces as a thrown error while React renders. Wrap the editors in an error boundary, so the install list reaches a surface you control instead of unmounting the tree.
 
+### Browse files
+
+`FileBrowser` shows any set of files: a tree, tabs, a reader for each kind, changes since an earlier version, and a finder. Give it a source, which is a set of functions, and a height.
+
+```tsx
+import { FileBrowser, readHttp, type FileSource } from "@tangle-network/ui/files";
+
+const source: FileSource = {
+  id: "report",
+  list: async () => (await fetch("/api/files")).json(),
+  read: (path, { from, to, signal }) => readHttp(`/api/files/${encodeURIComponent(path)}`, { from, to, signal }),
+};
+
+export const Files = () => <div className="h-dvh"><FileBrowser source={source} /></div>;
+```
+
+`read` is asked for a range, so a file of any size opens. Add `watch` for files still being written, `versions` and `changes` to compare, and `write` to let people edit. `show="file"` draws one file for a card in a chat. `readers` adds a kind the app draws itself.
+
 ### PDF pages
 
 `pdfjs-dist` backs `PdfViewer` in `./files`, which `FilePreview` and `FileArtifactPane` use for PDFs. It follows the editor's rule: the entry reaches it only through a caught dynamic `import()`, so a consumer without it builds under Vite and esbuild. Without it, `PdfViewer` says so and shows the browser's own viewer through `<object>`, which Android Chrome does not have, so a reader there sees a notice and can use the header’s Download action when the host supplies one.

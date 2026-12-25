@@ -6,7 +6,7 @@
  * and extension. Arrow keys, Home and End move the selection; Delete closes.
  */
 
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Sprite, spriteFor } from "../primitives/sprite";
 import { focusRingInset } from "../lib/focus";
@@ -25,6 +25,8 @@ export interface FileTabsProps {
   activeId?: string;
   onSelect: (id: string) => void;
   onClose?: (id: string) => void; // without it the tabs have no close buttons and Delete does nothing
+  /** The mark before each name. Defaults to the brand's file object. */
+  icon?: (tab: FileTabData) => ReactNode;
   /** Accessible name of the tab list. Defaults to "Open files". */
   label?: string;
   className?: string;
@@ -60,7 +62,7 @@ function splitName(name: string): [string, string] {
   return [name.slice(0, -keep), name.slice(-keep)];
 }
 
-export function FileTabs({ tabs, activeId, onSelect, onClose, label = "Open files", className }: FileTabsProps) {
+export function FileTabs({ tabs, activeId, onSelect, onClose, icon, label = "Open files", className }: FileTabsProps) {
   const stripRef = useRef<HTMLDivElement>(null);
 
   // Reveal the active tab inside the strip only; scrollIntoView would also scroll the page.
@@ -131,7 +133,7 @@ export function FileTabs({ tabs, activeId, onSelect, onClose, label = "Open file
               onClick={() => onSelect(tab.id)}
               className={cn("flex h-full min-w-0 items-center gap-1.5 rounded-t-lg pl-3", onClose ? "pr-1" : "pr-3", focusRingInset)}
             >
-              <Sprite name={spriteFor({ filename: tab.name })} size={24} />
+              {icon ? icon(tab) : <Sprite name={spriteFor({ filename: tab.name })} size={24} />}
               <span className="flex min-w-0">
                 <span className="overflow-hidden text-ellipsis whitespace-pre">{head}</span>
                 {tail && <span className="shrink-0 whitespace-pre">{tail}</span>}

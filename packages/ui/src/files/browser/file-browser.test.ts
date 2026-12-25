@@ -1,0 +1,176 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { describe, expect, it, vi } from "vitest";
+import { matchPath } from "./finder";
+import { LineIndex, type TextHit } from "./lines";
+import { pathFrom } from "./markdown-reader";
+import { FileError, OpenBytes, memorySource, readHttp, type FileEvent, type FileSource } from "./source";
+import { FilesStore, SINCE_SEEN, likeliest } from "./store";
+
+const entries = (...paths: string[]) => paths.map(path => ({ path, version: "1" }));
+const text = (lines: number) => Array.from({ length: lines }, (_, i) => `line ${i + 1}${i % 7 ? "" : " ünusual".repeat(3)}`).join("\n");
+
+describe("a file read in ranges", () => {
+  const long = text(400_000);
+  const source = memorySource("long", { "a.log": long });
+  const read = vi.fn(source.read);
+  const ranged: FileSource = { ...source, read };
+
+  it("opens with one short read", async () => {
+    const file = await OpenBytes.open(ranged, "a.log");
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(read.mock.calls[0]![1].to).toBeLessThan(file.size);
+    expect(file.size).toBe(new TextEncoder().encode(long).length);
+  });
+  it("numbers every line and lands on any of them", async () => {
+    const index = new LineIndex(await OpenBytes.open(ranged, "a.log"));
+    expect((await index.lines(0, 2)).rows).toEqual(long.split("\n").slice(0, 2));
+    await index.build(new AbortController().signal, () => undefined);
+    expect(index.count).toBe(400_000);
+    for (const line of [0, 1, 199_999, 399_998]) expect((await index.lines(line, 2)).rows).toEqual(long.split("\n").slice(line, line + 2));
+  });
+  it("finds words across the edges of its blocks", async () => {
+    const index = new LineIndex(await OpenBytes.open(ranged, "a.log")), hits: TextHit[] = [];
+    await index.search("LINE 3999", new AbortController().signal, found => hits.push(...found));
+    const want = long.split("\n").flatMap((line, i) => line.includes("line 3999") ? [i] : []);
+    expect(hits.map(hit => hit.line)).toEqual(want);
+    const other: TextHit[] = [];
+    await index.search("ünusual", new AbortController().signal, found => other.push(...found));
+    expect(other).toHaveLength(Math.ceil(400_000 / 7) * 3);
+  });
+  it("ends a file with a last empty line as an editor does", async () => {
+    const index = new LineIndex(await OpenBytes.open(memorySource("x", { a: "one\r\ntwo\n" }), "a"));
+    expect((await index.lines(0, 5)).rows).toEqual(["one", "two", ""]);
+  });
+});
+
+describe("the file that opens first", () => {
+  it("is what a person would look at", () => {
+    expect(likeliest(entries("src/index.html", "README.md", "zz.ts"))).toBe("README.md");
+    expect(likeliest(entries("node_modules/a/README.md", "src/a.ts", "docs/deep/guide.md"))).toBe("src/a.ts");
+    expect(likeliest(entries("index.html", "README.md"))).toBe("index.html");
+    expect(likeliest(entries("a.ts", "b.ts"), { start: "b.ts" })).toBe("b.ts");
+    expect(likeliest(entries("a.ts", "README.md"), { writing: "a.ts" })).toBe("a.ts");
+    expect(likeliest([])).toBeUndefined();
+  });
+});
+
+describe("the finder", () => {
+  it("puts the file's own name before its folders", () => {
+    const paths = ["store/readme.md", "src/files/store.ts", "src/story.ts", "lib/other.ts"];
+    const order = paths.flatMap(path => { const score = matchPath(path, "store"); return score === undefined ? [] : [{ path, score }]; }).sort((a, b) => a.score - b.score);
+    expect(order[0]!.path).toBe("src/files/store.ts");
+    expect(matchPath("src/files/store.ts", "sfst")).toBeDefined();
+    expect(matchPath("src/files/store.ts", "xyz")).toBeUndefined();
+  });
+});
+
+it("follows links between documents", () => {
+  expect(pathFrom("docs/a/b.md", "../c.png?raw=1#x")).toBe("docs/c.png");
+  expect(pathFrom("docs/a.md", "/README.md")).toBe("README.md");
+  expect(pathFrom("a.md", "https://example.com")).toBeUndefined();
+  expect(pathFrom("a.md", "#part")).toBeUndefined();
+});
+
+it("reads the start and any part of a gigabyte over HTTP without fetching the rest", async () => {
+  const ROW = 64, size = 1 << 30, row = (line: number) => `row ${line}`.padEnd(ROW - 1) + "\n";
+  let sent = 0;
+  const server = createServer((request, response) => {
+    const [, from = "0", to = ""] = /bytes=(\d+)-(\d+)/.exec(request.headers.range ?? "") ?? [];
+    const start = Number(from), end = Math.min(size, Number(to || size - 1) + 1), first = Math.floor(start / ROW);
+    const body = Buffer.from(Array.from({ length: Math.ceil(end / ROW) - first }, (_, i) => row(first + i)).join("")).subarray(start - first * ROW, end - first * ROW);
+    sent += body.length;
+    response.writeHead(206, { "content-range": `bytes ${start}-${end - 1}/${size}`, "access-control-allow-origin": "*" }).end(body);
+  });
+  await new Promise<void>(done => server.listen(0, "127.0.0.1", done));
+  try {
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/server.log`;
+    const file = await OpenBytes.open({ id: "http", list: async () => [], read: (_, options) => readHttp(url, options) }, "server.log"), index = new LineIndex(file);
+    expect(file.size).toBe(size);
+    expect((await index.lines(0, 40)).rows[39]!.trim()).toBe("row 39");
+    expect(sent).toBeLessThan(2 << 20);
+    const last = new TextDecoder().decode(await file.read(size - ROW, size));
+    expect(last.trim()).toBe(`row ${size / ROW - 1}`);
+    expect(sent).toBeLessThan(4 << 20);
+  } finally { server.close(); }
+});
+
+describe("what a browser remembers", () => {
+  function working() {
+    const files: Record<string, string> = { "README.md": "1", "a.ts": "1", "b.ts": "1" };
+    let tell: (event: FileEvent) => void = () => undefined;
+    const source: FileSource = {
+      ...memorySource("work", files), id: `work-${Math.random()}`,
+      list: async () => Object.entries(files).map(([path, version]) => ({ path, version })),
+      watch: listen => { tell = listen; return () => undefined; },
+    };
+    return { files, source, change: (path: string, version: string) => { files[path] = version; tell({ type: "changed", entries: [{ path, version }] }); }, tell: (event: FileEvent) => tell(event) };
+  }
+  const settled = () => new Promise(done => setTimeout(done, 5));
+
+  it("marks nothing on a first visit, and later only what is newer than the last look", async () => {
+    const { source, change } = working(), store = new FilesStore(source);
+    const stop = store.start();
+    await settled();
+    expect(store.snapshot.active).toBe("README.md");
+    expect(store.snapshot.fresh.size).toBe(0);
+    change("a.ts", "2");
+    expect(store.snapshot.fresh.get("a.ts")).toBe("changed");
+    change("README.md", "2");
+    expect(store.snapshot.fresh.has("README.md")).toBe(false);
+    await store.compare(SINCE_SEEN);
+    expect(store.snapshot.changes).toEqual([{ path: "README.md", kind: "modified" }, { path: "a.ts", kind: "modified" }]);
+    store.open("a.ts");
+    expect(store.snapshot.fresh.size).toBe(0);
+    expect(store.seenVersion("a.ts")).toBe("1");
+    stop();
+    const again = new FilesStore(source);
+    again.start();
+    await settled();
+    expect(again.snapshot.tabs).toEqual(["README.md", "a.ts"]);
+    expect(again.snapshot.active).toBe("a.ts");
+  });
+  it("follows an agent until the person opens a file themselves", async () => {
+    const { source, tell } = working(), store = new FilesStore(source, { remember: false });
+    store.start();
+    await settled();
+    tell({ type: "writing", path: "a.ts", line: 4 });
+    expect(store.snapshot.active).toBe("README.md");
+    store.follow(true);
+    expect(store.snapshot).toMatchObject({ active: "a.ts", target: { line: 4 } });
+    tell({ type: "writing", path: "b.ts", line: 1 });
+    expect(store.snapshot.active).toBe("b.ts");
+    store.open("README.md");
+    tell({ type: "writing", path: "a.ts", line: 9 });
+    expect(store.snapshot).toMatchObject({ active: "README.md", following: false });
+  });
+  it("keeps unsaved words past their tab, and never writes over newer work unasked", async () => {
+    const { files, source, change } = working(), written: string[] = [];
+    source.write = async (path, text, { version }) => { if (version !== files[path]) throw new FileError("conflict"); written.push(text); change(path, `${version}+`); };
+    const store = new FilesStore(source, { remember: false });
+    store.start();
+    await settled();
+    store.open("a.ts");
+    store.draft("a.ts", "mine");
+    store.close("a.ts");
+    expect(store.snapshot.drafts.get("a.ts")).toBe("mine");
+    change("a.ts", "2");
+    expect(store.stale("a.ts")).toBe(true);
+    await expect(store.save("a.ts")).rejects.toMatchObject({ trouble: "conflict" });
+    expect(store.snapshot.drafts.get("a.ts")).toBe("mine");
+    await store.save("a.ts", true);
+    expect(written).toEqual(["mine"]);
+    expect(store.snapshot.drafts.size).toBe(0);
+    expect(store.stale("a.ts")).toBe(false);
+  });
+  it("says why a list could not be read and reads it again", async () => {
+    let up = false;
+    const store = new FilesStore({ ...memorySource("down", { a: "1" }), list: async () => { if (!up) throw new FileError("busy"); return [{ path: "a" }]; } }, { remember: false });
+    store.start();
+    await settled();
+    expect(store.snapshot.state).toBe("busy");
+    up = true;
+    await store.load();
+    expect(store.snapshot).toMatchObject({ state: "ready", active: "a" });
+  });
+});
