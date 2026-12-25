@@ -178,7 +178,7 @@ Use the installed-package presentation fixture and `tests/visual/control-accessi
 | Not connected, not set up, unavailable | `neutral` | "Not connected", "Not available" |
 | Error, failed, disconnected by provider | `danger` | "Error", "Failed" |
 | Pending, connecting, needs approval, incomplete | `warning` | "Pending", "Needs setup" |
-| Running work | `running` / `info` | canonical blue |
+| Running work | `running` / `info` | "Running" |
 
 Amber means pending only: "Not connected" and "Not available" are never `warning`.
 Hospitality light fills sit at L 91–93 (at least 7 under the white card) and dark fills at L 37–38 (about 6 over the card), each with text at 5:1 or better, so a status box never reads as a flat card.
