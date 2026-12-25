@@ -1,3 +1,10 @@
+## 12.0.40
+
+### Patch Changes
+
+- 45cb605: The composer's Add menu shows each action's whole description on its own line. The account button no longer cuts the tails off letters. A host with a wider column can set `--composer-max-width`.
+- 9b09a51: `ServerDataTable` is `DataTable` for a list the server pages, sorts and filters: the caller holds one query and the table draws its filters, sortable headers and page controls. `DataTable` rows can open onto a detail row with `expand`, and a table or frame takes a `toolbar` under its title and a `pager` under its rows.
+
 ## 12.0.39
 
 ### Patch Changes
