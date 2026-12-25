@@ -32,7 +32,7 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
   /** The part of a long line that is open, where it is not the first. */
   const parts = useRef(new Map<number, TextRow>());
   /** What a person asked to see, kept in sight until they move: a match, the end of the file, or the start or end of a part of a line. */
-  const turn = useRef(0), aim = useRef<{ line: number; edge: "match" | "start" | "end" | "last" }>(undefined);
+  const turn = useRef(0), aim = useRef<{ line: number; edge: "match" | "start" | "end" | "last"; tries?: number }>(undefined);
   /** How much taller than a usual line the tallest lines are, once wrapped. */
   const extra = useRef(new Map<number, number>()), [taller, setTaller] = useState(0);
   const [lines, setLines] = useState<{ from: number; to: number } | null>(null);
@@ -221,7 +221,8 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
     // Without wrapping every line has its place already.
     if (!wrap) return;
     const by = hit ? at!.top < port.top || at!.bottom > port.bottom ? at!.top - port.top - high / 3 : 0 : edge === "start" ? at!.top - port.top - 10 : at!.bottom - port.bottom + 24;
-    if (Math.abs(by) <= 1 || by < 0 && top.current.line === 0 && top.current.px <= 0) return;
+    // Near is enough: the first line has a margin the others do not. What cannot be reached is not tried for ever.
+    if (Math.abs(by) <= 14 || (aim.current.tries = (aim.current.tries ?? 0) + 1) > 12 || by < 0 && top.current.line === 0 && top.current.px <= 0) return;
     move(by); place_(); settleScroll(); draw();
   });
 
