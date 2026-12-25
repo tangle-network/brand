@@ -50,7 +50,8 @@ SettingsPage.displayName = "SettingsPage";
 
 export interface SettingsPanelProps {
   id?: string;
-  title: string;
+  /** Leave it out over a list of {@link SettingsLink}: each link says what it opens. */
+  title?: string;
   children?: React.ReactNode;
 }
 
@@ -59,8 +60,8 @@ export function SettingsPanel({ id, title, children }: SettingsPanelProps) {
   const own = React.useId();
   const titleId = id ? `${id}-title` : own;
   return (
-    <section id={id} aria-labelledby={titleId} className="tangle-settings-panel">
-      <h2 id={titleId}>{title}</h2>
+    <section id={id} aria-labelledby={title ? titleId : undefined} className="tangle-settings-panel">
+      {title && <h2 id={titleId}>{title}</h2>}
       {children}
     </section>
   );

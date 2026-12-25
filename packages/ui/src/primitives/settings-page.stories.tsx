@@ -14,13 +14,14 @@ function IndexExample() {
         <SettingsRow label="Name" value="Priya Raman" />
         <SettingsRow label="Email" value="priya@fieldnote.example" />
       </SettingsSection>
-      <SettingsPanel title="Your work">
-        <SettingsLink link={<a href="#plans" />} label="Coding plans" detail="Claude, connected as priya@fieldnote.example" />
-        <SettingsLink link={<a href="#defaults" />} label="New projects" detail="Region, size and how long an idle project stays on." />
-      </SettingsPanel>
-      <SettingsPanel title="Sign-in and email">
-        <SettingsLink link={<a href="#security" />} label="Security" detail="Two-step sign-in and the devices you’re signed in on." />
+      <SettingsPanel>
+        <SettingsLink link={<a href="#plans" />} label="Coding plans" detail="Claude" />
+        <SettingsLink link={<a href="#defaults" />} label="New projects" />
+        <SettingsLink link={<a href="#security" />} label="Security" />
         <SettingsLink link={<a href="#notifications" />} label="Notifications" />
+      </SettingsPanel>
+      <SettingsPanel title="Your work">
+        <SettingsLink link={<a href="#export" />} label="Export" detail="Last made on 12 March" />
       </SettingsPanel>
     </SettingsPage>
   );

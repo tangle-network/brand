@@ -25,7 +25,8 @@ const SCROLL_OFFSET = "scroll-mt-[calc(var(--shell-header-height)_+_1rem)]";
 // A settings page sets `--settings-gutter` to 0: its panels carry the inset themselves.
 const GUTTER_X = "px-[var(--settings-gutter,1.25rem)] @max-[34rem]/settings-section:px-[var(--settings-gutter,1rem)]";
 const GUTTER = cn(GUTTER_X, "py-4");
-const DIVIDED = "not-first:border-t not-first:border-[color:var(--border-subtle)]";
+// It sets `--settings-line` to 0 as well: space alone separates its rows.
+const DIVIDED = "not-first:border-t-[length:var(--settings-line,1px)] not-first:border-[color:var(--border-subtle)]";
 const ERROR_TEXT = "text-[color:var(--surface-danger-text)]";
 
 interface LineProps { id?: string; role?: "status" | "alert"; className?: string; children: React.ReactNode }
@@ -236,7 +237,7 @@ export function SettingsSection({
       </div>
       {children}
       {footer != null && (
-        <CardFooter className="justify-between gap-3 rounded-b-[inherit] border-t border-[color:var(--border-subtle)] bg-muted px-[var(--settings-gutter,1.25rem)] py-3 text-sm leading-5 [&:not(:first-child)]:pt-3 @max-[34rem]/settings-section:px-[var(--settings-gutter,1rem)]">
+        <CardFooter className="justify-between gap-3 rounded-b-[inherit] border-t-[length:var(--settings-line,1px)] border-[color:var(--border-subtle)] bg-muted px-[var(--settings-gutter,1.25rem)] py-3 text-sm leading-5 [&:not(:first-child)]:pt-3 @max-[34rem]/settings-section:px-[var(--settings-gutter,1rem)]">
           {footer}
         </CardFooter>
       )}
