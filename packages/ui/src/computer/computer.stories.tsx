@@ -31,6 +31,50 @@ function States() {
   );
 }
 
+/** One question from each kind of app: pale, deep, black, red, and one with no colour, then none. */
+function Apps() {
+  return (
+    <div className="grid gap-10 p-6 md:grid-cols-2">
+      {([["google-sheets", "A column was renamed", "“Level (m)” became “River level” on Tuesday.", "Use it"],
+        ["slack", "Post to #river-watch?", "Eleven people will be told.", "Post it"],
+        ["github", "Merge this pull request?", "All 149 checks passed.", "Merge"],
+        ["asana", "Close 14 tasks?", "Nobody has touched them since June.", "Close them"],
+        ["ramp", "Which card is this for?", "Two cards match the name.", "Choose"],
+        [undefined, "Choose which survey to keep", "Both have the same date.", "Choose"]] as const).map(([app, title, detail, action], n) => (
+        <ComputerFrame key={title} control="needs" app={app} tab={<ControlTab quiet title={title} detail={detail} agent="OpenCode" actions={<button type="button">{action}</button>} />}>
+          <Shot n={n + 1} />
+        </ComputerFrame>
+      ))}
+    </div>
+  );
+}
+
+/** A question longer than the tab is wide, at each size. */
+function LongQuestion() {
+  return (
+    <div className="grid items-start gap-10 p-6 md:grid-cols-2">
+      {(["lg", "md", "sm"] as const).map((size, n) => (
+        <ComputerFrame
+          key={size}
+          control="needs"
+          size={size}
+          tab={
+            <ControlTab
+              quiet
+              title="Which survey should I keep?"
+              detail="The spring count has 412 stones, all with photographs. The autumn count has 431, but 19 have no photograph and two were entered twice. If I keep autumn, someone has to go back before the frost."
+              agent="OpenCode"
+              actions={<button type="button">Take control</button>}
+            />
+          }
+        >
+          <Shot n={n + 1} />
+        </ComputerFrame>
+      ))}
+    </div>
+  );
+}
+
 function Sizes() {
   return (
     <div className="grid gap-8 p-6">
@@ -151,6 +195,8 @@ const meta: Meta = { title: "Computer/Computer", parameters: { layout: "fullscre
 export default meta;
 
 export const WhoHasIt: StoryObj = { render: () => <States /> };
+export const WaitingInAnApp: StoryObj = { render: () => <Apps /> };
+export const LongQuestions: StoryObj = { render: () => <LongQuestion /> };
 export const SizesAndChips: StoryObj = { render: () => <Sizes /> };
 export const AnyContent: StoryObj = { render: () => <Contents /> };
 export const PointersByName: StoryObj = { render: () => <Pointers /> };

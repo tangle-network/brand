@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { appColor, integrationArtwork } from "../product-marks/integrations";
+import { integrationArtwork } from "../product-marks/integrations";
 import { ArtworkMark } from "./artwork-mark";
 
 export interface IntegrationMarkProps {
@@ -21,11 +21,6 @@ export function IntegrationMark({ id, src, fallback, className, imageClassName =
   const [loaded, setLoaded] = useState<string>();
   const { mark, urls } = integrationArtwork(id);
   const url = [...(src ? [src] : []), ...urls].find((candidate) => !failed.includes(candidate));
-  if (mark?.wordmark && !url) return (
-    <span {...appColor(id)} className={`tangle-wordmark ${className ?? ""}`} data-letter={mark.label[0]} aria-hidden>
-      <span><ArtworkMark art={mark} style={{ width: "100%", height: "100%" }} /></span>
-    </span>
-  );
   if (mark && !url) return <ArtworkMark art={mark} className={className} style={{ display: "grid" }} aria-hidden />;
   if (!url) return fallback;
   const shown = loaded === url;

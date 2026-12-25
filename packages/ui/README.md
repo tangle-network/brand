@@ -53,7 +53,7 @@ Import the reader stylesheet after Brand for `WorkHandoff`, `WorkReader` and fil
 @import "@tangle-network/ui/styles/work-reader.css";
 ```
 
-The card chooses its painted picture from the filename. Set `sprite` to choose another shared object, or pass a product mark in `icon` beside the status. Spring is the default look. Set `data-work-look="ink"` for violet surfaces, `"desk"` for raised controls or `"lamp"` for warm light around the picture. Apply the attribute to the document element to include drawers and menus opened in portals.
+The card chooses its icon from the filename. Set `sprite` to choose another, or pass a product mark in `icon` beside the status. Spring is the default look. Set `data-work-look="ink"` for violet surfaces, `"desk"` for raised controls or `"lamp"` for warm light around the picture. Apply the attribute to the document element to include drawers and menus opened in portals.
 
 ### Scan this package
 
@@ -94,16 +94,16 @@ One consequence worth knowing. This is a scan, not a manifest, so a consumer emi
 
 See [`@tangle-network/brand`'s README](https://github.com/tangle-network/brand/blob/main/packages/brand/README.md) for the token-level breakdown, the finer-grained imports, and the fonts, which brand deliberately does not bundle.
 
-### Pictures for work
+### Icons for work
 
-`Sprite` and `spriteFor` are available from `@tangle-network/ui/primitives`. The standard Brand stylesheet includes the two painted sheets. Apps that import individual styles can import `@tangle-network/brand/styles/work-sprites.css`.
+`Sprite` and `spriteFor` are available from `@tangle-network/ui/primitives`. They draw one plain line icon for each kind of file or work. The standard Brand stylesheet includes them. Apps that import individual styles can import `@tangle-network/brand/styles/work-sprites.css`.
 
 ```tsx
-const picture = spriteFor({ filename: "launch-brief.pdf" });
-<Sprite name={picture} size={64} plate />
+const icon = spriteFor({ filename: "launch-brief.pdf" });
+<Sprite name={icon} size={64} plate />
 ```
 
-Pass a file and its optional MIME type, a work kind such as `"spreadsheet"`, or `{ taskId }` for a repeatable assignment. Use 24 or 40 in a row and 64 or 96 for a featured object. Omit `label` beside visible text. Use `idle` while waiting to brighten the object's painted light. The light stays still under reduced motion.
+Pass a file and its optional MIME type, a work kind such as `"spreadsheet"`, or `{ taskId }` for a task. Use 24 or 40 in a row and 64 or 96 for a featured one. Omit `label` beside visible text.
 
 ### Focus treatment
 
@@ -147,17 +147,21 @@ For a stream of complete JSON snapshots, pass decoded text chunks to `readOpenUI
 
 `@tangle-network/ui/computer` draws a computer that an agent and a person share. Import `@tangle-network/ui/styles/computer.css` after Brand.
 
-`ComputerFrame` holds any content: a live page, a picture, a film, a document or a remote desktop. Its colour is `control`, which says who has the computer: `agent`, `needs`, `you`, `idle`, `busy` or `off`. `ControlTab` puts that in words, with the buttons that change it. A screen reader hears each new title; pass `quiet` where many frames share a page.
+`ComputerFrame` holds any content: a live page, a picture, a film, a document or a remote desktop. Its colour is `control`, which says who has the computer: `agent`, `needs`, `you`, `idle`, `busy` or `off`. Pass `app="google-sheets"` for work about one app: its logo is on the tab, and a frame that waits for a person takes the app's colour. Without an app, or with a red one or one that has no colour, it waits in grey, with a raised hand on the tab. `ControlTab` puts that in words, with the buttons that change it. A question for a person is shown whole: the tab grows and its button moves below. A screen reader hears each new title; pass `quiet` where many frames share a page.
 
-`AgentPointer` draws one agent's pointer and name over a screen. Give it a `name`, a `color` and where its tip is, from 0 to 1 across and down the positioned box it sits in; use one for each agent. It moves only when you move it. Its colours read on light and dark screens, and leave out yellow and purple, which on a frame mean a person is wanted or is driving.
+`AgentPointer` draws one agent's pointer and name over a screen. Give it a `name`, a `color` and where its tip is, from 0 to 1 across and down the positioned box it sits in; use one for each agent. It moves only when you move it. Its colours read on light and dark screens, and leave out purple, which on a frame means a person is driving.
 
-`PaneSwitcher` moves between panes or between many computers. Give each option a `picture` address: it is fetched and drawn once it is on screen or close to it, and the component starts no request or timer of its own, so the app decides when a newer picture arrives. Set `tileWidth` when there are more than fit in the row. The colours follow the theme; set `--pc-agent`, `--pc-needs`, `--pc-you` or `--pc-idle` on `:root` to change one.
+`PaneSwitcher` moves between panes or between many computers. Give each option a `picture` address: it is fetched and drawn once it is on screen or close to it, and the component starts no request or timer of its own, so the app decides when a newer picture arrives. Set `tileWidth` when there are more than fit in the row. The colours follow the theme; set `--pc-agent`, `--pc-you` or `--pc-idle` on `:root` to change one.
 
 ### Composer
 
 `ChatComposer`, `ComposerAttachMenu` and `ComposerControls` come from `@tangle-network/ui/chat`; the [example](src/chat/composer.example.tsx) puts them together. The app supplies the draft, the choices and the commands. Keep a rich editor, paste and mentions in `editor`, and use `actions` for dictation or a queue.
 
-`ComposerAgentTiles` with `onNew` picks or makes an agent. `ComposerModelPicker` covers model search, prices and leaving dates. Pass the available agents in `harness`; a way of working that only one agent has goes in `modes` with its `agent`, and choosing it switches to that agent. When a choice does more than change a setting, such as starting a new chat, say so in the menu’s `note`.
+Turn on `twoRows` for a composer that is the page's main control. The words then use the whole width, and the controls under them are larger. The button for who answers joins three logos, the agent, the model's maker and the coding agent, beside the agent's name. The exact model is in its tooltip and accessible name.
+
+`ComposerAgentTiles` with `onNew` picks or makes an agent. A model and a coding agent are chosen from one list, `ChoiceList`. `ComposerModelPicker` and `ComposerChoicePicker` open it from a settings row, a form field (`appearance="field"`) or the product's own button (`trigger`). What can be used comes first. Pass `groups` for headings, and `loading`, `error`, `noMatches` and `footer` for its other states. Say once, in a few words, why a choice is unavailable. Do not build another list of models.
+
+Pass the available agents in `harness`; a way of working that only one agent has goes in `modes` with its `agent`, and choosing it switches to that agent. When a choice does more than change a setting, such as starting a new chat, say so in the list’s `note`.
 
 For the thinking control, name the coding agent and model in `thinking.harness` and `thinking.model`, and pass `thinkingStops({ harness, model })` as `thinking.stops`. It shows the agent’s own names for each level. Put the catalog’s accepted values in `model.efforts`, the levels a server admits in the second argument of `thinkingStops`, and `auto` first when the host can send no level. The control keeps the last deliberate choice, says which level runs when the pair does not take it, and reports it through `thinking.onChange`. To save the preference, store `thinking.onWishChange` and pass it back as `thinking.wish`. `ThinkingPicker` is the same control for a settings form. Do not draw another one or keep a list of level names.
 
@@ -193,7 +197,7 @@ A Hono or static page uses the same classes as the React components. Import `@ta
 | Reading page | `PageShell` with `navigation`, `article`, `outline` | `tangle-reading-shell`, `-nav`, `-article`, `-outline` |
 | Field, native select | `Input`, `Textarea`, `SelectTrigger` | `inputVariants`, `labelVariants`, `helpPresentation`, `fieldPresentation`, `fieldSizes`, `fieldTouchText` |
 | Table | `Table` family | `tablePresentation` |
-| Data table on a card | `DataTable`, `ServerDataTable` (the server pages, sorts and filters), `DataTableFrame`, `DataTableStatus`, `DataTableNote`, `DataTableBar`, `DataTableMoney`, `DataTableEmpty`, `DataTableLoading` | `dataTablePresentation` and its `data-*` attributes |
+| Data table on a card | `DataTable` (`group` heads each group's rows with its total, `expand` opens a row), `ServerDataTable` (the server pages, sorts and filters), `DataTableFrame`, `DataTableStatus`, `DataTableNote`, `DataTableBar`, `DataTableMoney`, `DataTableEmpty`, `DataTableLoading` | `dataTablePresentation` and its `data-*` attributes |
 | Dialog | `Dialog`, `Sheet` | `dialogPresentation`; `tangle-native-dialog` with `bindDialog` |
 | Tabs | `TabsList`, `TabsTrigger` | `tabsPresentation.list`, `.trigger`, with `data-state="active"` or `"inactive"` |
 | Metrics | `MetricStrip`, `Metric` | `metricPresentation`, `metricLayouts` |
@@ -371,6 +375,10 @@ export function Reply({ text, pending }: { text: string; pending: boolean }) {
 Use `<IntegrationMark id="google-drive" className="size-5" fallback={<PlugIcon />} />` next to a connector's name. It draws the bundled logo, or loads the picture the shared list names and shows the fallback until it arrives. `integrationArtwork(id)` returns the same choice as data.
 
 Spread `appColor("slack")` on an element to colour it for that app, and use `--app-fill` with `--app-on-fill` text, `--app-frame` at rest and `--app-row` for a pale row. An app with no official colour gets the neutral ones. The shades need `@tangle-network/ui/styles/presentation.css`.
+
+### What waits for a person
+
+Put `<NeedsYou />` beside the heading ("2 need you") and on each waiting row or card. It is a raised hand on an ink disc, and a screen reader skips it, so say what is wanted in words beside it.
 
 ### Agent pictures
 

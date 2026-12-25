@@ -656,7 +656,7 @@ describe("shadow, radius and loop period are one role each", () => {
     expect(declIn(spine, "shadow-color")).toBe(colour);
     expect(declIn(spine, "shadow-dropdown")).toBe("var(--shadow-overlay)");
     expect(declIn(spine, "shadow-overlay")).toContain("0 16px 40px");
-    expect(declIn(spine, "shadow-card")).toContain(_ === "dark" ? "inset 0 1px 0" : "0 6px 24px");
+    expect(declIn(spine, "shadow-card")).toContain(_ === "dark" ? "0 0 0 0 rgb(0 0 0 / 0)" : "0 6px 24px");
   });
 
   it("draws radii from one ramp, and the older role names alias it", () => {

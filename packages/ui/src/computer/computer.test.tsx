@@ -45,4 +45,15 @@ describe("ComputerFrame", () => {
     rerender(frame(true));
     expect(screen.queryByRole("status")).toBeNull();
   });
+
+  it("takes an app's colour while it waits, and stays quiet for a red app, one with no colour, or none", () => {
+    const own = (control: "agent" | "needs", app?: string) => {
+      const { container, unmount } = render(<ComputerFrame control={control} app={app}>Screen</ComputerFrame>);
+      const colour = container.querySelector(".cf")?.getAttribute("data-app-color");
+      unmount();
+      return colour;
+    };
+    expect(["slack", "github", "asana", "youtube", "ramp", undefined].map((app) => own("needs", app))).toEqual(["own", "ink", null, null, null, null]);
+    expect(own("agent", "slack")).toBeNull();
+  });
 });

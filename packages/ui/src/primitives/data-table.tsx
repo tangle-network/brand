@@ -161,6 +161,26 @@ export interface DataTableExpand<Row> {
   can?: (row: Row) => boolean;
 }
 
+/** Rows under a heading for the group they belong to, such as a day and its total. */
+export interface DataTableGroup<Row> {
+  /** The group a row belongs to. A heading starts wherever this changes, so rows come ordered by group; leave `group` out
+   * while a sort scatters them. */
+  by: (row: Row) => string;
+  /** A group's heading, from the first of its rows shown. */
+  heading: (first: Row) => DataTableGroupHeading;
+}
+
+export interface DataTableGroupHeading {
+  title: React.ReactNode;
+  /** Values under their columns, by column key, such as the group's total; the title has the first column. They describe
+   * the whole group. The table adds nothing up, and a page can hold only part of a group, so a server-paged total comes
+   * from the server. */
+  cells?: Readonly<Record<string, React.ReactNode>>;
+  /** How many rows the whole group has. When fewer are shown the heading says so ("3 of 12 shown"), so its total is not
+   * read as theirs. */
+  count?: number;
+}
+
 export interface DataTableProps<Row> extends FrameOptions, Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "children"> {
   /** Attributes for the `<table>`. */
   tableProps?: DataTableElementProps;
@@ -172,6 +192,7 @@ export interface DataTableProps<Row> extends FrameOptions, Omit<React.HTMLAttrib
   /** Shown in place of rows when there are none. A string becomes the empty state's title. */
   empty?: React.ReactNode;
   expand?: DataTableExpand<Row>;
+  group?: DataTableGroup<Row>;
   /** Skeleton rows drawn while `loading` and no rows are read yet; 5 by default. With 0, `empty` stands in for them. */
   loadingRows?: number;
   /** A `<tfoot>` row, such as totals; one node per column or one spanning node. */
@@ -181,8 +202,35 @@ export interface DataTableProps<Row> extends FrameOptions, Omit<React.HTMLAttrib
 const sortGlyph = (direction?: "asc" | "desc") => (direction === "asc" ? "↑" : direction === "desc" ? "↓" : "↕");
 const ariaSort = (direction?: "asc" | "desc") => (direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none");
 
+const columnLabel = <Row,>(column: DataTableColumn<Row>) => column.label ?? (typeof column.header === "string" ? column.header : undefined);
+
+/** A group's heading row: its title spans the columns before the first value, so each value sits under its own column. */
+function GroupHeading<Row>({ id, title, cells = {}, count, shown, columns, lead }: DataTableGroupHeading & {
+  id: string;
+  shown: number;
+  columns: ReadonlyArray<DataTableColumn<Row>>;
+  /** Columns before the first of `columns`, such as the toggle's. */
+  lead: number;
+}) {
+  const first = columns.findIndex((column, index) => index > 0 && column.key in cells);
+  const titled = first === -1 ? columns.length : first;
+  return (
+    <tr role="row" className={part.group}>
+      <th role="rowheader" scope="rowgroup" id={id} colSpan={titled + lead}>
+        {title}
+        {count !== undefined && shown < count && <> <span className={part.meta}>{shown.toLocaleString()} of {count.toLocaleString()} shown</span></>}
+      </th>
+      {columns.slice(titled).map((column) => (
+        <td key={column.key} role="cell" data-column={column.key} data-label={columnLabel(column)} data-align={column.align === "start" ? undefined : column.align}>
+          {cells[column.key]}
+        </td>
+      ))}
+    </tr>
+  );
+}
+
 /** A table of records from its columns and rows. Rows stack under 40rem unless `layout="scroll"`. */
-function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, expand, loadingRows = 5, footer, layout = "stack", ...frame }: DataTableProps<Row>) {
+function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, expand, group, loadingRows = 5, footer, layout = "stack", ...frame }: DataTableProps<Row>) {
   const columns = given.filter((column): column is DataTableColumn<Row> => Boolean(column));
   const hasWidths = columns.some((column) => column.width);
   const span = columns.length + (expand ? 1 : 0);
@@ -193,6 +241,62 @@ function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, expand,
       const next = new Set(current);
       if (!next.delete(key)) next.add(key);
       return next;
+    });
+  const drawRow = (row: Row, index: number) => {
+    const key = rowKey(row, index);
+    const canOpen = expand !== undefined && (expand.can?.(row) ?? true);
+    const isOpen = canOpen && open.has(key);
+    const id = `${detailId}-${index}`;
+    return (
+      <React.Fragment key={key}>
+        <tr role="row" {...rowProps?.(row, index)}>
+          {expand && (
+            <td role="cell" data-toggle="">
+              {canOpen && (
+                <button
+                  type="button"
+                  className={part.toggle}
+                  aria-expanded={isOpen}
+                  aria-controls={isOpen ? id : undefined}
+                  aria-label={expand.label(row)}
+                  onClick={() => toggle(key)}
+                >
+                  <span aria-hidden="true">{isOpen ? "▾" : "▸"}</span>
+                </button>
+              )}
+            </td>
+          )}
+          {columns.map((column) => (
+            <td
+              key={column.key}
+              role="cell"
+              data-column={column.key}
+              data-label={column.primary ? undefined : columnLabel(column)}
+              data-align={column.align === "start" ? undefined : column.align}
+              data-primary={column.primary || undefined}
+              data-nowrap={column.nowrap || undefined}
+              className={column.className}
+            >
+              {column.cell(row, index)}
+            </td>
+          ))}
+        </tr>
+        {isOpen && (
+          <tr role="row" id={id} className={part.detail}>
+            <td role="cell" colSpan={span}>{expand?.render(row)}</td>
+          </tr>
+        )}
+      </React.Fragment>
+    );
+  };
+  // Runs of neighbouring rows with one key, each with the index its first row has in `rows`.
+  const groups: Array<{ key: string; start: number; rows: Row[] }> = [];
+  if (group)
+    rows.forEach((row, index) => {
+      const key = group.by(row);
+      const last = groups[groups.length - 1];
+      if (last?.key === key) last.rows.push(row);
+      else groups.push({ key, start: index, rows: [row] });
     });
   return (
     // Explicit roles: a stacked row is display:block, and browsers drop a table's implicit roles with its display.
@@ -238,71 +342,35 @@ function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, expand,
           ))}
         </tr>
       </thead>
-      <tbody role="rowgroup">
-        {rows.length === 0 && frame.loading && loadingRows > 0 ? (
-          <DataTableLoading
-            rows={loadingRows}
-            columns={[
-              ...(expand ? [{}] : []),
-              ...columns.map((column) => ({
-                align: column.align,
-                primary: column.primary,
-                label: column.primary ? undefined : column.label ?? (typeof column.header === "string" ? column.header : undefined),
-              })),
-            ]}
-          />
-        ) : rows.length === 0 ? (
-          <DataTableEmpty colSpan={span} {...(typeof empty === "string" || empty == null ? { title: (empty as string | undefined) ?? "Nothing here yet" } : { children: empty })} />
-        ) : (
-          rows.map((row, index) => {
-            const key = rowKey(row, index);
-            const canOpen = expand !== undefined && (expand.can?.(row) ?? true);
-            const isOpen = canOpen && open.has(key);
-            const id = `${detailId}-${index}`;
-            return (
-              <React.Fragment key={key}>
-                <tr role="row" {...rowProps?.(row, index)}>
-                  {expand && (
-                    <td role="cell" data-toggle="">
-                      {canOpen && (
-                        <button
-                          type="button"
-                          className={part.toggle}
-                          aria-expanded={isOpen}
-                          aria-controls={isOpen ? id : undefined}
-                          aria-label={expand.label(row)}
-                          onClick={() => toggle(key)}
-                        >
-                          <span aria-hidden="true">{isOpen ? "▾" : "▸"}</span>
-                        </button>
-                      )}
-                    </td>
-                  )}
-                  {columns.map((column) => (
-                    <td
-                      key={column.key}
-                      role="cell"
-                      data-column={column.key}
-                      data-label={column.primary ? undefined : column.label ?? (typeof column.header === "string" ? column.header : undefined)}
-                      data-align={column.align === "start" ? undefined : column.align}
-                      data-primary={column.primary || undefined}
-                      data-nowrap={column.nowrap || undefined}
-                      className={column.className}
-                    >
-                      {column.cell(row, index)}
-                    </td>
-                  ))}
-                </tr>
-                {isOpen && (
-                  <tr role="row" id={id} className={part.detail}>
-                    <td role="cell" colSpan={span}>{expand?.render(row)}</td>
-                  </tr>
-                )}
-              </React.Fragment>
-            );
-          })
-        )}
-      </tbody>
+      {groups.length > 0 ? (
+        // A row group each, so its heading is read with every row under it.
+        groups.map(({ key, start, rows: members }) => (
+          <tbody key={`${key}-${start}`} role="rowgroup" aria-labelledby={`${detailId}-group-${start}`}>
+            <GroupHeading id={`${detailId}-group-${start}`} columns={columns} lead={span - columns.length} shown={members.length} {...group!.heading(members[0]!)} />
+            {members.map((row, offset) => drawRow(row, start + offset))}
+          </tbody>
+        ))
+      ) : (
+        <tbody role="rowgroup">
+          {rows.length === 0 && frame.loading && loadingRows > 0 ? (
+            <DataTableLoading
+              rows={loadingRows}
+              columns={[
+                ...(expand ? [{ toggle: true }] : []),
+                ...columns.map((column) => ({
+                  align: column.align,
+                  primary: column.primary,
+                  label: column.primary ? undefined : columnLabel(column),
+                })),
+              ]}
+            />
+          ) : rows.length === 0 ? (
+            <DataTableEmpty colSpan={span} {...(typeof empty === "string" || empty == null ? { title: (empty as string | undefined) ?? "Nothing here yet" } : { children: empty })} />
+          ) : (
+            rows.map(drawRow)
+          )}
+        </tbody>
+      )}
       {footer != null && <tfoot>{footer}</tfoot>}
     </DataTableFrame>
   );
@@ -431,6 +499,8 @@ export interface DataTableLoadingColumn {
   label?: string;
   /** The row's title when it stacks. */
   primary?: boolean;
+  /** The column a row's toggle sits in: it holds its place and draws no bar. */
+  toggle?: boolean;
 }
 
 export interface DataTableLoadingProps extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
@@ -471,11 +541,14 @@ function DataTableLoading({ columns, rows = 5, as = "table", className, ...props
               data-align={column.align === "start" ? undefined : column.align}
               data-label={column.primary ? undefined : column.label}
               data-primary={column.primary || undefined}
+              data-toggle={column.toggle ? "" : undefined}
             >
-              <span
-                className={part.skeleton}
-                style={{ ["--tangle-dt-skeleton" as string]: `${SKELETON_WIDTHS[(row * 3 + index * 5) % SKELETON_WIDTHS.length]}%` }}
-              />
+              {!column.toggle && (
+                <span
+                  className={part.skeleton}
+                  style={{ ["--tangle-dt-skeleton" as string]: `${SKELETON_WIDTHS[(row * 3 + index * 5) % SKELETON_WIDTHS.length]}%` }}
+                />
+              )}
             </Cell>
           ))}
         </Row>

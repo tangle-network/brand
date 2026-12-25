@@ -1,3 +1,16 @@
+## 12.0.47
+
+### Patch Changes
+
+- 2c52d9c: `DataTable` and `ServerDataTable` take `group`: a heading row above each group's rows, with values such as its total under their columns. Given the group's full `count`, the heading says when a page shows only part of it. A `surface="none"` table inside an opened row now lines up with the table around it, and a stacked row keeps its toggle beside its title.
+- 0aaf20a: The package no longer carries its own stories, tests and sample data, so an app that lets Tailwind read `src` stops picking up classes only a story used.
+- d2f883d: A model and a coding agent are chosen from one list, with room for more: each row is a large logo, the name over whether it can be used, and the price. What can be used comes first. `ComposerModelPicker` and the new `ComposerChoicePicker` take groups, loading, failed and no-match states, a footer, a form field's look and the product's own button; `ChoiceList` is the list alone. Older models follow under their makers instead of in a second menu.
+  
+  `ChatComposer` takes `twoRows`: the words use the whole width, the controls under them are larger, and the button for who answers joins the logos of the agent, the model's maker and the coding agent. Without it the composer stays as it was.
+- e962784: Files and work are marked by plain line icons in the file tree's colours, not painted objects. `Sprite` and `spriteFor` keep their names; a task has one icon, a terminal has its own, and `idle` no longer draws anything. `FileTabs` and `FileTree` use the file browser's icons.
+- 410d775: Add `NeedsYou`, a raised hand on an ink disc for whatever waits for a person. A status of "Needs you" is drawn in ink instead of amber, in lists and in server-drawn tables.
+- b2dcf41: The shared site footer links straight to the brand kit, privacy, terms and sub-processors pages instead of through a redirect, and no longer lists release notes.
+
 ## 12.0.46
 
 ### Patch Changes

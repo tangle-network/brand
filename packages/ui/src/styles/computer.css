@@ -1,3 +1,5 @@
+@import "./app-color.css";
+
 /*
  * A computer on screen. One set of names over Brand's own tokens, declared at every theme scope so each one
  * follows its theme. Set any --pc-* on :root to change it for an app.
@@ -11,14 +13,13 @@
   --pc-bad: hsl(var(--destructive));
   --pc-fill: color-mix(in oklab, var(--pc-ink) 4%, var(--pc-surface));
   --pc-hover: color-mix(in oklab, var(--pc-ink) 8%, var(--pc-surface));
-  /* Who has it: the agent, nobody, a person who is wanted, a person who is driving. Each with the ink on it. */
+  /* Who has it: the agent, nobody, a person who is driving. Each with the ink on it. One that waits for a person
+     takes its app's colour, or nobody's grey. */
   /* The mark's colour, not the accent: a dark accent is pale and mixes to grey, and a light one mixes to blue. */
   --pc-agent: light-dark(color-mix(in oklab, var(--brand-cool) 25%, var(--pc-surface)), color-mix(in oklab, var(--brand-cool) 45%, var(--pc-surface)));
   --pc-on-agent: var(--pc-ink);
   --pc-idle: color-mix(in oklab, var(--pc-ink) 12%, var(--pc-surface));
   --pc-on-idle: var(--pc-ink);
-  --pc-needs: light-dark(#f6bd4b, #eeb03c);
-  --pc-on-needs: #211700;
   --pc-you: light-dark(#5f53cc, #6a5de0);
   --pc-on-you: #fff;
 }
@@ -30,8 +31,8 @@
   --lip: 56px;
   --c: var(--pc-idle);
   --on: var(--pc-on-idle);
-  position: relative;
-  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
 }
 .cf[data-size="md"] {
   --pad: 8px;
@@ -46,48 +47,45 @@
   --c: var(--pc-agent);
   --on: var(--pc-on-agent);
 }
-.cf[data-control="needs"] {
-  --c: var(--pc-needs);
-  --on: var(--pc-on-needs);
+.cf[data-app-color] {
+  --c: var(--app-fill);
+  --on: var(--app-on-fill);
 }
 .cf[data-control="you"] {
   --c: var(--pc-you);
   --on: var(--pc-on-you);
 }
-.cf[data-tab] {
-  padding-bottom: calc(var(--pad) + var(--lip));
-}
 .cf[data-fill] {
-  display: flex;
-  flex-direction: column;
   height: 100%;
 }
 .cf-body {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  padding: var(--pad);
   border-radius: var(--r);
   background: var(--c);
   transition: background-color 0.3s;
 }
-.cf[data-size="lg"][data-tab] .cf-body {
-  bottom: var(--lip);
-}
-/* As wide as its words, from a floor that keeps it still while an agent moves from step to step. The 80px leaves the
-   frame's round corners and the curves beside the tab clear of each other. */
-.cf-lip {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
+.cf[data-fill] .cf-body {
   display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+/* One width whatever its words, so its button never moves under a press. The 80px leaves the frame's round corners
+   and the curves beside the tab clear of each other. */
+.cf-lip {
+  position: relative;
+  display: flex;
+  flex: none;
+  order: 1;
   align-items: center;
-  width: max-content;
-  min-width: min(400px, 100% - 80px);
-  max-width: min(600px, 100% - 80px);
-  height: calc(var(--lip) + var(--pad));
+  align-self: center;
+  width: min(520px, 100% - 80px);
+  min-height: calc(var(--lip) + var(--pad));
+  margin-top: calc(-1 * var(--pad));
   padding-top: 2px;
   border-radius: 0 0 var(--r) var(--r);
   background: var(--c);
-  transform: translateX(-50%);
   transition: background-color 0.3s;
 }
 .cf-lip::before,
@@ -126,12 +124,44 @@
   gap: 12px;
   width: 100%;
   min-width: 0;
-  padding: 0 12px 0 18px;
+  padding-inline: 18px 12px;
   color: var(--on);
   transition: color 0.3s;
 }
-.cf-tab > :is(svg, img) {
+.cf-lead {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: inherit;
+  min-width: 0;
+}
+.cf-lead > :is(svg, img, .cf-mark) {
   flex: none;
+}
+/* With no tab to say so, a frame that waits has the hand in its corner. */
+.cf-body > [data-needs-you] {
+  position: absolute;
+  bottom: calc(-1 * var(--pad));
+  left: calc(-1 * var(--pad));
+  box-shadow: 0 0 0 2px var(--pc-surface);
+}
+/* Whose question it is, with the hand at its corner. The tile keeps a logo's own colours readable on any frame. */
+.cf-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-inline-end: 4px;
+  border-radius: 9px;
+  background: var(--pc-surface);
+  color: var(--pc-ink);
+}
+.cf-mark [data-needs-you] {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  box-shadow: 0 0 0 2px var(--pc-surface);
 }
 .cf-spin {
   animation: cf-spin 1s linear infinite;
@@ -165,21 +195,29 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* What a person has to do is read whole, so it may take a line more. */
-.cf:is([data-control="needs"], [data-control="you"]) .cf-say {
-  max-height: 3lh;
-  line-height: 1.2;
-}
-.cf:is([data-control="needs"], [data-control="you"]) .cf-say em {
-  display: -webkit-box;
-  white-space: normal;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+/* What a person has to do is read whole. The tab grows with it, and the button moves below words it has no room beside. */
+.cf:is([data-control="needs"], [data-control="you"]) {
+  .cf-tab {
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+  .cf-say {
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+  .cf-say b {
+    display: block;
+  }
+  .cf-say em {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 .cf-actions {
   display: flex;
   flex: none;
   gap: 8px;
+  margin-inline-start: auto;
   white-space: nowrap;
 }
 .cf-actions button {
@@ -198,8 +236,13 @@
   opacity: 0.88;
 }
 .cf[data-control="needs"] .cf-actions button {
-  background: var(--pc-on-needs);
-  color: #fff;
+  background: var(--pc-ink);
+  color: var(--pc-surface);
+}
+/* Black on a pale colour and white on a deep one, as the words are, with the opposite on it. */
+.cf[data-app-color] .cf-actions button {
+  background: var(--app-on-fill);
+  color: oklch(from var(--app-on-fill) calc(1 - l) 0 0);
 }
 .cf[data-control="you"] .cf-actions button {
   background: #fff;
@@ -210,10 +253,13 @@
   outline-offset: 2px;
 }
 /* A hanging tab is too narrow for its words on a small frame or a phone, so it runs the frame's full width. */
+.cf[data-tab]:not([data-size="lg"]) {
+  border-radius: var(--r);
+  background: var(--c);
+  transition: background-color 0.3s;
+}
 .cf:not([data-size="lg"]) .cf-lip {
   width: 100%;
-  min-width: 0;
-  max-width: none;
 }
 .cf:not([data-size="lg"]) .cf-lip::before,
 .cf:not([data-size="lg"]) .cf-lip::after {
@@ -221,16 +267,15 @@
 }
 .cf:not([data-size="lg"]) .cf-tab {
   gap: 9px;
-  padding: 0 10px 0 12px;
+  padding-inline: 12px 10px;
 }
 @media (max-width: 640px) {
-  .cf[data-size="lg"][data-tab] .cf-body {
-    bottom: 0;
+  .cf[data-tab] {
+    border-radius: var(--r);
+    background: var(--c);
   }
   .cf .cf-lip {
     width: 100%;
-    min-width: 0;
-    max-width: none;
   }
   .cf .cf-lip::before,
   .cf .cf-lip::after {
@@ -238,7 +283,7 @@
   }
   .cf .cf-tab {
     gap: 9px;
-    padding: 0 10px 0 12px;
+    padding-inline: 12px 10px;
   }
 }
 :is(.cf-parked, .cf-pointer svg) {
@@ -337,7 +382,7 @@
   --c: light-dark(color-mix(in oklab, var(--brand-cool) 60%, var(--pc-surface)), color-mix(in oklab, var(--brand-cool) 70%, var(--pc-ink)));
 }
 .cf-chip[data-control="needs"] {
-  --c: var(--pc-needs);
+  --c: var(--pc-ink);
 }
 .cf-chip[data-control="you"] {
   --c: var(--pc-you);
@@ -369,7 +414,6 @@
 .ps-name {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 6px;
   min-width: 0;
 }
@@ -380,6 +424,7 @@
   white-space: nowrap;
 }
 .ps-name em {
+  margin-inline-start: auto;
   font-style: normal;
   font-variant-numeric: tabular-nums;
 }
@@ -403,8 +448,7 @@
   background: var(--pc-idle);
 }
 .ps[data-look="tabs"] [data-control="needs"] {
-  background: var(--pc-needs);
-  color: var(--pc-on-needs);
+  color: var(--pc-ink);
 }
 .ps[data-look="thumbnails"] {
   display: grid;
@@ -444,8 +488,8 @@
 .ps button:hover .ps-pic {
   translate: 0 -2px;
 }
-.ps [data-control="needs"] .ps-pic {
-  box-shadow: 0 0 0 4px var(--pc-needs);
+.ps-name [data-needs-you] {
+  order: -1;
 }
 .ps [data-control="you"] .ps-pic {
   box-shadow: 0 0 0 4px var(--pc-you);
@@ -481,6 +525,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cf,
   .cf *,
   .ps-pic {
     transition: none !important;

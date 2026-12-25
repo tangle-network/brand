@@ -251,7 +251,7 @@ export function ContextMeter({ reading, defaultOpen, container, className }: Con
                 <span
                   data-tone={KINDS[part.kind].tone}
                   aria-hidden="true"
-                  className="mt-1 size-3 rounded-[0.25rem] shadow-[inset_0_1px_0_color-mix(in_srgb,white_30%,transparent)]"
+                  className="mt-1 size-3 rounded-[0.25rem]"
                   style={{ backgroundColor: "var(--tone-icon)" }}
                 />
                 <span className="min-w-0">

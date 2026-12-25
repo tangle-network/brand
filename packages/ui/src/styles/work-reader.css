@@ -70,7 +70,7 @@
 }
 /* The status placeholder reserves the same space. Only the finished card has a surface. */
 [data-work-handoff]:not([role=status], [data-ticket]) {
-  background: radial-gradient(ellipse 96px 70px at 48px 10%, var(--work-light, transparent), transparent) var(--work-surface, var(--chat-field));
+  background: var(--work-surface, var(--chat-field));
   box-shadow: var(--edge-highlight), var(--chat-shadow);
 }
 [data-work-picture] {

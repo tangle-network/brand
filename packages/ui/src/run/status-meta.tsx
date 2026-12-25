@@ -5,12 +5,12 @@ import {
   CircleQuestionMark,
   CircleStop,
   CircleX,
-  Hand,
   Hourglass,
   type LucideIcon,
   type LucideProps,
 } from "lucide-react";
 import { cn } from "../lib/utils";
+import { NeedsYou } from "../primitives/needs-you";
 
 /** The states an agent or a run reports. Every surface names them with `statusMeta`. */
 export type RunStatus = "running" | "waiting" | "needs-you" | "done" | "failed" | "stopped" | "idle" | "unknown";
@@ -18,17 +18,17 @@ export type RunStatus = "running" | "waiting" | "needs-you" | "done" | "failed" 
 export interface StatusMeta {
   /** The one word for the state. A qualifier such as "Shipped" follows Done; it never replaces it. */
   label: string;
-  /** The lucide glyph, drawn on the 16px grid at stroke 1.75 (`RunStatusIcon` does both). */
+  /** The glyph, drawn on the 16px grid at stroke 1.75 (`RunStatusIcon` does both). */
   icon: LucideIcon;
   /** The Brand colour token for the glyph and any bare status text: `color: var(<token>)`. */
   token: `--${string}`;
 }
 
-// Working light, approval, and observed outcomes keep their own ink in both modes.
+// Violet is at work, green and red are outcomes, and ink waits for a person. `.tangle-data-status` in presentation.css takes the same four.
 const META: Record<RunStatus, StatusMeta> = {
-  running: { label: "Running", icon: CircleDot, token: "--chat-gold" },
+  running: { label: "Running", icon: CircleDot, token: "--surface-info-text" },
   waiting: { label: "Waiting", icon: Hourglass, token: "--surface-neutral-text" },
-  "needs-you": { label: "Needs you", icon: Hand, token: "--surface-warning-text" },
+  "needs-you": { label: "Needs you", icon: NeedsYou, token: "--text-primary" },
   done: { label: "Done", icon: CircleCheck, token: "--run-pass" },
   failed: { label: "Failed", icon: CircleX, token: "--run-fail" },
   stopped: { label: "Stopped", icon: CircleStop, token: "--text-dim" },
