@@ -406,18 +406,14 @@ export const entries = [${specifiers.map((_, index) => `tsEntry${index}`).join("
     absWorkingDir: consumerDirectory,
   });
 
-  // Run the paired layout proof once, with every peer installed. Keep the
-  // existing alternate-peer and omitted-peer smoke contracts unchanged.
+  // Check what each import brings along once, with every peer installed.
   if (
     manifest.name === "@tangle-network/ui" &&
     omittedOptionalPeers.length === 0 &&
     Object.keys(peerOverrides).length === 0 &&
     !process.env.PACKAGE_TARBALL
   ) {
-    await runUiImportFixtures({
-      root, packageDirectory, consumerDirectory, installedDirectory,
-      tarballPath, workDirectory,
-    });
+    await runUiImportFixtures({ root, consumerDirectory, installedDirectory });
   }
 
   const omissionNote =

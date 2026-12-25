@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 
 // Read the emitted graph, not just metafile.inputs: bundlers may visit a module
 // and then remove every byte of it. Include ALL chunks, including lazy ones.
@@ -17,9 +16,8 @@ export function emittedGraph(metafile) {
   return { modules: [...modules].sort(), external: [...external].sort() };
 }
 
-// esbuild also emits dynamic-import entrypoints from eliminated modules. Keep
-// those compiler artifacts visible, but follow every actual entry import when
-// measuring a consumer, including dynamic edges and shared chunks.
+// esbuild also emits dynamic-import entrypoints from eliminated modules. Follow only
+// the entry's own imports, including dynamic edges and shared chunks.
 export function reachableGraph(metafile, entryPoint, { followDynamic = true } = {}) {
   const outputs = metafile.outputs;
   const roots = Object.keys(outputs).filter((name) => outputs[name].entryPoint === entryPoint);
@@ -37,25 +35,7 @@ export function reachableGraph(metafile, entryPoint, { followDynamic = true } = 
       pending.push(dependency.path);
     }
   }
-  const outputPaths = [...visited].sort();
-  return {
-    ...emittedGraph({ outputs: Object.fromEntries(outputPaths.map((name) => [name, outputs[name]])) }),
-    outputPaths,
-    orphanPaths: Object.keys(outputs).filter((name) => !visited.has(name)).sort(),
-  };
-}
-
-export function compressedBytes(files) {
-  const totals = { raw: 0, gzip: 0, brotli: 0 };
-  for (const file of files) {
-    // Sum independently compressed resources, not one artificially concatenated file.
-    totals.raw += file.byteLength;
-    totals.gzip += gzipSync(file, { level: 9 }).byteLength;
-    totals.brotli += brotliCompressSync(file, {
-      params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
-    }).byteLength;
-  }
-  return totals;
+  return emittedGraph({ outputs: Object.fromEntries([...visited].map((name) => [name, outputs[name]])) });
 }
 
 const heavy = [

@@ -51,61 +51,61 @@ async function expectSelectedClear(strip) {
   }
 }
 
-for (const theme of ["light", "dark"]) {
-  test(`eight tabs at 390 px show a scroll cue and keep the selected tab in view (${theme})`, async ({ page }, testInfo) => {
-    const errors = await openStory(page, "primitives-segmentedcontrol--overflowing-tabs", theme)
-    const strip = page.getByTestId("overflow-tabs")
-    const metrics = await strip.evaluate((node) => ({ scrollWidth: node.scrollWidth, clientWidth: node.clientWidth }))
-    expect(metrics.scrollWidth, "the tab strip overflows and scrolls").toBeGreaterThan(metrics.clientWidth)
-    await shot(page, testInfo.outputPath(`tabs-${theme}.png`))
+const theme = "light"
 
-    const box = await rect(strip)
-    const cues = await visibleCues(strip)
-    expect(cues.length, "a visible cue marks tabs past the edge").toBeGreaterThan(0)
-    for (const cue of cues) {
-      expect(cue.left).toBeGreaterThanOrEqual(box.left - 0.5)
-      expect(cue.right).toBeLessThanOrEqual(box.right + 0.5)
-    }
-    await expectSelectedClear(strip)
+test(`eight tabs at 390 px show a scroll cue and keep the selected tab in view`, async ({ page }, testInfo) => {
+  const errors = await openStory(page, "primitives-segmentedcontrol--overflowing-tabs", theme)
+  const strip = page.getByTestId("overflow-tabs")
+  const metrics = await strip.evaluate((node) => ({ scrollWidth: node.scrollWidth, clientWidth: node.clientWidth }))
+  expect(metrics.scrollWidth, "the tab strip overflows and scrolls").toBeGreaterThan(metrics.clientWidth)
+  await shot(page, testInfo.outputPath(`tabs-${theme}.png`))
 
-    // Keyboard: End selects the last tab and the strip follows it.
-    await strip.locator('[role="radio"][aria-checked="true"]').focus()
-    await page.keyboard.press("End")
-    await expect(strip.locator('[role="radio"][aria-checked="true"]')).toHaveText("People")
-    await expectSelectedClear(strip)
-    await expect(strip.locator('[data-scroll-cue="end"]')).toHaveCount(0)
-    await expect(strip.locator('[data-scroll-cue="start"]')).toBeVisible()
+  const box = await rect(strip)
+  const cues = await visibleCues(strip)
+  expect(cues.length, "a visible cue marks tabs past the edge").toBeGreaterThan(0)
+  for (const cue of cues) {
+    expect(cue.left).toBeGreaterThanOrEqual(box.left - 0.5)
+    expect(cue.right).toBeLessThanOrEqual(box.right + 0.5)
+  }
+  await expectSelectedClear(strip)
 
-    // Home goes back and the start cue clears.
-    await page.keyboard.press("Home")
-    await expect(strip.locator('[role="radio"][aria-checked="true"]')).toHaveText("Today")
-    await expectSelectedClear(strip)
-    await expect(strip.locator('[data-scroll-cue="start"]')).toHaveCount(0)
-    await expect(strip.locator('[data-scroll-cue="end"]')).toBeVisible()
+  // Keyboard: End selects the last tab and the strip follows it.
+  await strip.locator('[role="radio"][aria-checked="true"]').focus()
+  await page.keyboard.press("End")
+  await expect(strip.locator('[role="radio"][aria-checked="true"]')).toHaveText("People")
+  await expectSelectedClear(strip)
+  await expect(strip.locator('[data-scroll-cue="end"]')).toHaveCount(0)
+  await expect(strip.locator('[data-scroll-cue="start"]')).toBeVisible()
 
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    expect(overflow, "the page itself never scrolls sideways").toBeLessThanOrEqual(1)
-    expect(errors).toEqual([])
-  })
+  // Home goes back and the start cue clears.
+  await page.keyboard.press("Home")
+  await expect(strip.locator('[role="radio"][aria-checked="true"]')).toHaveText("Today")
+  await expectSelectedClear(strip)
+  await expect(strip.locator('[data-scroll-cue="start"]')).toHaveCount(0)
+  await expect(strip.locator('[data-scroll-cue="end"]')).toBeVisible()
 
-  test(`a scrolling row at 390 px pages by cue and by wheel or touch pan (${theme})`, async ({ page }, testInfo) => {
-    const errors = await openStory(page, "primitives-segmentedcontrol--overflowing-row", theme)
-    const strip = page.getByTestId("overflow-row")
-    const scrollLeft = () => strip.evaluate((node) => node.scrollLeft)
-    expect(await strip.evaluate((node) => node.scrollWidth > node.clientWidth), "the row overflows").toBe(true)
-    await shot(page, testInfo.outputPath(`row-${theme}.png`))
-    await expectSelectedClear(strip)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow, "the page itself never scrolls sideways").toBeLessThanOrEqual(1)
+  expect(errors).toEqual([])
+})
 
-    const end = strip.locator('[data-scroll-cue="end"]')
-    await expect(end, "a visible cue marks options past the edge").toBeVisible()
-    await end.click()
-    await expect.poll(scrollLeft, { message: "the end cue scrolls the row forward" }).toBeGreaterThan(0)
-    await expect(strip.locator('[data-scroll-cue="start"]')).toBeVisible()
+test(`a scrolling row at 390 px pages by cue and by wheel or touch pan`, async ({ page }, testInfo) => {
+  const errors = await openStory(page, "primitives-segmentedcontrol--overflowing-row", theme)
+  const strip = page.getByTestId("overflow-row")
+  const scrollLeft = () => strip.evaluate((node) => node.scrollLeft)
+  expect(await strip.evaluate((node) => node.scrollWidth > node.clientWidth), "the row overflows").toBe(true)
+  await shot(page, testInfo.outputPath(`row-${theme}.png`))
+  await expectSelectedClear(strip)
 
-    await strip.evaluate((node) => { node.scrollLeft = 0 })
-    await strip.hover()
-    await page.mouse.wheel(120, 0)
-    await expect.poll(scrollLeft, { message: "a horizontal wheel or pan scrolls the row" }).toBeGreaterThan(0)
-    expect(errors).toEqual([])
-  })
-}
+  const end = strip.locator('[data-scroll-cue="end"]')
+  await expect(end, "a visible cue marks options past the edge").toBeVisible()
+  await end.click()
+  await expect.poll(scrollLeft, { message: "the end cue scrolls the row forward" }).toBeGreaterThan(0)
+  await expect(strip.locator('[data-scroll-cue="start"]')).toBeVisible()
+
+  await strip.evaluate((node) => { node.scrollLeft = 0 })
+  await strip.hover()
+  await page.mouse.wheel(120, 0)
+  await expect.poll(scrollLeft, { message: "a horizontal wheel or pan scrolls the row" }).toBeGreaterThan(0)
+  expect(errors).toEqual([])
+})

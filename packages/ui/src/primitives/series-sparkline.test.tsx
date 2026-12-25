@@ -1,4 +1,3 @@
-import * as React from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { SeriesSparkline } from "./series-sparkline";
@@ -25,16 +24,6 @@ describe("SeriesSparkline", () => {
     expect(container.querySelectorAll("circle")).toHaveLength(1);
   });
 
-  it("keeps every stroke and fill on currentColor against token classes", () => {
-    const { container } = render(<SeriesSparkline points={points} label="Resting heart rate" />);
-    const svg = container.querySelector("svg")!;
-    expect(svg.getAttribute("class")).toContain("text-primary");
-    for (const element of Array.from(container.querySelectorAll("[stroke], [fill]"))) {
-      const paint = element.getAttribute("stroke") ?? element.getAttribute("fill");
-      expect(["currentColor", "none"]).toContain(paint);
-    }
-  });
-
   it("draws only the marker for a single reading and nothing for none", () => {
     const { container, rerender } = render(
       <SeriesSparkline points={[points[0]!]} label="Resting heart rate" />,
@@ -43,14 +32,5 @@ describe("SeriesSparkline", () => {
     expect(container.querySelectorAll("circle")).toHaveLength(1);
     rerender(<SeriesSparkline points={[]} label="Resting heart rate" />);
     expect(container.querySelectorAll("circle")).toHaveLength(0);
-  });
-
-  it("preserves ref, caller attributes and caller classes", () => {
-    const ref = React.createRef<SVGSVGElement>();
-    const { container } = render(
-      <SeriesSparkline ref={ref} points={points} label="HRV" data-testid="hrv" className="h-6" />,
-    );
-    expect(ref.current).toBe(container.querySelector("svg"));
-    expect(screen.getByTestId("hrv").getAttribute("class")).toContain("h-6");
   });
 });

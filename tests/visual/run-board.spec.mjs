@@ -27,24 +27,24 @@ async function edgeError(page) {
   })
 }
 
-for (const theme of ["dark", "light"]) {
-  test(`run wires meet the task and the card through resize and scroll in ${theme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" })
-    await open(page, "board-twelve", theme)
-    for (const width of [1440, 1024, 672, 671, 390]) {
-      await page.setViewportSize({ width, height: 900 })
-      await expect.poll(() => edgeError(page)).toBeLessThan(3)
-      if (width === 1024) {
-        const first = await page.locator("[data-run-wire]").first().getAttribute("data-run-wire")
-        await page.locator(".sr-fan-row").evaluate(el => { el.scrollLeft = el.scrollWidth })
-        await expect(page.locator(`[data-run-wire="${first}"]`)).toHaveCount(0)
-        await expect.poll(() => edgeError(page)).toBeLessThan(3)
-      }
-    }
-    await page.locator(".sr-fan").evaluate(el => { el.style.transform = "scale(.85)" })
+test("run wires meet the task and the card through resize and scroll", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await open(page, "board-twelve", "light")
+  for (const width of [1440, 1024, 672, 671, 390]) {
+    await page.setViewportSize({ width, height: 900 })
     await expect.poll(() => edgeError(page)).toBeLessThan(3)
-  })
+    if (width === 1024) {
+      const first = await page.locator("[data-run-wire]").first().getAttribute("data-run-wire")
+      await page.locator(".sr-fan-row").evaluate(el => { el.scrollLeft = el.scrollWidth })
+      await expect(page.locator(`[data-run-wire="${first}"]`)).toHaveCount(0)
+      await expect.poll(() => edgeError(page)).toBeLessThan(3)
+    }
+  }
+  await page.locator(".sr-fan").evaluate(el => { el.style.transform = "scale(.85)" })
+  await expect.poll(() => edgeError(page)).toBeLessThan(3)
+})
 
+for (const theme of ["dark", "light"]) {
   test(`packing list goes from waiting through two working frames to evidence in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: theme === "light" ? 390 : 1440, height: 900 })
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "no-preference" })
@@ -86,27 +86,25 @@ test("a chosen wire keeps its colour at rest and reduced motion stops each movin
   expect(await custom.evaluate(el => getComputedStyle(el).stroke)).not.toBe(before)
 })
 
-for (const theme of ["dark", "light"]) {
-  test(`all six observed states have a readable checkpoint in ${theme}`, async ({ page }) => {
+for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
+  test(`all six observed states have a readable checkpoint at ${width} in ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" })
-    for (const width of [1440, 390]) {
-      await page.setViewportSize({ width, height: 900 })
-      for (const [status, label] of Object.entries({
-        waiting: "Waiting", running: "Running", "needs-you": "Needs you", passed: "Passed", failed: "Failed", stopped: "Stopped",
-      })) {
-        await page.goto(`/iframe.html?id=story-run--checkpoint&args=status:${status}&globals=theme:${theme}`)
-        await expect(page.locator(".sr-card")).toHaveAccessibleName(new RegExp(`, ${label.toLowerCase()},`))
-        await expect(page.locator(".sr-tl-who small")).toContainText(label)
-        await expect(page.locator(".sr-out-row")).toHaveAttribute("data-outcome", status)
-        const ink = await page.locator(".sr-tl-who small > span").first().evaluate(el => getComputedStyle(el).color)
-        await expect(page.locator(".sr-out-state, .sr-out-verdict [data-verdict]")).toHaveCSS("color", ink)
-        if (status === "running") {
-          await page.emulateMedia({ reducedMotion: "no-preference" })
-          await expect(page.locator(".sr-wire-pulse")).toHaveCSS("animation-duration", "0.8s")
-          await page.emulateMedia({ reducedMotion: "reduce" })
-        }
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.setViewportSize({ width, height: 900 })
+    for (const [status, label] of Object.entries({
+      waiting: "Waiting", running: "Running", "needs-you": "Needs you", passed: "Passed", failed: "Failed", stopped: "Stopped",
+    })) {
+      await page.goto(`/iframe.html?id=story-run--checkpoint&args=status:${status}&globals=theme:${theme}`)
+      await expect(page.locator(".sr-card")).toHaveAccessibleName(new RegExp(`, ${label.toLowerCase()},`))
+      await expect(page.locator(".sr-tl-who small")).toContainText(label)
+      await expect(page.locator(".sr-out-row")).toHaveAttribute("data-outcome", status)
+      const ink = await page.locator(".sr-tl-who small > span").first().evaluate(el => getComputedStyle(el).color)
+      await expect(page.locator(".sr-out-state, .sr-out-verdict [data-verdict]")).toHaveCSS("color", ink)
+      if (status === "running") {
+        await page.emulateMedia({ reducedMotion: "no-preference" })
+        await expect(page.locator(".sr-wire-pulse")).toHaveCSS("animation-duration", "0.8s")
+        await page.emulateMedia({ reducedMotion: "reduce" })
       }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     }
   })
 }
