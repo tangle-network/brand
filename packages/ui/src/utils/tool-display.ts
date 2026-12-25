@@ -243,7 +243,7 @@ function personStep(tool: string, { status, input }: ToolPart["state"]): ToolDis
   if (tool === "request_plan") return { title: done ? "Proposed a plan" : "Proposing a plan" };
   const [first] = (input as { questions?: unknown[] } | null | undefined)?.questions ?? [];
   const question = extractString(first, "question") ?? extractString(input, "question");
-  return { title: done ? "Asked" : "Asking", description: question && truncateCommand(question) };
+  return { title: done ? "Asked" : "Asking", description: question, prose: true };
 }
 
 // ---------------------------------------------------------------------------

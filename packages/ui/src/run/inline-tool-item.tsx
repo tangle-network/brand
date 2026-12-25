@@ -85,7 +85,8 @@ export const InlineToolItem = memo(
         ) : glyph}
         title={status === "running" ? <TextShimmer>{title}</TextShimmer> : title}
         description={description}
-        descriptionMono
+        descriptionMono={!meta.prose}
+        wrapDescription={meta.prose}
         wrapCommand={category === "command" && title === meta.title && description === meta.description}
         status={status}
         durationMs={durationMs}
