@@ -231,6 +231,37 @@ test("a long PDF opens on part of the file, and find goes to a page far down", a
   await page.screenshot({ path: "test-results/pdf-far.png" })
 })
 
+for (const size of [16, 24, 32]) test(`a search lands on its row near the start, the middle and the end, with text of ${size} pixels`, async ({ page }) => {
+  // The page's next frame comes late, as on a busy computer: a move that was already on its way must not replace a newer one.
+  await page.addInitScript(() => { const next = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = run => window.late ? setTimeout(() => run(performance.now()), 700) : next(run) })
+  await open(page, "long-table")
+  await page.addStyleTag({ content: `html { font-size: ${size}px } [role=table] { font-size: ${size}px }` })
+  const table = page.getByRole("table", { name: "readings.csv" }), count = page.getByRole("search").getByRole("status")
+  await expect(page.getByRole("status").filter({ hasText: "rows" })).toHaveText("About 2,000,000 rows")
+  await table.focus()
+  await page.keyboard.press("End")
+  await expect(table.getByText("2000000", { exact: true })).toBeInViewport()
+  await page.evaluate(() => { window.late = true })
+  await page.getByRole("button", { name: "Find in this file" }).click()
+  for (const [words, row] of [["heron", 1_900_000], ["1234", 1234], ["1000001", 1_000_001], ["1999990", 1_999_990], ["heron", 1_900_000], ["porto", 7]]) {
+    await page.getByRole("search").getByRole("textbox").fill(words)
+    await expect(count).toHaveText(/^1 of/, { timeout: 60_000 })
+    const found = table.locator(`[aria-rowindex="${row + 1}"]`)
+    await expect(found).toContainText(new RegExp(words, "i"))
+    await expect(found).toBeInViewport({ ratio: 1 })
+    // It stays there once everything that was under way is over.
+    await page.waitForTimeout(900)
+    await expect(found).toBeInViewport({ ratio: 1 })
+    await expect(found.getByRole("rowheader")).toHaveText(row.toLocaleString("en-US"))
+    expect(await found.getByRole("cell").evaluateAll(cells => cells.some(cell => cell.style.background !== ""))).toBe(true)
+    if (words === "1000001") await page.screenshot({ path: `test-results/table-found-${size}.png` })
+  }
+  await page.getByRole("button", { name: "Next match" }).click()
+  await expect(count).toHaveText(/^2 of/)
+  await expect(table.locator('[aria-rowindex="15"]')).toContainText("Porto")
+  await expect(table.locator('[aria-rowindex="15"]')).toBeInViewport({ ratio: 1 })
+})
+
 test("a table of two million rows opens at once, goes to its end, and finds a word far down", async ({ page }) => {
   await open(page, "long-table")
   const table = page.getByRole("table", { name: "readings.csv" })

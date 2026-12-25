@@ -3,6 +3,7 @@ import { dialogPresentation } from "../presentation";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import * as React from "react";
+import { useFitWindow } from "../lib/use-fit-window";
 import { focusRing } from "../lib/focus";
 import { useOpenerFocus } from "../lib/opener-focus";
 import { cn } from "../lib/utils";
@@ -49,12 +50,13 @@ const DialogContent = React.forwardRef<
     sandbox: "border-[var(--border-accent)] shadow-[var(--shadow-accent)]",
   };
   const focus = useOpenerFocus(props);
+  const fitted = useFitWindow(ref);
 
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
-        ref={ref}
+        ref={fitted}
         className={cn(
           dialogPresentation.position,
           dialogPresentation.surface,
@@ -70,6 +72,7 @@ const DialogContent = React.forwardRef<
         {children}
         {!hideCloseButton && (
           <DialogPrimitive.Close
+            data-dialog-part="close"
             className={cn(
               dialogPresentation.close,
               focusRing,
@@ -91,6 +94,7 @@ const DialogHeader = ({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
+    data-dialog-part="header"
     className={cn(
       dialogPresentation.header,
       className,
@@ -105,6 +109,7 @@ const DialogFooter = ({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
+    data-dialog-part="footer"
     className={cn(
       dialogPresentation.footer,
       className,
@@ -120,6 +125,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
+    data-dialog-part="title"
     className={cn(
       dialogPresentation.title,
       className,

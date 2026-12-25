@@ -16,6 +16,8 @@ function Finder({ search, inputRef, host }: { search: SearchSession; inputRef: R
     busy={state.searching ? "looking" : undefined} onNext={() => search.navigate("next")} onPrevious={() => search.navigate("previous")} onClose={search.close} />, host);
 }
 
+const deepest = (at: Element | null) => { while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement; return at as HTMLElement | null; };
+
 const createEditor: EditorFactory<undefined, undefined> = (type, options, key) => new Editor(type, options, key);
 
 /** A text file with its colours. Only the lines in sight are drawn. */
@@ -51,10 +53,19 @@ export default function CodeReader({ file, path, target, place, onPlace, onLines
   };
   const drop = () => { saved.current = undefined; version.current++; setPen(false); setSaving(undefined); edit?.change(); };
   // The words here are always this component's own, so the editor's copy goes when the editor does.
+  // It takes the keyboard only once it has drawn, which waits for the language and its colours, and says nothing when it is too early.
   useEffect(() => {
     if (!pen) return;
-    let tries = 0, frame = 0;
-    const take = () => { const editor = view.current?.getEditor(path); if (editor) editor.focus({ lineNumber: "first-visible", preventScroll: true }); else if (tries++ < 90) frame = requestAnimationFrame(take); };
+    const before = document.activeElement;
+    let frame = 0;
+    const take = () => {
+      const active = document.activeElement, inside = active !== box.current && box.current?.contains(active);
+      // The person has gone somewhere else since.
+      if (active && active !== document.body && active !== before && !box.current?.contains(active)) return;
+      if (inside && deepest(active)?.isContentEditable) return;
+      view.current?.getEditor(path)?.focus({ lineNumber: "first-visible", preventScroll: true });
+      frame = requestAnimationFrame(take);
+    };
     frame = requestAnimationFrame(take);
     return () => cancelAnimationFrame(frame);
   }, [pen, path]);
