@@ -189,8 +189,19 @@ function elementName(output: unknown): string | undefined {
   return name && truncateCommand(name);
 }
 
+/** Several clicks and fields in one call, and how many of them it got to. */
+function severalSteps(done: boolean, input: unknown, output: unknown): string {
+  const steps = (input as { steps?: { text?: string }[] } | null)?.steps ?? [];
+  const fields = steps.length > 0 && steps.every((step) => step.text !== undefined);
+  const stopped = /^did (\d+) of \d+ steps/.exec(outputText(output))?.[1];
+  const many = (word: string) => (steps.length === 1 ? `1 ${word}` : `${stopped ? `${stopped} of ` : ""}${steps.length} ${word}s`);
+  if (fields) return `${done ? "Filled in" : "Filling in"} ${many("field")}`;
+  return `${done ? "Did" : "Doing"} ${many("step")}`;
+}
+
 /** A desktop step in words. What was typed stays out: it can be a password. */
 function desktopStep(tool: string, { status, input, output }: ToolPart["state"]): ToolDisplayMetadata | undefined {
+  if (tool === "do_steps") return { title: severalSteps(status === "completed", input, output) };
   const action = extractString(input, "action") ?? "";
   const words = (tool === "computer_use" && POINTER_STEPS[action]) || DESKTOP_STEPS[tool];
   if (!words) return undefined;
