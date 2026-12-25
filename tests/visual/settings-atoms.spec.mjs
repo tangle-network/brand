@@ -104,147 +104,149 @@ async function expectDescribedBy(control, message) {
 
 const theme = "light"
 
-test(`settings page at 1280 px: column nav, side-by-side rows, aligned lists`, async ({ page }, testInfo) => {
-  const errors = await openStory(page, "primitives-settings--page", theme, DESKTOP)
-  await shot(page, testInfo, `page-1280-${theme}.png`, { fullPage: true })
+for (const theme of ["light", "dark"]) {
+  test(`settings page at 1280 px: column nav, side-by-side rows, aligned lists (${theme})`, async ({ page }, testInfo) => {
+    const errors = await openStory(page, "primitives-settings--page", theme, DESKTOP)
+    await shot(page, testInfo, `page-1280-${theme}.png`, { fullPage: true })
 
-  const nav = page.getByRole("navigation", { name: "Settings sections" })
-  const article = page.locator(".tangle-reading-article")
-  const navBox = await box(nav)
-  const articleBox = await box(article)
-  expect(navBox.width, "the nav is the 13rem column").toBeCloseTo(208, 0)
-  expect(navBox.right, "the nav sits beside the article").toBeLessThan(articleBox.left)
-  expect(articleBox.width, "the article is at most 48rem").toBeLessThanOrEqual(768.5)
-  expect(await nav.evaluate((node) => getComputedStyle(node).position)).toBe("sticky")
-  const current = nav.locator('a[aria-current="page"]')
-  await expect(current).toHaveText(/Team/)
-  expect(await current.evaluate((node) => getComputedStyle(node).height)).toBe("36px")
+    const nav = page.getByRole("navigation", { name: "Settings sections" })
+    const article = page.locator(".tangle-reading-article")
+    const navBox = await box(nav)
+    const articleBox = await box(article)
+    expect(navBox.width, "the nav is the 13rem column").toBeCloseTo(208, 0)
+    expect(navBox.right, "the nav sits beside the article").toBeLessThan(articleBox.left)
+    expect(articleBox.width, "the article is at most 48rem").toBeLessThanOrEqual(768.5)
+    expect(await nav.evaluate((node) => getComputedStyle(node).position)).toBe("sticky")
+    const current = nav.locator('a[aria-current="page"]')
+    await expect(current).toHaveText(/Team/)
+    expect(await current.evaluate((node) => getComputedStyle(node).height)).toBe("36px")
 
-  // Inline rows: label left, control right; the status sits on the label's line.
-  const name = row(page, "Project name")
-  const label = name.locator("label")
-  const input = page.locator("#project-name")
-  expect((await box(input)).left, "control right of the label").toBeGreaterThan((await box(label)).right)
-  const status = name.getByText("Saved")
-  expect(Math.abs((await box(status)).top - (await box(label)).top), "status on the label line").toBeLessThan(4)
-  expect((await box(input)).height, "controls keep the md size").toBe(36)
+    // Inline rows: label left, control right; the status sits on the label's line.
+    const name = row(page, "Project name")
+    const label = name.locator("label")
+    const input = page.locator("#project-name")
+    expect((await box(input)).left, "control right of the label").toBeGreaterThan((await box(label)).right)
+    const status = name.getByText("Saved")
+    expect(Math.abs((await box(status)).top - (await box(label)).top), "status on the label line").toBeLessThan(4)
+    expect((await box(input)).height, "controls keep the md size").toBe(36)
 
-  // Error: announced, replaces the description, describes the control, marks it invalid, offers Retry.
-  const hour = row(page, "Digest hour")
-  const alert = hour.getByRole("alert")
-  await expect(alert).toContainText("Couldn't save the digest hour.")
-  await expect(alert.getByRole("button", { name: "Retry" })).toBeVisible()
-  await expectDescribedBy(page.locator("#digest-hour"), alert)
-  await expect(page.locator("#digest-hour")).toHaveAttribute("aria-invalid", "true")
+    // Error: announced, replaces the description, describes the control, marks it invalid, offers Retry.
+    const hour = row(page, "Digest hour")
+    const alert = hour.getByRole("alert")
+    await expect(alert).toContainText("Couldn't save the digest hour.")
+    await expect(alert.getByRole("button", { name: "Retry" })).toBeVisible()
+    await expectDescribedBy(page.locator("#digest-hour"), alert)
+    await expect(page.locator("#digest-hour")).toHaveAttribute("aria-invalid", "true")
 
-  // Lock reason replaces the description and describes the disabled control.
-  const phone = row(page, "Texting phone")
-  const reason = phone.getByText("Only Priya, the owner, can change the texting phone.")
-  await expect(reason).toBeVisible()
-  await expect(phone.locator("svg.lucide-lock")).toBeVisible()
-  await expectDescribedBy(page.locator("#texting-phone"), phone.locator("#texting-phone-message"))
-  await expect(page.locator("#texting-phone")).toBeDisabled()
+    // Lock reason replaces the description and describes the disabled control.
+    const phone = row(page, "Texting phone")
+    const reason = phone.getByText("Only Priya, the owner, can change the texting phone.")
+    await expect(reason).toBeVisible()
+    await expect(phone.locator("svg.lucide-lock")).toBeVisible()
+    await expectDescribedBy(page.locator("#texting-phone"), phone.locator("#texting-phone-message"))
+    await expect(page.locator("#texting-phone")).toBeDisabled()
 
-  // A description describes its control too.
-  await expectDescribedBy(page.locator("#instructions"), page.locator("#instructions-message"))
+    // A description describes its control too.
+    await expectDescribedBy(page.locator("#instructions"), page.locator("#instructions-message"))
 
-  // The info tip opens on focus with 15px text.
-  const tip = row(page, "Timezone").getByRole("button", { name: "About Timezone" })
-  await tip.focus()
-  const tooltip = page.getByRole("tooltip")
-  await expect(tooltip).toContainText("Dates in chats")
-  expect(await page.locator("[data-radix-popper-content-wrapper] > *").first().evaluate((node) => getComputedStyle(node).fontSize)).toBe("15px")
-  await shot(page, testInfo, `info-tip-1280-${theme}.png`)
-  await page.keyboard.press("Escape")
+    // The info tip opens on focus with 15px text.
+    const tip = row(page, "Timezone").getByRole("button", { name: "About Timezone" })
+    await tip.focus()
+    const tooltip = page.getByRole("tooltip")
+    await expect(tooltip).toContainText("Dates in chats")
+    expect(await page.locator("[data-radix-popper-content-wrapper] > *").first().evaluate((node) => getComputedStyle(node).fontSize)).toBe("15px")
+    await shot(page, testInfo, `info-tip-1280-${theme}.png`)
+    await page.keyboard.press("Escape")
 
-  // List columns line up across items, and the title is the link.
-  const jobs = page.getByRole("list", { name: "Automations" }).locator(":scope > li")
-  await expect(jobs).toHaveCount(3)
-  const menuRights = []
-  for (let i = 0; i < 3; i++) menuRights.push(Math.round((await box(jobs.nth(i).getByRole("button", { name: /More actions/ }))).right))
-  expect(new Set(menuRights).size, "menu buttons end on one line").toBe(1)
-  const card = await box(page.getByRole("region", { name: "Automations" }))
-  expect(card.right - menuRights[0], "the last column keeps the card's 20px inset").toBeCloseTo(21, 0)
-  await expect(jobs.first().getByRole("link", { name: "Weekly competitor scan" })).toBeVisible()
-  await expect(jobs.nth(2).getByRole("alert")).toContainText("Platform didn't respond")
-  const statusLefts = []
-  for (let i = 0; i < 3; i++) statusLefts.push(Math.round((await box(jobs.nth(i).getByText(["Active", "Paused", "Couldn't start"][i], { exact: true }))).left))
-  expect(new Set(statusLefts).size, "states share a column").toBe(1)
+    // List columns line up across items, and the title is the link.
+    const jobs = page.getByRole("list", { name: "Automations" }).locator(":scope > li")
+    await expect(jobs).toHaveCount(3)
+    const menuRights = []
+    for (let i = 0; i < 3; i++) menuRights.push(Math.round((await box(jobs.nth(i).getByRole("button", { name: /More actions/ }))).right))
+    expect(new Set(menuRights).size, "menu buttons end on one line").toBe(1)
+    const card = await box(page.getByRole("region", { name: "Automations" }))
+    expect(card.right - menuRights[0], "the last column keeps the card's 20px inset").toBeCloseTo(21, 0)
+    await expect(jobs.first().getByRole("link", { name: "Weekly competitor scan" })).toBeVisible()
+    await expect(jobs.nth(2).getByRole("alert")).toContainText("Platform didn't respond")
+    const statusLefts = []
+    for (let i = 0; i < 3; i++) statusLefts.push(Math.round((await box(jobs.nth(i).getByText(["Active", "Paused", "Couldn't start"][i], { exact: true }))).left))
+    expect(new Set(statusLefts).size, "states share a column").toBe(1)
 
-  // The at-rest action reads as a control: a bordered button in another colour than the state beside it.
-  const look = (locator) => locator.evaluate((node) => {
-    const style = getComputedStyle(node)
-    return { color: style.color, border: style.borderTopWidth, borderColor: style.borderTopColor }
+    // The at-rest action reads as a control: a bordered button in another colour than the state beside it.
+    const look = (locator) => locator.evaluate((node) => {
+      const style = getComputedStyle(node)
+      return { color: style.color, border: style.borderTopWidth, borderColor: style.borderTopColor }
+    })
+    const pause = await look(jobs.first().getByRole("button", { name: "Pause" }))
+    const active = await look(jobs.first().getByText("Active", { exact: true }))
+    expect(pause.border, "the action has a border").toBe("1px")
+    expect(pause.borderColor, "the action's border is drawn").not.toBe("rgba(0, 0, 0, 0)")
+    expect(active.border, "the state has none").toBe("0px")
+    expect(pause.color, "the action and the state differ in colour").not.toBe(active.color)
+
+    // A locked action stays focusable, is described by its reason under the meta, and does nothing.
+    const triage = jobs.nth(1)
+    const resume = triage.getByRole("button", { name: "Resume" })
+    await expect(resume).toHaveAttribute("aria-disabled", "true")
+    await expect(triage.getByText("Only Priya, the owner, can resume it.")).toBeVisible()
+    await expect(triage.locator("svg.lucide-lock")).toBeVisible()
+    const reasonId = await resume.getAttribute("aria-describedby")
+    await expect(page.locator(`[id="${reasonId}"]`), "the button is described by its reason").toHaveText("Only Priya, the owner, can resume it.")
+    await resume.focus()
+    await expect(resume).toBeFocused()
+    await page.keyboard.press("Enter")
+    await resume.click({ force: true })
+    await expect(triage.getByText("Paused", { exact: true }), "the locked Resume did nothing").toBeVisible()
+
+    // The ⋯ menu: destructive in danger text; an unavailable item stays focusable with its reason and does nothing.
+    const more = triage.getByRole("button", { name: "More actions Inbound lead triage" })
+    await more.focus()
+    await page.keyboard.press("Enter")
+    const menu = page.getByRole("menu")
+    await expect(menu).toBeVisible()
+    const locked = menu.getByRole("menuitem", { name: /Delete/ })
+    await expect(locked).toHaveAttribute("aria-disabled", "true")
+    await expect(locked).toContainText("Only Priya, the owner, can delete it.")
+    await shot(page, testInfo, `menu-1280-${theme}.png`)
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("ArrowDown")
+    await expect(locked).toBeFocused()
+    await page.keyboard.press("Enter")
+    await expect(menu, "selecting an unavailable item does nothing").toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(menu).toHaveCount(0)
+    await expect(more, "focus returns to the trigger").toBeFocused()
+
+    // A danger section: danger edge and title.
+    const danger = page.getByRole("region", { name: "Delete project" })
+    const colors = await danger.evaluate((node) => ({ border: getComputedStyle(node).borderTopColor, title: getComputedStyle(node.querySelector("h2")).color }))
+    expect(colors.border).not.toBe(await page.getByRole("region", { name: "General" }).evaluate((node) => getComputedStyle(node).borderTopColor))
+    expect(colors.title).not.toBe(await page.getByRole("region", { name: "General" }).evaluate((node) => getComputedStyle(node.querySelector("h2")).color))
+
+    // Delete project at rest is an outline button in the danger tone: danger text and edge on the card, no fill.
+    const deleteButton = await danger.getByRole("button", { name: "Delete project…" }).evaluate((node) => {
+      const style = getComputedStyle(node)
+      return { color: style.color, border: style.borderTopColor, background: style.backgroundColor }
+    })
+    const editBrief = await page.getByRole("button", { name: "Edit brief" }).evaluate((node) => {
+      const style = getComputedStyle(node)
+      return { border: style.borderTopColor, background: style.backgroundColor }
+    })
+    expect(deleteButton.color, "danger text").toBe(colors.title)
+    expect(deleteButton.border, "danger edge").toBe(colors.border)
+    expect(deleteButton.background, "the outline's card fill, not the destructive fill").toBe(editBrief.background)
+
+    // An unlocked action runs: Pause turns the first automation off.
+    await jobs.first().getByRole("button", { name: "Pause" }).click()
+    await expect(jobs.first().getByText("Paused", { exact: true })).toBeVisible()
+    await expect(jobs.first().getByRole("button", { name: "Resume" })).toBeVisible()
+
+
+    expect(await smallText(page), "no visible text under 14px").toEqual([])
+    expect(await pageOverflow(page), "no sideways page scroll").toBeLessThanOrEqual(1)
+    expect(errors).toEqual([])
   })
-  const pause = await look(jobs.first().getByRole("button", { name: "Pause" }))
-  const active = await look(jobs.first().getByText("Active", { exact: true }))
-  expect(pause.border, "the action has a border").toBe("1px")
-  expect(pause.borderColor, "the action's border is drawn").not.toBe("rgba(0, 0, 0, 0)")
-  expect(active.border, "the state has none").toBe("0px")
-  expect(pause.color, "the action and the state differ in colour").not.toBe(active.color)
-
-  // A locked action stays focusable, is described by its reason under the meta, and does nothing.
-  const triage = jobs.nth(1)
-  const resume = triage.getByRole("button", { name: "Resume" })
-  await expect(resume).toHaveAttribute("aria-disabled", "true")
-  await expect(triage.getByText("Only Priya, the owner, can resume it.")).toBeVisible()
-  await expect(triage.locator("svg.lucide-lock")).toBeVisible()
-  const reasonId = await resume.getAttribute("aria-describedby")
-  await expect(page.locator(`[id="${reasonId}"]`), "the button is described by its reason").toHaveText("Only Priya, the owner, can resume it.")
-  await resume.focus()
-  await expect(resume).toBeFocused()
-  await page.keyboard.press("Enter")
-  await resume.click({ force: true })
-  await expect(triage.getByText("Paused", { exact: true }), "the locked Resume did nothing").toBeVisible()
-
-  // The ⋯ menu: destructive in danger text; an unavailable item stays focusable with its reason and does nothing.
-  const more = triage.getByRole("button", { name: "More actions Inbound lead triage" })
-  await more.focus()
-  await page.keyboard.press("Enter")
-  const menu = page.getByRole("menu")
-  await expect(menu).toBeVisible()
-  const locked = menu.getByRole("menuitem", { name: /Delete/ })
-  await expect(locked).toHaveAttribute("aria-disabled", "true")
-  await expect(locked).toContainText("Only Priya, the owner, can delete it.")
-  await shot(page, testInfo, `menu-1280-${theme}.png`)
-  await page.keyboard.press("ArrowDown")
-  await page.keyboard.press("ArrowDown")
-  await expect(locked).toBeFocused()
-  await page.keyboard.press("Enter")
-  await expect(menu, "selecting an unavailable item does nothing").toBeVisible()
-  await page.keyboard.press("Escape")
-  await expect(menu).toHaveCount(0)
-  await expect(more, "focus returns to the trigger").toBeFocused()
-
-  // A danger section: danger edge and title.
-  const danger = page.getByRole("region", { name: "Delete project" })
-  const colors = await danger.evaluate((node) => ({ border: getComputedStyle(node).borderTopColor, title: getComputedStyle(node.querySelector("h2")).color }))
-  expect(colors.border).not.toBe(await page.getByRole("region", { name: "General" }).evaluate((node) => getComputedStyle(node).borderTopColor))
-  expect(colors.title).not.toBe(await page.getByRole("region", { name: "General" }).evaluate((node) => getComputedStyle(node.querySelector("h2")).color))
-
-  // Delete project at rest is an outline button in the danger tone: danger text and edge on the card, no fill.
-  const deleteButton = await danger.getByRole("button", { name: "Delete project…" }).evaluate((node) => {
-    const style = getComputedStyle(node)
-    return { color: style.color, border: style.borderTopColor, background: style.backgroundColor }
-  })
-  const editBrief = await page.getByRole("button", { name: "Edit brief" }).evaluate((node) => {
-    const style = getComputedStyle(node)
-    return { border: style.borderTopColor, background: style.backgroundColor }
-  })
-  expect(deleteButton.color, "danger text").toBe(colors.title)
-  expect(deleteButton.border, "danger edge").toBe(colors.border)
-  expect(deleteButton.background, "the outline's card fill, not the destructive fill").toBe(editBrief.background)
-
-  // An unlocked action runs: Pause turns the first automation off.
-  await jobs.first().getByRole("button", { name: "Pause" }).click()
-  await expect(jobs.first().getByText("Paused", { exact: true })).toBeVisible()
-  await expect(jobs.first().getByRole("button", { name: "Resume" })).toBeVisible()
-
-
-  expect(await smallText(page), "no visible text under 14px").toEqual([])
-  expect(await pageOverflow(page), "no sideways page scroll").toBeLessThanOrEqual(1)
-  expect(errors).toEqual([])
-})
+}
 
 test(`settings page at 390 px: tab strip, stacked rows, two-line lists`, async ({ page }, testInfo) => {
   const errors = await openStory(page, "primitives-settings--page", theme, PHONE)
@@ -373,7 +375,7 @@ test(`sections that load after the page: the strip centres the current tab when 
   expect(errors).toEqual([])
 })
 
-for (const [viewport, theme] of [[DESKTOP, "dark"], [PHONE, "light"]]) {
+for (const viewport of [DESKTOP, PHONE]) for (const theme of ["light", "dark"]) {
   test(`notes, toned list states and long values at ${viewport.width} px in ${theme}`, async ({ page }, testInfo) => {
     const errors = await openStory(page, "primitives-settings--notes-and-tones", theme, viewport)
     const wide = viewport === DESKTOP

@@ -18,7 +18,7 @@ function story(page, id, theme) {
   return page.goto(`/iframe.html?id=primitives-identicon--${id}&globals=theme:${theme}`);
 }
 
-for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
+for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
   test.describe(`Agent pictures at ${width} in ${theme}`, () => {
     test.use({ viewport: { width, height: width === 390 ? 844 : 900 }, colorScheme: theme });
     const suffix = `${theme}-${width}`;
@@ -99,7 +99,7 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
   });
 }
 
-for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
+for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
   test.describe(`Named pictures at ${width} in ${theme}`, () => {
     test.use({ viewport: { width, height: width === 390 ? 844 : 900 }, colorScheme: theme });
     test("draws the list, maker comparison and speaker from their identities", async ({ page }) => {
@@ -131,7 +131,7 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
 }
 
 test("keeps the same face in navigation, a running team and its reply", async ({ page }) => {
-  for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
+  for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
     await page.setViewportSize({ width, height: 900 });
     await story(page, "in-a-session", theme);
     const second = page.getByRole("button", { name: "Mathematical reviewer" });

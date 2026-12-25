@@ -158,7 +158,7 @@ test("retains the selected destination and draft across rail modes", async ({ pa
   await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible()
 })
 
-for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
+for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
   test(`sidebar state gallery at ${width} in ${theme}`, async ({ page }) => {
     const phone = width === 390
     await page.setViewportSize({ width, height: phone ? 844 : 900 })

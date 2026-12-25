@@ -77,7 +77,7 @@ for (const width of [1440, 390, 320]) {
       expect(row.difference).toBeLessThan(1)
     })
 
-    for (const theme of width === 1440 ? ["light", "dark"] : ["light"]) {
+    for (const theme of ["light", "dark"]) {
       test(`estimate and compare in ${theme}`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: theme })
         await openStory(page, theme, theme)

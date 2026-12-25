@@ -349,17 +349,17 @@ for (const width of [1440, 390]) {
   })
 }
 
-for (const width of [1440, 390]) {
-  test(`every agent is a face in rows of four at ${width}`, async ({ page }) => {
+for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
+  test(`every agent is a face in rows of four at ${width} in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
-    await page.goto(`/iframe.html?id=chat-composer--many-agents&globals=theme:light`)
+    await page.goto(`/iframe.html?id=chat-composer--many-agents&globals=theme:${theme}`)
     await page.waitForFunction(() => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === "finished")
     const row = page.locator(".tc-tile-row")
     const tiles = row.getByRole("radio")
     await expect(tiles).toHaveCount(14)
     if (media) {
       await mkdir(media, { recursive: true })
-      await page.screenshot({ path: path.join(media, `many-agents-${width}.png`) })
+      await page.screenshot({ path: path.join(media, `many-agents-${theme}-${width}.png`) })
     }
     const read = await row.evaluate(node => {
       const box = element => element.getBoundingClientRect()

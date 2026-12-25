@@ -86,7 +86,7 @@ test("a chosen wire keeps its colour at rest and reduced motion stops each movin
   expect(await custom.evaluate(el => getComputedStyle(el).stroke)).not.toBe(before)
 })
 
-for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
+for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
   test(`all six observed states have a readable checkpoint at ${width} in ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" })
     await page.setViewportSize({ width, height: 900 })

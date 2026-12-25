@@ -18,7 +18,7 @@ async function openStory(page, id, theme) {
   return errors
 }
 
-for (const [theme, coarse] of [["light", true], ["dark", false]]) {
+for (const theme of ["light", "dark"]) for (const coarse of [false, true]) {
   test.describe(`${theme}, ${coarse ? "coarse" : "fine"} pointer`, () => {
     test.use({ viewport: { width: coarse ? 390 : 1280, height: 844 }, hasTouch: coarse, isMobile: coarse, colorScheme: theme, reducedMotion: "reduce" })
 

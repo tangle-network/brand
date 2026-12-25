@@ -53,33 +53,34 @@ test.describe("Opening a tool in the transcript", () => {
   }
 })
 
-for (const [viewport, theme] of [["desktop", "dark"], ["phone", "light"]]) {
-  const size = VIEWPORTS[viewport]
-  test(`collapsed run-row trigger shows visible keyboard focus, ${theme} ${viewport}`, async ({ page }) => {
-    await page.setViewportSize(size)
-    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" })
-    await page.goto(`/iframe.html?id=run-inlinethinkingitem--complete&viewMode=story&globals=theme:${theme}`, { waitUntil: "load" })
-    const row = page.locator('[data-run-row]').first()
-    const trigger = row.locator("button").first()
-    await expect(trigger).toBeVisible()
-    await expect(row).toHaveAttribute("data-state", "closed")
-    const rest = await row.screenshot()
-    expect((await row.screenshot()).equals(rest), "story is static at rest").toBe(true)
-    await page.keyboard.press("Tab")
-    expect(
-      await page.evaluate((node) => document.activeElement === node, await trigger.elementHandle()),
-      "Tab reaches the collapsed trigger",
-    ).toBe(true)
-    expect(!(await row.screenshot()).equals(rest), "keyboard focus visibly changes the row").toBe(true)
-    const slot = trigger.locator(":scope > span").filter({ has: page.locator("[data-run-row-glyph]") })
-    await expect(slot).toHaveCSS("outline-width", "2px")
-    await expect(trigger).toHaveCSS("outline-style", "none")
-    await page.keyboard.press("Enter")
-    await expect(row).toHaveAttribute("data-state", "open")
-    await expect(slot).toHaveCSS("outline-width", "2px")
-    await page.keyboard.press("Enter")
-    await expect(row).toHaveAttribute("data-state", "closed")
-  })
+for (const theme of ["dark", "light"]) {
+  for (const [viewport, size] of Object.entries(VIEWPORTS)) {
+    test(`collapsed run-row trigger shows visible keyboard focus, ${theme} ${viewport}`, async ({ page }) => {
+      await page.setViewportSize(size)
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" })
+      await page.goto(`/iframe.html?id=run-inlinethinkingitem--complete&viewMode=story&globals=theme:${theme}`, { waitUntil: "load" })
+      const row = page.locator('[data-run-row]').first()
+      const trigger = row.locator("button").first()
+      await expect(trigger).toBeVisible()
+      await expect(row).toHaveAttribute("data-state", "closed")
+      const rest = await row.screenshot()
+      expect((await row.screenshot()).equals(rest), "story is static at rest").toBe(true)
+      await page.keyboard.press("Tab")
+      expect(
+        await page.evaluate((node) => document.activeElement === node, await trigger.elementHandle()),
+        "Tab reaches the collapsed trigger",
+      ).toBe(true)
+      expect(!(await row.screenshot()).equals(rest), "keyboard focus visibly changes the row").toBe(true)
+      const slot = trigger.locator(":scope > span").filter({ has: page.locator("[data-run-row-glyph]") })
+      await expect(slot).toHaveCSS("outline-width", "2px")
+      await expect(trigger).toHaveCSS("outline-style", "none")
+      await page.keyboard.press("Enter")
+      await expect(row).toHaveAttribute("data-state", "open")
+      await expect(slot).toHaveCSS("outline-width", "2px")
+      await page.keyboard.press("Enter")
+      await expect(row).toHaveAttribute("data-state", "closed")
+    })
+  }
 }
 
 test("a phone keeps the folded title and duration inside the row and opens its full title", async ({ page }) => {
@@ -101,28 +102,29 @@ test("a phone keeps the folded title and duration inside the row and opens its f
   expect(await title.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1)).toBe(true)
 })
 
-for (const [viewport, theme] of [["desktop", "dark"], ["phone", "light"]]) {
-  const size = VIEWPORTS[viewport]
-  test(`two thoughts and live file output at reading size, ${theme} ${viewport}`, async ({ page }) => {
-    await page.setViewportSize(size)
-    await page.emulateMedia({ reducedMotion: "reduce" })
-    await page.goto(`/iframe.html?id=chat-agenttimeline--two-thoughts&viewMode=story&globals=theme:${theme}`)
-    const first = page.locator(".tangle-thinking-row").first()
-    const second = page.locator(".tangle-thinking-row").last()
-    await expect(first).toHaveAttribute("data-state", "closed")
-    await expect(second).toHaveAttribute("data-state", "open")
-    await page.keyboard.press("Tab")
-    await page.keyboard.press("Enter")
-    await expect(first).toHaveAttribute("data-state", "open")
-    await expect(second).toHaveAttribute("data-state", "open")
-    const prose = page.locator('[data-timeline-step="prose"] p')
-    const bodySize = await prose.evaluate(el => getComputedStyle(el).fontSize)
-    await expect(second.locator("p")).toHaveCSS("font-size", bodySize)
-    const code = page.locator("#storybook-root pre code")
-    await expect(code).toContainText('return hour < 6')
-    expect(await code.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(15)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width)
-    const orbit = second.locator(".tangle-run-icon")
-    expect(await orbit.evaluate(el => getComputedStyle(el, "::after").animationName)).toBe("none")
-  })
+for (const theme of ["dark", "light"]) {
+  for (const [viewport, size] of Object.entries(VIEWPORTS)) {
+    test(`two thoughts and live file output at reading size, ${theme} ${viewport}`, async ({ page }) => {
+      await page.setViewportSize(size)
+      await page.emulateMedia({ reducedMotion: "reduce" })
+      await page.goto(`/iframe.html?id=chat-agenttimeline--two-thoughts&viewMode=story&globals=theme:${theme}`)
+      const first = page.locator(".tangle-thinking-row").first()
+      const second = page.locator(".tangle-thinking-row").last()
+      await expect(first).toHaveAttribute("data-state", "closed")
+      await expect(second).toHaveAttribute("data-state", "open")
+      await page.keyboard.press("Tab")
+      await page.keyboard.press("Enter")
+      await expect(first).toHaveAttribute("data-state", "open")
+      await expect(second).toHaveAttribute("data-state", "open")
+      const prose = page.locator('[data-timeline-step="prose"] p')
+      const bodySize = await prose.evaluate(el => getComputedStyle(el).fontSize)
+      await expect(second.locator("p")).toHaveCSS("font-size", bodySize)
+      const code = page.locator("#storybook-root pre code")
+      await expect(code).toContainText('return hour < 6')
+      expect(await code.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(15)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width)
+      const orbit = second.locator(".tangle-run-icon")
+      expect(await orbit.evaluate(el => getComputedStyle(el, "::after").animationName)).toBe("none")
+    })
+  }
 }
