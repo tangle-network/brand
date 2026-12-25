@@ -270,8 +270,6 @@
 .tc-joined .tc-choice-mark { --tc-mark: 20px; width: 36px; height: 36px; overflow: hidden; border-radius: 12px; background: var(--chat-panel); color: var(--chat-ink); box-shadow: 0 0 0 2.5px var(--chat-field), 0 0 0 2.5px var(--chat-panel); position: relative; }
 .tc-joined .tc-choice-mark::after { content: ""; position: absolute; inset: 0; border: 1px solid hsl(var(--border)); border-radius: inherit; }
 .tc-joined .tc-choice-mark + .tc-choice-mark { margin-inline-start: -5px; }
-/* A logo that brings its own ground reaches the edges. */
-.tc-joined [data-plate] { --tc-mark: 36px; }
 .tc-joined [data-kind="model"] > svg { width: var(--tc-mark); height: var(--tc-mark); }
 @media (max-width: 900px) {
   .tc-composer[data-rows="two"] { padding: 12px 8px 8px; border-radius: 22px; }
