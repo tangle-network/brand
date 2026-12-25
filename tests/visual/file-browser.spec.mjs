@@ -76,12 +76,12 @@ test("following an agent stops when the person reads on, and the keyboard is lef
 
 test("a phone has one column and gets back to the tree", async ({ page }) => {
   await open(page, "repository", { width: 390 })
-  await expect(page.getByRole("article")).toBeVisible()
-  await expect(page.getByRole("tree")).toBeHidden()
-  await page.getByRole("button", { name: "All files" }).click()
+  // Nobody asked for a file yet, so the list comes first.
+  await expect(row(page, "README.md")).toBeVisible()
   await expect(page.getByRole("article")).toBeHidden()
   await row(page, "README.md").click()
   await expect(page.getByRole("article")).toBeVisible()
+  await expect(page.getByRole("tree")).toBeHidden()
   await page.getByRole("button", { name: "All files" }).click()
   await row(page, "package.json").click()
   await expect(page.locator(".files-code")).toBeVisible()
