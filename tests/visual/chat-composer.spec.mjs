@@ -481,7 +481,9 @@ for (const width of [1440, 390, 320]) for (const theme of ["dark", "light"]) {
     const who = composer.getByRole("button", { name: "Agent Keeper of the quarterly harbour survey notes, model DeepSeek V4, runs on OpenCode, thinking Medium", exact: true })
     await expect(who).toHaveAttribute("title", "Keeper of the quarterly harbour survey notes · DeepSeek V4 · OpenCode · Medium thinking")
     for (const id of ["deepseek", "opencode"]) await expect(mark(who, id)).toBeVisible()
-    const read = () => composer.evaluate(node => {
+    // Measured once the send button has finished moving.
+    const read = () => composer.evaluate(async node => {
+      await Promise.all(node.getAnimations({ subtree: true }).filter(move => move.effect?.getComputedTiming().endTime !== Infinity).map(move => move.finished.catch(() => {})))
       const box = element => element.getBoundingClientRect()
       const field = box(node.querySelector("textarea"))
       const buttons = [...node.querySelectorAll(".tc-plus, .tc-control, .tc-send")].map(box)

@@ -109,8 +109,10 @@ export const ThinkingFollowsTheModel: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     const choose = async (menu: RegExp, row: RegExp) => {
-      await userEvent.click(body.getByRole("button", { name: menu }));
+      // On a phone the settings come back once the list's sheet has closed.
+      await userEvent.click(await body.findByRole("button", { name: menu }));
       await userEvent.click(await body.findByRole("option", { name: row }));
+      await body.findByRole("button", { name: menu });
     };
     await userEvent.click(await body.findByRole("button", { name: /^Agent Disco/ }));
     body.getByRole("slider").focus();
