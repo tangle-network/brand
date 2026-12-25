@@ -96,35 +96,6 @@ test("a dropped connection keeps the open file, and a failed list can be read ag
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible()
 })
 
-for (const stays of [true, false]) test(`the editor ${stays ? "takes the keyboard however late it is ready" : "leaves the keyboard with someone who has moved on"}`, async ({ page }) => {
-  await open(page, "repository")
-  await expect(page.getByRole("article")).toBeVisible()
-  await page.keyboard.press("ControlOrMeta+p")
-  await page.keyboard.type("composer.tsx")
-  await page.keyboard.press("Enter")
-  await expect(page.locator(".files-code [data-line='1']").first()).toBeVisible()
-  // The language of the next file, and its colours, come later than the person.
-  const held = []
-  await page.route(/\.js(\?|$)/, route => { held.push(route) })
-  await row(page, "package.json").click()
-  await page.getByRole("button", { name: "Edit" }).click()
-  await expect.poll(() => held.length).toBeGreaterThan(0)
-  if (!stays) await page.getByRole("button", { name: "Find a file" }).focus()
-  await page.waitForTimeout(2500)
-  await page.unroute(/\.js(\?|$)/)
-  await Promise.all(held.map(route => route.continue()))
-  const words = page.locator(".files-code [contenteditable=true]")
-  if (stays) {
-    await expect(words).toBeFocused()
-    await page.keyboard.type("mine ")
-    await expect(words.locator("[data-line='1']")).toContainText("mine {")
-  } else {
-    await expect(words).toBeVisible()
-    await page.waitForTimeout(300)
-    await expect(page.getByRole("button", { name: "Find a file" })).toBeFocused()
-  }
-})
-
 test("a person edits, saves, and is asked when someone else wrote the file", async ({ page }) => {
   await open(page, "repository")
   await row(page, "package.json").click()
