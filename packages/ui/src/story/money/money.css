@@ -114,7 +114,7 @@
 .tg-cb-lane-body { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 /* The name keeps its width; the run time and cost drop under it when both do not fit. */
 .tg-cb-lane-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font: 500 calc(15px * var(--sheet-type, 1))/1.2 var(--mn-sans); color: var(--mn-soft); }
-.tg-cb-lane-head > span { flex: 1 0 auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tg-cb-lane-head > span { flex: 1 0 auto; max-width: 100%; overflow-wrap: anywhere; }
 .tg-cb-lane-head b { flex: none; font: 500 calc(15px * var(--sheet-type, 1))/1.2 var(--mn-mono); color: var(--mn-text); }
 .tg-cb-run { position: relative; height: 8px; border-radius: 4px; background: var(--mn-track); overflow: hidden; }
 .tg-cb-run i { position: absolute; top: 0; bottom: 0; background: var(--mn-lilac); border-radius: 4px; }

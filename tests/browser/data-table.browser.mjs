@@ -67,7 +67,7 @@ try {
         assert.equal(facts.border, "1px");
         assert.equal(facts.radius, facts.cardRadius);
         assert.match(facts.shadow, /rgba?\(/, "the card carries its elevation");
-        assert.equal(facts.header.size, "12px");
+        assert.equal(facts.header.size, "15px");
         assert.equal(facts.header.color, facts.header.muted);
         assert.equal(facts.numeric.align, "end");
         assert.match(facts.numeric.digits, /tabular-nums/);

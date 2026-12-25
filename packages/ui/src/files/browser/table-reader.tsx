@@ -1,17 +1,17 @@
 import { Search } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "../../primitives/button";
 import { fileExtension } from "../file-format";
 import { parseCsv } from "../file-preview";
 import { FileControls, FindInFile } from "./file-controls";
-import { LineIndex } from "./lines";
 import type { ReaderProps } from "./readers";
-import { useFind, useRows } from "./rows";
+import { said, useFind, useRows } from "./rows";
+import { RowDetail } from "./table-row";
 
-/** A longer file is a table of its first rows, and all of it is in its source view. */
-const WHOLE = 16 << 20, MANY = 20_000;
+/** A longer file is read a screenful at a time. */
+const WHOLE = 16 << 20;
+const LongTableReader = lazy(() => import("./long-table"));
 const HEIGHT = 36, WIDEST = 36;
-const said = (value: unknown) => value === undefined || value === null ? "" : typeof value === "string" ? value : JSON.stringify(value);
 
 /** One JSON value on each line. The names they share are the columns, in the order they first appear. */
 export function recordRows(lines: readonly string[]): string[][] {
@@ -31,20 +31,21 @@ export function recordRows(lines: readonly string[]): string[][] {
 }
 
 /** Every row as a table, one line each. A press on a row shows all of it under the table. */
-export default function TableReader({ file, path, place, onPlace }: ReaderProps) {
-  const [rows, setRows] = useState<string[][]>(), [more, setMore] = useState(false), [failed, setFailed] = useState<unknown>(), [open, setOpen] = useState<number>();
+export default function TableReader(props: ReaderProps) { return props.file.size > WHOLE ? <LongTableReader {...props} /> : <WholeTable {...props} />; }
+
+function WholeTable({ file, path, place, onPlace }: ReaderProps) {
+  const [rows, setRows] = useState<string[][]>(), [failed, setFailed] = useState<unknown>(), [open, setOpen] = useState<number>();
   useEffect(() => {
     let current = true;
-    const kind = fileExtension(path), whole = file.size <= WHOLE;
-    (whole ? file.text() : new LineIndex(file).lines(0, MANY + 1).then(({ rows }) => rows.join("\n"))).then(text => {
+    const kind = fileExtension(path);
+    file.text().then(text => {
       if (!current) return;
-      setMore(!whole);
       setRows(kind === "csv" ? parseCsv(text) : kind === "tsv" ? text.replace(/\n+$/, "").split(/\r?\n/).map(row => row.split("\t")) : recordRows(text.split("\n")));
     }).catch((error: unknown) => { if (current) setFailed(error); });
     return () => { current = false; };
   }, [file, path]);
   if (failed) throw failed;
-  const [head = [], ...body] = useMemo(() => rows ?? [], [rows]);
+  const [, ...body] = useMemo(() => rows ?? [], [rows]);
   // Widths come from the whole table, so no column moves as someone scrolls.
   const columns = useMemo(() => {
     const [names = [], ...cells] = rows ?? [], some = cells.length > 4000 ? cells.filter((_, at) => at % Math.ceil(cells.length / 4000) === 0) : cells;
@@ -61,7 +62,7 @@ export default function TableReader({ file, path, place, onPlace }: ReaderProps)
   const cell = "truncate border-b border-border px-3 text-left first:left-0 first:pl-4", shown = open === undefined ? undefined : body[open];
   return <div className="flex h-full min-h-0 flex-col">
     <FileControls>{find.on ? <FindInFile {...find.bar} /> : <>
-      <span className="px-2 whitespace-nowrap text-muted-foreground tabular-nums @max-[640px]/files:hidden">{more ? "First " : ""}{body.length.toLocaleString()} {body.length === 1 ? "row" : "rows"}</span>
+      <span className="px-2 whitespace-nowrap text-muted-foreground tabular-nums @max-[640px]/files:hidden">{body.length.toLocaleString()} {body.length === 1 ? "row" : "rows"}</span>
       <Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={find.open}><Search aria-hidden /></Button></>}</FileControls>
     <div ref={view.box} tabIndex={0} role="region" aria-label={path} className="min-h-0 flex-1 overflow-auto outline-hidden" onScroll={view.onScroll}>
       <table aria-rowcount={body.length + 1} className="min-w-full table-fixed border-separate border-spacing-0 tabular-nums" style={{ width: `${columns.reduce((sum, column) => sum + column.wide, 0)}ch` }}>
@@ -76,8 +77,6 @@ export default function TableReader({ file, path, place, onPlace }: ReaderProps)
         </tbody>
       </table>
     </div>
-    {shown && <dl aria-label={`Row ${(open! + 1).toLocaleString()}`} className="grid max-h-[45%] shrink-0 grid-cols-[minmax(6rem,max-content)_minmax(0,1fr)] gap-x-6 gap-y-1.5 overflow-auto border-t border-border px-4 py-3">
-      {head.map((_, at) => shown[at] ? <div key={at} className="contents"><dt className="max-w-[24ch] truncate text-muted-foreground">{columns[at]!.name}</dt><dd className="whitespace-pre-wrap [overflow-wrap:anywhere]">{shown[at]}</dd></div> : null)}
-    </dl>}
+    {shown && <RowDetail label={`Row ${(open! + 1).toLocaleString()}`} names={columns.map(column => column.name)} cells={shown} />}
   </div>;
 }
