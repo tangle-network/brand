@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef } from "react";
+import { NeedsYou } from "../primitives/needs-you";
 import type { ComputerControl } from "./control";
 
 export interface PaneOption<T extends string = string> {
@@ -12,7 +13,7 @@ export interface PaneOption<T extends string = string> {
   thumbnail?: ReactNode;
   /** A count beside the name, with the words a screen reader hears for it. */
   badge?: { text: string; label: string; tone?: "danger" };
-  /** `needs` and `you` ring this pane in the frame's colour while another one is open. */
+  /** `needs` puts the raised hand by the pane's name, and `you` rings it in the frame's violet while another one is open. */
   control?: ComputerControl;
 }
 
@@ -90,6 +91,7 @@ export function PaneSwitcher<T extends string>({ options, value, onValueChange, 
               </span>
             )}
             <span className="ps-name">
+              {option.control === "needs" && <NeedsYou size={18} />}
               <b>{option.label}</b>
               {option.badge && <em data-tone={option.badge.tone}>{option.badge.text}</em>}
             </span>

@@ -1,3 +1,5 @@
+@import "./app-color.css";
+
 /*
  * A computer on screen. One set of names over Brand's own tokens, declared at every theme scope so each one
  * follows its theme. Set any --pc-* on :root to change it for an app.
@@ -11,14 +13,13 @@
   --pc-bad: hsl(var(--destructive));
   --pc-fill: color-mix(in oklab, var(--pc-ink) 4%, var(--pc-surface));
   --pc-hover: color-mix(in oklab, var(--pc-ink) 8%, var(--pc-surface));
-  /* Who has it: the agent, nobody, a person who is wanted, a person who is driving. Each with the ink on it. */
+  /* Who has it: the agent, nobody, a person who is driving. Each with the ink on it. One that waits for a person
+     takes its app's colour, or nobody's grey. */
   /* The mark's colour, not the accent: a dark accent is pale and mixes to grey, and a light one mixes to blue. */
   --pc-agent: light-dark(color-mix(in oklab, var(--brand-cool) 25%, var(--pc-surface)), color-mix(in oklab, var(--brand-cool) 45%, var(--pc-surface)));
   --pc-on-agent: var(--pc-ink);
   --pc-idle: color-mix(in oklab, var(--pc-ink) 12%, var(--pc-surface));
   --pc-on-idle: var(--pc-ink);
-  --pc-needs: light-dark(#f6bd4b, #eeb03c);
-  --pc-on-needs: #211700;
   --pc-you: light-dark(#5f53cc, #6a5de0);
   --pc-on-you: #fff;
 }
@@ -46,9 +47,9 @@
   --c: var(--pc-agent);
   --on: var(--pc-on-agent);
 }
-.cf[data-control="needs"] {
-  --c: var(--pc-needs);
-  --on: var(--pc-on-needs);
+.cf[data-app-color] {
+  --c: var(--app-fill);
+  --on: var(--app-on-fill);
 }
 .cf[data-control="you"] {
   --c: var(--pc-you);
@@ -135,8 +136,26 @@
   gap: inherit;
   min-width: 0;
 }
-.cf-lead > :is(svg, img) {
+.cf-lead > :is(svg, img, .cf-mark) {
   flex: none;
+}
+/* Whose question it is, with the hand at its corner. The tile keeps a logo's own colours readable on any frame. */
+.cf-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-inline-end: 4px;
+  border-radius: 9px;
+  background: var(--pc-surface);
+  color: var(--pc-ink);
+}
+.cf-mark [data-needs-you] {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  box-shadow: 0 0 0 2px var(--pc-surface);
 }
 .cf-spin {
   animation: cf-spin 1s linear infinite;
@@ -211,8 +230,13 @@
   opacity: 0.88;
 }
 .cf[data-control="needs"] .cf-actions button {
-  background: var(--pc-on-needs);
-  color: #fff;
+  background: var(--pc-ink);
+  color: var(--pc-surface);
+}
+/* Black on a pale colour and white on a deep one, as the words are, with the opposite on it. */
+.cf[data-app-color] .cf-actions button {
+  background: var(--app-on-fill);
+  color: oklch(from var(--app-on-fill) calc(1 - l) 0 0);
 }
 .cf[data-control="you"] .cf-actions button {
   background: #fff;
@@ -356,7 +380,7 @@
   --c: light-dark(color-mix(in oklab, var(--brand-cool) 60%, var(--pc-surface)), color-mix(in oklab, var(--brand-cool) 70%, var(--pc-ink)));
 }
 .cf-chip[data-control="needs"] {
-  --c: var(--pc-needs);
+  --c: var(--pc-ink);
 }
 .cf-chip[data-control="you"] {
   --c: var(--pc-you);
@@ -422,8 +446,7 @@
   background: var(--pc-idle);
 }
 .ps[data-look="tabs"] [data-control="needs"] {
-  background: var(--pc-needs);
-  color: var(--pc-on-needs);
+  color: var(--pc-ink);
 }
 .ps[data-look="thumbnails"] {
   display: grid;
@@ -463,8 +486,8 @@
 .ps button:hover .ps-pic {
   translate: 0 -2px;
 }
-.ps [data-control="needs"] .ps-pic {
-  box-shadow: 0 0 0 4px var(--pc-needs);
+.ps-name [data-needs-you] {
+  order: -1;
 }
 .ps [data-control="you"] .ps-pic {
   box-shadow: 0 0 0 4px var(--pc-you);

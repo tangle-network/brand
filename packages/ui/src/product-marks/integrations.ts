@@ -143,6 +143,19 @@ function textOn(color: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b <= 1.05 / 4.5 - 0.05 ? "#ffffff" : "#000000";
 }
 
+/** Red, as Asana and YouTube are, on a frame around a question would look like a failure. */
+function isRed(color: string) {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
+  const spread = Math.max(r, g, b) - Math.min(r, g, b);
+  return r > g && r > b && spread > 60 && Math.abs(g - b) / spread < 0.2;
+}
+
+/** The colouring for a frame that waits for a person: the app's, or nothing when it has no colour or a red one. */
+export function appFrameColor(id: string) {
+  const { color } = integrationArtwork(id).mark ?? {};
+  return color && (color === "ink" || !isRed(color)) ? appColor(id) : undefined;
+}
+
 /**
  * Props that colour an element for an integration's app. Inside it, use `--app-fill` with `--app-on-fill` text,
  * `--app-frame` for an item at rest and `--app-row` for a pale row. A black-and-white brand, or an app with no

@@ -31,6 +31,24 @@ function States() {
   );
 }
 
+/** One question from each kind of app: pale, deep, black, red, and one with no colour, then none. */
+function Apps() {
+  return (
+    <div className="grid gap-10 p-6 md:grid-cols-2">
+      {([["google-sheets", "A column was renamed", "“Level (m)” became “River level” on Tuesday.", "Use it"],
+        ["slack", "Post to #river-watch?", "Eleven people will be told.", "Post it"],
+        ["github", "Merge this pull request?", "All 149 checks passed.", "Merge"],
+        ["asana", "Close 14 tasks?", "Nobody has touched them since June.", "Close them"],
+        ["ramp", "Which card is this for?", "Two cards match the name.", "Choose"],
+        [undefined, "Choose which survey to keep", "Both have the same date.", "Choose"]] as const).map(([app, title, detail, action], n) => (
+        <ComputerFrame key={title} control="needs" app={app} tab={<ControlTab quiet title={title} detail={detail} agent="OpenCode" actions={<button type="button">{action}</button>} />}>
+          <Shot n={n + 1} />
+        </ComputerFrame>
+      ))}
+    </div>
+  );
+}
+
 /** A question longer than the tab is wide, at each size. */
 function LongQuestion() {
   return (
@@ -177,6 +195,7 @@ const meta: Meta = { title: "Computer/Computer", parameters: { layout: "fullscre
 export default meta;
 
 export const WhoHasIt: StoryObj = { render: () => <States /> };
+export const WaitingInAnApp: StoryObj = { render: () => <Apps /> };
 export const LongQuestions: StoryObj = { render: () => <LongQuestion /> };
 export const SizesAndChips: StoryObj = { render: () => <Sizes /> };
 export const AnyContent: StoryObj = { render: () => <Contents /> };
