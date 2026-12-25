@@ -121,12 +121,15 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
     if (host) model.render({ fileTreeContainer: host });
   }, [model, writing, drafts, fresh, changes]);
 
+  const name = label ?? (changes ? "Changed files" : "Files");
   // The open file is the selected row, in sight. The keyboard stays where the person left it.
   useEffect(() => {
     let frame = 0;
     const show = () => {
       const host = model.getFileTreeContainer();
       if (!host?.clientHeight) { frame = requestAnimationFrame(show); return; }
+      // The package gives its tree a role and no name.
+      host.shadowRoot?.querySelector("[role=tree]")?.setAttribute("aria-label", name);
       syncing.current = true;
       for (const path of [...model.getSelectedPaths()]) if (path !== active) model.getItem(path)?.deselect();
       if (active && model.getItem(active)) {
@@ -141,11 +144,11 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
     };
     frame = requestAnimationFrame(show);
     return () => cancelAnimationFrame(frame);
-  }, [model, active, paths]);
+  }, [model, active, paths, name]);
 
   return <div className="h-full pt-2" onClick={event => {
     // The open file's own row: on a phone that is the way back to it.
     const row = event.nativeEvent.composedPath().find((node): node is HTMLElement => node instanceof HTMLElement && node.dataset.itemPath !== undefined);
     if (row && row.dataset.itemPath === active) onOpen(active!);
-  }}><Tree model={model} style={style} aria-label={label ?? (changes ? "Changed files" : "Files")} /></div>;
+  }}><Tree model={model} style={style} /></div>;
 }
