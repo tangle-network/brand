@@ -356,7 +356,7 @@ function DataTable<Row>({ columns: given, rows, rowKey, rowProps, empty, expand,
             <DataTableLoading
               rows={loadingRows}
               columns={[
-                ...(expand ? [{}] : []),
+                ...(expand ? [{ toggle: true }] : []),
                 ...columns.map((column) => ({
                   align: column.align,
                   primary: column.primary,
@@ -499,6 +499,8 @@ export interface DataTableLoadingColumn {
   label?: string;
   /** The row's title when it stacks. */
   primary?: boolean;
+  /** The column a row's toggle sits in: it holds its place and draws no bar. */
+  toggle?: boolean;
 }
 
 export interface DataTableLoadingProps extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
@@ -539,11 +541,14 @@ function DataTableLoading({ columns, rows = 5, as = "table", className, ...props
               data-align={column.align === "start" ? undefined : column.align}
               data-label={column.primary ? undefined : column.label}
               data-primary={column.primary || undefined}
+              data-toggle={column.toggle ? "" : undefined}
             >
-              <span
-                className={part.skeleton}
-                style={{ ["--tangle-dt-skeleton" as string]: `${SKELETON_WIDTHS[(row * 3 + index * 5) % SKELETON_WIDTHS.length]}%` }}
-              />
+              {!column.toggle && (
+                <span
+                  className={part.skeleton}
+                  style={{ ["--tangle-dt-skeleton" as string]: `${SKELETON_WIDTHS[(row * 3 + index * 5) % SKELETON_WIDTHS.length]}%` }}
+                />
+              )}
             </Cell>
           ))}
         </Row>
