@@ -60,7 +60,7 @@ export function HandOverCard({ ask, items, outcome }: HandOver) {
                   <NeedsYou size={20} />
                 </span>
               ) : (
-                <i role="img" aria-label="Next" className="m-[3px] block size-3.5 rounded-full border-2 border-border" />
+                <i role="img" aria-label="Next" className="m-[3px] block size-3.5 rounded-full border-2 border-muted-foreground" />
               )}
             </span>
             <span className={cn("flex flex-wrap justify-between gap-x-4", state === "yours" && "font-semibold")}>
