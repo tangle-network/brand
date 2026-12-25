@@ -32,7 +32,7 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
   /** The part of a long line that is open, where it is not the first. */
   const parts = useRef(new Map<number, TextRow>());
   /** What a person asked to see, kept in sight until they move: a match, the end of the file, or the start or end of a part of a line. */
-  const aim = useRef<{ line: number; edge: "match" | "start" | "end" | "last" }>(undefined);
+  const turn = useRef(0), aim = useRef<{ line: number; edge: "match" | "start" | "end" | "last" }>(undefined);
   /** How much taller than a usual line the tallest lines are, once wrapped. */
   const extra = useRef(new Map<number, number>()), [taller, setTaller] = useState(0);
   const [lines, setLines] = useState<{ from: number; to: number } | null>(null);
@@ -102,6 +102,7 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
     if (!index.done && line > index.count * index.readTo / file.size) { wanted.current = { line, near }; draw(); return; }
     // A line that was still being looked for is no longer where they want to be.
     wanted.current = undefined;
+    turn.current++;
     const last = Math.max(0, index.count - 1);
     aim.current = line === Infinity ? { line: last, edge: "last" } : undefined;
     top.current = { line: Math.max(0, Math.min(line, last) - Math.floor(fit * near)), px: 0 };
@@ -109,7 +110,10 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
   };
   goNow.current = go;
   const openPart = (line: number, known: TextRow, from: number, edge: "match" | "start" | "end") => {
+    const mine = ++turn.current;
     index.part(known, from).then(part => {
+      // The person has gone somewhere else since.
+      if (mine !== turn.current) return;
       parts.current.set(line, part);
       widest.current = Math.max(widest.current, part.text.length);
       aim.current = { line, edge };
@@ -200,11 +204,13 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
     if (!aim.current) return;
     const { line, edge } = aim.current, item = rows.querySelector<HTMLElement>(`[data-line="${line}"]`), known = item && row(line)?.row;
     if (!item || !known) return;
-    const hit = edge === "match" && seek.at !== undefined ? hits.current[seek.at] : undefined;
+    const hit = edge === "match" && words && seek.at !== undefined ? hits.current[seek.at] : undefined;
+    // Finding was closed, or is looking for something else.
+    if (edge === "match" && !hit) return;
     const at = (hit ? item.querySelector("mark[data-current]") : edge === "last" ? item : item.querySelector("[data-text]"))?.getBoundingClientRect();
     if (hit && !at) {
       // The match stands in another part of this line.
-      if (hit.line === line && (hit.column < known.from || known.more && hit.column >= known.to - words!.length)) { aim.current = undefined; openPart(line, known, Math.max(0, hit.column - LINE_PART / 2), "match"); }
+      if (hit.line === line && (hit.column < known.from || known.more && hit.column >= known.to - (words?.length ?? 0))) { aim.current = undefined; openPart(line, known, Math.max(0, hit.column - LINE_PART / 2), "match"); }
       return;
     }
     const port = element.getBoundingClientRect(), gutter = item.firstElementChild!.getBoundingClientRect().width, left = port.left + gutter;
@@ -264,8 +270,8 @@ export default function LongReader({ file, path, target, place, onPlace, onLines
   return <div className="flex h-full flex-col">
     <FileControls>
       {going ? <GoToLine lines={index.done ? count : undefined} onGo={line => { go(line - 1); setLines({ from: line, to: line }); }} onClose={() => setGoing(false)} />
-        : words !== undefined ? <FindInFile words={words} onWords={setWords} count={hits.current.length} at={seek.at} busy={words && seek.readTo < file.size ? `${Math.round(seek.readTo / file.size * 100)}%` : undefined}
-          onNext={() => step(1)} onPrevious={() => step(-1)} onClose={() => { setWords(undefined); box.current?.focus(); }} />
+        : words !== undefined ? <FindInFile words={words} onWords={text => { turn.current++; aim.current = undefined; setWords(text); }} count={hits.current.length} at={seek.at} busy={words && seek.readTo < file.size ? `${Math.round(seek.readTo / file.size * 100)}%` : undefined}
+          onNext={() => step(1)} onPrevious={() => step(-1)} onClose={() => { aim.current = undefined; setWords(undefined); box.current?.focus(); }} />
         : <>
           <span role="status" className="px-2 whitespace-nowrap text-muted-foreground tabular-nums @max-[640px]/files:hidden">{wanted.current !== undefined ? wanted.current.line === Infinity ? "Finding the end" : `Finding line ${(wanted.current.line + 1).toLocaleString()}` : counting ?? `${count.toLocaleString()} lines, ${formatBytes(file.size)}`}</span>
           <Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={() => setWords("")}><Search aria-hidden /></Button>{wrapButton}</>}
