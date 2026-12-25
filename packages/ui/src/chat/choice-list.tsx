@@ -68,7 +68,7 @@ const usableFirst = (choices: readonly ComposerChoice[]) => [...choices].sort((a
 /** A line that does not fit says the rest in its tooltip. One that fits has none. */
 function nameCutText(event: PointerEvent<HTMLElement>) {
   const line = (event.target as Element).closest<HTMLElement>(".tc-choice-name, .tc-choice-detail");
-  if (line) line.title = line.scrollWidth > line.clientWidth ? line.textContent ?? "" : "";
+  if (line) line.title = line.scrollWidth > line.clientWidth || line.scrollHeight > line.clientHeight + 4 ? line.textContent ?? "" : "";
 }
 
 export interface ChoiceListProps {
@@ -115,8 +115,10 @@ export function ChoiceList({ kind, value, options = [], groups = [], onChange, n
   const found = shown.some(group => group.options.length);
   const searchable = kind === "model" || all.length > 8;
   const failed = error != null;
+  // It opens at the choice in use, or at the top when that one cannot be used and another is wanted.
+  const start = all.find(choice => choice.value === value)?.disabled ? undefined : `choice:${value}`;
   const state = loading ? "loading" : failed ? "failed" : "ready";
-  return <Command className="tc-choices" shouldFilter={false} loop label={find} defaultValue={`choice:${value}`} data-state={state}>
+  return <Command className="tc-choices" shouldFilter={false} loop label={find} defaultValue={start} data-state={state}>
     {searchable && <label className="tc-choices-search"><Search size={18} aria-hidden />
       <Command.Input ref={input} placeholder={find} value={query} onValueChange={setQuery} /></label>}
     {note && <p className="tc-choices-note">{note}</p>}
