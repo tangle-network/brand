@@ -58,7 +58,7 @@
   font-size: var(--type-composer, 20px);
   line-height: calc(28px * var(--sheet-type, 1));
 }
-.tc-composer textarea::placeholder { color: var(--chat-muted); }
+.tc-composer textarea::placeholder { color: var(--chat-muted); overflow: hidden; text-overflow: ellipsis; }
 /* A placeholder too long for the buttons' row keeps one line above them. */
 .tc-composer > textarea:placeholder-shown { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .tc-context, .tc-error, .tc-status, .tc-attachments { grid-column: 1 / -1; }
@@ -75,6 +75,8 @@
 .tc-choice-mark, .tc-control > svg, .tc-model > svg { flex: none; }
 .tc-agent-name, .tc-model-name { min-width: 0; }
 .tc-model-name { flex-shrink: 9; }
+/* A long agent's name leaves the model's name room to be read. */
+.tc-agent-name:has(+ .tc-model-name) { max-width: calc(100% - 10em); }
 .tc-agent-name .tc-choice-mark, .tc-tile .tc-choice-mark {
   display: grid; place-items: center; width: 32px; height: 32px; overflow: hidden;
   border-radius: 10px; background: var(--composer-picture-base); color: var(--chat-ink);
@@ -84,11 +86,12 @@
   height: 44px; min-width: 44px; border: 0; border-radius: var(--radius-container, 16px);
   color: var(--chat-secondary); background: transparent; cursor: pointer;
 }
-.tc-plus svg { transition: transform var(--duration-settle, 420ms) var(--composer-spring); }
+.tc-plus svg { width: 20px; height: 20px; transition: transform var(--duration-settle, 420ms) var(--composer-spring); }
 .tc-plus[data-state="open"] svg { transform: rotate(45deg); }
 .tc-plus:hover, .tc-control:hover, .tc-plus[data-state="open"] { background: var(--chat-control-hover); }
+.tc-plus:disabled { opacity: .5; cursor: default; }
 .tc-control[data-state="open"] { background: var(--chat-menu-hover); }
-.tc-control { max-width: min(100%, 24rem); gap: 8px; padding: 0 10px 0 6px; font-size: calc(15px * var(--sheet-type, 1)); }
+.tc-control { max-width: min(100%, 30rem); gap: 8px; padding: 0 10px 0 6px; font-size: calc(15px * var(--sheet-type, 1)); }
 .tc-control strong, .tc-model-name, .tc-row-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tc-control strong { color: var(--chat-ink); font-weight: 600; }
 .tc-meter { display: flex; flex: none; align-items: flex-end; gap: 2px; margin-inline: 2px; }
@@ -247,8 +250,10 @@
   .tc-meter { gap: 1px; }
 
 }
-@container chat-composer (max-width: 300px) {
-  .tc-control .tc-agent-name strong { display: none; }
+/* One name has the room. The other stays in the button's own name and tooltip. */
+@container chat-composer (max-width: 420px) {
+  .tc-agent-name + .tc-model-name { display: none; }
+  .tc-agent-name:has(+ .tc-model-name) { max-width: none; }
 }
 /* Two rows: the words across the whole box, and one row of large controls under them. The button for who answers
    joins the logos of the agent, the model's maker and the coding agent, and says the agent's name. */
