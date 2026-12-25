@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, ReactElement, ReactNode, RefObject } from "react";
 import { Command } from "cmdk";
 import { ChevronDown, ChevronRight, Search } from "lucide-react";
@@ -253,6 +253,10 @@ function byMaker(models: readonly ComposerChoice[]): ComposerChoiceGroup[] {
   return [...makers].map(([label, options]) => ({ key: `maker:${label}`, label, options }));
 }
 
+/** Closes the panel a list opened from. A list fades out for a moment after a choice, and Escape still reaches the list
+ *  during it. That Escape is meant for the panel under it. */
+export const CloseAround = createContext<(() => void) | undefined>(undefined);
+
 /** The control that opens {@link ChoiceList}: beside it on a large screen, as a sheet on a phone. */
 export function ComposerChoicePicker({
   kind = "model", olderModels, lockReason, appearance = "row", trigger, placeholder, disabled = false, defaultOpen = false, onOpenChange,
@@ -260,6 +264,7 @@ export function ComposerChoicePicker({
 }: ComposerChoicePickerProps) {
   const { value, options = [], groups, onChange } = list;
   const phone = usePhone("(max-width: 560px)");
+  const closeAround = useContext(CloseAround);
   const anchor = useRef<HTMLButtonElement>(null);
   const [wanted, setWanted] = useState(defaultOpen);
   const [place, setPlace] = useState<ListPlace>({ side: "bottom", sideOffset: GAP, alignOffset: 0 });
@@ -300,18 +305,23 @@ export function ComposerChoicePicker({
     {field ? <ChevronDown size={16} aria-hidden /> : <ChevronRight size={16} aria-hidden />}
   </button>;
   const title = model ? "Choose a model" : "Choose an agent";
+  const passEscape = (event: Event) => {
+    if (open || !closeAround) return;
+    event.preventDefault();
+    closeAround();
+  };
   const content = <ChoiceList {...list} kind={kind} groups={sections} onChange={next => { change(false); onChange(next); }} />;
   if (phone) return <Sheet open={open} onOpenChange={change}>
     <SheetTrigger asChild ref={anchor}>{button}</SheetTrigger>
     {/* Focus stays off the search on a phone: its keyboard would cover the rows. */}
-    <SheetContent side="bottom" hideCloseButton aria-describedby={undefined} className="tc-choices-sheet" onOpenAutoFocus={event => {
+    <SheetContent side="bottom" hideCloseButton aria-describedby={undefined} className="tc-choices-sheet" onEscapeKeyDown={passEscape} onOpenAutoFocus={event => {
       event.preventDefault();
       (event.currentTarget as HTMLElement).querySelector<HTMLElement>("[cmdk-root]")?.focus({ preventScroll: true });
     }}><SheetTitle className="sr-only">{title}</SheetTitle>{content}</SheetContent>
   </Sheet>;
   return <Popover open={open} onOpenChange={change} modal={locked}>
     <PopoverTrigger asChild ref={anchor}>{button}</PopoverTrigger>
-    <PopoverContent {...place} container={container} align="start" collisionPadding={GAP} aria-label={title} className="tc-choices-panel" onOpenAutoFocus={event => {
+    <PopoverContent {...place} container={container} align="start" collisionPadding={GAP} aria-label={title} className="tc-choices-panel" onEscapeKeyDown={passEscape} onOpenAutoFocus={event => {
       event.preventDefault();
       const panel = event.currentTarget as HTMLElement;
       (panel.querySelector<HTMLElement>("input") ?? panel.querySelector<HTMLElement>("[cmdk-root]"))?.focus({ preventScroll: true });

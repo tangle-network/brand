@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ToolPart } from "../types/parts";
 import { formatDuration } from "../utils/format";
@@ -22,6 +22,15 @@ function part(overrides: Partial<ToolPart["state"]>, tool = "read"): ToolPart {
 }
 
 describe("InlineToolItem", () => {
+  it("shows an app's logo and action, and the exact tool name only once opened", () => {
+    const { container } = render(<InlineToolItem part={part({ input: { title: "Broken link" } }, "github_create_issue")} />);
+    expect(screen.getByText("GitHub: create issue")).toBeInTheDocument();
+    expect(container.querySelector('[data-product-mark="github"]')).toBeTruthy();
+    expect(container.textContent).not.toContain("github_create_issue");
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByText("github_create_issue")).toBeInTheDocument();
+  });
+
   it("titles the row with the bare verb and prints the path once", () => {
     const { container } = render(<InlineToolItem part={part({})} />);
     expect(screen.getByText("Read")).toBeInTheDocument();
