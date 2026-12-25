@@ -1,5 +1,5 @@
 /**
- * Who has the computer. The frame's colour is this value and nothing else.
+ * Who has the computer. The frame's colour is this value, or its app's colour while it waits for a person.
  *
  * agent  the agent is working
  * needs  the agent is waiting for a person

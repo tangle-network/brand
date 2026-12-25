@@ -211,7 +211,7 @@ Turn quiet frames down to a deep shade, so the work inside stays the brightest t
 | Text sizes, space, corners, control heights | [foundation.css](../packages/brand/src/styles/foundation.css); import `@tangle-network/brand/styles/foundation.css` after the colours |
 | Layers, hover, focus | [Surfaces and states](surfaces-and-states.md) |
 | The app around a page | `SidebarLayout` from `@tangle-network/sandbox-ui/dashboard`. For a chat app, `AgentWorkspaceLayout` from `@tangle-network/agent-app/workspace-react` with `ChatSidebar` from `@tangle-network/ui/chat` |
-| The frame and its tab | `ComputerFrame` and `ControlTab` from `@tangle-network/ui/computer`. Do not restyle the tab |
+| The frame and its tab | `ComputerFrame` and `ControlTab` from `@tangle-network/ui/computer`. Pass `app` for work about one app. Do not restyle the tab |
 | An app's logo and colour | `IntegrationMark` and `appColor` from `@tangle-network/ui/primitives`, with the [list of colours and their sources](../packages/ui/src/product-marks/SOURCES.md#app-colours) |
 | The hand that marks what waits for a person | `NeedsYou` from `@tangle-network/ui/primitives`, beside the heading and on each waiting row |
 | A workflow drawn as a graph | `WorkflowGraphLazy` from `@tangle-network/sandbox-ui/workflows` |
@@ -224,6 +224,5 @@ They do not follow these rules yet. Fix the part, then delete its row.
 | Rule | Today | Until then |
 |---|---|---|
 | 15 px floor | Without `foundation.css`, controls have 12 and 14 px text and a chat has 18 | Load `foundation.css` |
-| An app's colour, or a quiet frame | `ComputerFrame` takes no app, and is amber for anything that waits | Colour the item's row and logo with `appColor`; keep the frame quiet |
 | A violet outline on an option, a dark line under a tab | `SegmentedControl` colours the word; the shared tab's line is violet | Change the shared part first |
 | The staged scene, a map with results and a plus on each line | Prototypes only | The real screen; `WorkflowGraphLazy` |
