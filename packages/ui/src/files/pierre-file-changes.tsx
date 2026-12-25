@@ -38,8 +38,8 @@ const diffStyle = {
 } as CSSProperties;
 
 const card = "overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--chat-panel)] shadow-[var(--chat-shadow)]";
-// Inside an opened row the row is the card, so the changes take its fill.
-const flat = "[--chat-panel:var(--row-fill)]";
+// Inside an opened row the row is the card, so only the changed lines have a fill.
+const flat = "[--chat-panel:transparent]";
 
 function ChangedFile({ file, initialLayout, named }: { file: FileDiffMetadata; initialLayout: "split" | "unified"; named: boolean }) {
   const inRow = useContext(InToolRow);
