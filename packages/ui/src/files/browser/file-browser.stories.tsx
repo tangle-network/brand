@@ -51,6 +51,12 @@ export const Served: Story = { render: () => <Over remember={false} make={() => 
   return { id: "served", list: async () => [{ path: "served.log" }], read: (_path, options) => readHttp(url, options) };
 }} /> };
 
+/** What a post may carry: a short table, code, a film, a sound and a picture. */
+export const SmallWork: Story = { render: () => <Over remember={false} make={() => memorySource("small-work", {
+  "routes.csv": "route,before km,after km\n1,412.6,121.9\n2,388.1,118.4\n3,401.7,127.3\n4,395.0,116.2\n5,420.8,124.7\n6,379.5,119.8\n",
+  "route.py": "def length(stops):\n    return sum(stops)\n", "uncrossing.webm": new Uint8Array(4), "street.mp3": new Uint8Array(4), "map.png": new Uint8Array(4),
+})} /> };
+
 /** The first part of a file comes at once and the rest a second later, as over a slow line. */
 export const SlowRest: Story = { render: () => <Over remember={false} make={() => {
   const lines = (line: (at: number) => string) => Array.from({ length: 9000 }, (_, at) => line(at)).join("\n");

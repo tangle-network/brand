@@ -1,9 +1,10 @@
-import { ArrowDown, ArrowUp, MoreHorizontal, Search, WrapText, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, MoreHorizontal, Search, WrapText, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../primitives/button";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../primitives/dropdown-menu";
 import { Input } from "../../primitives/input";
+import { TakeItems, useCopied } from "./take-file";
 
 type Hear = { current: (() => void) | undefined };
 /** The place in the bar for the open file's own buttons, and how the bar's keys reach the reader. */
@@ -91,15 +92,17 @@ export function FindAndWrap({ label = "Find in this file", onFind, wrap, onWrap,
   /** While there is something to discard. */
   onDiscard?: () => void;
 }) {
+  const copied = useCopied();
   return <>
     <Button variant="ghost" size="icon-sm" className={TIGHT} aria-label={label} title={label} onClick={onFind}><Search aria-hidden /></Button>
     <Button variant="ghost" size="icon-sm" className="@max-[640px]/files:hidden @max-[560px]/bar:hidden" aria-pressed={wrap} aria-label="Wrap long lines" title="Wrap long lines" onClick={onWrap}><WrapText aria-hidden /></Button>
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" className="hidden @min-[641px]/files:@max-[560px]/bar:inline-flex" aria-label="More" title="More"><MoreHorizontal aria-hidden /></Button></DropdownMenuTrigger>
+      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" className="hidden @min-[641px]/files:@max-[560px]/bar:inline-flex" data-more aria-label="More" title="More">{copied ? <Check aria-hidden /> : <MoreHorizontal aria-hidden />}</Button></DropdownMenuTrigger>
       {/* Finding puts the keyboard in its own box. */}
       <DropdownMenuContent align="end" onCloseAutoFocus={event => event.preventDefault()}>
         <DropdownMenuItem onSelect={() => setTimeout(onFind)}>{label}</DropdownMenuItem>
         <DropdownMenuCheckboxItem checked={wrap} onCheckedChange={onWrap}>Wrap long lines</DropdownMenuCheckboxItem>
+        <TakeItems />
         {onDiscard && <DropdownMenuItem onSelect={onDiscard}>Discard</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>

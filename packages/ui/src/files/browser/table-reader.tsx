@@ -1,18 +1,23 @@
 import { Search } from "lucide-react";
-import { lazy, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Button } from "../../primitives/button";
 import { fileExtension } from "../file-format";
 import { parseCsv } from "../file-preview";
 import { FileControls, FindInFile } from "./file-controls";
 import { Opening } from "./opening";
 import type { ReaderProps } from "./readers";
-import { said, useFind, useRows } from "./rows";
+import { ruler, said, useFind, useRows } from "./rows";
 import { RowDetail } from "./table-row";
 
 /** A longer file is read a screenful at a time. */
 const WHOLE = 16 << 20;
 const LongTableReader = lazy(() => import("./long-table"));
-const HEIGHT = 36, WIDEST = 36;
+const HEIGHT = 36, WIDEST = 36, SPARE = 30;
+/** The few values that can be the widest. Letters differ in width, so not only the longest one. */
+const longest = (values: readonly (string | undefined)[]) => {
+  const most = values.reduce((most, value) => Math.max(most, value?.length ?? 0), 0);
+  return values.filter((value): value is string => value !== undefined && value.length > most - 3).slice(0, 40).map(value => value.slice(0, 200));
+};
 
 /** One JSON value on each line. The names they share are the columns, in the order they first appear. */
 export function recordRows(lines: readonly string[]): string[][] {
@@ -47,15 +52,18 @@ function WholeTable({ file, path, place, onPlace }: ReaderProps) {
   }, [file, path]);
   if (failed) throw failed;
   const [, ...body] = useMemo(() => rows ?? [], [rows]);
+  // Measured in the table's own letters before it is painted.
+  const [tell, measure] = useState<ReturnType<typeof ruler>>(() => (text: string) => text.length * 9);
+  useLayoutEffect(() => { if (view.box.current) measure(() => ruler(view.box.current)); }, [rows]); // eslint-disable-line react-hooks/exhaustive-deps
   // Widths come from the whole table, so no column moves as someone scrolls.
   const columns = useMemo(() => {
     const [names = [], ...cells] = rows ?? [], some = cells.length > 4000 ? cells.filter((_, at) => at % Math.ceil(cells.length / 4000) === 0) : cells;
     return names.map((name, at) => ({
       name: name || `Column ${at + 1}`,
       number: some.length > 0 && some.some(row => row[at]) && some.every(row => !row[at] || /^[-+]?[\d.,]+(?:e[-+]?\d+)?%?$/i.test(row[at])),
-      wide: Math.min(WIDEST, Math.max(6, name.length + 1, ...some.map(row => row[at]?.length ?? 0))) + 4,
+      wide: Math.min(WIDEST * 9, Math.max(28, tell(name || `Column ${at + 1}`, true), ...longest(some.map(row => row[at])).map(value => tell(value.replace(/\d/g, "0"))))) + SPARE,
     }));
-  }, [rows]);
+  }, [rows, tell]);
   const search = useCallback((needle: string) => (rows ?? []).slice(1).flatMap((row, line) => { const at = row.findIndex(cell => cell?.toLowerCase().includes(needle)); return at < 0 ? [] : [{ line, at }]; }), [rows]);
   const find = useFind(search), hit = find.hit, view = useRows(body.length, HEIGHT, place, onPlace);
   useEffect(() => { if (hit) { view.show(hit.line); view.box.current?.querySelectorAll("th")[hit.at]?.scrollIntoView({ block: "nearest", inline: "center" }); } }, [hit]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -66,8 +74,8 @@ function WholeTable({ file, path, place, onPlace }: ReaderProps) {
       <span className="px-2 whitespace-nowrap text-muted-foreground tabular-nums @max-[640px]/files:hidden @max-[560px]/bar:hidden">{body.length.toLocaleString()} {body.length === 1 ? "row" : "rows"}</span>
       <Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={find.open}><Search aria-hidden /></Button></>}</FileControls>
     <div ref={view.box} tabIndex={0} role="region" aria-label={path} className="min-h-0 flex-1 overflow-auto outline-hidden" onScroll={view.onScroll}>
-      <table aria-rowcount={body.length + 1} className="min-w-full table-fixed border-separate border-spacing-0 tabular-nums" style={{ width: `${columns.reduce((sum, column) => sum + column.wide, 0)}ch` }}>
-        <colgroup>{columns.map((column, at) => <col key={at} style={{ width: at === columns.length - 1 ? undefined : `min(${column.wide}ch, 45vw)` }} />)}</colgroup>
+      <table aria-rowcount={body.length + 1} className="min-w-full table-fixed border-separate border-spacing-0 tabular-nums" style={{ width: `${columns.reduce((sum, column) => sum + column.wide, 0)}px` }}>
+        <colgroup>{columns.map((column, at) => <col key={at} style={{ width: at === columns.length - 1 ? undefined : `min(${column.wide}px, 45vw)` }} />)}</colgroup>
         <thead><tr style={{ height: HEIGHT }}>{columns.map(({ name, number }, at) => <th key={at} scope="col" title={name} className={`${cell} sticky top-0 z-[1] bg-card font-semibold first:z-[2] ${number ? "text-right!" : ""}`}>{name}</th>)}</tr></thead>
         <tbody>
           {view.from > 0 && <tr aria-hidden style={{ height: view.from * HEIGHT }}><td /></tr>}

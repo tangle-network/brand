@@ -7,7 +7,8 @@ import { FileIcon } from "./file-icon";
 import { FileControls } from "./file-controls";
 import { Asked, Opening } from "./opening";
 import { fileReaders, readersFor, type FileReader, type ReaderProps } from "./readers";
-import { FileError, OpenBytes, troubleOf, type FileSource, type FileTrouble } from "./source";
+import { TakeButton, TakeFile } from "./take-file";
+import { FileError, OpenBytes, saveFile, troubleOf, type FileSource, type FileTrouble } from "./source";
 
 const SAY: Record<FileTrouble, string> = {
   gone: "This file is no longer here.",
@@ -44,16 +45,6 @@ function Unread({ file, path, source }: Pick<ReaderProps, "file" | "path" | "sou
   </div>;
 }
 
-/** Saves a file to the person's computer: from its own address when it has one, or from the bytes. */
-export async function saveFile(source: FileSource, path: string, open?: OpenBytes) {
-  const direct = source.href?.(path), url = direct ?? URL.createObjectURL(await (open ?? await OpenBytes.open(source, path)).blob());
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = path.slice(path.lastIndexOf("/") + 1);
-  link.click();
-  if (!direct) setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
 export interface FileViewProps {
   source: FileSource;
   path: string;
@@ -74,10 +65,12 @@ export interface FileViewProps {
   onFolder?: (path: string, file: OpenBytes) => Promise<boolean>;
   /** One more way to see the file, such as its changes. */
   extra?: { label: string; first?: boolean; children: ReactNode };
+  /** Copy all and Download in the bar. A `FileBrowser` always has them. */
+  take?: boolean;
 }
 
 /** One file, read by whatever reads its kind. It works alone, in a chat or a card, and as the page of a browser. */
-export function FileView({ source, path, version, readers, only, target, tail, places, onLines, onOpen, onFolder, edit, extra }: FileViewProps) {
+export function FileView({ source, path, version, readers, only, target, tail, places, onLines, onOpen, onFolder, edit, extra, take }: FileViewProps) {
   const [open, setOpen] = useState<{ file: OpenBytes; binary: boolean; path: string }>(), [trouble, setTrouble] = useState<FileTrouble>(), [again, setAgain] = useState(0);
   const reading = useRef<OpenBytes>(undefined);
   const [picked, setPicked] = useState<{ path: string; label: string }>();
@@ -114,6 +107,8 @@ export function FileView({ source, path, version, readers, only, target, tail, p
   const began = useMemo(() => Date.now(), [path, picked, again]); // eslint-disable-line react-hooks/exhaustive-deps
   if (trouble) return <Trouble trouble={trouble} retry={retry} />;
   if (!ready) return <Asked.Provider value={began}><Opening /></Asked.Provider>;
+  const shown = extra && label === extra.label ? extra.children : way ? <Suspense fallback={<Opening />}><way.Reader key={key} file={ready.file} path={path} source={source} target={target} tail={tail} place={places?.get(key) ?? 0} onPlace={top => places?.set(key, top)} onLines={onLines} edit={edit} onOpen={onOpen ?? (() => undefined)} /></Suspense>
+      : <Unread file={ready.file} path={path} source={source} />;
   return <Asked.Provider value={began}><Guard key={`${path}:${again}`} version={version} retry={retry}>
     {labels.length > 1 && <FileControls>
       <SegmentedControl className="order-first @max-[640px]/files:hidden @max-[560px]/bar:hidden" size="sm" aria-label="View" value={label!} onValueChange={pick} options={labels.map(value => ({ value, label: value }))} />
@@ -122,7 +117,6 @@ export function FileView({ source, path, version, readers, only, target, tail, p
         <SelectContent>{labels.map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent>
       </Select>
     </FileControls>}
-    {extra && label === extra.label ? extra.children : way ? <Suspense fallback={<Opening />}><way.Reader key={key} file={ready.file} path={path} source={source} target={target} tail={tail} place={places?.get(key) ?? 0} onPlace={top => places?.set(key, top)} onLines={onLines} edit={edit} onOpen={onOpen ?? (() => undefined)} /></Suspense>
-      : <Unread file={ready.file} path={path} source={source} />}
+    {take && way ? <TakeFile source={source} path={path} file={ready.file} text={!ready.binary} draft={edit?.draft}><FileControls><TakeButton /></FileControls>{shown}</TakeFile> : shown}
   </Guard></Asked.Provider>;
 }

@@ -558,3 +558,32 @@ test("a file whose words are still on their way says Opening once, and its page 
     expect(Math.max(...white), name).toBeLessThan(0.1)
   }
 })
+
+test("every open file can be copied whole and saved, and a short table fits a phone", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  const code = "def length(stops):\n    return sum(stops)\n"
+  for (const width of [390, 1000, 1440]) {
+    await open(page, "small-work", { width })
+    const list = async () => { const back = page.getByRole("button", { name: "All files" }); if (await back.isVisible()) await back.click() }
+    await list()
+    await expect(row(page, "uncrossing.webm")).toBeVisible()
+    await page.screenshot({ path: `test-results/take-list-${width}.png` })
+    await row(page, "routes.csv").click()
+    const table = page.getByRole("region", { name: "routes.csv" })
+    await expect(table.getByRole("cell", { name: "119.8" })).toBeInViewport({ ratio: 1 })
+    expect(await table.evaluate(box => box.scrollWidth <= box.clientWidth)).toBe(true)
+    expect(await table.evaluate(box => [...box.querySelectorAll("th, td")].every(cell => cell.scrollWidth <= cell.clientWidth))).toBe(true)
+    await page.screenshot({ path: `test-results/take-table-${width}.png` })
+    await list()
+    await row(page, "route.py").click()
+    await page.getByRole("button", { name: "Copy or download" }).click()
+    await page.screenshot({ path: `test-results/take-menu-${width}.png` })
+    await page.getByRole("menuitem", { name: "Copy all" }).click()
+    await expect(page.getByText("Copied", { exact: true })).toBeAttached()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code)
+    await page.getByRole("button", { name: "Copy or download" }).click()
+    const saved = page.waitForEvent("download")
+    await page.getByRole("menuitem", { name: "Download" }).click()
+    expect((await saved).suggestedFilename()).toBe("route.py")
+  }
+})
