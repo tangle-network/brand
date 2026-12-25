@@ -7,13 +7,13 @@
 .sr-wire[data-look="desk"] { --wire-case-width: 8; --wire-width: 4; --wire-pitch: 84px; }
 .sr-wire[data-look="lamp"] { --wire-pulse: 12px; --wire-pitch: 64px; --wire-duration: 2.2s; }
 .sr-wire-pulse {
-  stroke: var(--wire-light, var(--chat-gold)); stroke-width: var(--wire-width, 3.5);
+  stroke: var(--wire-light, var(--composer-pulse)); stroke-width: var(--wire-width, 3.5);
   stroke-dasharray: var(--wire-pulse, 14px) calc(var(--wire-pitch, 60px) - var(--wire-pulse, 14px));
   stroke-dashoffset: var(--wire-offset, 0px);
   filter: var(--wire-glow, drop-shadow(0 0 4px var(--run-pulse)));
   animation: sr-flow var(--wire-duration, 1.8s) linear infinite;
 }
-.sr-wire-pulse[data-return] { animation-direction: reverse; stroke: var(--wire-return, var(--wire-light, var(--chat-gold))); }
+.sr-wire-pulse[data-return] { animation-direction: reverse; stroke: var(--wire-return, var(--wire-light, var(--composer-pulse))); }
 .sr-wire[data-variant="bundle"] {
   --wire-case: light-dark(color-mix(in srgb, var(--iris-10, var(--brand-primary)) 28%, var(--run-paper)), var(--iris-2, var(--bg-card)));
   --wire-core: light-dark(var(--iris-10, var(--brand-primary)), var(--iris-11, var(--accent-text)));

@@ -125,13 +125,14 @@
 .tangle-code-block:focus-within .tangle-code-tools { opacity: 1; pointer-events: auto; }
 /* With a mouse the tools wait for a hover, so space kept for them reads as an empty first row over a long line.
    They stand on the corner instead, solid to both edges, and the first line scrolls clear of them.
-   A file name needs more room than that, and a marked line makes the pane scroll them away, so both keep their own row. */
+   A file name needs more room than that, and a marked line makes the pane scroll them away, so both keep their own row.
+   The component says which it is: asking with :has() makes the browser read every pre on the page again at each change. */
 @media (hover: hover) and (pointer: fine) {
-  .tangle-code-block pre:not(:has([aria-current=location])) > .tangle-code-tools:not(:has(> .font-mono, > * > .font-mono)) {
+  .tangle-code-block pre > .tangle-code-corner {
     position: absolute; float: none; inset: 0 0 auto auto; margin: 0;
     padding: .375rem .5rem .125rem .75rem; border-radius: 0 0 0 var(--radius-md);
   }
-  .tangle-code-block pre:not(:has([aria-current=location])) > .tangle-code-tools:not(:has(> .font-mono, > * > .font-mono)) + code > .tangle-code-line:first-child { padding-inline-end: 9rem; }
+  .tangle-code-block pre > .tangle-code-corner + code > .tangle-code-line:first-child { padding-inline-end: 9rem; }
 }
 @media (hover: none), (pointer: coarse) {
   .tangle-code-tools { opacity: 1; pointer-events: auto; }

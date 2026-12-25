@@ -37,13 +37,13 @@ export function ControlTab({ title, detail, agent, loading, parked, actions, qui
           <CursorArrow className="cf-parked" />
         ) : loading ? (
           <LoaderCircle className="cf-spin" size={22} aria-hidden="true" />
-        ) : waits && mark ? (
+        ) : waits && app && mark ? (
           <span className="cf-mark">
             {mark}
             <NeedsYou size={18} />
           </span>
         ) : waits ? (
-          <NeedsYou size={26} />
+          <NeedsYou size={34} />
         ) : (
           mark
         )}

@@ -47,8 +47,8 @@ describe("design sheets", () => {
   it("paints the working marks in each mode and leaves selection alone", () => {
     const spring = compileSheet();
     const sheet = compileSheet({ color: { working: ["#7ad7ff", "#0b6a8f"] } });
-    for (const [mode, gold, working] of [["dark", "#d5ac7a", "#7ad7ff"], ["light", "#8f5f2c", "#0b6a8f"]] as const) {
-      expect(spring[mode]["chat-gold"]).toBe(gold);
+    for (const [mode, working] of [["dark", "#7ad7ff"], ["light", "#0b6a8f"]] as const) {
+      expect(spring[mode]["chat-gold"]).toBe(spring[mode]["surface-info-text"]);
       for (const role of ["chat-gold", "chat-progress-pulse", "composer-pulse", "run-pulse"])
         expect(sheet[mode][role]).toBe(working);
       expect(sheet[mode]["chat-row-selected"]).toBe(spring[mode]["chat-row-selected"]);
