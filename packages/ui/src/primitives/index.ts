@@ -339,6 +339,6 @@ export { VirtualList, collectionTarget, type VirtualListProps } from "./virtual-
 export { VirtualCommand, type VirtualCommandItem, type VirtualCommandProps } from "./virtual-command";
 export { ProductMark, modelMaker, productMarkId, type ProductMarkProps } from "./product-mark";
 export { IntegrationMark, type IntegrationMarkProps } from "./integration-mark";
-export { integrationArtwork, type IntegrationArtwork } from "../product-marks/integrations";
+export { appColor, integrationArtwork, type IntegrationArtwork } from "../product-marks/integrations";
 
 export { Sprite, spriteFor, type SpriteProps, type SpriteName, type WorkKind } from "./sprite";
