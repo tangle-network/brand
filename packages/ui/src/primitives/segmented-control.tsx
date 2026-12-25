@@ -22,7 +22,7 @@ const rowThumb = [
 ]
 
 // The keyboard's ring stands 3px off the choice's outline, so a chosen option still shows that it has focus.
-const rowFocus = "focus-visible:outline-hidden focus-visible:z-10 after:pointer-events-none focus-visible:after:absolute focus-visible:after:rounded-[10px] focus-visible:after:border-2 focus-visible:after:border-[var(--focus-border)]"
+const rowFocus = "focus-visible:outline-hidden focus-visible:z-10 focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:rounded-[10px] focus-visible:after:border-2 focus-visible:after:border-[var(--focus-border)]"
 // A strip that scrolls clips what leaves it, so there the ring stays 1px off.
 const rowFocusGap = { open: "focus-visible:after:-inset-x-[5px] focus-visible:after:-inset-y-[2px]", clipped: "focus-visible:after:-inset-x-[3px] focus-visible:after:inset-y-0" }
 
@@ -157,8 +157,10 @@ export function SegmentedControl<T extends string = string>({
   const measureOverflow = React.useCallback(() => {
     const strip = stripRef.current
     if (!strip) return
-    const start = strip.scrollLeft > 1
-    const end = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1
+    // A row that wraps cannot scroll. Its focus ring reaches past the last option, which is not overflow.
+    const scrolls = getComputedStyle(strip).overflowX !== "visible"
+    const start = scrolls && strip.scrollLeft > 1
+    const end = scrolls && strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1
     setOverflow((prev) => (prev.start === start && prev.end === end ? prev : { start, end }))
   }, [])
 
