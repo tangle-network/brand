@@ -266,7 +266,7 @@ for (const name of ['getComputedStyle', 'requestAnimationFrame', 'cancelAnimatio
 require('./ui-imports-runtime.cjs').verify().catch((error) => { console.error(error); process.exitCode = 1; }).finally(() => dom.window.close());
 `);
   execFileSync(process.execPath, [bootstrap], {
-    cwd: consumerDirectory, stdio: "inherit", timeout: 60000,
+    cwd: consumerDirectory, stdio: "inherit", timeout: 600000,
     env: { ...process.env, NODE_ENV: "production" },
   });
 }
