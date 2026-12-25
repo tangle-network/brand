@@ -5,6 +5,8 @@ import { Button } from "../../primitives/button";
 import { Input } from "../../primitives/input";
 import { FileBrowser } from "./file-browser";
 import { FileBrowserTree } from "./file-browser-tree";
+import { FileBar } from "./file-controls";
+import { FileView } from "./file-view";
 import { gigabyteSource, linuxSource, documentsSource, longPaperSource, longLinesSource, longTableSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
 import { RowList, type RowListHandle } from "./row-list";
 import { FileError, readHttp, type FileEntry, type FileSource } from "./source";
@@ -78,6 +80,16 @@ function Alone() {
   </div>;
 }
 /** The tree by itself, for an app that reads files its own way. */
+function InItsOwnBar() {
+  const [source] = useState(repositorySource), [bar, setBar] = useState<HTMLElement | null>(null);
+  return <div className="flex h-dvh flex-col bg-card text-[length:var(--type-secondary,15px)] @container/files">
+    <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border px-3"><strong className="flex-1 font-medium">package.json</strong><div ref={setBar} className="flex items-center gap-0.5" /></div>
+    <div className="min-h-0 flex-1"><FileBar host={bar}><FileView source={source} path="package.json" only="Source" /></FileBar></div>
+  </div>;
+}
+/** A page with a bar of its own, and one way to read the file. */
+export const OneFileInItsOwnBar: Story = { render: () => <InItsOwnBar /> };
+
 export const TreeAlone: Story = { render: () => <Alone /> };
 
 const crew = ["agents/7f3a91c2/src/parse.ts", "agents/7f3a91c2/src/parse.test.ts", "agents/7f3a91c2/notes.md", "agents/b04e6d18/web/table.tsx", "agents/b04e6d18/web/old-table.tsx", "agents/c9921f05/plan/", "agents/c9921f05/plan/outline.md", "pages/Findings.md", "pages/2026-05-03-how-readers-move-between-tables-and-notes.md", "pages/Sources.md"];

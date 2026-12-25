@@ -60,6 +60,8 @@ export interface FileViewProps {
   version?: string;
   /** Kinds the host reads itself, before the built-in ones. */
   readers?: readonly FileReader[];
+  /** Show it this way alone, by the word on the switch, and leave the switch out. */
+  only?: string;
   target?: ReaderProps["target"];
   tail?: boolean;
   /** Where the person was, kept by the host. */
@@ -74,7 +76,7 @@ export interface FileViewProps {
 }
 
 /** One file, read by whatever reads its kind. It works alone, in a chat or a card, and as the page of a browser. */
-export function FileView({ source, path, version, readers, target, tail, places, onLines, onOpen, onFolder, edit, extra }: FileViewProps) {
+export function FileView({ source, path, version, readers, only, target, tail, places, onLines, onOpen, onFolder, edit, extra }: FileViewProps) {
   const [open, setOpen] = useState<{ file: OpenBytes; binary: boolean; path: string }>(), [trouble, setTrouble] = useState<FileTrouble>(), [again, setAgain] = useState(0);
   const reading = useRef<OpenBytes>(undefined);
   const [picked, setPicked] = useState<{ path: string; label: string }>();
@@ -99,7 +101,7 @@ export function FileView({ source, path, version, readers, target, tail, places,
   useEffect(() => () => reading.current?.close(), []);
   const retry = useCallback(() => { setTrouble(undefined); setAgain(n => n + 1); }, []);
   const ready = open?.path === path ? open : undefined;
-  const ways = useMemo(() => ready ? readersFor({ path, size: ready.file.size, binary: ready.binary }, [...readers ?? [], ...fileReaders]) : [], [ready, path, readers]);
+  const ways = useMemo(() => ready ? readersFor({ path, size: ready.file.size, binary: ready.binary }, [...readers ?? [], ...fileReaders]).filter(way => !only || way.label === only) : [], [ready, path, readers, only]);
   const labels = [...ways.map(way => way.label), ...extra ? [extra.label] : []];
   // A line can only be shown where there are lines.
   const asked = picked?.path === path && labels.includes(picked.label) ? picked.label : extra?.first ? extra.label : target || edit?.draft !== undefined ? ways.find(way => way.label === "Source")?.label : undefined;
