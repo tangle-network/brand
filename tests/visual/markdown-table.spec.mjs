@@ -40,7 +40,8 @@ for (const fontSize of ["15px", "16px"]) {
   })
 }
 
-test("seven columns fit the full width", async ({ page }) => {
+test("seven columns fit the full width, also when the font comes late", async ({ page }) => {
+  await page.route(/\.woff2/, async (route) => { await new Promise((resolve) => setTimeout(resolve, 1500)); await route.continue() })
   const { REGIONS } = await tables(page, "tables-at-full-width", "16px")
   expect(REGIONS).toEqual({ hidden: 0, fades: false, broken: [] })
 })
