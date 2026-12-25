@@ -126,7 +126,7 @@ export function ThinkingMeter({ stops, effective }: Pick<ThinkingState, "stops" 
   const depths = stops.filter(id => !["auto", "none", "off"].includes(id));
   const level = depths.indexOf(effective ?? "");
   return <span className="tc-meter" aria-hidden>{depths.map((id, index) =>
-    <i key={id} data-lit={index <= level} style={{ height: 6 + 8 * index / Math.max(1, depths.length - 1) }} />)}</span>;
+    <i key={id} data-lit={index <= level} style={{ height: `calc(6px + (var(--tc-bars, 14px) - 6px) * ${index / Math.max(1, depths.length - 1)})` }} />)}</span>;
 }
 
 export function ThinkingScale({ stops, effective, label, notice, name, choose, disabled: off = false, setBy, estimate, id, "aria-describedby": describedBy }: ThinkingState & {
