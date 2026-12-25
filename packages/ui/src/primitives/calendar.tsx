@@ -216,7 +216,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                       onClick={() => pick(time)}
                       onFocus={() => { if (time !== focused) setFocused(time); }}
                       className={cn(
-                        "flex size-[var(--control-height,2.25rem)] items-center justify-center rounded-lg text-[length:var(--control-text-md,0.9375rem)] tabular-nums transition-colors",
+                        "flex size-[var(--control-height,2.25rem)] items-center justify-center rounded-md text-[length:var(--control-text-md,0.9375rem)] tabular-nums transition-colors",
                         focusRing,
                         "hover:bg-muted",
                         outside && "text-muted-foreground/60",
