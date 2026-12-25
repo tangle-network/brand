@@ -5,7 +5,7 @@
   --sr-ink: var(--terminal-background); --sr-ink-edge: var(--run-casing); --sr-ink-line: var(--terminal-selection);
   --sr-ink-text: var(--terminal-foreground); --sr-ink-bright: var(--terminal-bright-white);
   --sr-lilac: var(--chat-focus); --sr-primary: var(--run-cable); --sr-cable: var(--run-cable);
-  --sr-green: var(--run-pass); --sr-green-lit: var(--run-pass); --sr-amber: var(--chart-caution); --sr-red: var(--run-fail);
+  --sr-green: var(--run-pass); --sr-green-lit: var(--run-pass); --sr-red: var(--run-fail);
   --sr-paper: var(--run-paper); --sr-paper-edge: var(--run-paper-edge); --sr-paper-text: var(--run-paper-ink); --sr-paper-soft: var(--run-paper-meta);
   --sr-card-bg: var(--chat-panel); --sr-edge: var(--border-default);
   --sr-soft-edge: color-mix(in srgb, var(--border-default) 55%, transparent);
@@ -77,7 +77,7 @@
 .sr-card[data-status="passed"] .sr-card-h time { color: var(--sr-green); }
 .sr-card[data-status="failed"] .sr-card-h time { color: var(--sr-red); }
 .sr-lamp { flex: none; width: 9px; height: 9px; border-radius: 50%; color: var(--sr-state); background: currentColor; }
-.sr-card[data-status="working"] .sr-lamp { color: var(--sr-amber); }
+.sr-card[data-status="working"] .sr-lamp { color: var(--chat-gold); }
 .sr-card:is([data-status="passed"], [data-status="failed"]) .sr-lamp { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent); }
 .sr-card[data-status="working"] .sr-lamp, .sr-stage-st[data-status="working"] i { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent), 0 0 10px currentColor; animation: sr-blink 1.6s ease-in-out infinite; }
 .sr-cells { display: flex; gap: 1.5px; min-width: 0; }

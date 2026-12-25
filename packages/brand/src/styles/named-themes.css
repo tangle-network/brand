@@ -210,7 +210,7 @@
   --chart-tier-a: hsl(245.3933 54.6012% 68.0392%);
   --chart-tier-s: hsl(245.6604 54.6392% 80.9804%);
   --field-border: #7b7aa2;
-  --chat-gold: hsl(32.967 52% 65.6863%);
+  --chat-gold: hsl(245.5556 93.1034% 88.6275%);
 }
 [data-theme="ink-light"] {
   --hsl-background: 0 0% 100%; /* #ffffff */
@@ -339,7 +339,7 @@
   --chart-tier-a: hsl(246.0465 54.8936% 46.0784%);
   --chart-tier-s: hsl(245.5172 54.717% 31.1765%);
   --field-border: #7d7d9d;
-  --chat-gold: hsl(30.9091 52.9412% 36.6667%);
+  --chat-gold: hsl(246.2264 92.1739% 54.902%);
 }
 [data-theme="desk"],
 [data-theme="arena"] {
@@ -469,7 +469,7 @@
   --chart-tier-a: hsl(245.3933 54.6012% 68.0392%);
   --chart-tier-s: hsl(245.6604 54.6392% 80.9804%);
   --field-border: #8785a7;
-  --chat-gold: hsl(32.967 52% 65.6863%);
+  --chat-gold: hsl(245.5556 93.1034% 88.6275%);
 }
 [data-theme="desk-light"],
 [data-theme="arena-light"] {
@@ -599,7 +599,7 @@
   --chart-tier-a: hsl(246.0465 54.8936% 46.0784%);
   --chart-tier-s: hsl(245.5172 54.717% 31.1765%);
   --field-border: #8686a7;
-  --chat-gold: hsl(30.9091 52.9412% 36.6667%);
+  --chat-gold: hsl(246.2264 92.1739% 54.902%);
 }
 [data-theme="lamp"],
 [data-theme="super"] {
@@ -729,7 +729,7 @@
   --chart-tier-a: hsl(245.3933 54.6012% 68.0392%);
   --chart-tier-s: hsl(245.6604 54.6392% 80.9804%);
   --field-border: #78779a;
-  --chat-gold: hsl(32.967 52% 65.6863%);
+  --chat-gold: hsl(245.5556 93.1034% 88.6275%);
 }
 [data-theme="lamp-light"],
 [data-theme="super-light"] {
@@ -859,7 +859,7 @@
   --chart-tier-a: hsl(246.0465 54.8936% 46.0784%);
   --chart-tier-s: hsl(245.5172 54.717% 31.1765%);
   --field-border: #8086a9;
-  --chat-gold: hsl(30.9091 52.9412% 36.6667%);
+  --chat-gold: hsl(246.2264 92.1739% 54.902%);
 }
 [data-theme="tangle-dark"] {
 }
