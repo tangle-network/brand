@@ -108,8 +108,8 @@ export function FileView({ source, path, version, readers, only, target, tail, p
   const ready = open?.path === path ? open : undefined;
   const ways = useMemo(() => ready ? readersFor({ path, size: ready.file.size, binary: ready.binary }, readers?.some(alone) ? readers.filter(alone) : [...readers ?? [], ...fileReaders]).filter(way => !only || way.label === only) : [], [ready, path, readers, only]);
   const labels = [...ways.map(way => way.label), ...extra ? [extra.label] : []];
-  // A line can only be shown where there are lines.
-  const asked = picked?.path === path && labels.includes(picked.label) ? picked.label : extra?.first ? extra.label : target || edit?.draft !== undefined ? ways.find(way => way.label === "Source")?.label : undefined;
+  // A line can only be shown where there are lines. A reader of the app's own finds words with no line in the page it draws.
+  const asked = picked?.path === path && labels.includes(picked.label) ? picked.label : extra?.first ? extra.label : target && !(target.anywhere && ways[0]?.alone) || edit?.draft !== undefined ? ways.find(way => way.label === "Source")?.label : undefined;
   const label = asked ?? labels[0], way = ways.find(way => way.label === label), key = `${path}\n${label}`;
   useEffect(() => { if (target) setPicked(undefined); }, [target]);
 

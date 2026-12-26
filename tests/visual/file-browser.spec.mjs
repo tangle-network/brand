@@ -674,6 +674,11 @@ test("an app gives it whose files they are, a wall, folders read later and a rea
     await expect(page.getByRole("option", { name: /routes\.csv.*Ada/ })).toBeVisible()
     await page.getByRole("combobox", { name: /^Find a file/ }).fill("harbour")
     await page.getByRole("option", { name: /One line about harbour\./ }).click()
+    // A line is shown where there are lines. Words with no line are found on the page.
+    await expect(page.getByText("As it is written: report.md")).toBeVisible()
+    await page.keyboard.press("Control+p")
+    await page.getByRole("combobox", { name: /^Find a file/ }).fill("bridge")
+    await page.getByRole("option", { name: /One line about bridge\./ }).click()
     await expect(page.getByText("Read by the app: report.md")).toBeVisible()
     // The app says when nothing is open.
     await page.getByRole("button", { name: "Back", exact: true }).evaluate(button => button.click())
