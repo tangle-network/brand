@@ -75,8 +75,11 @@ export type ChatSidebarRowProps = {
   | { menu?: never; menuDefaultOpen?: never; link: ReactElement<{ className?: string; children?: ReactNode; "aria-current"?: "page" }> }
 );
 
-export function ChatSidebarRow({ label, icon, agent, agentId, kind, singleLine = false, unread, detail, trailing, time, pinned, primary, compact, menu, menuDefaultOpen, selectionTone = "warm", selected, status, className, link, ...props }: ChatSidebarRowProps) {
+export function ChatSidebarRow({ label, icon, agent, agentId, kind, singleLine = false, unread, detail, trailing, time, pinned, primary, compact: ownCompact, menu, menuDefaultOpen, selectionTone = "warm", selected, status, className, link, ...props }: ChatSidebarRowProps) {
   const name = label.trim() || "Untitled chat";
+  // A row beside the account, such as notifications, folds with it.
+  const accountCompact = useContext(ChatAccountCompactContext);
+  const compact = ownCompact ?? accountCompact;
   const mark = icon ?? (agent && <Suspense fallback={<span className="size-[22px]"/>}><ProductMark name={agent} seed={agentId} size={22} decorative/></Suspense>);
   const showMark = compact || (mark && (kind === "navigation" || (kind !== "chat" && !status)));
   const date = time ?? (status?.kind === "time" ? status.text : undefined);
@@ -222,6 +225,11 @@ export interface ChatSidebarProps {
   /** Adapter slot for existing routers with lazy or independently managed sections. */
   navigation?: (compact: boolean) => ReactNode;
   drawerPanel?: ReactNode;
+  /** Disco's sidebar: one text size, larger icons, no scrollbar and no edge, with the page as one rounded sheet on the
+   * same plane from 64rem up. Off by default while the other apps are compared. */
+  framed?: boolean;
+  /** The product's mark. A folded, framed sidebar has no header, so the mark stands on the button that opens it. */
+  mark?: ReactNode;
   collapsible?: boolean;
   railClassName?: string;
   focusTone?: "brand" | "warm";
@@ -230,7 +238,7 @@ export interface ChatSidebarProps {
 
 export function ChatSidebar({ label, header, account, sections, children, collapsed, onCollapsedChange,
   phoneOpen, onPhoneOpenChange, look = defaultLook, focusTone = "brand", statusStyle = "spring", phoneActions,
-  navigation, drawerPanel, collapsible = true, railClassName, phoneQuery = "(max-width: 639px)" }: ChatSidebarProps) {
+  navigation, drawerPanel, mark, framed = false, collapsible = true, railClassName, phoneQuery = "(max-width: 639px)" }: ChatSidebarProps) {
   const subscribe = useCallback((notify: () => void) => {
     const media = window.matchMedia?.(phoneQuery);
     media?.addEventListener("change", notify);
@@ -238,6 +246,7 @@ export function ChatSidebar({ label, header, account, sections, children, collap
   }, [phoneQuery]);
   const phone = useSyncExternalStore(subscribe, () => !!window.matchMedia?.(phoneQuery).matches, () => false);
   const compact = !phone && collapsed;
+  const standing = framed && compact ? mark : undefined;
   const [flyout, setFlyout] = useState<string | null>(null);
   const destination = useRef<HTMLDivElement>(null);
   const navigating = useRef(false);
@@ -258,11 +267,12 @@ export function ChatSidebar({ label, header, account, sections, children, collap
     }
   }
   const rail = <aside data-chat-look={look} aria-label={label} className={cn("tangle-chat-rail", railClassName)} data-compact={compact}
-    data-focus-tone={focusTone} data-status-style={statusStyle} onClick={navigate}>
+    data-framed={framed || undefined} data-focus-tone={focusTone} data-status-style={statusStyle} onClick={navigate}>
     <header>{!compact && header}{phone && <SheetClose asChild>
       <button ref={drawerClose} type="button" className="tangle-rail-button" aria-label="Close"><X size={18}/></button>
-    </SheetClose>}{!phone && collapsible && <button type="button" className="tangle-rail-button"
-      aria-label={compact ? "Expand sidebar" : "Collapse sidebar"} onClick={() => onCollapsedChange(!collapsed)}><PanelLeft size={18}/></button>}</header>
+    </SheetClose>}{!phone && collapsible && <button type="button" className="tangle-rail-button" data-marked={Boolean(standing) || undefined}
+      aria-label={compact ? "Expand sidebar" : "Collapse sidebar"} onClick={() => onCollapsedChange(!collapsed)}>
+      {standing && <span className="tangle-rail-mark" aria-hidden="true">{standing}</span>}<PanelLeft size={18}/></button>}</header>
     <nav ref={restoreScroll} onScroll={event => { scroll.current[scrollMode] = event.currentTarget.scrollTop; }} aria-label={label}>
       {navigation?.(compact)}
       {sections.map(({ id, rows, standalone, empty, icon, presentation, ...section }) => {
@@ -288,7 +298,8 @@ export function ChatSidebar({ label, header, account, sections, children, collap
     </nav>
     <footer>{accountSlot(compact)}</footer>
   </aside>;
-  return <ChatSidebarLookContext.Provider value={look}><div className="tangle-chat-layout" data-phone={phone}>
+  return <ChatSidebarLookContext.Provider value={look}><div className="tangle-chat-layout" data-phone={phone}
+    data-framed={framed || undefined} data-rail={!framed || phone ? undefined : compact ? "folded" : "open"}>
     {phone ? <Sheet open={phoneOpen} onOpenChange={onPhoneOpenChange}>
       <div className="tangle-phone-rail-header" {...inertAttribute(phoneOpen)}><SheetTrigger asChild><button type="button" className="tangle-rail-button" aria-label="Open sidebar"><PanelLeft size={20}/></button></SheetTrigger>{!phoneOpen && <>{header}{phoneActions}{accountSlot(true)}</>}</div>
       <SheetContent side="left" className="tangle-sidebar-drawer" aria-describedby={undefined} hideCloseButton

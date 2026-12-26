@@ -234,6 +234,7 @@ test("settings_layout counts settings pages that do not compose settings-react, 
     "src/pages/settings/index.astro": `---\n${shared}---\n`, // an index covers only itself
     "src/pages/settings/team.astro": "<div />\n", // 1
     "src/web/SSOSettings.tsx": "export function SSOSettings() {}\n", // 1: named for its settings
+    "src/web/AccountSettings.tsx": 'import { SettingsPage } from "@tangle-network/ui/primitives";\n', // ui's frame composes too
     "src/pages/dashboard/settings/DangerZoneSection.tsx": "export function DangerZoneSection() {}\n", // a part of a page
     "src/components/settings/Toggle.tsx": "export function Toggle() {}\n", // neither a page nor named for settings
     "src/hooks/useSettings.tsx": "export function useSettings() {}\n", // a hook, not a page
