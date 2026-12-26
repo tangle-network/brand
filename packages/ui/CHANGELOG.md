@@ -1,3 +1,11 @@
+## 12.0.63
+
+### Patch Changes
+
+- bf108c3: You.com and Freepi show their own logos wherever a provider is listed.
+- 913dab2: `FileBrowser` takes `listAbove`: in a narrow column the list stands above the open file, and one button folds it away. Without it a narrow browser shows one of the two at a time, as before. With no file chosen, a finished page in a folder of its own, such as `page/index.html`, opens before the README.
+- 0a272ce: `ServerDataTable` takes `total={null}` while the count is still being read. The rows show at once as "1–25", Next works as long as the page is full, and "of 1,204" joins later without moving anything. A page past the end says so and leads back. On a phone every table keeps both page turns on the screen, also with ten pages or more.
+
 ## 12.0.62
 
 ### Patch Changes
