@@ -29,7 +29,7 @@ export interface ComposerChoice {
   makerLabel?: string;
   /** Both numbers of a model paid by the token, or an amount with its own unit, such as "$0.04/image". */
   price?: string | ChoicePrice;
-  /** Whose plan or key pays for it, such as "Your Claude plan". It stands in the price's place, and no price is shown. */
+  /** Whose plan or key pays for it, such as "Your plan". It stands in the price's place, and no price is shown. */
   paidBy?: string;
   /** Host-formatted leaving date, e.g. "23 Dec". */
   leaving?: string;
