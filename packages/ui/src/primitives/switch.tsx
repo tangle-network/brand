@@ -12,8 +12,8 @@ const Switch = React.forwardRef<
   <SwitchPrimitives.Root
     className={cn(
       // Off is a filled grey track with a light thumb and no ring. The thumb clears 3:1 against the track in every
-      // theme, so where it stands can be seen. On light the track clears 3:1 against what it lies on. On dark the
-      // track is a soft layer of ink, and the thumb clears 3:1 against that surface instead.
+      // theme, which shows both the control and where the thumb stands. On light the track is the palest grey that
+      // allows it, so off never looks heavier than on. On dark the track is a soft layer of ink.
       // On is an --accent-text track carrying a card-coloured thumb. Accent text
       // is held to text contrast on the card and the canvas, so the track's edge
       // and the thumb on it (the same pair, inverted) both clear 3:1 in every
@@ -24,7 +24,7 @@ const Switch = React.forwardRef<
       // On a coarse pointer a transparent 44px hit area surrounds the 20px track,
       // as on InfoTip; the insets start inside the 2px border.
       "relative pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1.5 pointer-coarse:before:-inset-y-3.5 pointer-coarse:before:content-['']",
-      "peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-[background-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-[var(--accent-text)] data-[state=unchecked]:bg-[light-dark(color-mix(in_srgb,hsl(var(--hsl-muted-foreground))_78%,hsl(var(--hsl-card))),hsl(var(--hsl-foreground)/0.2))]",
+      "peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-[background-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-[var(--accent-text)] data-[state=unchecked]:bg-[light-dark(color-mix(in_srgb,hsl(var(--hsl-muted-foreground))_69%,hsl(var(--hsl-card))),hsl(var(--hsl-foreground)/0.2))]",
       focusRing,
       className,
     )}
