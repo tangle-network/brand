@@ -1,5 +1,6 @@
 import { FileTree as Tree, useFileTree } from "@pierre/trees/react";
 import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
+import { fitsIn, shortName } from "../file-name";
 import { fileIcons, treeTones } from "./file-icon";
 import { shownPaths, type ShownPaths } from "./shown-paths";
 import type { FileChange, FileEntry } from "./source";
@@ -71,12 +72,23 @@ const rules = `
   [data-type="item"][data-file-tree-sticky-row="true"] { background: var(--files-side, var(--surface-chrome)); }
   [data-type="item"][data-item-focused="true"]:not(:focus-visible):before { outline: none; }
   [data-item-section="spacing-item"] { opacity: .8; }
-  /* A name too long for its row loses its beginning, which its neighbours share, and never the part before the extension. */
-  [data-item-section="content"] [data-truncate-priority] { display: inline; }
+  /* A name too long for its row is cut as every other file name is. */
+  [data-item-section="content"] > [data-truncate-container] { display: grid; grid-template-columns: minmax(0, 1fr); direction: ltr; }
+  [data-item-section="content"] > [data-truncate-container] > *, [data-short]::before { grid-area: 1 / 1; }
+  [data-item-section="content"] [data-truncate-priority] { display: block; }
+  [data-short] > * { opacity: 0; }
+  [data-short]::before { content: attr(data-short); }
   [data-item-section="decoration"] { font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground)); flex: none; overflow: visible; }
   [data-item-section="decoration"] > span { overflow: visible; }
   [data-row-kind="deleted"] [data-item-section="content"] > :not([data-item-section]) { text-decoration: line-through; color: hsl(var(--muted-foreground)); }
 `;
+
+/** The rows in sight, each name in the room it has. The tree draws them and would show a name's extension alone after the dots. */
+function cutNames(root: ShadowRoot) {
+  const names = [...root.querySelectorAll<HTMLElement>("[data-item-section=content] > [data-truncate-container]")];
+  const cuts = names.map(name => { const fits = fitsIn(name); return fits && shortName(name.textContent ?? "", fits); });
+  names.forEach((name, at) => { const cut = cuts[at]; if (cut === undefined) name.removeAttribute("data-short"); else if (name.dataset.short !== cut) name.dataset.short = cut; });
+}
 
 const kindOf = ({ changes, marks, drawn }: { changes: ReadonlyMap<string, FileChange>; marks?: ReadonlyMap<string, FileChange["kind"]>; drawn: ShownPaths }, path: string) => {
   const real = drawn.real(path);
@@ -191,6 +203,22 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
     frame = requestAnimationFrame(show);
     return () => cancelAnimationFrame(frame);
   }, [model, open, paths, name]);
+
+  useEffect(() => {
+    let frame = 0, leave: (() => void) | undefined;
+    const watch = () => {
+      const host = model.getFileTreeContainer(), root = host?.shadowRoot;
+      if (!root) { frame = requestAnimationFrame(watch); return; }
+      const cut = () => cutNames(root), rows = new MutationObserver(cut), size = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(cut);
+      rows.observe(root, { childList: true, subtree: true, characterData: true });
+      size?.observe(host);
+      document.fonts?.addEventListener("loadingdone", cut);
+      cut();
+      leave = () => { rows.disconnect(); size?.disconnect(); document.fonts?.removeEventListener("loadingdone", cut); };
+    };
+    watch();
+    return () => { cancelAnimationFrame(frame); leave?.(); };
+  }, [model]);
 
   // Only the rows in sight are drawn, so in a box without a height there would be none. This holds the box open for them, up to a limit.
   const room = useRef<HTMLDivElement>(null);

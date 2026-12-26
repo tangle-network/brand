@@ -26,22 +26,24 @@ export function shortFolder(folder: string, fits: Fits): string {
 
 let ruler: CanvasRenderingContext2D | null | undefined;
 
+/** Whether words fit this element, in its own type. Nothing when all of its words fit already, or it is not on the page. */
+export function fitsIn(element: HTMLElement): Fits | undefined {
+  const room = element.clientWidth;
+  if (!room || element.scrollWidth <= room) return undefined;
+  ruler ??= document.createElement("canvas").getContext("2d");
+  if (!ruler) return undefined;
+  const { fontStyle, fontWeight, fontSize, fontFamily, letterSpacing } = getComputedStyle(element);
+  const font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`, spacing = letterSpacing === "normal" ? "0px" : letterSpacing;
+  return words => { ruler!.font = font; ruler!.letterSpacing = spacing; return ruler!.measureText(words).width <= room; };
+}
+
 /** Words in the room they get. A screen reader, a copy and a search still meet all of them. */
 function Cut({ words, short, className, ...rest }: { "data-name"?: boolean; words: string; short: (words: string, fits: Fits) => string; className?: string }) {
   const box = useRef<HTMLSpanElement>(null), [shown, setShown] = useState<string>();
   useLayoutEffect(() => {
     const element = box.current;
     if (!element) return;
-    const measure = () => {
-      const room = element.clientWidth;
-      if (!room || element.scrollWidth <= room) { setShown(undefined); return; }
-      ruler ??= document.createElement("canvas").getContext("2d");
-      if (!ruler) return;
-      const { fontStyle, fontWeight, fontSize, fontFamily, letterSpacing } = getComputedStyle(element);
-      ruler.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
-      ruler.letterSpacing = letterSpacing === "normal" ? "0px" : letterSpacing;
-      setShown(short(words, part => ruler!.measureText(part).width <= room));
-    };
+    const measure = () => { const fits = fitsIn(element); setShown(fits && short(words, fits)); };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const watcher = new ResizeObserver(measure);

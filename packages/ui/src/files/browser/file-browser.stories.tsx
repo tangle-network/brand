@@ -81,6 +81,7 @@ const chapters: FileReader = { id: "chapters", label: "Read", reads: ({ path }) 
 /** Names too long for the bar over a file. */
 export const LongNames: Story = { render: () => <Over remember={false} start="conversations/slow-practices-today.json" make={() => memorySource("long-names", {
   "conversations/slow-practices-today.json": "{\n  \"asked\": \"Which of them helps?\"\n}\n", "README.md": "# Practices\n",
+  "readings-from-the-northern-station-2023-03.csv": "day,mm\n1,4\n", "readings-from-the-northern-station-2023-06.csv": "day,mm\n1,2\n",
 })} /> };
 
 /** The first part of a file comes at once and the rest a second later, as over a slow line. */

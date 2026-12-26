@@ -689,6 +689,12 @@ test("a name too long for its bar shows dots where letters are missing", async (
     for (const part of await cut.all()) expect(await part.evaluate(part => part.scrollWidth <= part.clientWidth)).toBe(true)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   }
+  // The list cuts them the same way: files that begin alike still differ at their end.
+  await open(page, "long-names", { width: 700 })
+  const listed = page.getByRole("treeitem").locator("[data-short^=r]")
+  await expect(listed).toHaveCount(2)
+  for (const [at, month] of [[0, "03"], [1, "06"]]) await expect(listed.nth(at)).toHaveAttribute("data-short", new RegExp(`^r.*….*2023-${month}\\.csv$`))
+  await page.screenshot({ path: "test-results/take-name-list-700.png" })
   // Wider again, it is whole again.
   await page.setViewportSize({ width: 1440, height: 900 })
   await expect(page.locator("[data-files] [data-cut]")).toHaveCount(0)
