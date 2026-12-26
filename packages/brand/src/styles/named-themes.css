@@ -197,7 +197,7 @@
   --run-mix-cancelled: hsl(229.2857 12.2807% 44.7059%);
   --run-mix-in-flight: hsl(200.9302 60% 42.1569%);
   --run-mix-failed: hsl(0 59.596% 61.1765%);
-  --run-mix-waiting: hsl(38.3333 60% 47.0588%);
+  --run-mix-waiting: hsl(240 3.9216% 60%);
   --run-mix-succeeded: hsl(154.8936 60% 46.0784%);
   --hsl-raised: var(--hsl-secondary);
   --hsl-raised-2: var(--hsl-popover);
@@ -326,7 +326,7 @@
   --run-mix-cancelled: hsl(229.0909 11.9565% 36.0784%);
   --run-mix-in-flight: hsl(200.7477 60.452% 34.7059%);
   --run-mix-failed: hsl(0 59.6774% 51.3725%);
-  --run-mix-waiting: hsl(38.1818 59.6059% 39.8039%);
+  --run-mix-waiting: hsl(240 4% 50.9804%);
   --run-mix-succeeded: hsl(155 60% 39.2157%);
   --hsl-raised: var(--hsl-secondary);
   --hsl-raised-2: var(--hsl-popover);
@@ -456,7 +456,7 @@
   --run-mix-cancelled: hsl(229.2857 11.7647% 46.6667%);
   --run-mix-in-flight: hsl(200.8889 60% 44.1176%);
   --run-mix-failed: hsl(0 60.4278% 63.3333%);
-  --run-mix-waiting: hsl(37.7483 60.1594% 49.2157%);
+  --run-mix-waiting: hsl(240 3.6269% 62.1569%);
   --run-mix-succeeded: hsl(154.9315 59.8361% 47.8431%);
   --hsl-raised: var(--hsl-secondary);
   --hsl-raised-2: var(--hsl-popover);
@@ -586,7 +586,7 @@
   --run-mix-cancelled: hsl(229.0909 12.3596% 34.902%);
   --run-mix-in-flight: hsl(200.7692 60.4651% 33.7255%);
   --run-mix-failed: hsl(0 59.8425% 49.8039%);
-  --run-mix-waiting: hsl(38.3193 60.4061% 38.6275%);
+  --run-mix-waiting: hsl(240 3.937% 49.8039%);
   --run-mix-succeeded: hsl(154.8718 60% 38.2353%);
   --hsl-raised: var(--hsl-secondary);
   --hsl-raised-2: var(--hsl-popover);
@@ -716,7 +716,7 @@
   --run-mix-cancelled: hsl(229.2857 11.7647% 46.6667%);
   --run-mix-in-flight: hsl(200.8889 60% 44.1176%);
   --run-mix-failed: hsl(0 60.4278% 63.3333%);
-  --run-mix-waiting: hsl(37.7483 60.1594% 49.2157%);
+  --run-mix-waiting: hsl(240 3.6269% 62.1569%);
   --run-mix-succeeded: hsl(154.9315 59.8361% 47.8431%);
   --hsl-raised: var(--hsl-secondary);
   --hsl-raised-2: var(--hsl-popover);
@@ -846,7 +846,7 @@
   --run-mix-cancelled: hsl(228.5714 12% 34.3137%);
   --run-mix-in-flight: hsl(200.7921 59.7633% 33.1373%);
   --run-mix-failed: hsl(0 60% 49.0196%);
-  --run-mix-waiting: hsl(37.9487 60% 38.2353%);
+  --run-mix-waiting: hsl(240 3.6145% 48.8235%);
   --run-mix-succeeded: hsl(155.1724 60.4167% 37.6471%);
   --hsl-raised: var(--hsl-secondary);
   --hsl-raised-2: var(--hsl-popover);

@@ -219,7 +219,7 @@
   --surface-teal-border: var(--tone-teal-border);
   --surface-teal-text: var(--tone-teal-text);
   /* tones:end */
-  --run-mix-succeeded: hsl(154.9315 59.8361% 47.8431%); --run-mix-waiting: hsl(37.7483 60.1594% 49.2157%);
+  --run-mix-succeeded: hsl(154.9315 59.8361% 47.8431%); --run-mix-waiting: hsl(240 3.6269% 62.1569%);
   --run-mix-failed: hsl(0 60.4278% 63.3333%); --run-mix-in-flight: hsl(200.8889 60% 44.1176%);
   --run-mix-cancelled: hsl(229.2857 11.7647% 46.6667%);
   --surface-neutral-bg: var(--depth-3); --surface-neutral-border: var(--border-subtle);
@@ -490,7 +490,7 @@
   --surface-teal-border: var(--tone-teal-border);
   --surface-teal-text: var(--tone-teal-text);
   /* tones:end */
-  --run-mix-succeeded: hsl(155 60% 39.2157%); --run-mix-waiting: hsl(38.1818 59.6059% 39.8039%);
+  --run-mix-succeeded: hsl(155 60% 39.2157%); --run-mix-waiting: hsl(240 4% 50.9804%);
   --run-mix-failed: hsl(0 59.8394% 51.1765%); --run-mix-in-flight: hsl(200.7477 60.452% 34.7059%);
   --run-mix-cancelled: hsl(229.0909 11.9565% 36.0784%);
   --glass-bg-strong: var(--depth-1); --code-header-bg: color-mix(in srgb, hsl(var(--hsl-muted)) 50%, transparent);
