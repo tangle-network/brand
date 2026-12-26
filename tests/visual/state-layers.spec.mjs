@@ -25,7 +25,7 @@ const probe = (page, property, value) => page.evaluate(([property, value]) => {
 }, [property, value])
 
 for (const theme of ["light", "dark"]) {
-  test(`an underline tab is ink over a label-width bar, with no box, and hovers with the ink layer (${theme})`, async ({ page }) => {
+  test(`an underline tab is ink over a label-width bar, with no box, and pointing changes only its text (${theme})`, async ({ page }) => {
     const errors = await openStory(page, "primitives-tabs--underline", theme)
     const active = page.getByRole("tab", { selected: true })
     await active.waitFor({ state: "visible", timeout: 30_000 })
@@ -56,7 +56,8 @@ for (const theme of ["light", "dark"]) {
     expect(idleFacts.weight, "every label keeps one weight, so selecting never reflows").toBe(facts.weight)
     expect(idleFacts.bar).toBe("rgba(0, 0, 0, 0)")
     await idle.hover()
-    await expect.poll(() => idle.evaluate((tab) => getComputedStyle(tab).backgroundColor)).toBe(await probe(page, "background-color", "var(--state-hover)"))
+    await expect.poll(() => idle.evaluate((tab) => getComputedStyle(tab).color)).toBe(facts.color)
+    expect(await idle.evaluate((tab) => getComputedStyle(tab).backgroundColor), "pointing draws no box").toBe("rgba(0, 0, 0, 0)")
     expect(errors).toEqual([])
   })
 }

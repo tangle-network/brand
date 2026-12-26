@@ -105,9 +105,9 @@ export const WebSearchPreview = memo(({ part }: WebSearchPreviewProps) => {
             href={result.url}
             target="_blank"
             rel="noreferrer"
-            className={`block border-b border-border py-3 transition-colors hover:border-[var(--border-strong)] hover:bg-accent/50 ${focusRing}`}
+            className={`group/result block border-b border-border py-3 transition-colors hover:border-[var(--border-strong)] ${focusRing}`}
           >
-            <div className="text-[length:var(--transcript-font-size)] font-medium text-foreground">
+            <div className="text-[length:var(--transcript-font-size)] font-medium text-foreground group-hover/result:text-[var(--accent-text)]">
               {result.title}
             </div>
             <div className="mt-1 truncate text-[length:var(--transcript-font-size)] text-primary">
