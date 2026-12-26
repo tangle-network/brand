@@ -190,11 +190,13 @@ function derivePalette(name, shell) {
   out['hsl-destructive-foreground'] = dark ? '0 0% 0%' : '0 0% 100%'
   // The run mix is ordered by luminance so a six-pixel bar stays countable in
   // greyscale. Target ratios, unlike equal L steps, guarantee that separation.
+  // Waiting is grey, as its word and hourglass are. Three steps lighter than the
+  // blue-grey of cancelled keep the two apart for every kind of colour vision.
   const track = luminance(raised)
   const first = dark ? (track + .05) * 3.05 - .05 : (track + .05) / 3.05 - .05
-  for (const [i, [role, h]] of Object.entries({ cancelled: 230, 'in-flight': 201, failed: 0, waiting: 38, succeeded: 155 }).entries()) {
+  for (const [i, [role, [h, s]]] of Object.entries({ cancelled: [230, 12], 'in-flight': [201, 60], failed: [0, 60], waiting: [240, 4], succeeded: [155, 60] }).entries()) {
     const target = dark ? (first + .05) * 1.22 ** i - .05 : (first + .05) / 1.22 ** (4 - i) - .05
-    out[`run-mix-${role}`] = solve((L) => colour(h, role === 'cancelled' ? 12 : 60, L), (c) => luminance(c) >= target)
+    out[`run-mix-${role}`] = solve((L) => colour(h, s, L), (c) => luminance(c) >= target)
   }
   if (!['dark', 'light'].includes(name)) {
     out['bg-root'] = h('hsl-background')

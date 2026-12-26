@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import type { ExtraProps } from "react-markdown";
@@ -77,8 +78,10 @@ export function numericColumns(body: string[][]): boolean[] {
 const LONG_TEXT = 32;
 /** Longer words, such as file paths, may break. */
 const LONG_WORD = 14;
-/** A line this many characters wide reads well. A cell keeps it as `min-w-[20ch]`. */
+/** A line this many characters wide reads well. A longer cell keeps it as `min-w-[20ch]`. */
 const READABLE_TEXT = 20;
+/** A table this few pixels too wide keeps its narrow columns, or it would scroll far for a little. */
+const NEARLY_FITS = 16;
 
 interface Column {
   /** Every non-empty body cell is a figure. */
@@ -112,9 +115,9 @@ function columnsOf(header: string[][], body: string[][], aligns: (Align | undefi
  * longest word. Short text stays on one line while that takes no more than an
  * equal share, and long text gets the rest, by its length. More than four
  * columns scroll on a phone anyway, so their text keeps a readable width. In a
- * table that `scrolls`, the cells say how wide their text stays (`readable`).
+ * table that `scrolls`, the cells say how wide their text stays (`READABLE`).
  */
-function gridTracks(columns: Column[], scrolls: boolean): string {
+function gridTracks(columns: Column[], scrolls = false): string {
   const isLong = ({ breaks, text }: Column) => breaks || text > LONG_TEXT;
   return columns.map((column) => {
     if (scrolls && !column.figure) return `minmax(min-content, ${Math.min(column.text, 80) + 3}fr)`;
@@ -145,44 +148,52 @@ const PROSE_CELL = "[.tangle-prose_&]:px-3! [.tangle-prose_&]:py-2! [.tangle-pro
 // Every row takes the table's own tracks, and the gap between columns gives way
 // on a phone. Set here, so a consumer's own table around these rows is not a grid.
 const GRID = [
-  "grid w-full gap-x-[clamp(0.5rem,2.5%,1.5rem)]",
+  "grid w-full grid-cols-[var(--fitting)] data-[scrolls]:grid-cols-[var(--scrolling)]",
   "[&_:is(thead,tbody,tr)]:col-span-full [&_:is(thead,tbody,tr)]:grid [&_:is(thead,tbody,tr)]:grid-cols-subgrid",
   "[&_tr]:border-b [&_tr]:border-border/60 [&_tr]:px-3 [&_thead_tr]:border-border [&_tbody>tr:last-child]:border-b-0 [.tangle-prose_&_thead]:border-b-0!",
   "[&[data-markdown-table]_:is(th,td)]:border-b-0! [&[data-markdown-table]_:is(th,td)]:px-0! [&_code]:[overflow-wrap:inherit]",
 ].join(" ");
+/** Four columns or more stand a little closer on a phone. From about 800px on, the gap is the same. */
+const gap = (columns: number) => columns < 4 ? "gap-x-[clamp(0.5rem,2.5%,1.5rem)]" : "gap-x-[clamp(0.375rem,3%_-_4px,1.5rem)]";
 
-const TableColumns = createContext<{ columns: Column[]; scrolls: boolean }>({ columns: [], scrolls: false });
+const TableColumns = createContext<Column[]>([]);
 const CellColumn = createContext(-1);
 
 /**
- * On which sides a sideways scroller holds more than it shows, and whether it
- * `scrolls` at all: whether its columns at their narrowest, `least`, are wider
- * than it is. That width is kept from before the columns widened, so they
- * narrow again once there is room.
+ * On which sides a sideways scroller holds more than it shows. It also marks a
+ * table that is clearly too wide even with its columns at their narrowest with
+ * `data-scrolls`, which gives its text a readable width. Only the narrow columns
+ * are ever compared with the room, so the wide ones cannot keep themselves.
  */
 function useScrollEdges() {
   const ref = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ start: false, end: false, scrolls: false, least: 0 });
+  const [edges, setEdges] = useState({ start: false, end: false });
   const measure = () => {
     const box = ref.current;
     if (!box) return;
     const start = box.scrollLeft > 1, end = box.scrollLeft + box.clientWidth < box.scrollWidth - 1;
-    const over = box.scrollWidth > box.clientWidth + 1 ? box.scrollWidth : 0, room = box.clientWidth;
-    setEdges((seen) => {
-      const least = seen.scrolls ? seen.least : over, scrolls = room < least - 1;
-      return seen.start === start && seen.end === end && seen.scrolls === scrolls && seen.least === least ? seen : { start, end, scrolls, least };
-    });
+    setEdges((seen) => (seen.start === start && seen.end === end ? seen : { start, end }));
   };
-  // Before the first paint, and again once the columns have changed width.
-  useLayoutEffect(measure, [edges.scrolls]);
+  // Before the first paint, then whenever the room, the rows or the font change.
   useLayoutEffect(() => {
-    const box = ref.current;
-    if (!box || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
+    const box = ref.current, table = box?.querySelector("table");
+    if (!box || !table) return;
+    const fit = () => {
+      const at = box.scrollLeft;
+      table.removeAttribute("data-scrolls");
+      if (box.scrollWidth > box.clientWidth + NEARLY_FITS) table.setAttribute("data-scrolls", "");
+      if (box.scrollLeft !== at) box.scrollLeft = at;
+      measure();
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(fit);
     observer.observe(box);
     // A streamed row can widen the table inside a scroller that stays as it is.
-    for (const child of box.children) observer.observe(child);
-    return () => observer.disconnect();
+    observer.observe(table);
+    // A font that comes late changes the words' width, and may leave every box as it was.
+    document.fonts?.addEventListener("loadingdone", fit);
+    return () => { observer.disconnect(); document.fonts?.removeEventListener("loadingdone", fit); };
   }, []);
   return { ref, edges, measure };
 }
@@ -199,7 +210,6 @@ export function MarkdownTable({ node, className, children, ...props }: Component
     const { header, body, aligns } = node ? rowsOf(node) : { header: [], body: [], aligns: [] };
     return { csv: tableCsv([...header, ...body]), columns: columnsOf(header, body, aligns), rowCount: body.length };
   }, [node]);
-  const table = useMemo(() => ({ columns, scrolls: edges.scrolls }), [columns, edges.scrolls]);
   return (
     // `relative` makes the card the containing block of the copy control's
     // screen-reader status line. Without it that absolutely positioned line
@@ -225,13 +235,13 @@ export function MarkdownTable({ node, className, children, ...props }: Component
           focusRingInset,
         )}
       >
-        <TableColumns.Provider value={table}>
+        <TableColumns.Provider value={columns}>
           <table
             {...props}
             role="table"
             data-markdown-table=""
-            className={cn(GRID, "text-sm text-foreground", PROSE_TABLE, className)}
-            style={{ ...props.style, gridTemplateColumns: gridTracks(columns, edges.scrolls) }}
+            className={cn(GRID, gap(columns.length), "text-sm text-foreground", PROSE_TABLE, className)}
+            style={{ ...props.style, "--fitting": gridTracks(columns), "--scrolling": gridTracks(columns, true) } as CSSProperties}
           >
             {children}
           </table>
@@ -268,18 +278,18 @@ const SIDE: Record<Align, string> = {
   right: "text-right [.tangle-prose_&]:text-right!",
 };
 
-const ONE_LINE = "whitespace-nowrap [.tangle-prose_&]:whitespace-nowrap!";
+/** In a table that scrolls anyway, narrow text gains nothing and makes its row tall. */
+const READABLE = {
+  short: "[[data-scrolls]_&]:whitespace-nowrap [.tangle-prose_[data-scrolls]_&]:whitespace-nowrap!",
+  long: "[[data-scrolls]_&]:min-w-[20ch]",
+};
 
-/**
- * How a cell wraps, and the side it stands on. In a consumer's own table it stays on one line.
- * In a table that scrolls anyway, narrow text gains nothing and makes its row tall: a short
- * column stays on one line, and a longer one keeps a `readable` width.
- */
+/** How a cell wraps, and the side it stands on. In a consumer's own table it stays on one line. */
 function useCell(): { figure?: boolean; side: string; wrap: string; readable?: string } {
-  const { columns, scrolls } = useContext(TableColumns);
+  const columns = useContext(TableColumns);
   const column = columns[useContext(CellColumn)];
   if (!column) return { side: "text-left", wrap: "whitespace-nowrap" };
-  const readable = scrolls && !column.figure ? (column.text > READABLE_TEXT ? "min-w-[20ch]" : ONE_LINE) : undefined;
+  const readable = column.figure ? undefined : READABLE[column.text > READABLE_TEXT ? "long" : "short"];
   return { figure: column.figure, side: SIDE[column.align], readable, wrap: column.breaks ? "[overflow-wrap:anywhere]" : "[.tangle-prose_&]:whitespace-normal!" };
 }
 
@@ -324,7 +334,7 @@ export function MarkdownTableCell({ node: _node, className, children, ...props }
         PROSE_CELL,
         side,
         figure && "tabular-nums",
-        figure && !several ? ONE_LINE : wrap,
+        figure && !several ? "whitespace-nowrap [.tangle-prose_&]:whitespace-nowrap!" : wrap,
         readable,
         className,
       )}
