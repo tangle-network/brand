@@ -1,0 +1,74 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { cn } from "../lib/utils";
+
+type Fits = (words: string) => boolean;
+
+/**
+ * A name without the letters it has no room for. A long one keeps its end, because the end tells two files apart: eleven
+ * letters, or fewer down to the extension when they do not fit. Its first letter always stays.
+ */
+export function shortName(name: string, fits: Fits): string {
+  const letters = Array.from(name), dot = name.lastIndexOf("."), kind = dot > 0 ? Array.from(name.slice(dot)).length : 0;
+  const least = kind > 11 ? 0 : kind;
+  const cut = (start: number, end: number) => `${letters.slice(0, start).join("")}…${letters.slice(letters.length - end).join("")}`;
+  let start = 1, end = letters.length < 18 ? least : 11;
+  while (end > least && !fits(cut(start, end))) end--;
+  while (start + end + 1 < letters.length && fits(cut(start + 1, end))) start++;
+  return cut(start, end);
+}
+
+/** A folder is cut at its end, and goes entirely before a part of one letter could read as part of the name. */
+export function shortFolder(folder: string, fits: Fits): string {
+  const letters = Array.from(folder);
+  for (let start = letters.length - 1; start > 0; start--) { const words = `${letters.slice(0, start).join("")}…`; if (fits(words)) return words; }
+  return "";
+}
+
+let ruler: CanvasRenderingContext2D | null | undefined;
+
+/** Words in the room they get. A screen reader, a copy and a search still meet all of them. */
+function Cut({ words, short, className }: { words: string; short: (words: string, fits: Fits) => string; className?: string }) {
+  const box = useRef<HTMLSpanElement>(null), [shown, setShown] = useState<string>();
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const measure = () => {
+      const room = element.clientWidth;
+      if (!room || element.scrollWidth <= room) { setShown(undefined); return; }
+      ruler ??= document.createElement("canvas").getContext("2d");
+      if (!ruler) return;
+      const { fontStyle, fontWeight, fontSize, fontFamily, letterSpacing } = getComputedStyle(element);
+      ruler.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
+      ruler.letterSpacing = letterSpacing === "normal" ? "0px" : letterSpacing;
+      setShown(short(words, part => ruler!.measureText(part).width <= room));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const watcher = new ResizeObserver(measure);
+    watcher.observe(element);
+    return () => watcher.disconnect();
+  }, [words, short]);
+  return <span ref={box} className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden whitespace-pre", className)}>
+    <span className={cn("[grid-area:1/1]", shown !== undefined && "opacity-0")}>{words}</span>
+    {shown !== undefined && <span aria-hidden data-cut={shown} className="[grid-area:1/1] before:content-[attr(data-cut)]" />}
+  </span>;
+}
+
+export interface FileNameProps {
+  path: string;
+  /** What pointing at it says. The whole path, when it is left out. */
+  title?: string;
+  /** Shows the folder too, quieter: after the name, or before it as a path is written. It gives way before the name does. */
+  folder?: boolean | "before";
+  className?: string;
+  folderClassName?: string;
+}
+
+/** A file's name in whatever room it has, in any type. */
+export function FileName({ path, title = path, folder, className, folderClassName }: FileNameProps) {
+  const at = path.lastIndexOf("/") + 1, before = folder === "before";
+  const above = folder && at > 0 && <Cut words={path.slice(0, before ? at : at - 1)} short={shortFolder} className={cn("shrink-[9999] text-muted-foreground", folderClassName)} />;
+  return <span title={title} className={cn("flex min-w-0 items-baseline", !before && "gap-2", className)}>
+    {before && above}<Cut words={path.slice(at)} short={shortName} />{!before && above}
+  </span>;
+}

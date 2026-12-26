@@ -65,8 +65,8 @@ const above = memorySource("above", {
 });
 
 /** Names too long for the bar over a file. */
-export const LongNames: Story = { render: () => <Over remember={false} start="conversations/slow-practices-of-breathing.json" make={() => memorySource("long-names", {
-  "conversations/slow-practices-of-breathing.json": "{\n  \"asked\": \"Which of them helps?\"\n}\n", "README.md": "# Practices\n",
+export const LongNames: Story = { render: () => <Over remember={false} start="conversations/slow-practices-today.json" make={() => memorySource("long-names", {
+  "conversations/slow-practices-today.json": "{\n  \"asked\": \"Which of them helps?\"\n}\n", "README.md": "# Practices\n",
 })} /> };
 
 /** The first part of a file comes at once and the rest a second later, as over a slow line. */

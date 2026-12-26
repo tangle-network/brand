@@ -576,14 +576,19 @@ test("in a column the list stands above the file it opened on", async ({ page })
 })
 
 test("a name too long for its bar shows dots where letters are missing", async ({ page }) => {
-  await open(page, "long-names", { width: 320 })
-  const start = page.locator("[title='conversations/slow-practices-of-breathing.json'] .text-ellipsis").first()
-  await expect(start).toBeVisible()
-  await page.screenshot({ path: "test-results/take-above-long-name-320.png" })
-  const [shown, whole, em] = await start.evaluate(part => [part.clientWidth, part.scrollWidth, parseFloat(getComputedStyle(part).fontSize)])
-  expect(whole).toBeGreaterThan(shown)
-  expect(shown).toBeGreaterThan(1.5 * em)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  for (const width of [320, 390, 700]) {
+    await open(page, "long-names", { width })
+    const name = page.locator("[title='conversations/slow-practices-today.json']").last(), cut = name.locator("[data-cut]")
+    await expect(name).toBeVisible()
+    await page.screenshot({ path: `test-results/take-above-long-name-${width}.png` })
+    if (width < 700) await expect(cut).toHaveAttribute("data-cut", /^s.*….*\.json$/)
+    // Whole letters: what is drawn fits its box.
+    for (const part of await cut.all()) expect(await part.evaluate(part => part.scrollWidth <= part.clientWidth)).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+  // Wider again, it is whole again.
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(page.locator("[data-files] [data-cut]")).toHaveCount(0)
 })
 
 test("every open file can be copied whole and saved, and a short table fits a phone", async ({ page, context }) => {
