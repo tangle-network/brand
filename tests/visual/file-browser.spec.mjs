@@ -44,6 +44,25 @@ test("the keyboard finds a file, words and a line", async ({ page }) => {
   await expect(page.getByRole("search").getByRole("status")).toContainText(/\d+ of \d+/)
 })
 
+test("Up and Down go through the tree and Enter opens the file", async ({ page }) => {
+  await open(page, "repository")
+  const files = page.locator("[data-item-path]:not([data-file-tree-sticky-row]):not([data-item-path$='/'])")
+  await files.first().click()
+  const at = () => page.evaluate(() => { let element = document.activeElement; while (element?.shadowRoot?.activeElement) element = element.shadowRoot.activeElement; return element?.closest("[data-item-path]")?.getAttribute("data-item-path") })
+  const first = await at()
+  expect(first).toBeTruthy()
+  await page.keyboard.press("ArrowDown")
+  const next = await at()
+  expect(next).not.toBe(first)
+  await page.keyboard.press("ArrowUp")
+  expect(await at()).toBe(first)
+  // Down again to the next file, past any folder.
+  let path = first
+  do { await page.keyboard.press("ArrowDown"); path = await at() } while (path?.endsWith("/"))
+  await page.keyboard.press("Enter")
+  await expect(tab(page, path.slice(path.lastIndexOf("/") + 1))).toHaveAttribute("aria-selected", "true")
+})
+
 test("a review goes through every change once", async ({ page }) => {
   await open(page, "repository")
   await page.getByRole("radio", { name: "Changes" }).click()
@@ -151,7 +170,7 @@ test("a pack opens as a folder, JSON folds, and records are a table", async ({ p
   await row(page, "the-world-warm.json").click()
   await expect(row(page, "the-world-warm.json")).toHaveAttribute("aria-expanded", "true")
   await expect(tab(page, "the-world-warm.json")).toHaveCount(0)
-  await page.waitForTimeout(400)
+  await expect.poll(() => page.evaluate(() => Object.values(localStorage).some(kept => kept.includes("the-world-warm.json/")))).toBe(true)
   await page.reload()
   await expect(row(page, "the-world-warm.json")).toHaveAttribute("aria-expanded", "true")
 })
@@ -628,6 +647,42 @@ test("a phone keeps a short name whole, and a reader's own action stands with th
   await page.getByRole("radio", { name: "Read" }).click()
   await expect(contents).toBeVisible()
   await context.close()
+})
+
+test("an app gives it whose files they are, a wall, folders read later and a reader of its own", async ({ page }) => {
+  for (const width of [1288, 390]) {
+    await open(page, "hosted", { width })
+    const wall = page.getByText("A wall of three files."), whose = page.getByRole("button", { name: "Ada’s files" }), full = page.getByRole("button", { name: "Full screen" })
+    await expect(wall).toBeVisible()
+    await expect(whose).toBeVisible()
+    await expect(full).toBeVisible()
+    await page.screenshot({ path: `test-results/take-hosted-wall-${width}.png` })
+    if (width === 390) await page.getByRole("button", { name: "All files" }).click()
+    await expect(page.getByText("Her computer is gone.")).toBeVisible()
+    await page.getByRole("treeitem", { name: /^notes/ }).click()
+    await row(page, "first.md").click()
+    await expect(page.getByText("Read by the app: notes/first.md")).toBeVisible()
+    // It fetches for itself, so nothing was read here.
+    expect(await page.evaluate(() => document.documentElement.dataset.reads)).toBeUndefined()
+    await expect(page.getByRole("button", { name: "Copy or download" })).toHaveCount(0)
+    await page.screenshot({ path: `test-results/take-hosted-file-${width}.png` })
+    await page.keyboard.press("Control+p")
+    await page.getByRole("combobox", { name: /^Find a file/ }).fill("harbour")
+    // A search that missed files says so, whatever it found.
+    await expect(page.getByText("2 files could not be read.")).toBeVisible()
+    await page.getByRole("combobox", { name: /^Find a file/ }).fill("ada")
+    await expect(page.getByRole("option", { name: /routes\.csv.*Ada/ })).toBeVisible()
+    await page.getByRole("combobox", { name: /^Find a file/ }).fill("harbour")
+    await page.getByRole("option", { name: /One line about harbour\./ }).click()
+    await expect(page.getByText("Read by the app: report.md")).toBeVisible()
+    // The app says when nothing is open.
+    await page.getByRole("button", { name: "Back", exact: true }).evaluate(button => button.click())
+    await expect(wall).toBeVisible()
+    if (width === 390) await page.getByRole("button", { name: "All files" }).click()
+    await row(page, "routes.csv").click()
+    await expect(page.getByText("121")).toBeVisible()
+    if (width === 1288) { await page.getByRole("button", { name: "Overview" }).click(); await expect(wall).toBeVisible() }
+  }
 })
 
 test("a phone keeps a short name whole beside every button there can be", async ({ browser }) => {
