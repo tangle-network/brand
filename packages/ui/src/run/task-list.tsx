@@ -3,7 +3,7 @@ import { StatusPill, type StatusTone } from "../primitives/status-pill";
 import { cn } from "../lib/utils";
 
 /** The states an agent's working checklist reports; unknown values read as to-do. */
-export type TaskStatus = "pending" | "in_progress" | "completed" | "cancelled" | "blocked" | "failed";
+export type TaskStatus = "pending" | "in_progress" | "completed" | "cancelled" | "skipped" | "blocked" | "failed";
 
 export interface TaskListItem {
   id: string;
@@ -27,6 +27,7 @@ const STATUS: Record<TaskStatus, { tone: StatusTone; label: string }> = {
   in_progress: { tone: "running", label: "In progress" },
   completed: { tone: "success", label: "Done" },
   cancelled: { tone: "neutral", label: "Cancelled" },
+  skipped: { tone: "neutral", label: "Skipped" },
   blocked: { tone: "warning", label: "Blocked" },
   failed: { tone: "danger", label: "Failed" },
 };
@@ -35,7 +36,7 @@ const STATUS_ALIASES: Record<string, TaskStatus> = {
   todo: "pending", open: "pending", in_progress: "in_progress", "in-progress": "in_progress",
   active: "in_progress", running: "in_progress", done: "completed", complete: "completed",
   completed: "completed", success: "completed", cancelled: "cancelled", canceled: "cancelled",
-  skipped: "cancelled", blocked: "blocked", failed: "failed", error: "failed",
+  skipped: "skipped", blocked: "blocked", failed: "failed", error: "failed",
 };
 
 export function taskStatus(status: string): TaskStatus {
@@ -49,9 +50,14 @@ export function showsTaskPriority(items: readonly TaskListItem[]): boolean {
   return priorities.size > 1;
 }
 
-/** "2 of 3 done": cancelled tasks leave the count rather than counting as done. */
+/** Cancelled and skipped tasks will not be done, so they are struck through and leave the count. */
+function isDropped(status: string): boolean {
+  return ["cancelled", "skipped"].includes(taskStatus(status));
+}
+
+/** "2 of 3 done": cancelled and skipped tasks leave the count rather than counting as done. */
 export function taskProgress(items: readonly TaskListItem[]): { done: number; total: number } {
-  const counted = items.filter((item) => taskStatus(item.status) !== "cancelled");
+  const counted = items.filter((item) => !isDropped(item.status));
   return { done: counted.filter((item) => taskStatus(item.status) === "completed").length, total: counted.length };
 }
 
@@ -95,7 +101,7 @@ export function TaskList({ items, title = "Tasks", meta, className }: TaskListPr
                 <p
                   className={cn(
                     "text-sm font-medium leading-6 text-foreground",
-                    taskStatus(item.status) === "cancelled" && "text-muted-foreground line-through",
+                    isDropped(item.status) && "text-muted-foreground line-through",
                   )}
                 >
                   {item.title}
