@@ -154,7 +154,7 @@ test('packed editor saves the exact source and all table rows after title edit a
   await page.goto(host.url+'/?editor=1')
   const title=page.locator('.ProseMirror[contenteditable="true"] h1'),saved=page.locator('[data-editor-source]')
   await title.waitFor();assert.equal(await saved.textContent(),CALL_SHEET)
-  // The browser settles a click for a moment. Nobody presses Home within it.
+  // From prosemirror-view 1.44.0 on, Home within 0.2 s of a click puts the caret back where the click was.
   await title.click();await page.waitForTimeout(300);await page.keyboard.press('Home');await page.keyboard.insertText('Draft: ')
   await page.waitForFunction(expected=>document.querySelector('[data-editor-draft]').textContent===expected,CALL_SHEET.replace('# Plausible','# Draft: Plausible'))
   await page.getByRole('button',{name:'Save changes',exact:true}).click()
