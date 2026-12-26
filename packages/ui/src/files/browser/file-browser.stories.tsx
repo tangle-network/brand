@@ -57,6 +57,18 @@ export const SmallWork: Story = { render: () => <Over remember={false} make={() 
   "route.py": "def length(stops):\n    return sum(stops)\n", "uncrossing.webm": new Uint8Array(4), "street.mp3": new Uint8Array(4), "map.png": new Uint8Array(4),
 })} /> };
 
+/** Tables whose columns need different widths: dates and amounts, long numbers under long names, one long column among short ones. */
+export const Tables: Story = { render: () => <Over remember={false} make={() => {
+  const day = (at: number) => new Date(Date.UTC(2023, 2, 1 + at % 300)).toISOString().slice(0, 10);
+  const orders = (count: number) => `day,order,currency,amount\n${Array.from({ length: count }, (_, at) => `${day(at)},order-${1000 + at},EUR,${(1000 + at % 5000 * 1.3).toFixed(2)}`).join("\n")}\n`;
+  return memorySource("tables", {
+    "towns.csv": "town,population\nPorto,231962\nLeuven,102851\nOsaka,2753862\nPrague,1357326\n",
+    "orders.csv": orders(400), "long-orders.csv": orders(560_000),
+    "readings.csv": `measured at,Settlement reference number,meter\n${Array.from({ length: 80 }, (_, at) => `${day(at)} 14:05:${10 + at % 50},${90071992547409 + at * 1111},M-${at}`).join("\n")}\n`,
+    "notes.csv": `id,who,note,done\n${Array.from({ length: 80 }, (_, at) => `${at},WWW-${at},${"The meter by the river was read twice. ".repeat(1 + at % 7).trim()},yes`).join("\n")}\n`,
+  });
+}} /> };
+
 /** A column beside something else: the list stands above the file it opened on. */
 export const ListAbove: Story = { render: () => <div className="h-dvh w-full max-w-[26rem] bg-card"><FileBrowser listAbove remember={false} start="notes/crossings.md" source={above} /></div> };
 const above = memorySource("above", {
