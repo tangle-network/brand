@@ -157,6 +157,8 @@ function Pager({ query: { page, pageSize }, count, full, past, late, loading, pa
     else if (count !== null) shown.current = `${from}–${to} of ${count.toLocaleString()}`;
     else if (full) shown.current = `${from}–${to}`;
   }
+  // Room for the count and for the last page to join: each as long as what this page shows, and never less than thousands need.
+  const room = (text: string, least: number) => late ? { "--room": `${Math.max(least, text.length)}ch` } as React.CSSProperties : undefined;
   // A turn that cannot be taken stays focusable, so the last page does not drop the keyboard.
   const turn = (target: number, label: string) => {
     const disabled = loading || target < 1 || (target > current && (last === null ? !full : target > last));
@@ -170,7 +172,7 @@ function Pager({ query: { page, pageSize }, count, full, past, late, loading, pa
   return (
     <>
       {/* On a phone the count and the page size share the first line, and the turns have the second to themselves. */}
-      <div role="status" aria-live="polite" className={cn("@max-[26rem]/tangle-data-table:grow @max-[26rem]/tangle-data-table:basis-[calc(100%-8.5rem)]", late && "tabular-nums @min-[26rem]/tangle-data-table:min-w-[20ch]")}>{shown.current}</div>
+      <div role="status" aria-live="polite" className={cn("@max-[26rem]/tangle-data-table:grow @max-[26rem]/tangle-data-table:basis-[calc(100%-8.5rem)]", late && "tabular-nums @min-[26rem]/tangle-data-table:min-w-(--room)")} style={room(`${from}–${to} of ${to}`, 20)}>{shown.current}</div>
       <div className="flex items-center gap-2 @max-[26rem]/tangle-data-table:contents">
         <span className="flex items-center gap-1">
           Rows
@@ -182,7 +184,7 @@ function Pager({ query: { page, pageSize }, count, full, past, late, loading, pa
           </Select>
         </span>
         {turn(last === null ? current - 1 : Math.min(current - 1, last), "← Prev")}
-        <span className={cn("@max-[26rem]/tangle-data-table:min-w-0 @max-[26rem]/tangle-data-table:flex-1 @max-[26rem]/tangle-data-table:text-center", late && "text-center tabular-nums @min-[26rem]/tangle-data-table:min-w-[8ch]")}>{last === null || past ? current : <>{current} / {last}</>}</span>
+        <span className={cn("@max-[26rem]/tangle-data-table:min-w-0 @max-[26rem]/tangle-data-table:flex-1 @max-[26rem]/tangle-data-table:whitespace-nowrap @max-[26rem]/tangle-data-table:text-center", late && "text-center tabular-nums @min-[26rem]/tangle-data-table:min-w-(--room)")} style={room(`${current} / ${current}`, 8)}>{last === null || past ? current : <>{current} / {last}</>}</span>
         {turn(current + 1, "Next →")}
       </div>
     </>
