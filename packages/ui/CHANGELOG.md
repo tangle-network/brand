@@ -1,3 +1,9 @@
+## 12.0.68
+
+### Patch Changes
+
+- 7b40c7d: The file browser always takes the whole width of the place it is put in, also in a row or a grid.
+
 ## 12.0.67
 
 ### Patch Changes
