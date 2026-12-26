@@ -25,7 +25,7 @@ const probe = (page, property, value) => page.evaluate(([property, value]) => {
 }, [property, value])
 
 for (const theme of ["light", "dark"]) {
-  test(`an underline tab is ink over a label-width bar, with no box, and pointing only darkens its text (${theme})`, async ({ page }) => {
+  test(`an underline tab is ink over a label-width bar, with no box, and pointing changes only its text (${theme})`, async ({ page }) => {
     const errors = await openStory(page, "primitives-tabs--underline", theme)
     const active = page.getByRole("tab", { selected: true })
     await active.waitFor({ state: "visible", timeout: 30_000 })
