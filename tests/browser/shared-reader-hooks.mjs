@@ -154,7 +154,8 @@ test('packed editor saves the exact source and all table rows after title edit a
   await page.goto(host.url+'/?editor=1')
   const title=page.locator('.ProseMirror[contenteditable="true"] h1'),saved=page.locator('[data-editor-source]')
   await title.waitFor();assert.equal(await saved.textContent(),CALL_SHEET)
-  await title.click();await page.keyboard.press('Home');await page.keyboard.insertText('Draft: ')
+  // The browser settles a click for a moment. Nobody presses Home within it.
+  await title.click();await page.waitForTimeout(300);await page.keyboard.press('Home');await page.keyboard.insertText('Draft: ')
   await page.waitForFunction(expected=>document.querySelector('[data-editor-draft]').textContent===expected,CALL_SHEET.replace('# Plausible','# Draft: Plausible'))
   await page.getByRole('button',{name:'Save changes',exact:true}).click()
   await page.waitForFunction(expected=>document.querySelector('[data-editor-source]').textContent===expected,CALL_SHEET.replace('# Plausible','# Draft: Plausible'))
