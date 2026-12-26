@@ -102,6 +102,13 @@ describe("the one list", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 
+  it("keeps a host's group in its place when none of its models can be used", () => {
+    const [refused, usable] = models;
+    render(picker({ value: "openai/gpt-5.2", options: [], groups: [{ key: "plan", label: "On your own plan", options: [refused!] }, { key: "more", label: "More models", options: [usable!] }] }));
+    fireEvent.click(screen.getByRole("button", { name: "Model GPT-5.2" }));
+    expect(screen.getAllByRole("group").map(group => group.getAttribute("aria-label"))).toEqual(["On your own plan", "More models"]);
+  });
+
   it("finds a row by every word typed and says when nothing matches", () => {
     render(picker({ groups: [{ key: "qwen", label: "Qwen", options: [{ value: "qwen/qwen-3.8", label: "Qwen 3.8", provider: "qwen" }] }] }));
     fireEvent.click(screen.getByRole("button", { name: "Model GLM 5.3" }));
