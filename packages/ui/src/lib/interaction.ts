@@ -29,7 +29,7 @@ export const ixControl = "hover:border-[var(--ix-hover-border)]";
 export const ixControlAfter = "";
 
 /**
- * A filled surface (an outline button, an interactive card): the state layer laid over its own fill as an image, so
+ * A filled surface (an outline or secondary button, an interactive card): the state layer laid over its own fill as an image, so
  * the fill stays and the hover is the same step on any plane.
  */
 export const ixFillLayer =

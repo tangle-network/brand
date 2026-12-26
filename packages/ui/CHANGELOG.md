@@ -1,3 +1,20 @@
+## 12.0.66
+
+### Patch Changes
+
+- ea7b6e1: A date, a long number or a bold heading in a table file is no longer cut while the table has room. Columns are measured with the letters the table draws, and one that would be cut gets the free width first. A table also follows when the room for it changes.
+
+## 12.0.65
+
+### Patch Changes
+
+- edce4fd: Pointing at a secondary button always moves it one step from its own fill: lighter on dark, darker on light, on any surface. It no longer takes the colour of a selected row, which an app can set to a solid one.
+- ac97f51: `FileName` is exported from `@tangle-network/ui/files`: a file's name in whatever room it has, in any type. It cuts whole letters, always shows dots where some are missing, keeps the end that tells two files apart, and gives up the folder first. Tabs and the file browser use it.
+- 72468fb: With `listAbove`, the list keeps the switch between files and changes, and the way back to the overview.
+- 47b7973: Pointing at an underline tab makes its word stronger and no longer draws a square grey block behind it, in `Tabs` and in the `tabs` style of `SegmentedControl`. A web search result colours its title in the same way, and a row of `FileTree` keeps the corners every row has. Tabs with a filled shape and the ring for the keyboard stay as they are.
+- 614dbfe: Typing in a list of agents, models or programs always reaches the app through `onQuery`, so an app can look for more models on its server: in `ChoicePanel` also from the search over every list, its first letter included. An empty search says that the field was cleared, or that the list opened again. A short list with a choice that only a search shows has a search field.
+- 8e040fa: A switch that is off is a filled grey track with a light knob, without a ring around it. The knob clears 3:1 against its track in every theme, and shows in forced colours.
+
 ## 12.0.64
 
 ### Patch Changes

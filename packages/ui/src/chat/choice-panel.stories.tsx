@@ -1,10 +1,10 @@
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react";
 import { ChoicePanelExample, type PanelExampleProps } from "./choice-panel.example";
-import { ChoiceField, type ComposerChoice } from "./composer";
+import { ChatComposer, ChoiceField, ChoicePanel, type ComposerChoice } from "./composer";
 import { ThinkingLine } from "./thinking";
 import { Field } from "../primitives/field";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type Props = PanelExampleProps & { open?: "rest" | "agent" | "model" | "program"; typed?: string };
 const meta = {
@@ -73,3 +73,34 @@ function InAFormExample() {
   </div>;
 }
 export const InAForm: Story = { render: () => <main className="min-h-dvh bg-[var(--chat-panel)] p-4 text-[color:var(--chat-ink)]"><InAFormExample /></main> };
+
+const onTheServer: ComposerChoice[] = ["Kimi K3.1 Pro", "Kimi K3 Turbo", "Kestrel 2"].map(label => ({ value: `far/${label}`, label, provider: "moonshot" }));
+/** Its server knows more models than it sent, and answers a short search last. */
+function AskingExample() {
+  const [asked, setAsked] = useState<string[]>([]);
+  const [found, setFound] = useState<ComposerChoice[]>([]);
+  const [model, setModel] = useState(form[1]!);
+  const last = useRef("");
+  const ask = (query: string) => {
+    last.current = query;
+    setAsked(all => [...all, query]);
+    if (!query) return setFound([]);
+    setTimeout(() => { if (last.current === query) setFound(onTheServer.filter(({ label }) => label.toLowerCase().includes(query.toLowerCase()))); }, 700 - 150 * Math.min(query.length, 4));
+  };
+  const options = [...form, ...found].filter(choice => choice.value !== model.value);
+  return <><output data-asked="" className="sr-only">{JSON.stringify(asked)}</output>
+    <ChatComposer twoRows value="" onValueChange={() => {}} onSend={() => {}} placeholder="Write a message…"
+      controls={<ChoicePanel model={{ value: model.value, options: [model, ...options], onChange: value => setModel([...options, model].find(choice => choice.value === value)!), onQuery: ask }} />} /></>;
+}
+export const AsksAServer: Story = { render: () => <main className="flex min-h-dvh flex-col justify-end bg-[var(--chat-panel)] p-4 text-[color:var(--chat-ink)]"><div className="mx-auto w-full max-w-[760px]"><AskingExample /></div></main> };
+
+const three: ComposerChoice[] = [{ value: "disco", label: "Disco", description: "Plans and starts research" }, { value: "proof", label: "Proof checker", description: "Looks for the gap in a proof" },
+  { value: "tide", label: "Tide table keeper", description: "Keeps tide and current tables" }];
+function AFewAgentsExample() {
+  const [agent, setAgent] = useState("disco");
+  return <div className="mx-auto grid max-w-[420px] gap-5 pt-[8vh]">
+    <ChoiceField kind="agent" aria-label="All shown" value={agent} onChange={setAgent} options={three} />
+    <ChoiceField kind="agent" aria-label="One hidden" value={agent} onChange={setAgent} options={three.map(choice => choice.value === "tide" ? { ...choice, searchOnly: true } : choice)} />
+  </div>;
+}
+export const AFewWithOneHidden: Story = { render: () => <main className="min-h-dvh bg-[var(--chat-panel)] p-4 text-[color:var(--chat-ink)]"><AFewAgentsExample /></main> };

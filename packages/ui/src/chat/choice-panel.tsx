@@ -10,7 +10,7 @@ import { ProductMark, modelMaker, modelName } from "../primitives/product-mark";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
 import { Switch } from "../primitives/switch";
 import {
-  ChoiceMark, ChoiceRows, ChoiceWords, Price, WaitingRow, chosen, count, detailOf, programAside, useSections,
+  ChoiceMark, ChoiceRows, ChoiceWords, Price, WaitingRow, chosen, count, detailOf, programAside, useAsk, useSections,
   type ChoiceKind, type ChoiceListProps, type ChoicePrice, type ChoiceSection, type ComposerChoice, type InnerChoices,
 } from "./choice-list";
 import type { ComposerMode, ComposerThinking } from "./composer";
@@ -132,6 +132,7 @@ export function ChoicePanel({ agent, model, program, thinking, modes = [], onNew
   const what = chosen(model) ?? (model.value ? { value: model.value, label: model.value } : undefined);
   const where = program && chosen(program);
   const state = useThinking(thinking, what?.label ?? "This model");
+  const ask = useAsk({ agent: agent?.onQuery, model: model.onQuery, program: program?.onQuery });
   const running = modes.filter(mode => mode.on && !mode.agent);
   const setBy = running.find(mode => mode.setsThinking);
 
@@ -142,7 +143,7 @@ export function ChoicePanel({ agent, model, program, thinking, modes = [], onNew
       // It keeps to one side while its lists come and go.
       if (at) setPlace({ side: at.top >= ROOM || at.top >= innerHeight - at.bottom ? "top" : "bottom", alignOffset: Math.min(0, innerWidth - GAP - WIDTH - at.left) });
       answered.current = false;
-      setView("rest");
+      go("rest");
     }
     setOpen(next);
     onOpenChange?.(next);
@@ -150,7 +151,7 @@ export function ChoicePanel({ agent, model, program, thinking, modes = [], onNew
   useLayoutEffect(() => { if (defaultOpen) change(true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   /** A choice is the end of it: the message can be typed. */
   const done = () => { answered.current = true; change(false); };
-  const go = (next: View, letters = "") => { setTyped(letters); setView(next); };
+  const go = (next: View, letters = "") => { setTyped(letters); setView(next); ask(letters); };
   const back = () => go(view === "program" ? "model" : "rest");
 
   // The list that opened takes the focus, and going back returns it to the row that opened the list. On a phone the
@@ -209,11 +210,11 @@ export function ChoicePanel({ agent, model, program, thinking, modes = [], onNew
   </>;
   const rows = () => {
     if (view === "any") return <ChoiceRows key="any" kind="model" searchable sections={all} find={crew ? "Find an agent or a model" : "Find a model"} typed={typed}
-      hold={470} noMatches={query => `Nothing here is called “${query}”.`} onQuery={agent?.onQuery} onBack={back} onCleared={back} onDone={done} />;
-    if (view === "agent") return <ChoiceRows key="agent" kind="agent" sections={agents} note={agent?.note} onQuery={agent?.onQuery} onBack={back} onDone={done}
+      hold={470} noMatches={query => `Nothing here is called “${query}”.`} onQuery={query => ask(query)} onBack={back} onCleared={back} onDone={done} />;
+    if (view === "agent") return <ChoiceRows key="agent" kind="agent" sections={agents} note={agent?.note} onQuery={query => ask(query, ["agent"])} onBack={back} onDone={done}
       aside={onNewAgent && <button type="button" className="tc-choices-aside" onClick={() => { done(); onNewAgent(); }}><Plus size={18} aria-hidden />New agent</button>} />;
-    if (view === "program") return <ChoiceRows key="program" kind="program" sections={programs} note={program?.note} onBack={back} onDone={done} />;
-    return <ChoiceRows key="model" kind="model" sections={models} note={model.note} loading={model.loading} error={model.error} onRetry={model.onRetry} noMatches={model.noMatches} onBack={back} onDone={done}
+    if (view === "program") return <ChoiceRows key="program" kind="program" sections={programs} note={program?.note} onQuery={query => ask(query, ["program"])} onBack={back} onDone={done} />;
+    return <ChoiceRows key="model" kind="model" sections={models} note={model.note} loading={model.loading} error={model.error} onRetry={model.onRetry} noMatches={model.noMatches} onQuery={query => ask(query, ["model"])} onBack={back} onDone={done}
       aside={programAside(program, () => go("program"))} />;
   };
   const content = <div ref={body} className="tc-panel-body" onKeyDownCapture={keys}>{view === "rest" ? rest() : rows()}</div>;
