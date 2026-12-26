@@ -170,7 +170,7 @@ test("a pack opens as a folder, JSON folds, and records are a table", async ({ p
   await row(page, "the-world-warm.json").click()
   await expect(row(page, "the-world-warm.json")).toHaveAttribute("aria-expanded", "true")
   await expect(tab(page, "the-world-warm.json")).toHaveCount(0)
-  await page.waitForTimeout(400)
+  await expect.poll(() => page.evaluate(() => Object.values(localStorage).some(kept => kept.includes("the-world-warm.json/")))).toBe(true)
   await page.reload()
   await expect(row(page, "the-world-warm.json")).toHaveAttribute("aria-expanded", "true")
 })

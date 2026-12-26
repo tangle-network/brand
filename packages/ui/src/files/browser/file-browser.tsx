@@ -82,7 +82,12 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
     return () => watch.disconnect();
   }, []);
 
-  const open = useCallback((path: string, to?: { line?: number; words?: string }) => { store.open(path, to); setBrowsing(false); }, [store]);
+  const open = useCallback((path: string, to?: { line?: number; words?: string }) => {
+    store.open(path, to);
+    setBrowsing(false);
+    // On a phone the tree goes away with the row that was pressed, and would take the keyboard along.
+    if (narrow) root.current?.focus({ preventScroll: true });
+  }, [store, narrow]);
   const seen = useMemo(() => new Set(files.entries.filter(entry => !fresh.has(entry.path)).map(entry => entry.path)), [files.entries, fresh]);
   // In a review "Seen" starts empty for each comparison, so it says what was gone through in this one.
   const [through, setThrough] = useState<{ since?: string; paths: ReadonlyMap<string, string | undefined> }>({ paths: new Map() });
