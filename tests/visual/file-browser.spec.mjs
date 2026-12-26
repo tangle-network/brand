@@ -559,6 +559,22 @@ test("a file whose words are still on their way says Opening once, and its page 
   }
 })
 
+test("in a column the list stands above the file it opened on", async ({ page }) => {
+  await open(page, "list-above", { width: 420 })
+  await expect(page.getByText("can always be made shorter")).toBeVisible()
+  const list = await row(page, "crossings.md").boundingBox(), words = await page.getByText("can always be made shorter").boundingBox()
+  expect(list.y).toBeLessThan(words.y)
+  await expect(page.getByRole("button", { name: "All files" })).toHaveCount(0)
+  await page.screenshot({ path: "test-results/take-above-420.png" })
+  await row(page, "README.md").click()
+  await expect(page.getByText("Every stop once, then back.")).toBeVisible()
+  await expect(row(page, "crossings.md")).toBeVisible()
+  await page.getByRole("button", { name: "Hide the tree" }).click()
+  await expect(row(page, "crossings.md")).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Find a file" })).toBeVisible()
+  await page.screenshot({ path: "test-results/take-above-folded-420.png" })
+})
+
 test("every open file can be copied whole and saved, and a short table fits a phone", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   const code = "def length(stops):\n    return sum(stops)\n"
