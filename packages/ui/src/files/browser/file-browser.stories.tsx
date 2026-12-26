@@ -52,6 +52,13 @@ export const Served: Story = { render: () => <Over remember={false} make={() => 
   return { id: "served", list: async () => [{ path: "served.log" }], read: (_path, options) => readHttp(url, options) };
 }} /> };
 
+/** The ways an app holds it: in a block, a row, a column and a grid that would each let it be smaller. */
+export const Places: Story = { render: () => {
+  const how = new URLSearchParams(location.search).get("place") ?? "block";
+  const source = useMemo(() => memorySource("places", { "a.md": "One short line.\n" }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <div data-place className="h-dvh" style={{ block: {}, row: { display: "flex" }, column: { display: "flex", flexDirection: "column", alignItems: "flex-start" }, grid: { display: "grid", justifyItems: "start" } }[how]}><FileBrowser source={source} remember={false} /></div>;
+} };
+
 /** What a post may carry: a short table, code, a film, a sound and a picture. */
 export const SmallWork: Story = { render: () => <Over remember={false} make={() => memorySource("small-work", {
   "routes.csv": "route,before km,after km\n1,412.6,121.9\n2,388.1,118.4\n3,401.7,127.3\n4,395.0,116.2\n5,420.8,124.7\n6,379.5,119.8\n",
