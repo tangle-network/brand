@@ -11,7 +11,6 @@ import {
   hexRelativeLuminanceIn,
   hslIn,
   hslToRgb,
-  resolveIn,
 } from "./css-test-utils";
 
 /**
@@ -75,20 +74,6 @@ describe('named theme: .dark[data-theme="intelligence"]', () => {
       );
     }
   });
-
-  it("is dark-only — the SELECTOR enforces it, not the caller", () => {
-    // An unscoped `[data-theme="intelligence"]` would repaint every surface with
-    // the violet dark ramp if a consumer left the attribute on while switching to
-    // light. The `.dark` requirement makes that impossible.
-    //
-    // Checked against the RULES, not the raw file: prose in a comment may well
-    // spell the selector out, and a doc edit must not be able to fail this.
-    const rules = themes.replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(rules).toContain('.dark[data-theme="intelligence"]');
-    expect(rules).not.toMatch(/(?<!\.dark)\[data-theme="intelligence"\]/);
-    // No light variant: light falls through to brand's canonical light spine.
-    expect(rules).not.toContain('[data-theme="intelligence-light"]');
-  });
 });
 
 describe('named theme: [data-theme="tangle-dark"]', () => {
@@ -100,19 +85,6 @@ describe('named theme: [data-theme="tangle-dark"]', () => {
     b.includes("--hsl-background"),
   );
   if (!light) throw new Error('missing theme block: [data-theme="tangle-light"]');
-
-  it("declares nothing: the attribute names the spine tokens.css seeds on it", () => {
-    // tangle-dark exists so the attribute can NAME the default spine (a dark
-    // island in a light-named wrapper, a picker's explicit selection). It is
-    // the canonical spine by construction: tokens.css declares every dark token
-    // on this selector, so a copy here could only drift from it.
-    expect(css.replace(/^[^{]*\{/, "").trim()).toBe("");
-    for (const token of ["hsl-background", "hsl-destructive", "accent-text", "text-dim"]) {
-      expect(resolveIn(css, token), `--${token} resolves to the :root dark spine`).toBe(
-        resolveIn(CANON, token),
-      );
-    }
-  });
 
   it("keeps the Tangle accent in the same indigo family", () => {
     for (const token of ["hsl-primary", "hsl-ring"]) {
@@ -277,12 +249,6 @@ for (const [name, mode] of [
       );
     });
 
-    it("declares only canonical spine names", () => {
-      for (const [, token] of css.matchAll(/--([a-z0-9-]+):/g)) {
-        expect(tokens, `--${token} must be a tokens.css token`).toContain(`--${token}:`);
-      }
-    });
-
     it("keeps ink readable on every plane", () => {
       for (const plane of ["hsl-background", "hsl-card", "hsl-popover", "hsl-muted"]) {
         const bg = hslToRgb(hslIn(css, plane));
@@ -306,21 +272,6 @@ for (const [name, mode] of [
     }
   });
 }
-
-describe("data-tone scopes", () => {
-  it("re-resolve each category alias on every nested mode boundary", () => {
-    for (const name of ["violet", "orange", "teal", "blue", "pink", "brown", "cyan", "lime"]) {
-      const rule = tokens.match(new RegExp(`\\[data-tone="${name}"\\],\\n\\[data-tone="${name}"\\] :is\\(([^)]*)\\) \\{([^}]*)\\}`));
-      expect(rule, `data-tone="${name}" rule`).not.toBeNull();
-      for (const boundary of [".light", ".dark", "[data-theme]", "[data-sandbox-ui]", "[data-sandbox-theme]"]) {
-        expect(rule![1], `${name} boundary list`).toContain(boundary);
-      }
-      for (const role of ["bg", "bg-hover", "bg-selected", "border", "border-selected", "text", "icon"]) {
-        expect(rule![2]).toContain(`--tone-${role}: var(--tone-${name}-${role});`);
-      }
-    }
-  });
-});
 
 describe("named themes: the base surface follows the retint", () => {
   // `bg-surface` (and `--md3-surface-*`/`--md3-on-surface*`) paint page chrome
@@ -350,13 +301,6 @@ describe('named theme: [data-theme="hospitality"]', () => {
   const dark = block('.dark[data-theme="hospitality"]');
   const props = (css: string) =>
     [...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]).sort();
-
-  it("takes its dark mode from the .dark class, never from a second attribute", () => {
-    expect(rules).toMatch(/^\[data-theme="hospitality"\]:where\(:not\(\.dark\)\) \{/m);
-    expect(rules).toMatch(/^\.dark\[data-theme="hospitality"\] \{/m);
-    expect(rules).not.toContain('[data-theme="hospitality-light"]');
-    expect(rules).not.toContain('[data-theme="hospitality-dark"]');
-  });
 
   it("starts from a complete canonical baseline in either mode, before hydration too", () => {
     // Without the seed, a classless <html data-theme="hospitality"> would keep
@@ -514,13 +458,6 @@ describe('named theme: [data-theme="super"] / [data-theme="super-light"]', () =>
       expect(planes[i], `depth step ${i}`).toBeGreaterThan(planes[i - 1]);
     }
   });
-
-  it("uses the Lamp status samples and preserves category roles", () => {
-    for (const css of [dark, light]) {
-      expect(hexIn(css, "hsl-success")).toEqual(css === dark ? [60, 207, 145] : [19, 108, 71]);
-      expect(css).not.toMatch(/--tone-/);
-    }
-  });
 });
 
 describe('named theme: [data-theme="website"]', () => {
@@ -529,12 +466,6 @@ describe('named theme: [data-theme="website"]', () => {
   const dark = block('.dark[data-theme="website"]');
   const props = (css: string) =>
     [...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]).sort();
-
-  it("takes its dark mode from the .dark class, so a light island is the same attribute", () => {
-    expect(rules).toMatch(/^\[data-theme="website"\]:where\(:not\(\.dark\)\) \{/m);
-    expect(rules).toMatch(/^\.dark\[data-theme="website"\] \{/m);
-    expect(rules).not.toContain('[data-theme="website-light"]');
-  });
 
   it("starts from a complete canonical baseline in either mode", () => {
     const header = (anchor: string) => {

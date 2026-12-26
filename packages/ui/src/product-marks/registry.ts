@@ -21,6 +21,7 @@ import factoryDroidsArt from "./factory-droids.svg";
 import falArt from "./fal.svg";
 import featherlessArt from "./featherless.svg";
 import fireworksArt from "./fireworks.svg";
+import freepiArt from "./freepi.svg";
 import geminiArt from "./gemini.svg";
 import copilotArt from "./github-copilot.svg";
 import googleArt from "./google.svg";
@@ -62,6 +63,7 @@ import togetherArt from "./together.svg";
 import veniceArt from "./venice.svg";
 import vertexArt from "./vertex.svg";
 import xaiArt from "./xai.svg";
+import youComArt from "./you-com.svg";
 import zaiArt from "./zai.svg";
 import { appArtwork, type ProductArtwork } from "./apps";
 
@@ -94,6 +96,7 @@ export const productArtwork: readonly ProductArtwork[] = [
   { id: "fal", label: "fal", category: "maker", src: falArt },
   { id: "featherless", label: "Featherless", category: "maker", src: featherlessArt },
   { id: "fireworks", label: "Fireworks", category: "maker", src: fireworksArt },
+  { id: "freepi", label: "Freepi", category: "maker", src: freepiArt },
   { id: "gemini", label: "Gemini CLI", category: "agent", src: geminiArt },
   { id: "github-copilot", label: "GitHub Copilot", category: "agent", src: copilotArt, mono: true },
   { id: "google", label: "Google", category: "maker", src: googleArt },
@@ -136,5 +139,6 @@ export const productArtwork: readonly ProductArtwork[] = [
   { id: "venice", label: "Venice", category: "maker", src: veniceArt },
   { id: "vertex", label: "Vertex AI", category: "maker", src: vertexArt },
   { id: "xai", label: "xAI", category: "maker", src: xaiArt, mono: true },
+  { id: "you-com", label: "You.com", category: "maker", src: youComArt },
   { id: "zai", label: "Z.ai", category: "maker", src: zaiArt, mono: true },
 ];

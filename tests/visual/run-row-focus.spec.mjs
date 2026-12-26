@@ -24,6 +24,28 @@ test.describe("Opening a tool in the transcript", () => {
     await expect(detail).toContainText("Cannot find module")
   })
 
+  test("keeps the file's name when its path is too long for a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 260 })
+    await page.goto("/iframe.html?id=run-inlinetoolitem--long-paths&viewMode=story&globals=theme:dark")
+    const paths = page.locator("[data-run-preview]")
+    await expect(paths).toHaveCount(4)
+    await page.evaluate(() => document.fonts.ready)
+    const names = () => paths.evaluateAll(spans => spans.map(span => {
+      const text = document.createTreeWalker(span, NodeFilter.SHOW_TEXT).nextNode(), range = document.createRange()
+      range.setStart(text, text.data.lastIndexOf("/") + 1); range.setEnd(text, text.length)
+      const name = range.getBoundingClientRect(), box = span.getBoundingClientRect()
+      return name.left >= box.left && name.right <= box.right + 1
+    }))
+    expect(await names()).toEqual([true, true, true, true])
+    // A short path starts where every other row's words start.
+    const left = await paths.last().evaluate(span => { const range = document.createRange(); range.selectNodeContents(span); return range.getBoundingClientRect().left - span.getBoundingClientRect().left })
+    expect(Math.abs(left)).toBeLessThan(1)
+    await expect(paths.first()).toHaveText(".github/workflows/deploy-preview.yml")
+    await page.screenshot({ path: "test-results/path-after.png" })
+    await paths.evaluateAll(spans => spans.forEach(span => { span.removeAttribute("dir"); span.parentElement.querySelector("[data-run-row-duration]").classList.remove("@max-[30rem]/activity-row:sr-only") }))
+    await page.screenshot({ path: "test-results/path-before.png" })
+  })
+
   for (const input of ["click", "tap", "Enter"]) {
     test(`keeps the reader on the opening row with ${input}`, async ({ page }) => {
       await page.setViewportSize(input === "tap" ? VIEWPORTS.phone : { width: 1280, height: 530 })
@@ -41,9 +63,7 @@ test.describe("Opening a tool in the transcript", () => {
       if (input === "Enter") await row.press(input)
       else await row[input]()
       await expect(row).toHaveAttribute("aria-expanded", "true")
-      const slot = row.locator(":scope > span").filter({ has: page.locator("[data-run-row-glyph]") })
-      await expect(slot).toHaveCSS("outline-style", input === "Enter" ? "solid" : "none")
-      await expect(row).toHaveCSS("outline-style", "none")
+      await expect(row.locator("xpath=..")).toHaveCSS("outline-style", input === "Enter" ? "solid" : "none")
       await expect(page.getByRole("button", { name: "Scroll to bottom" })).toBeVisible()
       expect(await gap()).toBeGreaterThan(40)
       expect(Math.abs((await row.boundingBox()).y - top)).toBeLessThan(2)
@@ -71,12 +91,11 @@ for (const theme of ["dark", "light"]) {
         "Tab reaches the collapsed trigger",
       ).toBe(true)
       expect(!(await row.screenshot()).equals(rest), "keyboard focus visibly changes the row").toBe(true)
-      const slot = trigger.locator(":scope > span").filter({ has: page.locator("[data-run-row-glyph]") })
-      await expect(slot).toHaveCSS("outline-width", "2px")
+      await expect(row).toHaveCSS("outline-style", "solid")
       await expect(trigger).toHaveCSS("outline-style", "none")
       await page.keyboard.press("Enter")
       await expect(row).toHaveAttribute("data-state", "open")
-      await expect(slot).toHaveCSS("outline-width", "2px")
+      await expect(row).toHaveCSS("outline-style", "solid")
       await page.keyboard.press("Enter")
       await expect(row).toHaveAttribute("data-state", "closed")
     })

@@ -1,6 +1,7 @@
 import { FileTree as Tree, useFileTree } from "@pierre/trees/react";
-import { useEffect, useMemo, useRef, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
 import { fileIcons, treeTones } from "./file-icon";
+import { shownPaths, type ShownPaths } from "./shown-paths";
 import type { FileChange, FileEntry } from "./source";
 
 export interface FileBrowserTreeProps {
@@ -11,6 +12,12 @@ export interface FileBrowserTreeProps {
   writing?: string;
   drafts?: ReadonlyMap<string, string>;
   fresh?: ReadonlyMap<string, "new" | "changed">;
+  /** What happened to each file, by its path, shown in the whole tree. A deleted file has a row when `entries` lists it. */
+  marks?: ReadonlyMap<string, FileChange["kind"]>;
+  /** A word or two beside a name, by its path: how much of a file was read, or that a folder is still being read or could not be. List a folder that is not read yet as `folder/`, and read it when `onFolder` says it was opened. */
+  notes?: ReadonlyMap<string, string>;
+  /** What a folder is called when its own name is not for reading, by its path. The path is still said and shown on pointing. */
+  names?: ReadonlyMap<string, string>;
   /** Open folders from last time. Without them the top folders of a small tree start open. */
   expanded?: readonly string[];
   onExpanded?: (paths: readonly string[]) => void;
@@ -28,6 +35,22 @@ const foldersOf = (paths: readonly string[]) => {
   const folders = new Set<string>();
   for (const path of paths) for (let at = path.indexOf("/"); at >= 0; at = path.indexOf("/", at + 1)) folders.add(path.slice(0, at + 1));
   return [...folders];
+};
+
+const WORDS = {
+  added: { word: "Added", low: "added", color: "var(--surface-success-text)" },
+  modified: { word: "Changed", low: "changed", color: "var(--surface-warning-text)" },
+  deleted: { word: "Deleted", low: "deleted", color: "var(--surface-danger-text)" },
+} as const;
+
+/** How many files under each folder have a mark, and the one word for them. */
+const marksInside = (marks?: ReadonlyMap<string, FileChange["kind"]>) => {
+  const folders = new Map<string, { count: number; kind: FileChange["kind"] }>();
+  for (const [path, kind] of marks ?? []) for (let at = path.indexOf("/"); at >= 0; at = path.indexOf("/", at + 1)) {
+    const folder = path.slice(0, at + 1), held = folders.get(folder);
+    folders.set(folder, { count: (held?.count ?? 0) + 1, kind: held && held.kind !== kind ? "modified" : kind });
+  }
+  return folders;
 };
 
 const style = {
@@ -48,16 +71,28 @@ const rules = `
   [data-type="item"][data-file-tree-sticky-row="true"] { background: var(--files-side, var(--surface-chrome)); }
   [data-type="item"][data-item-focused="true"]:not(:focus-visible):before { outline: none; }
   [data-item-section="spacing-item"] { opacity: .8; }
+  /* A name too long for its row loses its beginning, which its neighbours share, and never the part before the extension. */
+  [data-item-section="content"] [data-truncate-priority] { display: inline; }
   [data-item-section="decoration"] { font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground)); flex: none; overflow: visible; }
   [data-item-section="decoration"] > span { overflow: visible; }
-  [data-row-kind="deleted"] [data-item-section="content"] { text-decoration: line-through; color: hsl(var(--muted-foreground)); }
+  [data-row-kind="deleted"] [data-item-section="content"] > :not([data-item-section]) { text-decoration: line-through; color: hsl(var(--muted-foreground)); }
 `;
 
+const kindOf = ({ changes, marks, drawn }: { changes: ReadonlyMap<string, FileChange>; marks?: ReadonlyMap<string, FileChange["kind"]>; drawn: ShownPaths }, path: string) => {
+  const real = drawn.real(path);
+  return changes.get(real)?.kind ?? (changes.size ? undefined : marks?.get(real));
+};
+
+/** The path of a row that goes by another name. A row can stand for a run of folders with nothing else in them. */
+const pathOf = (drawn: ShownPaths, row: { path: string; flattenedSegments?: readonly { path: string }[] }) =>
+  [row, ...row.flattenedSegments ?? []].some(({ path }) => drawn.named(drawn.real(path))) ? drawn.real(row.path).replace(/\/$/, "") : undefined;
+
 /** Folders and files. Ninety thousand paths draw as fast as ninety. */
-export function FileBrowserTree({ entries, changes, active, writing, drafts, fresh, expanded, onExpanded, unfolded = false, onFolder, onOpen, label }: FileBrowserTreeProps) {
-  const paths = useMemo(() => (changes ?? entries).map(entry => entry.path), [changes, entries]);
-  const now = useRef({ active, writing, drafts, fresh, onOpen, onExpanded, onFolder, unfolded, changes: new Map<string, FileChange>(), folders: new Map<string, number>() });
-  now.current = { ...now.current, active, writing, drafts, fresh, onOpen, onExpanded, onFolder, unfolded };
+export function FileBrowserTree({ entries, changes, active, writing, drafts, fresh, marks, notes, names, expanded, onExpanded, unfolded = false, onFolder, onOpen, label }: FileBrowserTreeProps) {
+  const drawn = useMemo(() => shownPaths((changes ?? entries).map(entry => entry.path), names), [changes, entries, names]), { paths } = drawn;
+  const inside = useMemo(() => marksInside(marks), [marks]);
+  const now = useRef({ active, writing, drafts, fresh, marks, notes, inside, drawn, onOpen, onExpanded, onFolder, unfolded, changes: new Map<string, FileChange>(), folders: new Map<string, number>() });
+  now.current = { ...now.current, active, writing, drafts, fresh, marks, notes, inside, drawn, onOpen, onExpanded, onFolder, unfolded };
   useMemo(() => {
     now.current.changes = new Map((changes ?? []).map(change => [change.path, change]));
     const folders = new Map<string, number>();
@@ -71,36 +106,46 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
   const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   const { model } = useFileTree({
     paths, search: false, stickyFolders: true, flattenEmptyDirectories: true, nameTruncationPriority: "end",
-    initialExpansion: changes || (!expanded && paths.length <= 60) ? "open" : "closed", initialExpandedPaths: !changes && expanded ? [...expanded] : undefined,
+    initialExpansion: changes || (!expanded && paths.length <= 60) ? "open" : "closed", initialExpandedPaths: !changes && expanded ? expanded.map(drawn.show) : undefined,
     itemHeight: coarse ? 44 : 24, icons: fileIcons, unsafeCSS: rules,
     renderRowDecoration: ({ item, row }) => {
-      const { writing, drafts, fresh, changes, folders } = now.current;
-      const change = changes.get(item.path);
-      if (item.path === writing) return { text: "Writing", parts: [{ text: "Writing", color: "var(--accent-text)" }] };
-      if (drafts?.has(item.path)) return { text: "Not saved", parts: [{ text: "Not saved", color: "var(--accent-text)" }] };
+      const { writing, drafts, fresh, marks, notes, inside, changes, folders, drawn } = now.current;
+      const path = drawn.real(item.path), folder = row.kind === "directory" ? path.replace(/\/?$/, "/") : undefined;
+      const change = changes.get(path);
+      if (path === writing) return { text: "Writing", parts: [{ text: "Writing", color: "var(--accent-text)" }] };
+      if (drafts?.has(path)) return { text: "Not saved", parts: [{ text: "Not saved", color: "var(--accent-text)" }] };
       if (change) return change.added === undefined ? null : { text: `+${change.added} −${change.removed ?? 0}`, title: `${change.added} lines added, ${change.removed ?? 0} removed`,
         parts: [...change.added ? [{ text: `+${change.added}`, color: "var(--surface-success-text)" }] : [], ...change.removed ? [{ text: `${change.added ? "\u2002" : ""}−${change.removed}`, color: "var(--surface-danger-text)" }] : []] };
-      if (changes.size) return null;
-      const inside = row.kind === "directory" && !row.isExpanded ? folders.get(item.path.endsWith("/") ? item.path : item.path + "/") : undefined;
-      if (inside) return { text: `${inside} new`, title: `${inside} new or changed since you last looked`, parts: [{ text: `${inside} new`, color: "var(--accent-text)" }] };
-      const news = fresh?.get(item.path);
-      return news ? { text: news === "new" ? "New" : "Changed", title: news === "new" ? "Added since you last looked" : "Changed since you last looked", parts: [{ text: news === "new" ? "New" : "Changed", color: "var(--accent-text)" }] } : null;
+      // A folder called something else still says its path.
+      const also = pathOf(drawn, row);
+      const plain = also ? { text: "", title: also } : null;
+      if (changes.size) return plain;
+      const note = notes?.get(path.replace(/\/$/, ""));
+      if (note) return { text: note, title: [note, also].filter(Boolean).join(", ") };
+      const news = folder ? !row.isExpanded && folders.get(folder) : 0;
+      if (news) return { text: `${news} new`, title: [`${news} new or changed since you last looked`, also].filter(Boolean).join(", "), parts: [{ text: `${news} new`, color: "var(--accent-text)" }] };
+      const held = folder && inside.get(folder);
+      if (held) { const text = `${held.count} ${WORDS[held.kind].low}`; return { text, title: [text, also].filter(Boolean).join(", ") }; }
+      const mark = marks?.get(path);
+      if (mark) return { text: WORDS[mark].word, parts: [{ text: WORDS[mark].word, color: WORDS[mark].color }] };
+      const seen = fresh?.get(path);
+      return seen ? { text: seen === "new" ? "New" : "Changed", title: seen === "new" ? "Added since you last looked" : "Changed since you last looked", parts: [{ text: seen === "new" ? "New" : "Changed", color: "var(--accent-text)" }] } : plain;
     },
-    getRowAttributes: row => ({ "data-row-kind": now.current.changes.get(row.path)?.kind }),
+    getRowAttributes: row => ({ "data-row-kind": kindOf(now.current, row.path), "data-row-path": pathOf(now.current.drawn, row) }),
     onSelectionChange: selected => {
-      const path = selected.at(-1);
+      const last = selected.at(-1), path = last && now.current.drawn.real(last);
       if (!syncing.current && path && !path.endsWith("/") && path !== now.current.active) now.current.onOpen(path);
     },
     onExpandedChange: (path, open) => {
       const { onExpanded, onFolder, unfolded } = now.current;
-      if (!drawing.current && !unfolded) { mine.current = model.getExpandedPaths(); onExpanded?.(mine.current); }
-      if (!syncing.current) onFolder?.(path.replace(/\/$/, ""), open);
+      if (!drawing.current && !unfolded) { mine.current = model.getExpandedPaths().map(now.current.drawn.real); onExpanded?.(mine.current); }
+      if (!syncing.current) onFolder?.(now.current.drawn.real(path).replace(/\/$/, ""), open);
     },
   });
 
   // The folders this person has open. Filtering and a new list draw over them and never change them.
   const mine = useRef<readonly string[]>([]);
-  useEffect(() => { mine.current = model.getExpandedPaths(); }, [model]);
+  useEffect(() => { mine.current = model.getExpandedPaths().map(now.current.drawn.real); }, [model]);
   const before = useRef({ paths, unfolded: false });
   useEffect(() => {
     const old = before.current;
@@ -110,8 +155,8 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
     drawing.current = syncing.current = true;
     if (!same) model.resetPaths(paths);
     if (unfolded) model.setExpandedPaths(foldersOf(paths));
-    else if (old.paths.length) model.setExpandedPaths(mine.current);
-    else mine.current = model.getExpandedPaths();
+    else if (old.paths.length) model.setExpandedPaths(mine.current.map(now.current.drawn.show));
+    else mine.current = model.getExpandedPaths().map(now.current.drawn.real);
     drawing.current = syncing.current = false;
   }, [model, paths, unfolded]);
 
@@ -119,9 +164,10 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
   useEffect(() => {
     const host = model.getFileTreeContainer();
     if (host) model.render({ fileTreeContainer: host });
-  }, [model, writing, drafts, fresh, changes]);
+  }, [model, writing, drafts, fresh, marks, notes, names, changes]);
 
   const name = label ?? (changes ? "Changed files" : "Files");
+  const open = active && drawn.show(active);
   // The open file is the selected row, in sight. The keyboard stays where the person left it.
   useEffect(() => {
     let frame = 0;
@@ -131,24 +177,38 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
       // The package gives its tree a role and no name.
       host.shadowRoot?.querySelector("[role=tree]")?.setAttribute("aria-label", name);
       syncing.current = true;
-      for (const path of [...model.getSelectedPaths()]) if (path !== active) model.getItem(path)?.deselect();
-      if (active && model.getItem(active)) {
-        for (let at = active.indexOf("/"); at >= 0; at = active.indexOf("/", at + 1)) {
-          const folder = model.getItem(active.slice(0, at + 1));
+      for (const path of [...model.getSelectedPaths()]) if (path !== open) model.getItem(path)?.deselect();
+      if (open && model.getItem(open)) {
+        for (let at = open.indexOf("/"); at >= 0; at = open.indexOf("/", at + 1)) {
+          const folder = model.getItem(open.slice(0, at + 1));
           if (folder && "expand" in folder && !folder.isExpanded()) folder.expand();
         }
-        if (!model.getItem(active)?.isSelected()) model.getItem(active)?.select();
-        model.scrollToPath(active, { focus: false, offset: "nearest" });
+        if (!model.getItem(open)?.isSelected()) model.getItem(open)?.select();
+        model.scrollToPath(open, { focus: false, offset: "nearest" });
       }
       syncing.current = false;
     };
     frame = requestAnimationFrame(show);
     return () => cancelAnimationFrame(frame);
-  }, [model, active, paths, name]);
+  }, [model, open, paths, name]);
 
-  return <div className="h-full pt-2" onClick={event => {
+  // Only the rows in sight are drawn, so in a box without a height there would be none. This holds the box open for them, up to a limit.
+  const room = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const grow = () => { if (room.current) room.current.style.height = `${model.getVisibleCount() * model.getItemHeight() + 16}px`; };
+    grow();
+    return model.subscribe(grow);
+  }, [model]);
+
+  const rowOf = (event: { nativeEvent: Event }) => event.nativeEvent.composedPath().find((node): node is HTMLElement => node instanceof HTMLElement && node.dataset.itemPath !== undefined);
+  return <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden" onMouseOver={names && (event => {
+    const row = rowOf(event);
+    if (row && row.title !== (row.dataset.rowPath ?? "")) row.title = row.dataset.rowPath ?? "";
+  })} onClick={event => {
     // The open file's own row: on a phone that is the way back to it.
-    const row = event.nativeEvent.composedPath().find((node): node is HTMLElement => node instanceof HTMLElement && node.dataset.itemPath !== undefined);
-    if (row && row.dataset.itemPath === active) onOpen(active!);
-  }}><Tree model={model} style={style} /></div>;
+    if (open && rowOf(event)?.dataset.itemPath === open) onOpen(active!);
+  }}>
+    <div ref={room} aria-hidden className="pointer-events-none col-start-1 row-start-1 max-h-[min(60dvh,30rem)]" />
+    <div className="col-start-1 row-start-1 min-h-0 pt-2"><Tree model={model} style={style} /></div>
+  </div>;
 }

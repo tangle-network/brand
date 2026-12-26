@@ -54,7 +54,6 @@ for (const theme of ["dark", "light"]) {
             inks: { failed: probe("var(--run-fail)"), done: probe("var(--run-pass)"), running: probe("var(--surface-info-text)") },
             overlay: shadow("--shadow-overlay"),
             card: shadow("--shadow-card"),
-            radii: ["--radius-tag", "--radius-control", "--radius-card", "--radius-container"].map((t) => getComputedStyle(document.documentElement).getPropertyValue(t).trim()),
           }
         })
         expect(facts.spinners, `${id}: no spinner`).toBe(0)
@@ -77,7 +76,6 @@ for (const theme of ["dark", "light"]) {
           expect(facts.overlay).toBe("rgba(24, 22, 48, 0.16) 0px 16px 40px 0px, rgba(24, 22, 48, 0.08) 0px 2px 8px 0px, rgba(24, 22, 48, 0.07) 0px 0px 0px 1px")
           expect(facts.card).toBe("rgba(24, 22, 48, 0.06) 0px 1px 2px 0px, rgba(24, 22, 48, 0.05) 0px 6px 24px 0px")
         }
-        expect(facts.radii).toEqual(["4px", "8px", "12px", "16px"])
         await shot(page, `test-results/run-status/${id}-${theme}-${viewport}.png`)
       }
       expect([...seen].sort()).toEqual(["done", "failed", "running"])

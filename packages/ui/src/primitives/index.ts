@@ -346,5 +346,6 @@ export { ProductMark, modelMaker, productMarkId, type ProductMarkProps } from ".
 export { IntegrationMark, type IntegrationMarkProps } from "./integration-mark";
 export { appColor, appFrameColor, integrationArtwork, type IntegrationArtwork } from "../product-marks/integrations";
 export { NeedsYou } from "./needs-you";
+export { LocalTime, type LocalTimeProps } from "./local-time";
 
 export { Sprite, spriteFor, type SpriteProps, type SpriteName, type WorkKind } from "./sprite";

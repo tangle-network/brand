@@ -8,12 +8,18 @@ import {
   Hourglass,
   type LucideIcon,
   type LucideProps,
+  RedoDot,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { NeedsYou } from "../primitives/needs-you";
 
 /** The states an agent or a run reports. Every surface names them with `statusMeta`. */
-export type RunStatus = "running" | "waiting" | "needs-you" | "done" | "failed" | "stopped" | "idle" | "unknown";
+export type RunStatus =
+  | "running" | "waiting" | "needs-you" | "done" | "failed" | "stopped" | "idle" | "unknown"
+  /** A step still to come, whether its run goes on or has failed. `waiting` is for work held up by a time or an event. */
+  | "not-started"
+  /** A step the run passed over on purpose. */
+  | "skipped";
 
 export interface StatusMeta {
   /** The one word for the state. A qualifier such as "Shipped" follows Done; it never replaces it. */
@@ -24,7 +30,7 @@ export interface StatusMeta {
   token: `--${string}`;
 }
 
-// Violet is at work, green and red are outcomes, and ink waits for a person. `.tangle-data-status` in presentation.css takes the same four.
+// Violet is at work, green and red are outcomes, ink waits for a person, and dim text needs nothing. `.tangle-data-status` in presentation.css takes the same inks.
 const META: Record<RunStatus, StatusMeta> = {
   running: { label: "Running", icon: CircleDot, token: "--surface-info-text" },
   waiting: { label: "Waiting", icon: Hourglass, token: "--surface-neutral-text" },
@@ -32,6 +38,8 @@ const META: Record<RunStatus, StatusMeta> = {
   done: { label: "Done", icon: CircleCheck, token: "--run-pass" },
   failed: { label: "Failed", icon: CircleX, token: "--run-fail" },
   stopped: { label: "Stopped", icon: CircleStop, token: "--text-dim" },
+  "not-started": { label: "Not started", icon: CircleDashed, token: "--text-dim" },
+  skipped: { label: "Skipped", icon: RedoDot, token: "--text-dim" },
   idle: { label: "Idle", icon: CircleDashed, token: "--surface-neutral-text" },
   unknown: { label: "Unknown", icon: CircleQuestionMark, token: "--surface-neutral-text" },
 };
@@ -43,6 +51,7 @@ const ALIASES: Record<string, RunStatus> = {
   "attention-needed": "needs-you", needs_you: "needs-you", needs_input: "needs-you", awaiting_input: "needs-you",
   winner: "done", passed: "done", pass: "done", solved: "done", completed: "done", complete: "done", success: "done", succeeded: "done", shipped: "done",
   error: "failed", errored: "failed", fail: "failed", "driver-failed": "failed", down: "failed",
+  not_started: "not-started", unstarted: "not-started", "not-run": "not-started", not_run: "not-started",
   "no-winner": "stopped", cancelled: "stopped", canceled: "stopped", aborted: "stopped",
 };
 
@@ -53,7 +62,7 @@ export function runStatus(status: string): RunStatus {
   return Object.hasOwn(ALIASES, key) ? ALIASES[key] : "unknown";
 }
 
-/** Whether a canonical run state can still advance. */
+/** Whether work is under way or held up. A step that is not started or was skipped is neither, so it never makes its run look busy. */
 export const isOpen = (status: RunStatus | (string & {})): boolean => ["running", "waiting", "needs-you"].includes(runStatus(status));
 
 /** The label, glyph and colour token for a status, in every surface. */

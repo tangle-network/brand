@@ -223,8 +223,7 @@
   text-underline-offset: 2px;
 }
 .tangle-prose blockquote {
-  border-left: 2px solid var(--border-default);
-  padding-left: 0.9em;
+  padding-inline-start: 1.5em;
   color: var(--text-muted);
 }
 .tangle-prose hr { border: 0; border-top: 1px solid var(--border-subtle); margin: 1.2em 0; }

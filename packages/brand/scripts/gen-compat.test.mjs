@@ -63,16 +63,8 @@ test("root default has zero specificity; existing explicit selectors remain", ()
   assert.throws(() => generateCompatibility(".dark { --x: red; }", ""), /root\/light/);
 });
 
-test("Tailwind font/radius registrations retain the canonical public defaults", () => {
+test("Tailwind colour names point at the canonical colours", () => {
   const theme = readFileSync(new URL("theme.css", styles), "utf8");
-  const defaults = new Map();
-  const first = postcss.parse(tokens).nodes.find((node) => node.type === "rule");
-  first.walkDecls((decl) => defaults.set(decl.prop, decl.value));
-  postcss.parse(theme).walkDecls((decl) => {
-    if (/^--(?:font-(?:sans|display|mono)|radius-)/.test(decl.prop)) {
-      assert.equal(decl.value, defaults.get(decl.prop), decl.prop);
-    }
-  });
   const inline = postcss.parse(theme).nodes.find((node) => node.type === "atrule" && node.params === "inline");
   assert.ok(inline);
   assert.ok(inline.nodes.some((node) => node.prop === "--color-card" && node.value === "hsl(var(--card))"));

@@ -1,4 +1,5 @@
 /** React-free presentation. Consumers scan this published source with Tailwind. */
+import { fitWindow, fitsWindow } from "./lib/fit-window";
 import { surfaceMotion } from "./lib/motion";
 import { cva } from "class-variance-authority";
 import { controlHeight, controlMotion, controlRadius, controlSizes, controlSquare, controlText, fieldPresentation, fieldSizes, fieldTouchText, touchTarget } from "./lib/control-presentation";
@@ -11,7 +12,7 @@ export { controlHeight, controlMotion, controlRadius, controlSizes, controlText,
 const primaryButton = `bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.97] ${ixControl}`;
 
 export const buttonVariants = cva(
-  `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium ${controlMotion} ${focusRing} disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0`,
+  `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-control)] font-medium ${controlMotion} ${focusRing} disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0`,
   {
     variants: {
       variant: {
@@ -23,7 +24,7 @@ export const buttonVariants = cva(
         "destructive-outline":
           `border border-[var(--surface-danger-border)] bg-card hover:bg-[var(--surface-danger-bg)] active:scale-[0.97] text-[var(--surface-danger-text)] ${ixControl}`,
         secondary:
-          `bg-[var(--state-hover)] border border-border text-foreground hover:bg-[var(--state-selected)] active:bg-[var(--state-pressed)] active:scale-[0.97] ${ixControl}`,
+          `bg-[var(--state-hover)] border border-border text-foreground active:scale-[0.97] ${ixFillLayer} ${ixControl}`,
         ghost:
           `hover:text-foreground text-muted-foreground border border-transparent ${ixControlSoft}`,
         link: `text-[var(--accent-text)] underline-offset-4 hover:underline ${ixControlSoft}`,
@@ -182,8 +183,8 @@ export const chartPresentation = {
 export const dialogPresentation = {
   overlay: "fixed inset-0 z-50 bg-black/40",
   transition: surfaceMotion,
-  position: "fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%]",
-  surface: "gap-4 rounded-lg border bg-popover text-popover-foreground p-6 shadow-[var(--shadow-overlay)]",
+  position: `fixed top-[var(--visible-center,50%)] left-[50%] z-50 grid ${fitsWindow} w-full max-w-lg translate-x-[-50%] translate-y-[-50%]`,
+  surface: "gap-4 rounded-2xl border bg-popover text-popover-foreground p-6 shadow-[var(--shadow-overlay)]",
   close: `absolute top-4 right-4 rounded-sm opacity-70 ${controlMotion} hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground`,
   header: "flex flex-col space-y-1.5 text-center sm:text-left",
   footer: "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
@@ -194,7 +195,11 @@ export const dialogPresentation = {
 /** Native-dialog adapter for Hono/static markup. Radix remains the React Dialog/Sheet owner. */
 export function bindDialog(dialog: HTMLDialogElement, trigger: HTMLElement): () => void {
   const sync = () => trigger.setAttribute("aria-expanded", String(dialog.open));
-  const show = () => { if (!dialog.open) dialog.showModal(); sync(); };
+  const show = () => {
+    // Opening gives focus to the first control, and the browser scrolls to it. A long dialog still opens at its top.
+    if (!dialog.open) { dialog.showModal(); dialog.scrollTop = 0; }
+    sync();
+  };
   const close = () => { sync(); trigger.focus(); };
   const click = (event: MouseEvent) => {
     const target = event.target;
@@ -223,10 +228,19 @@ export function bindDialog(dialog: HTMLDialogElement, trigger: HTMLElement): () 
       event.preventDefault(); (event.shiftKey ? last! : first).focus();
     }
   };
+  // The heading that names the dialog and the row of its last close button stay in sight when the dialog scrolls.
+  const mark = (element: Element | null | undefined, part: string) => {
+    if (element && element !== dialog && dialog.contains(element) && !element.hasAttribute("data-dialog-part")) element.setAttribute("data-dialog-part", part);
+  };
+  const title = document.getElementById(dialog.getAttribute("aria-labelledby")?.split(/\s+/)[0] ?? "");
+  mark(title, "title");
+  mark(title?.parentElement, "header");
+  mark([...dialog.querySelectorAll("[data-dialog-close]")].at(-1)?.parentElement, "footer");
+  const unfit = fitWindow(dialog);
   trigger.setAttribute("aria-haspopup", "dialog");
   if (dialog.id) trigger.setAttribute("aria-controls", dialog.id);
   sync();trigger.addEventListener("click",show);dialog.addEventListener("close",close);dialog.addEventListener("click",click);dialog.addEventListener("keydown",key);
-  return () => {trigger.removeEventListener("click",show);dialog.removeEventListener("close",close);dialog.removeEventListener("click",click);dialog.removeEventListener("keydown",key);};
+  return () => {unfit();trigger.removeEventListener("click",show);dialog.removeEventListener("close",close);dialog.removeEventListener("click",click);dialog.removeEventListener("keydown",key);};
 }
 
 /**
@@ -321,7 +335,7 @@ export const cardPresentation = {
 export const tabsPresentation = {
 list: {
     default:
-      "inline-flex h-10 items-center justify-center rounded-lg bg-[var(--state-hover)] p-1 text-muted-foreground",
+      "inline-flex h-10 items-center justify-center rounded-md bg-[var(--state-hover)] p-1 text-muted-foreground",
     pills: "inline-flex items-center gap-2",
     underline: "inline-flex items-stretch border-b border-border",
   },
@@ -329,7 +343,7 @@ list: {
   fill: "flex w-full [&>[role=tab]]:flex-1 [&>[role=tab]]:min-w-max",
 trigger: {
     default:
-      `inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ${controlMotion} ${focusRing} disabled:pointer-events-none disabled:opacity-50 ${ixControlSoft} ${ixSelected} data-[state=active]:bg-card data-[state=active]:shadow-[0_1px_2px_rgb(0_0_0/0.08)]`,
+      `inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ${controlMotion} ${focusRing} disabled:pointer-events-none disabled:opacity-50 ${ixControlSoft} ${ixSelected} data-[state=active]:bg-card data-[state=active]:shadow-[0_1px_2px_rgb(0_0_0/0.08)]`,
     pills:
       `inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ${controlMotion} ${focusRing} disabled:pointer-events-none disabled:opacity-50 data-[state=inactive]:text-muted-foreground ${ixControlSoft} ${ixSelected}`,
     underline:

@@ -1,3 +1,127 @@
+## 12.0.66
+
+### Patch Changes
+
+- ea7b6e1: A date, a long number or a bold heading in a table file is no longer cut while the table has room. Columns are measured with the letters the table draws, and one that would be cut gets the free width first. A table also follows when the room for it changes.
+
+## 12.0.65
+
+### Patch Changes
+
+- edce4fd: Pointing at a secondary button always moves it one step from its own fill: lighter on dark, darker on light, on any surface. It no longer takes the colour of a selected row, which an app can set to a solid one.
+- ac97f51: `FileName` is exported from `@tangle-network/ui/files`: a file's name in whatever room it has, in any type. It cuts whole letters, always shows dots where some are missing, keeps the end that tells two files apart, and gives up the folder first. Tabs and the file browser use it.
+- 72468fb: With `listAbove`, the list keeps the switch between files and changes, and the way back to the overview.
+- 47b7973: Pointing at an underline tab makes its word stronger and no longer draws a square grey block behind it, in `Tabs` and in the `tabs` style of `SegmentedControl`. A web search result colours its title in the same way, and a row of `FileTree` keeps the corners every row has. Tabs with a filled shape and the ring for the keyboard stay as they are.
+- 614dbfe: Typing in a list of agents, models or programs always reaches the app through `onQuery`, so an app can look for more models on its server: in `ChoicePanel` also from the search over every list, its first letter included. An empty search says that the field was cleared, or that the list opened again. A short list with a choice that only a search shows has a search field.
+- 8e040fa: A switch that is off is a filled grey track with a light knob, without a ring around it. The knob clears 3:1 against its track in every theme, and shows in forced colours.
+
+## 12.0.64
+
+### Patch Changes
+
+- 9f3d0d1: A list of models keeps an app's own groups in the order the app gives them, also when none of a group's models can be used. A choice with `paidBy`, such as "Your plan", says so in the price's place and shows no price.
+- 7a783c3: `ChoicePanel` chooses the agent, the model, its program and how hard it thinks in one small panel over the message box, or a sheet on a phone that stays above the keyboard. `ChoiceField` and `ThinkingLine` are the same row and the same line in a form. Every list of agents, models or programs is `ChoiceList`: a large logo, the name, one line that differs from row to row, and the price. A price can be two numbers, `{ in, out }`. The one in use leads its group, and a search puts names that start with what was typed first. `ComposerControls` and the pickers it holds stay until the apps have moved.
+
+## 12.0.63
+
+### Patch Changes
+
+- bf108c3: You.com and Freepi show their own logos wherever a provider is listed.
+- 913dab2: `FileBrowser` takes `listAbove`: in a narrow column the list stands above the open file, and one button folds it away. Without it a narrow browser shows one of the two at a time, as before. With no file chosen, a finished page in a folder of its own, such as `page/index.html`, opens before the README.
+- 0a272ce: `ServerDataTable` takes `total={null}` while the count is still being read. The rows show at once as "1–25", Next works as long as the page is full, and "of 1,204" joins later without moving anything. A page past the end says so and leads back. On a phone every table keeps both page turns on the screen, also with ten pages or more.
+
+## 12.0.62
+
+### Patch Changes
+
+- 3b53d43: A step still to come reads "Not started" with a dashed circle, and a step a run passed over reads "Skipped" with its own mark, instead of "Unknown". Neither counts as open work, and "Waiting" stays for work held up by a time or an event. A task list names a skipped task "Skipped" instead of "Cancelled".
+
+## 12.0.61
+
+### Patch Changes
+
+- 8a73cb6: Every open file in the file browser can be downloaded, and one that is text can be copied whole. Both stand behind one button in the bar, and in the More menu where the bar is narrow. A `FileBrowser` whose `actions` had a download of its own no longer needs it. `FileView` has them with `take`.
+  
+  A short table fits a phone: its columns are as wide as what is in them. Films and sounds have an icon. The keyboard stays in the browser when its list opens or closes on a phone.
+- e50a3ab: `FileBrowserTree` takes `notes`: a word or two beside a name, such as "In part" for a file or "Reading" for a folder that is read when it is opened.
+
+## 12.0.60
+
+### Patch Changes
+
+- b82c441: A file name too long for the file list keeps its end: "…ders-2023-03.csv" instead of "orders-202… csv". Names that begin the same can be told apart in a narrow list.
+- 1ff7287: A chat table with four columns or more stands a little closer on a phone, so four columns fit a narrow chat without scrolling.
+- b7adaab: The hint in the message box shows its first letter whole. Its left edge was cut by a fraction of a pixel since 12.0.54.
+- e3fb527: A file whose words are still on their way says "Opening" after a short moment instead of leaving the page empty.
+- 28239e5: A step with a long file path keeps the file's name and cuts the folders before it.
+- b13520e: A chat table that is only a few pixels too wide keeps its narrow columns, so it does not scroll far for a little.
+- 3a1c271: A chat table that scrolls sideways keeps its text columns wide enough to read, about 20 characters, so its rows stay low on a phone. A table that fits stays as it is.
+
+## 12.0.59
+
+### Patch Changes
+
+- 1ea59f2: Chat times are on the reader's own clock, to the minute, with the full date and zone on hover. `LocalTime` draws one anywhere, and `useLocalTime` gives other lists the same clock.
+- c692fdd: One corner scale: tag 4px, control 8px, card 12px, dialog 16px and pill, in px so a corner is the same in every app. Buttons and fields without a corner of their own go from 10 to 8 pixels; they read `--radius-control`. `rounded-lg` goes from 10 to 12, `rounded-sm` from 6 to 4, and `--radius-cover` (20) and `--radius-sheet` (24) become 16. A site that must stay as it was sets the old numbers on `:root` after `tokens.css`: `--radius-control: 10px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-cover: 20px`.
+  
+  `rounded-sm` is a tag, `rounded-md` a control, `rounded-lg` and `rounded-xl` a card and `rounded-2xl` a dialog. Alert dialogs are dialogs, and so are the message box's panels on a phone (28 before). `foundation.css` no longer sets its own corners.
+
+## 12.0.58
+
+### Patch Changes
+
+- 555d222: A question an agent asked stays readable in the chat: the whole question in normal type, on up to three lines of its own. Commands and paths keep their one line.
+- ede2179: A panel that slides in from an edge has round inner corners and a soft edge, with no line down its side. It stays square where it meets the screen, and on a phone when it covers the whole width.
+  
+  Native radios, checkboxes and sliders are violet instead of the browser's blue.
+
+## 12.0.57
+
+### Patch Changes
+
+- 4491fcb: `FileBar` puts the buttons of a lone `FileView` in the host's own bar and gives it the bar's keys. `FileView` takes `only` to show a file one way, without the switch.
+- f49dd6e: A file that arrives while the file browser is reading its list no longer disappears when the older list comes in.
+- 24b95b7: In a narrow panel the open file's tab stays readable: the view switch gets smaller, and finding, wrapping and discarding move into a More menu.
+- 567a59d: An opened step and what it shows are one rounded shape: one fill, one corner, no card inside a card. File changes shown inside a step are flat, and keep their card on their own. A step's icon is one shape, and the keyboard's ring goes around the whole step.
+- 4a6dd35: `RowList` is exported: a list of any length and any row height that draws only the rows near the screen.
+- d49a214: The input and output of an opened tool step wrap to the width of the step. Their long lines ran off the side on a phone. `CodeBlock` takes `wrap` for this; without it a long line still scrolls sideways.
+
+## 12.0.56
+
+### Patch Changes
+
+- f92e348: Escape closes the message box settings even when it is pressed while a model or agent list is still closing.
+- 206c47e: In a table in a chat, a number and its unit stay on one line, as in "1.5 s". "1 h 20 min" may break after "1 h".
+- 5f86819: Going to the end, the start, a match or a line in a long file always gets there and stays there until the person moves, also while the file is still being counted. Before, End could leave someone at the top.
+- ac213b9: A very long line can be read, found in and copied whole, in files of any size. Every reader shows 16,384 characters of a line at a time; `longLineOptions` from `@tangle-network/ui/files` gives a code or diff renderer the same limit, and `longLineLanguage` leaves the colours off a file with many long lines. `FileBrowserTree` shows its rows in a box that has no height of its own, up to 480 pixels.
+- debd6d0: No more strips down one side of a thing. A quotation is indented and quieter, a file ticket is plain paper, and the running line and printed output in a code example stand on a fill. An app can refuse new strips in its own build with `sideStrips` from `@tangle-network/brand/side-strips`.
+- 3a14061: An agent's tile in the message box settings shows one focus ring instead of two.
+- f45751b: A step never shows a tool's code name. Agents' own tools read in plain words ("Read a web page"), a connected app's action shows its name and logo ("GitHub: create issue"), and any other name is split into words. The opened details keep the exact name.
+- 983020a: In a table in a chat, a heading always stands on the same side as its column, also when the Markdown sets that side. Times, sizes and counts such as "12 min", "1.4 GB" and "300 tokens" are figures and go right. Columns of mixed text stay left.
+
+## 12.0.55
+
+### Patch Changes
+
+- d314c77: An answer in `ChatMessage` fills the column its container sets, and so do its tables and tool calls. A person's bubble still stops at 85%. The message sets no line length of its own, so give the transcript a column, such as the `max-w-3xl` in `ChatContainer`. Every Tangle app that uses it already has one, from 480 to 896 px.
+- bd32556: The words in a row of choices sit in the middle of their buttons again, and each button is 8px narrower, so a row that fitted before 12.0.50 fits again. The focus ring on the last choice no longer counts as overflow, so it keeps its distance and no scroll arrow appears behind it.
+- 61981a5: A dialog, sheet or popover with more in it than the window has room for now stays inside the window and scrolls. Its title and its buttons stay in sight, also above an on-screen keyboard. A dialog that fits looks as it did, and apps change nothing.
+- 14f3a71: Pressing Edit in the file browser always gives the editor the keyboard, also when the language or its colours load late. Before, someone could type and nothing appeared.
+- 2695179: A search in a long table always lands on the row it found. When the row was found just as the table finished counting, the list could land a few hundred rows away. Someone who scrolls or searches while a long text file is still being counted is no longer moved to a line they asked for earlier.
+- 1c55b59: A table in an answer shares the width there is: text wraps, and up to four columns fit a narrow chat with nothing cut. A table too wide even then scrolls inside its card and fades on the side that holds more. File paths and code break inside their cell.
+- da85c0d: `FileBrowserTree` and `FileBrowser` take `marks`, which says in the whole tree which files were added, changed or deleted and how many a folder holds, and `names`, which calls a folder by a name of its own while its path stays reachable.
+
+## 12.0.54
+
+### Patch Changes
+
+- c1b878a: A chat reads at 16px instead of 18. Only an app that wants to keep 18px needs a line in its styles: `body { --transcript-font-size: var(--font-size-lg); }`.
+- c8a4f4e: A model's name no longer repeats the maker its logo shows, long names shorten with the composer, and a composer with one attach action shows it as the button instead of a menu.
+  
+  A long model list draws only the rows in view, so it opens at once and a search keeps up with typing. Each row says its place and how many there are.
+- effeab8: A PDF has its own icon in the file tree, the tabs and the finder. In the PDF reader the zoom number is quiet instead of highlighted while the page fits the width.
+- 8a3a376: The small words that were still 13 and 14px in run, money and code stories, file previews and the file browser, the chat sidebar, command output and the reading page are now 15px.
+
 ## 12.0.53
 
 ### Patch Changes

@@ -4,8 +4,10 @@ import { Button } from "../../primitives/button";
 import { fileExtension } from "../file-format";
 import { BarContext, FileControls, FindInFile } from "./file-controls";
 import { LongTable } from "./long-rows";
+import { Opening } from "./opening";
 import type { ReaderProps } from "./readers";
 import { RowList, type RowListHandle } from "./row-list";
+import { fill, ruler, useFonts } from "./rows";
 import { RowDetail } from "./table-row";
 
 const HEIGHT = 36, STEP = 12, PAGE = 128;
@@ -28,22 +30,14 @@ export default function LongTableReader(props: ReaderProps) {
     return () => { current = false; };
   }, [file, path]);
   if (failed) throw failed;
-  return table ? <Grid key={path} table={table} {...props} /> : null;
-}
-
-/** How wide each text is in this table's own letters. */
-function ruler(area: HTMLElement | null) {
-  const style = area && getComputedStyle(area), font = style ? `${style.fontSize} ${style.fontFamily}` : "15px sans-serif";
-  // Changing a brush's letters is slow, and a table can have a thousand columns.
-  const [plain, bold] = ["", "600 "].map(weight => { const brush = document.createElement("canvas").getContext("2d"); if (brush) brush.font = weight + font; return brush; });
-  return (text: string, strong?: boolean) => (strong ? bold : plain)?.measureText(text).width ?? text.length * 9;
+  return table ? <Grid key={path} table={table} {...props} /> : <Opening />;
 }
 
 /** Only the cells near the screen exist. */
 function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: LongTable }) {
   const list = useRef<RowListHandle>(null), area = useRef<HTMLDivElement>(null), { find: findKey } = useContext(BarContext);
   const [, draw] = useReducer((n: number) => n + 1, 0), [failed, setFailed] = useState<unknown>();
-  const [side, setSide] = useState({ left: 0, right: STEP * 2 }), [open, setOpen] = useState<{ row: number; cells: string[] }>();
+  const [side, setSide] = useState({ left: 0, right: STEP * 2, wide: 0 }), [open, setOpen] = useState<{ row: number; cells: string[] }>();
   const { columns, done } = table;
 
   // Count on in the background until the file ends or there is enough ahead of the reader.
@@ -86,6 +80,9 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
   // number. Once the count is done the same row goes back under the reader.
   const [ahead, setAhead] = useState<Near>(), asking = useRef(false);
   const count = ahead ? ahead.count : done || !table.at ? table.count : Math.round(table.count / table.at * file.size);
+  /** Takes the person to a row. Whatever was on its way to another one gives up. */
+  const turn = useRef(0);
+  const goTo = useCallback((row: number, where?: "middle" | "top" | "end") => { turn.current++; list.current?.show(row, where); }, []);
   const state = useRef({ count, ahead });
   state.current = { count, ahead };
   /** False when these rows are counted, and can be asked for by number. */
@@ -106,12 +103,12 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
   useEffect(() => {
     if (!done || !ahead) return;
     // Someone who went to the end is still at the end. Anyone else keeps the row at the top of the screen.
-    const end = list.current?.atEnd(), top = list.current?.top() ?? 0, row = ahead.rows[top - ahead.base];
+    const end = list.current?.atEnd(), top = list.current?.top() ?? 0, row = ahead.rows[top - ahead.base], mine = turn.current;
     void (row && !end ? table.rowAt(row.at) : Promise.resolve(Math.min(end ? Infinity : top, table.count - 1))).then(exact => {
       setAhead(undefined);
-      requestAnimationFrame(() => list.current?.show(exact, end ? "end" : "top"));
+      requestAnimationFrame(() => { if (turn.current === mine) goTo(exact, end ? "end" : "top"); });
     }, () => setAhead(undefined));
-  }, [done, ahead, table]);
+  }, [done, ahead, table, goTo]);
   const rowOf = (index: number) => ahead ? ahead.rows[index - ahead.base]?.cells : pages.current.get(Math.floor(index / PAGE))?.rows?.[index % PAGE];
 
   const seen = useRef({ from: 0, to: 0 });
@@ -119,29 +116,38 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
   // Rows counted since are now asked for by number.
   const counted = table.count;
   useEffect(() => { const { from, to } = seen.current; if (to && !beyond(from, to)) want(from, to); }, [counted, columns, ahead, want, beyond]);
-  const started = useRef(false);
-  useEffect(() => { const row = Math.floor(place / HEIGHT); if (!started.current && row > 0 && row < counted) { started.current = true; list.current?.show(row, "top"); } }, [counted, place]);
+  // Where they were last time, once that row is counted, for someone who has not gone anywhere since.
+  const last = useRef(Math.floor(place / HEIGHT));
+  useEffect(() => {
+    const row = last.current;
+    if (!row || row >= counted) return;
+    last.current = 0;
+    if (!turn.current && !list.current?.top()) goTo(row, "top");
+  }, [counted, goTo]);
 
   // Widths come from what the first rows say, so a column of flags is narrow and a column of notes is not.
-  const sample = pages.current.get(0)?.rows?.length ? pages.current.get(0)!.rows!.slice(0, 60) : undefined, sampled = Boolean(sample);
-  const { usual, numbers, figure } = useMemo(() => {
-    const wide = ruler(area.current), // Figures in a table are all as wide as the widest one.
-      figure = Math.max(...[..."0123456789"].map(digit => wide(digit))), rows = sample ?? [];
+  const sample = pages.current.get(0)?.rows?.length ? pages.current.get(0)!.rows!.slice(0, 60) : undefined, sampled = Boolean(sample), fonts = useFonts();
+  const { usual, needed, numbers, figure, wide } = useMemo(() => {
+    const wide = ruler(area.current), figure = wide("0"), rows = sample ?? []; // Figures in a table are all of one width.
     const numbers = columns.map((_, i) => rows.some(row => row[i]) && rows.every(row => !row[i] || number.test(row[i])));
-    const usual = columns.map((name, i) => {
-      const cells = i < 400 ? rows.map(row => (row[i] ?? "").slice(0, 60)) : ["00000000"], most = Math.max(0, ...cells.map(cell => cell.length));
-      // Every figure in a column of numbers is as wide as the next. Words of one length are not.
-      const widest = numbers[i] ? most * figure : Math.max(0, ...cells.filter(cell => cell.length > most - 2).slice(0, 5).map(cell => wide(cell)));
-      return Math.ceil(Math.min(360, Math.max(64, Math.max(wide(name.slice(0, 60), true), widest) + SPARE)));
-    });
-    return { usual, numbers, figure };
-  }, [columns, sampled]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Numbers grow down a long table. A number cut short is a different number, so its column grows with it.
-  const longest = useRef<Record<number, number>>({});
-  for (let index = seen.current.from; index < seen.current.to; index++) rowOf(index)?.forEach((cell, i) => { if (numbers[i] && cell.length > (longest.current[i] ?? 0)) longest.current[i] = cell.length; });
-  const widths = usual.map((width, i) => Math.max(width, Math.min(360, Math.ceil((longest.current[i] ?? 0) * figure + SPARE)))), starts = [0];
+    const needed = columns.map((name, i) => Math.ceil(Math.max(64, wide(name, true) + SPARE, ...(i < 400 ? rows.map(row => wide(row[i] ?? "")) : [figure * 8]).map(cell => cell + SPARE))));
+    return { usual: needed.map(width => Math.min(360, width)), needed, numbers, figure, wide };
+  }, [columns, sampled, fonts]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Numbers grow down a long table. A number cut short is a different number, so its column grows with it. Words farther down
+  // only take room that is free. A column moves only when something would be cut otherwise.
+  const grown = useRef<Record<number, number>>({}), room = side.wide;
+  const gutter = Math.ceil(Math.max(3, count.toLocaleString().length) * figure + 28), roomy = usual.reduce((sum, width) => sum + width, gutter) < room;
+  const lay = () => fill(usual.map((width, i) => numbers[i] ? Math.max(width, Math.min(360, grown.current[i] ?? 0)) : width), needed.map((width, i) => Math.max(width, grown.current[i] ?? 0)), room - gutter).map(Math.floor);
+  let widths = lay(), more = false;
+  for (let index = seen.current.from; index < seen.current.to; index++) rowOf(index)?.forEach((cell, i) => {
+    if (!numbers[i] && !roomy) return;
+    const need = Math.ceil(wide(cell) + SPARE);
+    if (need > widths[i]! && need > (grown.current[i] ?? 0)) { grown.current[i] = need; more = true; }
+  });
+  if (more) widths = lay();
+  const starts = [0];
   for (const width of widths) starts.push(starts.at(-1)! + width);
-  const gutter = Math.ceil(Math.max(3, count.toLocaleString().length) * figure + 28), total = starts.at(-1)! + gutter;
+  const total = starts.at(-1)! + gutter;
   const places = useRef(starts);
   places.current = starts;
   const placed = useRef(onPlace);
@@ -150,7 +156,7 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
     const starts = places.current, many = starts.length - 1;
     const find = (px: number) => { let low = 0, high = many; while (low < high) { const middle = (low + high) >> 1; if (starts[middle + 1]! <= px) low = middle + 1; else high = middle; } return low; };
     const left = Math.max(0, Math.floor((find(x) - 2) / STEP) * STEP), right = Math.min(many, Math.ceil((find(x + width) + 3) / STEP) * STEP);
-    setSide(now => now.left === left && now.right === right ? now : { left, right });
+    setSide(now => now.left === left && now.right === right && now.wide === width ? now : { left, right, wide: width });
     if (list.current) placed.current(list.current.top() * HEIGHT);
   }, []);
 
@@ -184,7 +190,7 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
     if (hit === undefined) return;
     let current = true;
     setAhead(undefined);
-    list.current?.show(hit);
+    goTo(hit);
     // The words can stand in a column that is off to the side.
     void table.read(hit, hit + 1).then(([row]) => {
       const at = row?.findIndex(cell => cell.toLowerCase().includes(needle)) ?? -1, element = list.current?.element, starts = places.current;
@@ -204,17 +210,17 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
     {shown.map((_, i) => {
       const at = side.left + i, value = values[i], holds = needle && role === "cell" && value?.toLowerCase().includes(needle);
       return <span key={at} role={role} aria-colindex={at + 2} className={`${cell} leading-[35px] ${numbers[at] ? "text-right" : ""}`} title={value && value.length > 36 ? value.slice(0, 600) : undefined}
-        style={{ width: widths[at], flexGrow: at === columns.length - 1 ? 1 : undefined, background: holds ? paper(here ? 28 : 14) : undefined }}>{value}</span>;
+        style={{ width: widths[at], flexGrow: at === columns.length - 1 && !numbers[at] ? 1 : undefined, background: holds ? paper(here ? 28 : 14) : undefined }}>{value}</span>;
     })}
   </>;
   return <div ref={area} className="flex h-full min-h-0 flex-col tabular-nums" onKeyDown={event => {
     if (event.target !== list.current?.element || event.altKey || event.ctrlKey || event.metaKey || event.key !== "Home" && event.key !== "End") return;
     event.preventDefault();
-    if (event.key === "End") list.current.show(count - 1, "end"); else { setAhead(undefined); list.current.show(0, "top"); }
+    if (event.key === "End") goTo(count - 1, "end"); else { setAhead(undefined); goTo(0, "top"); }
   }}>
     <FileControls>{words !== undefined ? <FindInFile inputRef={input} words={words} onWords={setWords} count={found.total} at={many ? index : undefined} busy={needle && !found.done ? `${Math.round(found.at / file.size * 100)}%` : undefined}
       onNext={() => go(1)} onPrevious={() => go(-1)} onClose={() => { setWords(undefined); list.current?.element?.focus(); }} /> : <>
-      <span role="status" className="px-2 whitespace-nowrap text-muted-foreground @max-[640px]/files:hidden">{done ? count.toLocaleString() : `About ${Number(count.toPrecision(2)).toLocaleString()}`} {count === 1 ? "row" : "rows"}</span>
+      <span role="status" className="px-2 whitespace-nowrap text-muted-foreground @max-[640px]/files:hidden @max-[560px]/bar:hidden">{done ? count.toLocaleString() : `About ${Number(count.toPrecision(2)).toLocaleString()}`} {count === 1 ? "row" : "rows"}</span>
       <Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={() => setWords("")}><Search aria-hidden /></Button></>}</FileControls>
     <RowList handle={list} role="table" label={path} count={count} estimate={HEIGHT} width={total} onWindow={onWindow} onScrollX={onScrollX} className="flex-1"
       header={<div role="row" className="sticky top-0 z-[2] flex min-w-full border-b border-border bg-card font-semibold" style={{ width: total, height: HEIGHT }}>

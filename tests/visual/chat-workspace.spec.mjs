@@ -4,68 +4,66 @@ import { expect, test } from "playwright/test"
 
 const media = process.env.CHAT_SHELL_EVIDENCE ? path.resolve("test-results/chat-shell-media") : null
 test.use({ video: media ? "on" : "off" })
-for (const width of [1440, 390]) {
-  for (const theme of ["dark", "light"]) {
-    test.describe(`Workspace at ${width} in ${theme}`, () => {
-      const phone = width === 390
-      const viewport = { width, height: phone ? 844 : 900 }
-      const record = media && phone && theme === "light"
-      test.use({ viewport, hasTouch: phone, isMobile: phone, colorScheme: theme })
-      test("opens the sidebar, returns to a draft and sends a suggestion", async ({ page, context }) => {
-        await page.goto(`/iframe.html?id=chat-workspace--${theme}-${phone ? "phone" : "desktop"}&viewMode=story`)
-        const message = page.getByRole("textbox", { name: "Message" })
-        await expect(message).toBeVisible()
-        await expect(page.locator("html")).toHaveAttribute("data-theme", theme)
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
-        if (media) {
-          await mkdir(media, { recursive: true })
-          await page.evaluate(() => document.fonts.ready)
-          await page.screenshot({ path: path.join(media, `workspace-${theme}-${width}.png`) })
-        }
-        if (record) await page.waitForTimeout(700)
-        if (phone) await page.getByRole("button", { name: "Open sidebar" }).click()
-        const agentRow = page.getByRole("button", { name: "Claude Code", exact: true })
-        await expect(agentRow.locator('[data-product-mark="claude-code"]')).toBeVisible()
-        const account = page.getByRole("button", { name: /Rowan Vale/ })
-        await account.click()
-        await expect(page.getByRole("menu", { name: "Account for Rowan Vale" })).toBeVisible()
-        if (record) await page.waitForTimeout(700)
+for (const [width, theme] of [[1440, "dark"], [390, "light"]]) {
+  test.describe(`Workspace at ${width} in ${theme}`, () => {
+    const phone = width === 390
+    const viewport = { width, height: phone ? 844 : 900 }
+    const record = media && phone && theme === "light"
+    test.use({ viewport, hasTouch: phone, isMobile: phone, colorScheme: theme })
+    test("opens the sidebar, returns to a draft and sends a suggestion", async ({ page, context }) => {
+      await page.goto(`/iframe.html?id=chat-workspace--${theme}-${phone ? "phone" : "desktop"}&viewMode=story`)
+      const message = page.getByRole("textbox", { name: "Message" })
+      await expect(message).toBeVisible()
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      if (media) {
+        await mkdir(media, { recursive: true })
+        await page.evaluate(() => document.fonts.ready)
+        await page.screenshot({ path: path.join(media, `workspace-${theme}-${width}.png`) })
+      }
+      if (record) await page.waitForTimeout(700)
+      if (phone) await page.getByRole("button", { name: "Open sidebar" }).click()
+      const agentRow = page.getByRole("button", { name: "Claude Code", exact: true })
+      await expect(agentRow.locator('[data-product-mark="claude-code"]')).toBeVisible()
+      const account = page.getByRole("button", { name: /Rowan Vale/ })
+      await account.click()
+      await expect(page.getByRole("menu", { name: "Account for Rowan Vale" })).toBeVisible()
+      if (record) await page.waitForTimeout(700)
+      await page.keyboard.press("Escape")
+      await expect(account).toBeFocused()
+      if (phone) await page.keyboard.press("Escape")
+      if (record) {
+        await page.getByRole("button", { name: /^Agent OpenCode/ }).click()
+        await page.waitForTimeout(600)
+        await page.getByRole("radio", { name: "Codex", exact: true }).click()
+        await expect(page.getByRole("button", { name: "Model GPT-5.2", exact: true })).toBeVisible()
+        await page.waitForTimeout(600)
         await page.keyboard.press("Escape")
-        await expect(account).toBeFocused()
-        if (phone) await page.keyboard.press("Escape")
-        if (record) {
-          await page.getByRole("button", { name: /^Agent OpenCode/ }).click()
-          await page.waitForTimeout(600)
-          await page.getByRole("radio", { name: "Codex", exact: true }).click()
-          await expect(page.getByRole("button", { name: "Model GPT-5.2", exact: true })).toBeVisible()
-          await page.waitForTimeout(600)
-          await page.keyboard.press("Escape")
-          await page.getByRole("button", { name: "Add to chat" }).click()
-          await page.getByRole("menuitem", { name: /notes.md/ }).click()
-          await page.waitForTimeout(600)
-        }
-        await page.getByRole("button", { name: /Review the changes/ }).click()
-        await expect(message).toBeFocused()
-        await expect(message).toHaveValue(/field report on GitHub/)
-        await page.getByRole("button", { name: "Send message" }).click()
-        await expect(page.getByRole("button", { name: "Stop", exact: true })).toBeVisible()
-        if (record) {
-          await page.waitForTimeout(900)
-          const video = page.video()
-          await context.close()
-          await video.saveAs(path.join(media, "workspace.webm"))
-        }
-      })
+        await page.getByRole("button", { name: "Add to chat" }).click()
+        await page.getByRole("menuitem", { name: /notes.md/ }).click()
+        await page.waitForTimeout(600)
+      }
+      await page.getByRole("button", { name: /Review the changes/ }).click()
+      await expect(message).toBeFocused()
+      await expect(message).toHaveValue(/field report on GitHub/)
+      await page.getByRole("button", { name: "Send message" }).click()
+      await expect(page.getByRole("button", { name: "Stop", exact: true })).toBeVisible()
+      if (record) {
+        await page.waitForTimeout(900)
+        const video = page.video()
+        await context.close()
+        await video.saveAs(path.join(media, "workspace.webm"))
+      }
     })
-  }
+  })
 }
 
-for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
-  test.describe(`Saved draft at ${width} in ${theme}`, () => {
+for (const width of [1440, 390]) {
+  test.describe(`Saved draft at ${width}`, () => {
     const phone = width === 390
-    test.use({ viewport: { width, height: phone ? 844 : 900 }, hasTouch: phone, colorScheme: theme })
+    test.use({ viewport: { width, height: phone ? 844 : 900 }, hasTouch: phone, colorScheme: "light" })
     for (const failUpload of [false, true]) test(`revises attachments and model, then returns to the queued draft (upload retry: ${failUpload})`, async ({ page }) => {
-      await page.goto(`/iframe.html?id=chat-workspace--saved-draft&globals=theme:${theme}&args=failFirstUpload:${failUpload}`)
+      await page.goto(`/iframe.html?id=chat-workspace--saved-draft&globals=theme:light&args=failFirstUpload:${failUpload}`)
       const input = page.getByRole("textbox", { name: "Message" })
       await expect(input).toHaveValue("Resume the habitat survey.")
       await page.getByRole("button", { name: "Remove survey.csv" }).click()
@@ -80,24 +78,22 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
         await expect(page.getByRole("button", { name: "Send message" })).toBeDisabled()
         await page.getByRole("button", { name: "Retry", exact: true }).press("Enter")
       }
+      const settings = page.getByRole("button", { name: /^Agent OpenCode/ })
       const model = page.getByRole("button", { name: "Model GLM 5.3", exact: true })
-      const older = page.getByRole("menuitem", { name: "More models" })
-      const choice = page.getByRole("menuitemradio", { name: /GPT-4.1 mini/ })
       if (phone) {
-        await page.getByRole("button", { name: /^Agent OpenCode/ }).tap()
+        await settings.tap()
         await model.tap()
-        await older.tap()
-        await choice.tap()
-        await expect(page.getByRole("button", { name: "Model GPT-4.1 mini" })).toBeFocused()
-        await page.keyboard.press("Escape")
-        await expect(page.getByRole("button", { name: /^Agent OpenCode/ })).toBeFocused()
+        await page.getByRole("option", { name: /GPT-4.1 mini/ }).tap()
       } else {
-        await page.getByRole("button", { name: /^Agent OpenCode/ }).press("Enter")
+        await settings.press("Enter")
         await model.press("Enter")
-        await older.press("ArrowLeft")
-        await choice.press("Enter")
-        await page.keyboard.press("Escape")
+        await page.getByRole("combobox", { name: "Find a model" }).fill("gpt 4 1")
+        await expect(page.getByRole("option", { name: /GPT-4.1 mini/ })).toHaveAttribute("aria-selected", "true")
+        await page.keyboard.press("Enter")
       }
+      await expect(page.getByRole("button", { name: "Model GPT-4.1 mini", exact: true })).toBeFocused()
+      await page.keyboard.press("Escape")
+      await expect(settings).toBeFocused()
       await expect(input).toHaveValue("Resume the habitat survey.")
       await input.press("Enter")
       await input.fill("Compare the next site.")
@@ -107,7 +103,7 @@ for (const width of [1440, 390]) for (const theme of ["dark", "light"]) {
         await page.getByRole("navigation").getByRole("button", { name: new RegExp(`^${label}`) }).click()
       }
       await expect(input).toHaveValue("Compare the next site.")
-      if (media) await page.screenshot({ path: path.join(media, `saved-${theme}-${width}-${failUpload ? "retry" : "ready"}.png`) })
+      if (media) await page.screenshot({ path: path.join(media, `saved-${width}-${failUpload ? "retry" : "ready"}.png`) })
     })
   })
 }

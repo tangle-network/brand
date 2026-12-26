@@ -2,6 +2,7 @@
 
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import * as React from "react";
+import { useFitWindow } from "../lib/use-fit-window";
 import { SurfaceMotion } from "../lib/surface-motion";
 import { surfaceMotion } from "../lib/motion";
 import { chatMenuSurface } from "../lib/interaction";
@@ -23,10 +24,11 @@ const PopoverClose = PopoverPrimitive.Close;
 const PopoverContent = React.forwardRef<
   React.ElementRef<typeof PopoverPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> & { container?: HTMLElement | null }
->(({ className, align = "center", sideOffset = 4, asChild, children, container, onCloseAutoFocus, ...props }, ref) => (
-  <PopoverPrimitive.Portal container={container}>
+>(({ className, align = "center", sideOffset = 4, asChild, children, container, onCloseAutoFocus, ...props }, ref) => {
+  const fitted = useFitWindow(ref);
+  return <PopoverPrimitive.Portal container={container}>
     <PopoverPrimitive.Content
-      ref={ref}
+      ref={fitted}
       align={align}
       sideOffset={sideOffset}
       onCloseAutoFocus={event => {
@@ -37,7 +39,7 @@ const PopoverContent = React.forwardRef<
         if (activeElement && activeElement !== body && !panel.contains(activeElement)) event.preventDefault();
       }}
       className={cn(
-        "z-50 w-72 max-w-[calc(100vw-2rem)] origin-(--radix-popover-content-transform-origin) p-4 outline-hidden",
+        "z-50 max-h-[var(--radix-popover-content-available-height)] w-72 max-w-[calc(100vw-2rem)] origin-(--radix-popover-content-transform-origin) p-4 outline-hidden",
         chatMenuSurface,
         surfaceMotion,
         className,
@@ -45,8 +47,8 @@ const PopoverContent = React.forwardRef<
       {...props}
       asChild
     ><SurfaceMotion kind="popover" asChild={asChild}>{children}</SurfaceMotion></PopoverPrimitive.Content>
-  </PopoverPrimitive.Portal>
-));
+  </PopoverPrimitive.Portal>;
+});
 PopoverContent.displayName = PopoverPrimitive.Content.displayName;
 
 export { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger };

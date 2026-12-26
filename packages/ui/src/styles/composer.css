@@ -58,7 +58,8 @@
   font-size: var(--type-composer, 20px);
   line-height: calc(28px * var(--sheet-type, 1));
 }
-.tc-composer textarea::placeholder { color: var(--chat-muted); }
+/* The clip margin keeps the first letter whole: some reach a fraction of a pixel left of the text. */
+.tc-composer textarea::placeholder { color: var(--chat-muted); overflow: clip; overflow-clip-margin: 2px; text-overflow: ellipsis; }
 /* A placeholder too long for the buttons' row keeps one line above them. */
 .tc-composer > textarea:placeholder-shown { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .tc-context, .tc-error, .tc-status, .tc-attachments { grid-column: 1 / -1; }
@@ -75,6 +76,8 @@
 .tc-choice-mark, .tc-control > svg, .tc-model > svg { flex: none; }
 .tc-agent-name, .tc-model-name { min-width: 0; }
 .tc-model-name { flex-shrink: 9; }
+/* A long agent's name leaves the model's name room to be read. */
+.tc-agent-name:has(+ .tc-model-name) { max-width: calc(100% - 10em); }
 .tc-agent-name .tc-choice-mark, .tc-tile .tc-choice-mark {
   display: grid; place-items: center; width: 32px; height: 32px; overflow: hidden;
   border-radius: 10px; background: var(--composer-picture-base); color: var(--chat-ink);
@@ -84,11 +87,12 @@
   height: 44px; min-width: 44px; border: 0; border-radius: var(--radius-container, 16px);
   color: var(--chat-secondary); background: transparent; cursor: pointer;
 }
-.tc-plus svg { transition: transform var(--duration-settle, 420ms) var(--composer-spring); }
+.tc-plus svg { width: 20px; height: 20px; transition: transform var(--duration-settle, 420ms) var(--composer-spring); }
 .tc-plus[data-state="open"] svg { transform: rotate(45deg); }
 .tc-plus:hover, .tc-control:hover, .tc-plus[data-state="open"] { background: var(--chat-control-hover); }
+.tc-plus:disabled { opacity: .5; cursor: default; }
 .tc-control[data-state="open"] { background: var(--chat-menu-hover); }
-.tc-control { max-width: min(100%, 24rem); gap: 8px; padding: 0 10px 0 6px; font-size: calc(15px * var(--sheet-type, 1)); }
+.tc-control { max-width: min(100%, 30rem); gap: 8px; padding: 0 10px 0 6px; font-size: calc(15px * var(--sheet-type, 1)); }
 .tc-control strong, .tc-model-name, .tc-row-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tc-control strong { color: var(--chat-ink); font-weight: 600; }
 .tc-meter { display: flex; flex: none; align-items: flex-end; gap: 2px; margin-inline: 2px; }
@@ -100,12 +104,12 @@
 }
 .tc-send:disabled { cursor: default; }
 .tc-stop-square { width: 12px; height: 12px; border-radius: 3px; background: var(--chat-ink); }
-.tc-composer button:focus-visible, .tc-settings :is(button, [role="slider"]):focus-visible,
+.tc-composer button:focus-visible, .tc-tile-row button:focus-visible, .tc-settings :is(button, [role="slider"]):focus-visible,
 .tc-suggestion:focus-visible, .tc-running :is(a, button):focus-visible {
   outline: 2px solid var(--chat-focus); outline-offset: 2px;
 }
 .tc-settings { width: 368px; max-height: min(80dvh, var(--radix-popover-content-available-height, 80dvh)); overflow-y: auto; padding: 8px; }
-.tc-settings, .tc-attach-menu, .tc-choices-panel, .tc-choices-sheet { background: var(--chat-popover); color: var(--chat-ink); box-shadow: var(--chat-shadow); border-radius: var(--radius-container, 16px); }
+.tc-settings, .tc-attach-menu, .tc-choices-panel, .tc-choices-sheet, .tc-panel { background: var(--chat-popover); color: var(--chat-ink); box-shadow: var(--chat-shadow); border-radius: var(--radius-container, 16px); }
 .tc-attach-menu { width: 420px; max-width: calc(100vw - 16px); max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; }
 /* An action's description is the only place that says what it does, so it is never cut. */
 .tc-attach-menu .tc-option-title small { display: block; }
@@ -117,7 +121,7 @@
 .tc-option-title { min-width: 0; overflow-wrap: normal; }
 .tc-option-title small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: calc(15px * var(--sheet-type, 1)); font-weight: 400; color: var(--chat-muted); }
 .tc-tickets { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px; }
-.tc-ticket { display: flex; flex-direction: column; align-items: start; justify-content: center; gap: 0; min-height: 56px; padding-inline: 16px 10px; border-radius: 10px; background: var(--composer-paper); color: var(--composer-paper-ink); box-shadow: inset 0 0 0 1px var(--composer-paper-edge); }
+.tc-ticket { display: flex; flex-direction: column; align-items: start; justify-content: center; gap: 0; min-height: 56px; padding-inline: 12px; border-radius: 10px; background: var(--composer-paper); color: var(--composer-paper-ink); box-shadow: inset 0 0 0 1px var(--composer-paper-edge); }
 .tc-ticket[data-highlighted] { outline: 2px solid var(--chat-focus); outline-offset: 1px; background: var(--composer-paper); color: var(--composer-paper-ink); }
 .tc-ticket b { font: 500 calc(15px * var(--sheet-type, 1))/1.4 var(--font-mono); }
 .tc-ticket small { color: var(--composer-paper-meta); }
@@ -128,7 +132,8 @@
 .tc-agents [role="radio"], .tc-new {
   flex: 0 0 calc((100% - 18px) / 4); width: auto; min-width: 0; padding: 8px 0 6px; color: var(--chat-secondary); border-radius: 14px;
 }
-.tc-agents [role="radio"]::before { content: none; }
+/* A tile draws its own choice and its own focus ring. The control's ring would be a second one, cut off by the row. */
+.tc-agents [role="radio"]::before, .tc-agents [role="radio"]::after { content: none; }
 .tc-agents [role="radio"]:is(:hover, [aria-checked="true"]), .tc-new:hover { background: var(--chat-menu-hover); color: var(--chat-ink); }
 .tc-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(15px * var(--sheet-type, 1)); line-height: calc(18px * var(--sheet-type, 1)); text-align: center; white-space: normal; overflow-wrap: anywhere; }
 /* Two lines of name, then an ellipsis. */
@@ -145,50 +150,89 @@
 .tc-model .tc-row-name { flex: 1 1 auto; min-width: 0; }
 .tc-model > svg:last-child { color: var(--chat-muted); }
 .tc-model:is(button, label):not(.tc-field):hover, .tc-model[data-state="open"]:not(.tc-field) { background: var(--chat-menu-hover); }
-.tc-field { min-height: 50px; padding: 6px 14px; border-radius: 12px; }
-.tc-field .tc-row-name small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: calc(var(--font-size-xs, 15px) * var(--sheet-type, 1)); }
-/* The one list a model or a coding agent is chosen from. A row is as tall as its logo: a name over its state, and the price across both. */
-.tc-choices-panel { width: 424px; max-width: calc(100vw - 16px); padding: 0; border-radius: 18px; }
+/* The one list an agent, a model or a program is chosen from. A row is as tall as its logo: a name over one more line, and the price across both. */
+.tc-choices-panel { width: 424px; max-width: calc(100vw - 16px); min-height: min(var(--tc-held, 0px), var(--tc-room, 100dvh)); padding: 0; }
 .tc-choices { display: flex; flex-direction: column; min-width: 0; max-height: var(--tc-room, calc(100dvh - 16px)); padding: 8px; outline: none; color: var(--chat-ink); font-size: calc(var(--font-size-sm, 15px) * var(--sheet-type, 1)); }
-.tc-choices-search { display: flex; flex: none; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-radius: 12px; background: var(--chat-menu-nested); color: var(--chat-muted); }
-.tc-choices-search > svg { flex: none; }
-.tc-choices-search input { width: 100%; min-width: 0; border: 0; outline: none; background: transparent; color: var(--chat-ink); font: inherit; }
+.tc-choices-search { display: flex; flex: none; align-items: center; height: 46px; border-radius: var(--radius-card, 12px); background: var(--chat-menu-nested); color: var(--chat-muted); }
+.tc-choices-search > label { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; height: 100%; padding-inline: 14px; }
+.tc-choices-search :is(label, button) > svg { flex: none; }
+.tc-choices-search input { width: 100%; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: var(--chat-ink); font: inherit; text-overflow: ellipsis; }
 .tc-choices-search input::placeholder { color: var(--chat-muted); opacity: 1; }
-.tc-choices-search:focus-within { box-shadow: inset 0 0 0 2px var(--chat-focus); }
-.tc-choices-rows { min-height: 0; max-height: 480px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-padding-block: 4px; }
-.tc-choices-search + .tc-choices-rows { margin-top: 6px; }
+.tc-choices-search[data-title] { background: none; }
+.tc-choices-search h2 { flex: 1; min-width: 0; margin: 0; padding-inline-start: 12px; font-size: inherit; font-weight: 600; color: var(--chat-ink); }
+.tc-choices-back { display: grid; flex: none; place-items: center; width: 44px; height: 100%; border-radius: inherit; color: var(--chat-secondary); cursor: pointer; }
+.tc-choices-back + :is(label, h2) { padding-inline-start: 0; }
+.tc-choices-aside { display: flex; flex: none; align-items: center; gap: 8px; max-width: 55%; height: 38px; margin-inline-end: 4px; padding: 0 8px; border-radius: var(--radius-control, 8px); color: var(--chat-ink); font-size: calc(var(--font-size-xs, 15px) * var(--sheet-type, 1)); white-space: nowrap; cursor: pointer; }
+.tc-choices-aside:hover { background: var(--chat-menu-hover); }
+.tc-choices-aside .tc-choice-mark { --tc-mark: 22px; width: 22px; height: 22px; }
+.tc-choices-rows { min-height: 0; max-height: 480px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-padding-block: 4px; border-radius: var(--radius-card, 12px); }
+/* The search has its caret and the list its lit row. A ring around either would be a second frame inside the panel's. */
+.tc-choices-rows:focus-visible, .tc-choices-search input:focus-visible { outline: none; box-shadow: none; }
+.tc-choices-rows[data-more] { mask-image: linear-gradient(#000 calc(100% - 28px), #0004); }
+.tc-choices-search + .tc-choices-rows { margin-top: 4px; }
 .tc-choices-note, .tc-choices-say { margin: 0; padding: 14px 12px; color: var(--chat-muted); line-height: 1.4; }
 .tc-choices-note { padding-block: 8px; }
-.tc-choices :is([cmdk-group-heading], .tc-choice-detail, .tc-choice-price > small, .tc-choices-foot) { font-size: calc(var(--font-size-xs, 15px) * var(--sheet-type, 1)); font-weight: 400; letter-spacing: 0; color: var(--chat-muted); }
-.tc-choices [cmdk-group-heading] { padding: 10px 12px 4px; line-height: 1.3; }
-.tc-choice { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; min-height: 62px; padding: 6px 12px 6px 10px; border-radius: 13px; cursor: pointer; user-select: none; outline: none; }
-.tc-choice .tc-choice-mark { --tc-mark: 40px; width: 40px; height: 40px; }
-.tc-choice-words { min-width: 0; }
-.tc-choice-name, .tc-choice-detail { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* A long name takes a second line before it is cut. */
-.tc-choice-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; font-weight: 600; line-height: 1.3; }
-.tc-choice-detail { line-height: 1.32; }
+.tc-choices :is([cmdk-group-heading], .tc-choice-price > small, .tc-choices-foot), .tc-choice-detail { font-size: calc(var(--font-size-xs, 15px) * var(--sheet-type, 1)); font-weight: 400; letter-spacing: 0; color: var(--chat-muted); }
+.tc-choices [cmdk-group-heading] { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; padding: 8px 12px 2px; line-height: 1.35; }
+.tc-choices [cmdk-group-heading][data-trouble] { padding-block: 6px; color: var(--surface-warning-text); font-weight: 600; }
+.tc-choice { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-auto-flow: column; column-gap: 12px; align-items: center; width: 100%; min-height: 62px; padding: 6px 12px 6px 10px; border-radius: var(--radius-card, 12px); font-size: calc(var(--font-size-sm, 15px) * var(--sheet-type, 1)); text-align: start; cursor: pointer; user-select: none; outline: none; }
+.tc-choice .tc-choice-mark { --tc-mark: 40px; width: 40px; height: 40px; color: var(--chat-ink); }
+/* A closed field with no logo starts with its words. In a list they stay in line with the other names. */
+.tc-field:has(> .tc-choice-mark:empty) { grid-template-columns: minmax(0, 1fr); padding-inline-start: 14px; }
+.tc-field > .tc-choice-mark:empty { display: none; }
+/* A face or a host's own picture stands on a plate and fills it. A catalog logo brings its own shape. */
+.tc-choice-mark[data-kind="add"], .tc-choice .tc-choice-mark[data-kind="agent"]:not(:has(> [data-product-mark]:not([data-product-mark="fallback"]))) { --product-mark-picture-size: 100%; overflow: hidden; border-radius: var(--radius-card, 12px); background: var(--composer-picture-base); color: var(--chat-secondary); }
+/* A name takes a second line before it is cut, and the line under it gives way, so every row stays one height. */
+.tc-choice-words { display: flex; flex-direction: column; justify-content: safe center; min-width: 0; max-height: 2.8em; overflow: hidden; }
+.tc-choice-name { display: -webkit-box; flex: none; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-weight: 600; line-height: 1.4; }
+.tc-choice-detail { display: block; flex: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.4; }
+.tc-choice[data-trouble] .tc-choice-detail { color: var(--surface-warning-text); }
 .tc-choice-price { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .tc-choice-price > small { margin-inline-start: 1px; }
 /* In the settings the row has room for the whole name. The list it opens has the price. */
-.tc-settings .tc-model .tc-choice-price { display: none; }
+.tc-settings .tc-model :is(.tc-choice-price, .tc-choice-paid) { display: none; }
 .tc-choice .tc-choice-price { font-size: calc(var(--font-size-xl, 20px) * var(--sheet-type, 1)); line-height: 1; letter-spacing: -.02em; }
-.tc-choice[data-selected="true"] { background: var(--chat-menu-hover); }
-.tc-choice[aria-checked="true"] { background: light-dark(color-mix(in srgb, var(--composer-primary) 13%, var(--chat-popover)), color-mix(in srgb, var(--composer-primary) 38%, var(--chat-popover))); }
-.tc-choice[aria-checked="true"][data-selected="true"] { background: light-dark(color-mix(in srgb, var(--composer-primary) 19%, var(--chat-popover)), color-mix(in srgb, var(--composer-primary) 48%, var(--chat-popover))); }
+/* Whose plan pays, in the price's place. A long name of a plan is cut, so the model keeps its room. */
+.tc-choice-paid { max-width: 8.5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; }
+/* The lit row is a layer over the shared look of what is chosen, so one row can be both. */
+.tc-choice[data-selected="true"], .tc-panel button.tc-choice:hover { background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
+.tc-choice > svg { color: var(--chat-muted); }
 .tc-choice[aria-disabled="true"] { cursor: default; }
-.tc-choice[aria-disabled="true"] :is(.tc-choice-name, .tc-choice-price) { color: var(--chat-muted); font-weight: 500; }
+.tc-choice[aria-disabled="true"] :is(.tc-choice-name, .tc-choice-price, .tc-choice-paid) { color: var(--chat-muted); font-weight: 500; }
 .tc-choice[aria-disabled="true"] .tc-choice-mark { opacity: .55; }
-.tc-choice[aria-disabled="true"] .tc-choice-detail { color: var(--surface-warning-text); }
+/* The composer's panel: who answers, on which model, how hard it thinks. A list opens in its place. */
+.tc-panel { --tc-most: min(620px, var(--radix-popover-content-available-height, 620px)); display: flex; flex-direction: column; width: 400px; max-width: calc(100vw - 16px); min-height: min(var(--tc-held, 0px), var(--tc-most)); max-height: var(--tc-most); padding: 8px; }
+.tc-panel-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 4px; min-height: 0; }
+.tc-panel-body:not(:has(> .tc-choices)) { overflow: hidden auto; }
+.tc-panel-body > * { flex: none; }
+.tc-panel-body > .tc-choices { flex: 1 1 auto; min-height: 0; max-height: none; padding: 0; }
+.tc-panel .tc-choices-rows { flex: 1 1 auto; max-height: none; }
+.tc-panel :is(button, [role="radio"]):focus-visible, .tc-choices :is(a, button):focus-visible { outline: 2px solid var(--chat-focus); outline-offset: -2px; box-shadow: none; }
+.tc-panel .tc-choice[data-trouble]:not(button) { cursor: default; }
+.tc-panel .tc-choice[data-trouble]:not(button) :is(.tc-choice-words, .tc-choice-detail) { max-height: none; white-space: normal; }
+.tc-panel-settle { justify-content: space-between; width: 100%; padding-inline: 14px; font-weight: 600; }
+.tc-panel-settle > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tc-panel-settle[data-alone] { justify-content: center; }
+.tc-panel .tc-modes { padding-top: 0; }
+/* How hard it thinks, as words on one line. Levels with long names take a line of their own. */
+.tc-levels { display: flex; flex-wrap: wrap; align-items: center; min-height: 46px; padding: 1px; border-radius: var(--radius-card, 12px); background: var(--field-surface, var(--field-fill, var(--well))); font-size: calc(var(--font-size-xs, 15px) * var(--sheet-type, 1)); }
+.tc-panel .tc-levels { background: var(--chat-menu-nested); }
+.tc-levels > span:first-child { flex: none; padding-inline: 12px 6px; color: var(--chat-muted); line-height: 40px; }
+.tc-levels > strong { margin-inline-start: auto; padding-inline-end: 12px; font-weight: 600; }
+.tc-levels > [role="radiogroup"] { flex: 1 1 auto; width: auto; gap: 0; background: none; box-shadow: none; font-size: inherit; }
+.tc-levels [role="radio"] { padding-inline: 9px; white-space: nowrap; }
+/* Seven levels still fit on one line. What does not goes on under the first. */
+.tc-levels [role="radiogroup"]:has(> :nth-child(7)) { justify-content: space-between; }
+.tc-levels [role="radiogroup"]:has(> :nth-child(7)) > [role="radio"] { flex-grow: 0; padding-inline: 4px; }
 .tc-choice-waiting { cursor: default; }
 .tc-choice-waiting i { display: block; height: 12px; width: 44%; border-radius: 6px; background: var(--chat-menu-nested); }
-.tc-choice-waiting > i { width: 40px; height: 40px; border-radius: 9px; }
+.tc-choice-waiting > i { width: 40px; height: 40px; border-radius: var(--radius-card, 12px); }
 .tc-choice-waiting i + i { width: 28%; margin-top: 10px; }
 .tc-choices-say > p { margin: 0 0 10px; }
 .tc-choices-say > button { min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--chat-menu-nested); color: var(--chat-ink); font-weight: 600; cursor: pointer; }
 .tc-choices-say > button:hover { background: var(--chat-menu-hover); }
 .tc-choices-foot { flex: none; margin-top: 4px; padding: 8px 12px 4px; border-top: 1px solid hsl(var(--border)); line-height: 1.4; }
-.tc-choices :is(a, button):focus-visible, .tc-model:focus-visible { outline: 2px solid var(--chat-focus); outline-offset: 2px; }
+.tc-model:focus-visible { outline: 2px solid var(--chat-focus); outline-offset: 2px; }
 .tc-moved { position: absolute; inset: 0; border-radius: inherit; background: var(--composer-accent-ink); opacity: 0; pointer-events: none; }
 .tc-row-note { margin-inline-start: auto; text-align: end; }
 .tc-modes { display: grid; gap: 2px; padding-top: 6px; }
@@ -247,8 +291,10 @@
   .tc-meter { gap: 1px; }
 
 }
-@container chat-composer (max-width: 300px) {
-  .tc-control .tc-agent-name strong { display: none; }
+/* One name has the room. The other stays in the button's own name and tooltip. */
+@container chat-composer (max-width: 420px) {
+  .tc-agent-name + .tc-model-name { display: none; }
+  .tc-agent-name:has(+ .tc-model-name) { max-width: none; }
 }
 /* Two rows: the words across the whole box, and one row of large controls under them. The button for who answers
    joins the logos of the agent, the model's maker and the coding agent, and says the agent's name. */
@@ -315,13 +361,19 @@
   .tc-running .tc-team { gap: 2px; }
   .tc-settings-sheet::before { content: ""; width: 40px; height: 5px; background: var(--chat-chip); border-radius: 3px; margin: 0 auto 12px; }
   .tc-settings-sheet .tc-model { min-height: 52px; }
-  .tc-choices-sheet { display: flex; max-height: min(85dvh, 640px); padding: 0 0 env(safe-area-inset-bottom); gap: 0; border-radius: 28px 28px 0 0; }
+  .tc-choices-sheet { display: flex; max-height: min(85dvh, 640px); padding: 0 0 env(safe-area-inset-bottom); gap: 0; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; }
   /* A search that shortens the list leaves the sheet where it is. */
   .tc-choices-sheet:has(.tc-choices-search) { height: min(85dvh, 640px); }
-  .tc-choices-sheet > .tc-choices { flex: 1; width: 100%; max-height: none; min-height: 0; padding: 12px; }
+  .tc-choices-sheet .tc-choices { flex: 1; width: 100%; max-height: none; min-height: 0; padding: 12px; }
   .tc-choices-sheet .tc-choices-rows { flex: 1; max-height: none; }
-  .tc-settings.tc-settings-sheet { width: 100%; max-height: 90dvh; gap: 0; border-radius: 28px 28px 0 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); }
+  /* The sheet stands above an on-screen keyboard: --visible-height is the part of the window it leaves free. */
+  .tc-panel.tc-panel-sheet { --tc-most: min(calc(var(--visible-height, 100dvh) * .88), 744px); width: 100%; max-width: none; max-height: var(--tc-most); gap: 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; }
+  .tc-panel-sheet .tc-choices-aside { height: 44px; margin-inline-end: 1px; }
+  .tc-panel-sheet .tc-levels { padding: 4px; }
+  .tc-settings.tc-settings-sheet { width: 100%; max-height: 90dvh; gap: 0; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); }
 }
+/* iOS zooms the page to a field with smaller text. */
+@media (pointer: coarse) { .tc-choices-search input { font-size: max(var(--font-size-base, 16px), 1em); } }
 @media (max-width: 340px) {
   .tc-tile-row { gap: 4px 2px; padding-inline: 0; }
   .tc-agents [role="radio"], .tc-new { flex-basis: calc((100% - 6px) / 4); }
@@ -332,10 +384,9 @@
 .tc-attachments:has(> .tc-file) { display: flex; flex-wrap: wrap; gap: 6px; max-height: 104px; overflow-y: auto; padding: 4px; }
 .tc-file {
   position: relative; display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: 7px;
-  padding-inline-start: 14px; border: 1px solid var(--composer-paper-edge); border-radius: 10px;
+  padding-inline-start: 10px; border: 1px solid var(--composer-paper-edge); border-radius: 10px;
   background: var(--composer-paper); color: var(--composer-paper-ink); font: 500 var(--font-size-sm, 14px)/1.25 var(--font-mono);
 }
-.tc-file::before, .tc-ticket::before { content: ""; position: absolute; inset: 5px auto 5px 5px; border-inline-start: 2px dotted var(--composer-paper-edge); }
 .tc-ticket { position: relative; min-width: 0; max-width: 100%; }
 .tc-file > svg, .tc-file button { flex: none; }
 .tc-file > span, .tc-ticket b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

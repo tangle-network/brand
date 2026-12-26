@@ -5,8 +5,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { formatBytes } from "../../utils/format";
 import { FileIcon } from "./file-icon";
 import { FileControls } from "./file-controls";
+import { Asked, Opening } from "./opening";
 import { fileReaders, readersFor, type FileReader, type ReaderProps } from "./readers";
-import { FileError, OpenBytes, troubleOf, type FileSource, type FileTrouble } from "./source";
+import { TakeButton, TakeFile } from "./take-file";
+import { FileError, OpenBytes, saveFile, troubleOf, type FileSource, type FileTrouble } from "./source";
 
 const SAY: Record<FileTrouble, string> = {
   gone: "This file is no longer here.",
@@ -43,16 +45,6 @@ function Unread({ file, path, source }: Pick<ReaderProps, "file" | "path" | "sou
   </div>;
 }
 
-/** Saves a file to the person's computer: from its own address when it has one, or from the bytes. */
-export async function saveFile(source: FileSource, path: string, open?: OpenBytes) {
-  const direct = source.href?.(path), url = direct ?? URL.createObjectURL(await (open ?? await OpenBytes.open(source, path)).blob());
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = path.slice(path.lastIndexOf("/") + 1);
-  link.click();
-  if (!direct) setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
 export interface FileViewProps {
   source: FileSource;
   path: string;
@@ -60,6 +52,8 @@ export interface FileViewProps {
   version?: string;
   /** Kinds the host reads itself, before the built-in ones. */
   readers?: readonly FileReader[];
+  /** Show it this way alone, by the word on the switch, and leave the switch out. */
+  only?: string;
   target?: ReaderProps["target"];
   tail?: boolean;
   /** Where the person was, kept by the host. */
@@ -71,10 +65,12 @@ export interface FileViewProps {
   onFolder?: (path: string, file: OpenBytes) => Promise<boolean>;
   /** One more way to see the file, such as its changes. */
   extra?: { label: string; first?: boolean; children: ReactNode };
+  /** Copy all and Download in the bar. A `FileBrowser` always has them. */
+  take?: boolean;
 }
 
 /** One file, read by whatever reads its kind. It works alone, in a chat or a card, and as the page of a browser. */
-export function FileView({ source, path, version, readers, target, tail, places, onLines, onOpen, onFolder, edit, extra }: FileViewProps) {
+export function FileView({ source, path, version, readers, only, target, tail, places, onLines, onOpen, onFolder, edit, extra, take }: FileViewProps) {
   const [open, setOpen] = useState<{ file: OpenBytes; binary: boolean; path: string }>(), [trouble, setTrouble] = useState<FileTrouble>(), [again, setAgain] = useState(0);
   const reading = useRef<OpenBytes>(undefined);
   const [picked, setPicked] = useState<{ path: string; label: string }>();
@@ -99,7 +95,7 @@ export function FileView({ source, path, version, readers, target, tail, places,
   useEffect(() => () => reading.current?.close(), []);
   const retry = useCallback(() => { setTrouble(undefined); setAgain(n => n + 1); }, []);
   const ready = open?.path === path ? open : undefined;
-  const ways = useMemo(() => ready ? readersFor({ path, size: ready.file.size, binary: ready.binary }, [...readers ?? [], ...fileReaders]) : [], [ready, path, readers]);
+  const ways = useMemo(() => ready ? readersFor({ path, size: ready.file.size, binary: ready.binary }, [...readers ?? [], ...fileReaders]).filter(way => !only || way.label === only) : [], [ready, path, readers, only]);
   const labels = [...ways.map(way => way.label), ...extra ? [extra.label] : []];
   // A line can only be shown where there are lines.
   const asked = picked?.path === path && labels.includes(picked.label) ? picked.label : extra?.first ? extra.label : target || edit?.draft !== undefined ? ways.find(way => way.label === "Source")?.label : undefined;
@@ -107,24 +103,20 @@ export function FileView({ source, path, version, readers, target, tail, places,
   useEffect(() => { if (target) setPicked(undefined); }, [target]);
 
   const pick = (next: string) => setPicked({ path, label: next });
+  // Choosing a file, another way to see it, or to try again starts the wait anew.
+  const began = useMemo(() => Date.now(), [path, picked, again]); // eslint-disable-line react-hooks/exhaustive-deps
   if (trouble) return <Trouble trouble={trouble} retry={retry} />;
-  if (!ready) return <Waiting />;
-  return <Guard key={`${path}:${again}`} version={version} retry={retry}>
+  if (!ready) return <Asked.Provider value={began}><Opening /></Asked.Provider>;
+  const shown = extra && label === extra.label ? extra.children : way ? <Suspense fallback={<Opening />}><way.Reader key={key} file={ready.file} path={path} source={source} target={target} tail={tail} place={places?.get(key) ?? 0} onPlace={top => places?.set(key, top)} onLines={onLines} edit={edit} onOpen={onOpen ?? (() => undefined)} /></Suspense>
+      : <Unread file={ready.file} path={path} source={source} />;
+  return <Asked.Provider value={began}><Guard key={`${path}:${again}`} version={version} retry={retry}>
     {labels.length > 1 && <FileControls>
-      <SegmentedControl className="order-first @max-[640px]/files:hidden" size="sm" aria-label="View" value={label!} onValueChange={pick} options={labels.map(value => ({ value, label: value }))} />
+      <SegmentedControl className="order-first @max-[640px]/files:hidden @max-[560px]/bar:hidden" size="sm" aria-label="View" value={label!} onValueChange={pick} options={labels.map(value => ({ value, label: value }))} />
       <Select value={label} onValueChange={pick}>
-        <SelectTrigger size="sm" aria-label="View" className="order-first hidden w-auto gap-1 border-transparent bg-transparent px-2 @max-[640px]/files:flex"><SelectValue /></SelectTrigger>
+        <SelectTrigger size="sm" aria-label="View" className="order-first hidden w-auto gap-1 border-transparent bg-transparent px-2 @max-[640px]/files:flex @max-[560px]/bar:flex"><SelectValue /></SelectTrigger>
         <SelectContent>{labels.map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent>
       </Select>
     </FileControls>}
-    {extra && label === extra.label ? extra.children : way ? <Suspense fallback={<Waiting />}><way.Reader key={key} file={ready.file} path={path} source={source} target={target} tail={tail} place={places?.get(key) ?? 0} onPlace={top => places?.set(key, top)} onLines={onLines} edit={edit} onOpen={onOpen ?? (() => undefined)} /></Suspense>
-      : <Unread file={ready.file} path={path} source={source} />}
-  </Guard>;
-}
-
-/** Nothing for a moment, so a fast file does not flicker, and then a word. */
-function Waiting() {
-  const [late, setLate] = useState(false);
-  useEffect(() => { const wait = setTimeout(() => setLate(true), 400); return () => clearTimeout(wait); }, []);
-  return <div role="status" className="grid h-full place-items-center text-muted-foreground">{late && "Opening"}</div>;
+    {take && way ? <TakeFile source={source} path={path} file={ready.file} text={!ready.binary} draft={edit?.draft}><FileControls><TakeButton /></FileControls>{shown}</TakeFile> : shown}
+  </Guard></Asked.Provider>;
 }

@@ -1,16 +1,28 @@
 import type { ToolPart } from "../types/parts";
 import type { ToolDisplayMetadata } from "../types/tool-display";
 import type { ToolCategory } from "../types/run";
+import { integrationArtwork } from "../product-marks/integrations";
 
 // ---------------------------------------------------------------------------
 // Tool name normalisation
 // ---------------------------------------------------------------------------
 
-const TOOL_NAME_PREFIX = "tool:";
+/** The same tool under the name another agent gives it. */
+const SAME_TOOL: Readonly<Record<string, string>> = {
+  exec: "shell", exec_command: "shell", run_shell_command: "shell", terminal: "shell",
+  multiedit: "apply_patch", notebookedit: "apply_patch", notebook_edit: "apply_patch",
+  fetch: "web_fetch", webfetch: "web_fetch", websearch: "web_search",
+  spawn_agent: "task", update_plan: "todo",
+  askuser: "ask_user", clarify: "ask_user", question: "ask_user",
+  exitplanmode: "request_plan", exit_plan_mode: "request_plan", exitspecmode: "request_plan",
+};
 
-function normalizeToolName(tool: string | undefined): string {
-  const n = tool?.toLowerCase() ?? "";
-  return n.startsWith(TOOL_NAME_PREFIX) ? n.slice(TOOL_NAME_PREFIX.length) : n;
+const bareToolName = (tool: string | undefined): string => (tool ?? "").replace(/^tool:/i, "");
+
+/** One lower-case name for each tool, whichever agent called it. */
+export function normalizeToolName(tool: string | undefined): string {
+  const name = bareToolName(tool).toLowerCase();
+  return Object.hasOwn(SAME_TOOL, name) ? SAME_TOOL[name] : name;
 }
 
 // ---------------------------------------------------------------------------
@@ -63,7 +75,8 @@ function extractFilePath(input: unknown): string | undefined {
     extractString(input, "file_path") ??
     extractString(input, "path") ??
     extractString(input, "filePath") ??
-    extractString(input, "file")
+    extractString(input, "file") ??
+    extractString(input, "notebook_path")
   );
 }
 
@@ -109,6 +122,7 @@ export function getToolCategory(toolName: string): ToolCategory {
       return "search";
     case "edit":
     case "patch":
+    case "apply_patch":
     case "sed":
       return "edit";
     case "glob":
@@ -117,7 +131,6 @@ export function getToolCategory(toolName: string): ToolCategory {
       return "search";
     case "web_search":
     case "web_fetch":
-    case "fetch":
       return "web";
     case "task":
     case "agent":
@@ -230,7 +243,100 @@ function personStep(tool: string, { status, input }: ToolPart["state"]): ToolDis
   if (tool === "request_plan") return { title: done ? "Proposed a plan" : "Proposing a plan" };
   const [first] = (input as { questions?: unknown[] } | null | undefined)?.questions ?? [];
   const question = extractString(first, "question") ?? extractString(input, "question");
-  return { title: done ? "Asked" : "Asking", description: question && truncateCommand(question) };
+  return { title: done ? "Asked" : "Asking", description: question, prose: true };
+}
+
+// ---------------------------------------------------------------------------
+// An agent's own tools whose name is not a plain verb
+// ---------------------------------------------------------------------------
+
+/** The words, and the input keys that name what the call was about. */
+const AGENT_STEPS: Record<string, readonly [words: StepWords, ...subject: string[]]> = {
+  web_fetch: [["Reading a web page", "Read a web page"], "url"],
+  codesearch: [["Searching for code", "Searched for code"], "query"],
+  skill: [["Using a skill", "Used a skill"], "name", "skill"],
+  toolsearch: [["Looking for tools", "Looked for tools"], "query"],
+  view_image: [["Looking at a picture", "Looked at a picture"], "path"],
+  wait_agent: [["Waiting for an agent", "Waited for an agent"]],
+  close_agent: [["Closing an agent", "Closed an agent"]],
+  send_input: [["Messaging an agent", "Messaged an agent"], "prompt", "message"],
+};
+
+function agentStep(name: string, { status, input }: ToolPart["state"]): ToolDisplayMetadata | undefined {
+  if (!Object.hasOwn(AGENT_STEPS, name)) return undefined;
+  const [words, ...keys] = AGENT_STEPS[name];
+  const subject = keys.map((key) => extractString(input, key)).find(Boolean);
+  return { title: words[status === "completed" ? 1 : 0], description: subject && truncateCommand(subject) };
+}
+
+/** The files a patch changed: Codex lists them, OpenCode's are in the patch. */
+function patchedFiles(input: unknown): string | undefined {
+  const { changes } = (input ?? {}) as { changes?: unknown };
+  const files = Array.isArray(changes)
+    ? changes.flatMap((change) => extractString(change, "path") ?? [])
+    : [...(extractString(input, "patchText") ?? "").matchAll(/^\*\*\* (?:Add|Update|Delete) File: (.+)$/gm)].map(([, file]) => file);
+  return files.length > 1 ? `${files[0]} and ${files.length - 1} more` : files[0];
+}
+
+// ---------------------------------------------------------------------------
+// Tools this list does not know
+// ---------------------------------------------------------------------------
+
+const ACRONYMS = new Set(["ai", "api", "id", "pdf", "pr", "sql", "ui", "url"]);
+
+/** `issues_listComments` as "issues list comments". */
+function toolWords(name: string): string[] {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+    .map((word) => (ACRONYMS.has(word.toLowerCase()) || /^[A-Z0-9]{2,}$/.test(word) ? word.toUpperCase() : word.toLowerCase()));
+}
+
+const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
+
+const VERBS = new Set(("add append archive cancel close copy create delete download edit fetch find get insert invite list merge "
+  + "move read remove rename search send update upload write").split(" "));
+/** Verbs that are as often the thing itself, so they show an action without being moved. */
+const VERBS_OR_NOUNS = new Set("check comment open post reply run share submit".split(" "));
+
+/** A connected app's tool as the hub names it: `github-1a2b3c4d-tools_github_issues_create`. */
+const HUB_TOOL = /^(?:mcp__)?([a-z0-9-]+?)-[a-z0-9]{1,8}-[a-z0-9_-]+?_{1,2}\1_(.+)$/i;
+
+/** The app the first words name, and the words after it. */
+function leadingApp(words: string[]) {
+  for (const length of [3, 2, 1]) {
+    const id = words.slice(0, length).join("-").toLowerCase();
+    const { mark } = integrationArtwork(id);
+    // An alias such as "messages" is an ordinary word here.
+    if (mark && mark.id.replaceAll("-", "") === id.replaceAll("-", "")) return { mark, rest: words.slice(length) };
+  }
+  return undefined;
+}
+
+/** An app's action: the app by name and logo, then the action in words. */
+function appStep(tool: string): Pick<ToolDisplayMetadata, "title" | "app"> | undefined {
+  const [, provider, hubAction] = HUB_TOOL.exec(tool) ?? [];
+  const [, server, serverAction] = /^mcp__(?:claude_ai_)?(.+?)__(.+)$/.exec(tool) ?? [];
+  const named = provider ? undefined : leadingApp(toolWords(server ?? tool));
+  // A server named for the app says enough. A bare name such as "linear_regression" needs a verb to be the app's.
+  if (!provider && (!named || (server && named.rest.length))) return undefined;
+  let action = hubAction ? toolWords(hubAction) : serverAction ? toolWords(serverAction) : named!.rest;
+  const again = leadingApp(action);
+  if (named && again?.mark === named.mark) action = again.rest;
+  if (!action.length) return undefined;
+  if (!provider && !server && !action.some((word) => VERBS.has(word) || VERBS_OR_NOUNS.has(word))) return undefined;
+  // The hub puts the verb last: "issues create".
+  if (VERBS.has(action[action.length - 1]) && !VERBS.has(action[0])) action = [action[action.length - 1], ...action.slice(0, -1)];
+  const label = named?.mark.label ?? integrationArtwork(provider).mark?.label ?? toolWords(provider).map(capital).join(" ");
+  return { title: `${label}: ${action.join(" ")}`, app: named?.mark.id ?? provider.toLowerCase() };
+}
+
+/** A name nobody gave words to, split into its own. An MCP server's name is left to the details. */
+function unknownTitle(tool: string): string {
+  const [first, ...rest] = toolWords(tool.replace(/^mcp__.+?__(?=.)/, ""));
+  return first ? [capital(first), ...rest].join(" ") : "Tool";
 }
 
 // ---------------------------------------------------------------------------
@@ -255,6 +361,9 @@ export function getToolDisplayMetadata(part: ToolPart): ToolDisplayMetadata {
 
   const personTool = PERSON_TOOL.exec(name)?.[1];
   if (personTool) return personStep(personTool, part.state);
+
+  const own = agentStep(name, part.state);
+  if (own) return name === "web_fetch" ? { ...own, displayVariant: "web-search" } : own;
 
   switch (name) {
     case "bash":
@@ -289,6 +398,9 @@ export function getToolDisplayMetadata(part: ToolPart): ToolDisplayMetadata {
         targetPath: filePath,
       };
 
+    case "apply_patch":
+      return { title: "Edit", description: filePath ?? patchedFiles(input) };
+
     case "read":
     case "read_file":
     case "cat":
@@ -321,13 +433,10 @@ export function getToolDisplayMetadata(part: ToolPart): ToolDisplayMetadata {
       };
     }
 
-    case "web_search":
-    case "web_fetch":
-    case "fetch": {
-      const query =
-        extractString(input, "query") ?? extractString(input, "url");
+    case "web_search": {
+      const query = extractString(input, "query") || extractString(input, "url");
       return {
-        title: name === "web_search" ? "Web search" : "Fetch",
+        title: "Web search",
         description: query ? truncateCommand(query) : undefined,
         displayVariant: "web-search",
       };
@@ -350,15 +459,16 @@ export function getToolDisplayMetadata(part: ToolPart): ToolDisplayMetadata {
     case "todowrite":
       return { title: "Plan" };
 
-    default:
+    default: {
+      const toolName = bareToolName(part.tool);
+      const step = appStep(toolName) ?? { title: unknownTitle(toolName) };
+      const subject = ["pattern", "query", "url", "title"].map((key) => extractString(input, key)).find(Boolean);
       return {
-        title: part.tool || "Tool",
-        description:
-          command ??
-          filePath ??
-          extractString(input, "pattern") ??
-          extractString(input, "query"),
+        ...step,
+        description: command ?? filePath ?? (subject && truncateCommand(subject)),
+        ...(toolName.toLowerCase() !== step.title.toLowerCase() && { toolName }),
       };
+    }
   }
 }
 

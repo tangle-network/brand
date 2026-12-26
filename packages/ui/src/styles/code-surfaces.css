@@ -140,6 +140,7 @@
 
 .tangle-code-block pre { white-space: pre-wrap; }
 .tangle-code-line { display: inline-block; white-space: pre; }
+.tangle-code-wraps .tangle-code-line { display: inline; white-space: inherit; overflow-wrap: anywhere; }
 .tangle-code-line[aria-current=location] {
   min-width: 100%;
   background: color-mix(in srgb, var(--transcript-code-highlight, var(--accent-text)) 18%, transparent);

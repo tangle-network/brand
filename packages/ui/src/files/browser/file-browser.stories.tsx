@@ -1,12 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Download } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "../../primitives/button";
 import { Input } from "../../primitives/input";
 import { FileBrowser } from "./file-browser";
 import { FileBrowserTree } from "./file-browser-tree";
-import { gigabyteSource, linuxSource, documentsSource, longPaperSource, longTableSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
-import { FileError, readHttp, type FileEntry, type FileSource } from "./source";
+import { FileBar } from "./file-controls";
+import { FileView } from "./file-view";
+import { gigabyteSource, linuxSource, documentsSource, longPaperSource, longLinesSource, longTableSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
+import { RowList, type RowListHandle } from "./row-list";
+import { FileError, memorySource, readHttp, type FileEntry, type FileSource } from "./source";
 import { Glance } from "./try-it.fixtures";
 import { sealedPage } from "./sealed-page.fixtures";
 
@@ -40,11 +43,61 @@ export const HugeTree: Story = { render: () => <Over make={linuxSource} title="l
 export const HugeFile: Story = { render: () => <Over make={gigabyteSource} remember={false} /> };
 /** Two million rows, read a screenful at a time. */
 export const LongTable: Story = { render: () => <Over make={longTableSource} remember={false} path="readings.csv" /> };
+/** Text on a few lines of up to three million characters, as a build or an export leaves it. */
+export const LongLines: Story = { render: () => <Over make={longLinesSource} remember={false} path="picture.ts" /> };
 /** A file served over HTTP from `?file=`, for measuring. */
 export const Served: Story = { render: () => <Over remember={false} make={() => {
   const url = new URLSearchParams(location.search).get("file") ?? "/served.log";
   return { id: "served", list: async () => [{ path: "served.log" }], read: (_path, options) => readHttp(url, options) };
 }} /> };
+
+/** What a post may carry: a short table, code, a film, a sound and a picture. */
+export const SmallWork: Story = { render: () => <Over remember={false} make={() => memorySource("small-work", {
+  "routes.csv": "route,before km,after km\n1,412.6,121.9\n2,388.1,118.4\n3,401.7,127.3\n4,395.0,116.2\n5,420.8,124.7\n6,379.5,119.8\n",
+  "route.py": "def length(stops):\n    return sum(stops)\n", "uncrossing.webm": new Uint8Array(4), "street.mp3": new Uint8Array(4), "map.png": new Uint8Array(4),
+})} /> };
+
+/** Tables whose columns need different widths: dates and amounts, long numbers under long names, one long column among short ones. */
+export const Tables: Story = { render: () => <Over remember={false} make={() => {
+  const day = (at: number) => new Date(Date.UTC(2023, 2, 1 + at % 300)).toISOString().slice(0, 10);
+  const orders = (count: number) => `day,order,currency,amount\n${Array.from({ length: count }, (_, at) => `${day(at)},order-${1000 + at},EUR,${(1000 + at % 5000 * 1.3).toFixed(2)}`).join("\n")}\n`;
+  return memorySource("tables", {
+    "towns.csv": "town,population\nPorto,231962\nLeuven,102851\nOsaka,2753862\nPrague,1357326\n",
+    "orders.csv": orders(400), "long-orders.csv": orders(560_000),
+    "readings.csv": `measured at,Settlement reference number,meter\n${Array.from({ length: 80 }, (_, at) => `${day(at)} 14:05:${10 + at % 50},${90071992547409 + at * 1111},M-${at}`).join("\n")}\n`,
+    "notes.csv": `id,who,note,done\n${Array.from({ length: 80 }, (_, at) => `${at},WWW-${at},${"The meter by the river was read twice. ".repeat(1 + at % 7).trim()},yes`).join("\n")}\n`,
+  });
+}} /> };
+
+/** A column beside something else: the list stands above the file it opened on. */
+export const ListAbove: Story = { render: () => <div className="h-dvh w-full max-w-[26rem] bg-card"><FileBrowser listAbove remember={false} start="notes/crossings.md" source={above} /></div> };
+const above = memorySource("above", {
+  "README.md": "# Routes\n\nEvery stop once, then back.\n", "notes/crossings.md": "# Crossings\n\nA route that crosses itself can always be made shorter.\n",
+  "src/route.py": "def length(stops):\n    return sum(stops)\n", "data/routes.csv": "route,km\n1,121.9\n2,118.4\n",
+});
+
+/** The same column, with changes to go through. */
+export const ListAboveWithChanges: Story = { render: () => <div className="h-dvh w-full max-w-[26rem] bg-card"><FileBrowser listAbove remember={false} readers={readers} source={changing} /></div> };
+const changing = repositorySource("above-changes");
+/** The same column, with something to see before a file is open. */
+export const ListAboveWithOverview: Story = { render: () => <div className="h-dvh w-full max-w-[26rem] bg-card"><FileBrowser listAbove remember={false} title="Routes" overview={<p className="p-6">Four files about one route.</p>} source={{ ...above, id: "above-overview" }} /></div> };
+/** Names too long for the bar over a file. */
+export const LongNames: Story = { render: () => <Over remember={false} start="conversations/slow-practices-today.json" make={() => memorySource("long-names", {
+  "conversations/slow-practices-today.json": "{\n  \"asked\": \"Which of them helps?\"\n}\n", "README.md": "# Practices\n",
+})} /> };
+
+/** The first part of a file comes at once and the rest a second later, as over a slow line. */
+export const SlowRest: Story = { render: () => <Over remember={false} make={() => {
+  const lines = (line: (at: number) => string) => Array.from({ length: 9000 }, (_, at) => line(at)).join("\n");
+  const source = memorySource("slow", {
+    "start.txt": "Choose a file.", "notes.md": `# Notes\n\n${lines(at => `Reading ${at} was taken at the river.\n`)}`,
+    "readings.csv": `day,place,degrees\n${lines(at => `${at},river east,${at % 40},${"dry ".repeat(40)}`)}`,
+    "readings.json": JSON.stringify(Array.from({ length: 9000 }, (_, at) => ({ day: at, place: "river east", degrees: at % 40 }))),
+    "readings.ts": lines(at => `export const reading${at} = ${at % 40};`),
+  });
+  const known = new Set<string>();
+  return { ...source, read: async (path, options) => { if (known.has(path)) await new Promise(done => setTimeout(done, 1200)); known.add(path); return source.read(path, options); } };
+}} path="start.txt" /> };
 
 function Working({ online = true }: { online?: boolean }) {
   const source = useMemo(() => repositorySource("working"), []);
@@ -75,4 +128,63 @@ function Alone() {
   </div>;
 }
 /** The tree by itself, for an app that reads files its own way. */
+function InItsOwnBar() {
+  const [source] = useState(repositorySource), [bar, setBar] = useState<HTMLElement | null>(null);
+  return <div className="flex h-dvh flex-col bg-card text-[length:var(--type-secondary,15px)] @container/files">
+    <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border px-3"><strong className="flex-1 font-medium">package.json</strong><div ref={setBar} className="flex items-center gap-0.5" /></div>
+    <div className="min-h-0 flex-1"><FileBar host={bar}><FileView source={source} path="package.json" only="Source" /></FileBar></div>
+  </div>;
+}
+/** A page with a bar of its own, and one way to read the file. */
+export const OneFileInItsOwnBar: Story = { render: () => <InItsOwnBar /> };
+
+/** Folders that are read when they are opened. `late` never answers the first time. */
+export const FoldersReadLater: Story = { render: () => <Later /> };
+function Later() {
+  const inside: Record<string, string[]> = { data: ["data/readings.csv", "data/raw/"], "data/raw": ["data/raw/july.csv"], late: ["late/found.md"] };
+  const [read, setRead] = useState<Record<string, string[]>>({}), [notes, setNotes] = useState<ReadonlyMap<string, string>>(new Map([["brief.md", "In part"]])), tried = useRef(new Set<string>());
+  const entries = useMemo(() => {
+    const list = (paths: string[]): string[] => paths.flatMap(path => path.endsWith("/") && read[path.slice(0, -1)] ? list(read[path.slice(0, -1)]!) : [path]);
+    return list(["brief.md", "data/", "late/"]).map(path => ({ path }));
+  }, [read]);
+  const note = (path: string, word?: string) => setNotes(notes => { const next = new Map(notes); if (word) next.set(path, word); else next.delete(path); return next; });
+  const [open, setOpen] = useState<string>();
+  return <div className="h-dvh w-72 bg-card"><FileBrowserTree label="Folders" entries={entries} notes={notes} active={open} onOpen={setOpen} expanded={[]} onFolder={(path, opened) => {
+    if (!opened || read[path]) return;
+    note(path, "Reading");
+    setTimeout(() => { if (path === "late" && !tried.current.has(path)) { tried.current.add(path); note(path, "Open again"); } else { note(path); setRead(read => ({ ...read, [path]: inside[path]! })); } }, 300);
+  }} /></div>;
+}
 export const TreeAlone: Story = { render: () => <Alone /> };
+
+const crew = ["agents/7f3a91c2/src/parse.ts", "agents/7f3a91c2/src/parse.test.ts", "agents/7f3a91c2/notes.md", "agents/b04e6d18/web/table.tsx", "agents/b04e6d18/web/old-table.tsx", "agents/c9921f05/plan/", "agents/c9921f05/plan/outline.md", "pages/Findings.md", "pages/2026-05-03-how-readers-move-between-tables-and-notes.md", "pages/Sources.md"];
+const crewNames = new Map([["agents/7f3a91c2", "Parser"], ["agents/b04e6d18", "Table maker"], ["agents/c9921f05", "Planner"]]);
+const crewMarks = new Map([["agents/7f3a91c2/src/parse.ts", "modified"], ["agents/7f3a91c2/src/parse.test.ts", "added"], ["agents/b04e6d18/web/old-table.tsx", "deleted"], ["pages/Findings.md", "added"], ["pages/2026-05-03-how-readers-move-between-tables-and-notes.md", "modified"]] as const);
+function Crew() {
+  const [active, setActive] = useState<string>(), [folder, setFolder] = useState("");
+  return <div className="flex h-dvh max-w-xs flex-col">
+    <p className="px-3 text-muted-foreground" role="status">{active ?? folder}</p>
+    <div className="min-h-0 flex-1"><FileBrowserTree entries={crew.map(path => ({ path }))} marks={crewMarks} names={crewNames} active={active} onOpen={setActive} onFolder={(path, open) => setFolder(`${path} ${open ? "opened" : "closed"}`)} /></div>
+  </div>;
+}
+/** What happened to each file, and folders that go by a name instead of an id. */
+export const MarksAndNames: Story = { render: () => <Crew /> };
+
+/** The tree in boxes that have no height of their own: a few files, and many. */
+export const TreesWithoutAHeight: Story = { render: () => <div className="space-y-6 p-4">
+  <section aria-label="A few" className="max-w-xs rounded-lg border border-border"><FileBrowserTree entries={crew.map(path => ({ path }))} expanded={["pages/"]} onOpen={() => undefined} label="A few files" /></section>
+  <section aria-label="Many" className="max-w-xs rounded-lg border border-border"><FileBrowserTree entries={Array.from({ length: 5000 }, (_, i) => ({ path: `note-${String(i).padStart(4, "0")}.md` }))} onOpen={() => undefined} label="Many files" /></section>
+  <p>What comes after the trees.</p>
+</div> };
+
+/** Every jump comes with a new count, as it can while a file is still being counted. */
+function Jumps() {
+  const [count, setCount] = useState(2_000_000), list = useRef<RowListHandle>(null);
+  const jump = (name: string, row: number, where?: "top" | "end") => <Button size="sm" variant="outline" onClick={() => { list.current?.show(row, where); setCount(count + 337); }}>{name}</Button>;
+  return <div className="flex h-dvh flex-col">
+    <div className="flex gap-2 p-3">{jump("End", count - 1, "end")}{jump("Home", 0, "top")}{jump("Row 1,000,000", 999_999)}{jump("Row 1,999,900", 1_999_899)}
+      <Button size="sm" variant="outline" onClick={() => setCount(count + 5_000)}>Longer</Button><Button size="sm" variant="outline" onClick={() => setCount(count - 4_000)}>Shorter</Button><p role="status">{count.toLocaleString("en-US")}</p></div>
+    <div className="min-h-0 flex-1"><RowList handle={list} label="Rows" count={count} estimate={36} row={index => <div key={index} data-row={index + 1} style={{ height: 36 + index % 3 * 9 }}>{(index + 1).toLocaleString("en-US")}</div>} /></div>
+  </div>;
+}
+export const JumpsWhileCounting: Story = { render: () => <Jumps /> };

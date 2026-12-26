@@ -1,4 +1,5 @@
 import { memo, useState, type ReactNode } from "react";
+import { IntegrationMark } from "../primitives/integration-mark";
 import { Sprite, spriteFor, type WorkKind } from "../primitives/sprite";
 import {
   getToolDisplayMetadata,
@@ -9,7 +10,6 @@ import type { ToolPart } from "../types/parts";
 import type { ToolCategory } from "../types/run";
 import type { CustomToolRenderer } from "../types/tool-display";
 import { TextShimmer } from "../primitives/text-shimmer";
-import { InToolRow } from "../tool-previews/preview-primitives";
 import { ExpandedToolDetail } from "./expanded-tool-detail";
 import { RunRowShell, type RunRowStatus } from "./run-row-shell";
 
@@ -39,7 +39,7 @@ function toRowStatus(status: ToolPart["state"]["status"]): RunRowStatus {
 }
 
 /**
- * Compact single-line tool call display: a category glyph, the tool verb, and
+ * Compact single-line tool call display: a category glyph or the app's logo, the tool verb, and
  * the path or command it acted on. While the call runs the verb shimmers;
  * once it completes the row goes quiet (duration on hover, a red dot only on
  * error). Expands on click to show ExpandedToolDetail. Rendered through the
@@ -68,6 +68,7 @@ export const InlineToolItem = memo(
 
     const category = getToolCategory(part.tool);
     const sprite = meta.targetPath ? spriteFor({ filename: meta.targetPath }) : spriteFor(toolWork[category]);
+    const glyph = <Sprite name={sprite} size={40} />;
     const status = toRowStatus(part.state.status);
 
     const [manualOpen, setOpen] = useState<boolean>();
@@ -77,20 +78,26 @@ export const InlineToolItem = memo(
       <RunRowShell
         open={manualOpen ?? liveOutput}
         onOpenChange={setOpen}
-        icon={<Sprite name={sprite} size={40} />}
+        icon={meta.app ? (
+          <span data-app-logo="" className="grid size-10 place-items-center text-foreground">
+            <IntegrationMark id={meta.app} fallback={glyph} className="size-6" imageClassName="size-6 object-contain" />
+          </span>
+        ) : glyph}
         title={status === "running" ? <TextShimmer>{title}</TextShimmer> : title}
         description={description}
-        descriptionMono
+        descriptionMono={!meta.prose}
+        wrapDescription={meta.prose}
         wrapCommand={category === "command" && title === meta.title && description === meta.description}
         status={status}
-        durationMs={durationMs}
+        // How long a person took to answer says nothing about the work.
+        durationMs={meta.prose ? undefined : durationMs}
         groupPosition={groupPosition}
         collapsedError={errorText ?? undefined}
         actions={actions}
         className={className}
         contentClassName={contentClassName}
       >
-        <InToolRow.Provider value>{renderToolDetail?.(part) ?? <ExpandedToolDetail part={part} />}</InToolRow.Provider>
+        {renderToolDetail?.(part) ?? <ExpandedToolDetail part={part} />}
       </RunRowShell>
     );
   },

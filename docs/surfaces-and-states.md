@@ -139,7 +139,7 @@ Measured on the canonical spine, a hover steps 1.11 to 1.18:1 off every plane (4
 
 ### Tabs
 
-An underline tab strip is one rule. The selected label is the primary ink over a 3px ink bar the width of the label, drawn a little heavier without changing its width, so nothing moves; the others are muted ink at medium weight, and a hover lays `--state-hover` on the cell. There is no tinted box. `TabsList variant="underline" fill` spans the container in equal cells, as a feed's tabs do.
+An underline tab strip is one rule. The selected label is the primary ink over a 3px ink bar the width of the label, drawn a little heavier without changing its width, so nothing moves; the others are muted ink at medium weight, and a hover takes the primary ink. There is no box, tinted or grey. `TabsList variant="underline" fill` spans the container in equal cells, as a feed's tabs do.
 
 ### Which helper each primitive takes
 
@@ -147,7 +147,7 @@ An underline tab strip is one rule. The selected label is the primary ink over a
 | --- | --- |
 | `Button` default, destructive, destructive-outline, sandbox | `ixControl` with the fill's own hover |
 | `Button` outline | `ixControl` plus the state layer over its card fill |
-| `Button` secondary | a `--state-hover` fill, `--state-selected` on hover |
+| `Button` secondary | `ixControl` plus the state layer over its `--state-hover` fill |
 | `Button` ghost, link, bare | `ixControlSoft` (the state layer) |
 | `Button` with `aria-pressed` | `ixControl` + `ixSelected` (a chosen value) |
 | `Input`, `Textarea` | `ixField` + focusField's `:focus` border and halo |

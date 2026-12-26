@@ -13,8 +13,8 @@ Use the same `size` for `Button`, `Input`, `SelectTrigger`, horizontal `Slider` 
 | Size | Height | Text | Corner | Token |
 | --- | ---: | ---: | --- | --- |
 | `sm` | 32px | 12px | `rounded-md` | `--control-height-sm`, `--control-text-sm` |
-| `md` (default) | 36px | 14px | `rounded-lg` | `--control-height`, `--control-text-md` |
-| `lg` | 44px | 16px | `rounded-lg` | `--control-height-lg`, `--control-text-lg` |
+| `md` (default) | 36px | 14px | `rounded-md` | `--control-height`, `--control-text-md` |
+| `lg` | 44px | 16px | `rounded-md` | `--control-height-lg`, `--control-text-lg` |
 
 - Every control defaults to `md`. Before this scale, a default `Input` was 44px beside a 36px default `Button` and `SelectTrigger`.
 - On a coarse primary pointer, these controls have a 44px minimum in both dimensions at every scale size, including `compact`. Density tokens can increase this height but cannot shrink the touch floor. Fine-primary-pointer devices, including hybrids with a secondary touch input, retain the table above, matching the existing SegmentedControl policy.
@@ -35,7 +35,7 @@ Every header row in the app shell is `--shell-header-height` (56px) tall: the si
 
 ## Transcript text
 
-The person's and the agent's messages share one family, size and leading. `tangle-transcript-text` uses `--transcript-font-size` (`--font-size-lg`, 1.125rem or 18px at a 16px root) and `--transcript-line-height` (`--line-height-base`, 1.6) from the [tokens](../packages/brand/src/styles/tokens.css). They differ only by alignment and surface. UI's `AgentTimeline`, `UserMessage` and `ChatMessage` apply it through the exported `TRANSCRIPT_TEXT`. A product that wants a roomier transcript sets the two tokens on a subtree, never a rule on `.tangle-prose` (`transcript_type_override`).
+The person's and the agent's messages share one family, size and leading. `tangle-transcript-text` uses `--transcript-font-size` (`--font-size-base`, 1rem or 16px at a 16px root) and `--transcript-line-height` (`--line-height-base`, 1.6) from the [tokens](../packages/brand/src/styles/tokens.css). They differ only by alignment and surface. UI's `AgentTimeline`, `UserMessage` and `ChatMessage` apply it through the exported `TRANSCRIPT_TEXT`. A product that wants a roomier transcript sets the two tokens on a subtree, never a rule on `.tangle-prose` (`transcript_type_override`).
 
 ## Dates, times and pressables
 

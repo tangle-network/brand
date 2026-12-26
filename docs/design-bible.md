@@ -98,6 +98,8 @@ An app's colour comes from the shared list of apps: the one official colour peop
 
 Beside every colour stands a word, a logo or a shape that says the same. A coloured ring replaces the edge of the thing it marks, with no strip between them.
 
+Never draw a strip down one side of a card, a row or a quotation. Say a state with a fill, and indent a quotation. The build refuses a new strip; lines between rows and the active tab's underline are fine.
+
 ### Showing what is chosen
 
 A choice must be plain at arm's length:
@@ -223,5 +225,4 @@ They do not follow these rules yet. Fix the part, then delete its row.
 
 | Rule | Today | Until then |
 |---|---|---|
-| 16 px for reading | A chat has 18 | Set `--transcript-font-size` |
 | The staged scene, a map with results and a plus on each line | Prototypes only | The real screen; `WorkflowGraphLazy` |

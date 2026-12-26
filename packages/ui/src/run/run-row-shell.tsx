@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import * as Collapsible from "@radix-ui/react-collapsible";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/utils";
+import { InToolRow } from "../tool-previews/preview-primitives";
 import { formatDuration } from "../utils/format";
 
 export type RunRowStatus = "running" | "success" | "error" | "idle";
@@ -31,6 +32,8 @@ export interface RunRowShellProps {
   description?: string;
   /** Render the description in mono (tools) vs prose (reasoning). */
   descriptionMono?: boolean;
+  /** Give the description up to three lines of its own under the title, and all of them once open. */
+  wrapDescription?: boolean;
   /** When the row itself is at most 30rem wide (a phone or a narrow panel), give a shell command two lines in place of the repeated tool name. */
   wrapCommand?: boolean;
   status?: RunRowStatus;
@@ -55,7 +58,7 @@ const SHAPE_CLASS: Record<
   NonNullable<RunRowShellProps["groupPosition"]>,
   string
 > = {
-  single: "rounded-[18px]",
+  single: "rounded-[var(--radius-lg)]",
   first: "rounded-t-[var(--radius-lg)] rounded-b-[var(--radius-sm)]",
   middle: "rounded-[var(--radius-sm)]",
   last: "rounded-t-[var(--radius-sm)] rounded-b-[var(--radius-lg)]",
@@ -70,6 +73,7 @@ export function RunRowShell({
   title,
   description,
   descriptionMono = false,
+  wrapDescription = false,
   wrapCommand = false,
   status = "idle",
   durationMs,
@@ -93,7 +97,40 @@ export function RunRowShell({
 
   const isRunning = status === "running";
   const command = wrapCommand && description && !isRunning;
+  const path = !wrapCommand && !wrapDescription && typeof description === "string" && /^(?!\S*:\/\/)\S*\/\S+$/.test(description) ? description : undefined;
   const expandable = children != null;
+  const words = (
+    <>
+      <span
+        data-run-title=""
+        className={cn(
+          "min-w-0 overflow-hidden text-ellipsis wrap-normal text-[length:var(--transcript-font-size)] font-semibold text-foreground transition-colors group-hover:text-foreground",
+          expandable && !open && "line-clamp-2",
+          command && "@max-[30rem]/run-row:sr-only",
+          open && "text-foreground",
+        )}
+      >
+        {title}
+      </span>
+      {description ? (
+        <span
+          data-run-preview=""
+          // A path is cut at its start, because its end says which file it is.
+          dir={path ? "rtl" : undefined}
+          title={path}
+          className={cn(
+            path && "text-left",
+            "min-w-0 text-[length:var(--transcript-font-size)] text-[var(--text-secondary)] transition-colors group-hover:text-foreground",
+            wrapDescription ? cn("break-words", !open && "line-clamp-3") : "flex-1 truncate",
+            descriptionMono && "font-mono text-[length:max(.9375rem,calc(var(--transcript-font-size)*.9375))]",
+            command && "@max-[30rem]/run-row:line-clamp-2 @max-[30rem]/run-row:whitespace-normal @max-[30rem]/run-row:break-all @max-[30rem]/run-row:text-clip",
+          )}
+        >
+          {path ? <bdi dir="ltr">{path}</bdi> : description}
+        </span>
+      ) : null}
+    </>
+  );
 
   return (
     <Collapsible.Root open={open} onOpenChange={setOpen}>
@@ -104,7 +141,8 @@ export function RunRowShell({
           data-state={open ? "open" : "closed"}
           className={cn(
             "tangle-run-row min-w-0 flex-1 overflow-hidden border",
-            SHAPE_CLASS[groupPosition],
+            // An opened row and what it shows are one shape.
+            SHAPE_CLASS[open ? "single" : groupPosition],
             className,
           )}
         >
@@ -124,8 +162,7 @@ export function RunRowShell({
                 aria-hidden
                 data-run-row-status={status === "error" ? "error" : undefined}
                 className={cn(
-                  "tangle-run-icon relative flex size-7 shrink-0 items-center justify-center rounded-[9px]",
-                  "group-focus-visible/run-row:outline-2 group-focus-visible/run-row:outline-[var(--focus-border)] group-focus-visible/run-row:ring-3 group-focus-visible/run-row:ring-[var(--focus-halo)]",
+                  "tangle-run-icon relative flex size-7 shrink-0 items-center justify-center",
                   status === "error" ? "text-[var(--surface-danger-text)]" : "text-[var(--transcript-tool-accent,var(--accent-text))]",
                 )}
               >
@@ -134,34 +171,12 @@ export function RunRowShell({
                 </span>
               </span>
 
-              <span
-                data-run-title=""
-                className={cn(
-                  "min-w-0 overflow-hidden text-ellipsis wrap-normal text-[length:var(--transcript-font-size)] font-semibold text-foreground transition-colors group-hover:text-foreground",
-                  expandable && !open && "line-clamp-2",
-                  command && "@max-[30rem]/run-row:sr-only",
-                  open && "text-foreground",
-                )}
-              >
-                {title}
-              </span>
-              {description ? (
-                <span
-                  data-run-preview=""
-                  className={cn(
-                    "min-w-0 flex-1 truncate text-[length:var(--transcript-font-size)] text-[var(--text-secondary)] transition-colors group-hover:text-foreground",
-                    descriptionMono && "font-mono text-[length:max(.9375rem,calc(var(--transcript-font-size)*.9375))]",
-                    command && "@max-[30rem]/run-row:line-clamp-2 @max-[30rem]/run-row:whitespace-normal @max-[30rem]/run-row:break-all @max-[30rem]/run-row:text-clip",
-                  )}
-                >
-                  {description}
-                </span>
-              ) : null}
+              {wrapDescription ? <span className="flex min-w-0 flex-1 flex-col py-1.5">{words}</span> : words}
 
               {!isRunning && durationMs != null ? (
                 <span
                   data-run-row-duration=""
-                  className={cn("ml-auto shrink-0 font-mono text-sm tabular-nums text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100", command && !open && "@max-[30rem]/run-row:sr-only")}
+                  className={cn("ml-auto shrink-0 font-mono text-sm tabular-nums text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100", !open && "@max-[30rem]/activity-row:sr-only")}
                 >
                   {formatDuration(durationMs)}
                 </span>
@@ -187,7 +202,7 @@ export function RunRowShell({
           {expandable ? (
             <Collapsible.Content className="overflow-hidden data-[state=open]:animate-slideDown data-[state=closed]:animate-slideUp">
               <div className={cn("tangle-run-body", contentClassName)}>
-                {children}
+                <InToolRow.Provider value>{children}</InToolRow.Provider>
               </div>
             </Collapsible.Content>
           ) : null}

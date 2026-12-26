@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ToolPart } from "../types/parts";
-import { getToolDisplayMetadata } from "./tool-display";
+import { getToolCategory, getToolDisplayMetadata } from "./tool-display";
 
 function part(tool: string, input: unknown): ToolPart {
   return {
@@ -20,7 +20,7 @@ describe("getToolDisplayMetadata", () => {
     ["grep", { pattern: "useCallback" }, "Search", "useCallback"],
     ["glob", { pattern: "src/**/*.ts" }, "Find", "src/**/*.ts"],
     ["web_search", { query: "vitest mocking" }, "Web search", "vitest mocking"],
-    ["web_fetch", { url: "https://vitest.dev" }, "Fetch", "https://vitest.dev"],
+    ["web_fetch", { url: "https://vitest.dev" }, "Read a web page", "https://vitest.dev"],
     ["task", { description: "audit routes" }, "Task", "audit routes"],
   ])("%s → bare verb title, subject in the description only", (tool, input, title, description) => {
     const meta = getToolDisplayMetadata(part(tool, input));
@@ -85,20 +85,66 @@ describe("getToolDisplayMetadata", () => {
     expect(getToolDisplayMetadata({ ...rest, state: { ...state, status: "running" } }).title).toBe("Clicking");
   });
 
-  const asked = { questions: [{ question: "May I delete the old exports?", options: [{ label: "Yes" }] }] };
+  const question = "May I delete the old exports to make room for tonight's, or should I stop the job?";
+  const asked = { questions: [{ question, options: [{ label: "Yes" }] }] };
   it.each([
-    ["tangle-interaction-b3c84849d863_ask_user", asked, "Asked", "May I delete the old exports?"],
-    ["mcp__tangle-interaction-b3c84849d863__ask_user", asked, "Asked", "May I delete the old exports?"],
-    ["AskUserQuestion", asked, "Asked", "May I delete the old exports?"],
+    ["tangle-interaction-b3c84849d863_ask_user", asked, "Asked", question],
+    ["mcp__tangle-interaction-b3c84849d863__ask_user", asked, "Asked", question],
+    ["AskUserQuestion", asked, "Asked", question],
     ["ask_user", { question: "Which branch?" }, "Asked", "Which branch?"],
     ["tangle-interaction-b3c84849d863_request_plan", { plan: "1. Read" }, "Proposed a plan", undefined],
   ])("says that %s reached the person, not the tool's name", (tool, input, title, description) => {
-    expect(getToolDisplayMetadata(part(tool, input))).toEqual({ title, description });
+    expect(getToolDisplayMetadata(part(tool, input))).toEqual({ title, description, prose: description && true });
   });
 
-  it("names unknown tools by their tool name", () => {
-    const meta = getToolDisplayMetadata(part("custom_probe", { pattern: "p" }));
-    expect(meta.title).toBe("custom_probe");
-    expect(meta.description).toBe("p");
+  // Names the agents we run give their own tools.
+  it.each([
+    ["webfetch", { url: "https://vitest.dev/guide" }, "Read a web page", "https://vitest.dev/guide", "web"],
+    ["WebFetch", { url: "https://vitest.dev/guide", prompt: "Summarise" }, "Read a web page", "https://vitest.dev/guide", "web"],
+    ["websearch", { query: "vitest mocking" }, "Web search", "vitest mocking", "web"],
+    ["exec_command", { cmd: "pnpm test" }, "Shell", "pnpm test", "command"],
+    ["run_shell_command", { command: "pnpm test" }, "Shell", "pnpm test", "command"],
+    ["apply_patch", { changes: [{ path: "src/a.ts" }, { path: "src/b.ts" }] }, "Edit", "src/a.ts and 1 more", "edit"],
+    ["apply_patch", { patchText: "*** Begin Patch\n*** Update File: src/a.ts\n@@" }, "Edit", "src/a.ts", "edit"],
+    ["NotebookEdit", { notebook_path: "study.ipynb" }, "Edit", "study.ipynb", "edit"],
+    ["skill", { name: "pdf" }, "Used a skill", "pdf", "other"],
+    ["spawn_agent", { prompt: "Audit the routes" }, "Task", "Audit the routes", "task"],
+    ["update_plan", { plan: [] }, "Plan", undefined, "todo"],
+    ["question", { questions: [{ question: "Which branch?" }] }, "Asked", "Which branch?", "other"],
+    ["ExitPlanMode", { plan: "1. Read" }, "Proposed a plan", undefined, "other"],
+  ])("puts an agent's own %s in plain words", (tool, input, title, description, category) => {
+    const meta = getToolDisplayMetadata(part(tool, input));
+    expect([meta.title, meta.description, meta.toolName]).toEqual([title, description, undefined]);
+    expect(getToolCategory(tool)).toBe(category);
+  });
+
+  it("says a page is still being read", () => {
+    const { state, ...rest } = part("webfetch", { url: "https://vitest.dev" });
+    expect(getToolDisplayMetadata({ ...rest, state: { ...state, status: "running" } }).title).toBe("Reading a web page");
+  });
+
+  it.each([
+    ["github_create_issue", "GitHub: create issue", "github"],
+    ["mcp__github__create_issue", "GitHub: create issue", "github"],
+    ["mcp__claude_ai_Gmail__search_threads", "Gmail: search threads", "gmail"],
+    ["slack_slack_post_message", "Slack: post message", "slack"],
+    ["googlesheets_append_row", "Google Sheets: append row", "google-sheets"],
+    // The names the hub serves its connections under, as Claude Code and OpenCode spell them.
+    ["mcp__github-1a2b3c4d-tools__github_issues_create", "GitHub: create issues", "github"],
+    ["gmail-1a2b3c4d-send_gmail_messages_send", "Gmail: send messages", "gmail"],
+    ["google-ads-1a2b3c4d-tools_google-ads_customers_listAccessible", "Google Ads: customers list accessible", "google-ads"],
+  ])("gives %s its app and the action in words", (tool, title, app) => {
+    expect(getToolDisplayMetadata(part(tool, { title: "Broken link" }))).toEqual({ title, app, description: "Broken link", toolName: tool });
+  });
+
+  it.each([
+    ["custom_probe", "Custom probe"],
+    ["getHTTPStatus", "Get HTTP status"],
+    ["mcp__agent-runtime-coordination__submit_result", "Submit result"],
+    // Words that are also an app's name do not make it that app's tool.
+    ["linear_regression", "Linear regression"],
+    ["messages_send", "Messages send"],
+  ])("splits %s into its words and claims nothing more", (tool, title) => {
+    expect(getToolDisplayMetadata(part(tool, { pattern: "p" }))).toEqual({ title, description: "p", toolName: tool });
   });
 });

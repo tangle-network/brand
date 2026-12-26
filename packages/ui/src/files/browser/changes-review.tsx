@@ -1,15 +1,17 @@
 import { parseDiffFromFile, type CodeViewItem, type FileDiffMetadata } from "@pierre/diffs";
 import { CodeView, useSearchState, type CodeViewHandle, type SearchSession } from "@pierre/diffs/react";
-import { ChevronRight, Columns2, Search } from "lucide-react";
+import { ChevronRight, Columns2 } from "lucide-react";
 import { Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../primitives/button";
 import { Checkbox } from "../../primitives/checkbox";
 import { formatBytes } from "../../utils/format";
 import { cn } from "../../lib/utils";
-import { CODE_RULES, CODE_THEME, LINE, codeStyle } from "./code-theme";
-import { BarContext, FileControls, FindInFile, useWrap } from "./file-controls";
-import { FileIcon, FileName } from "./file-icon";
+import { CODE_RULES, CODE_THEME, LINE, codeStyle, openLongLines } from "./code-theme";
+import { longLineLanguage, longLineOptions } from "./lines";
+import { BarContext, FileControls, FindAndWrap, FindInFile, useWrap } from "./file-controls";
+import { FileIcon } from "./file-icon";
+import { FileName } from "../file-name";
 import { LONG, type CompareProps, type FileReader } from "./readers";
 import { FileError, OpenBytes, type FileChange, type FileSource } from "./source";
 
@@ -61,7 +63,7 @@ export default function ChangesReview({ source, changes, earlier, versionOf, see
   const [diffs, setDiffs] = useState<ReadonlyMap<string, Read>>(new Map());
   const [folded, setFolded] = useState<ReadonlyMap<string, boolean>>(new Map());
   const [split, setSplit] = useState(() => { try { return localStorage.getItem(SPLIT) === "1"; } catch { return false; } });
-  const [finding, setFinding] = useState(false), [wrap, wrapButton] = useWrap();
+  const [finding, setFinding] = useState(false), [wrap, onWrap] = useWrap();
   const { controls, find } = useContext(BarContext);
   const view = useRef<CodeViewHandle<undefined, undefined>>(null);
   useEffect(() => { find.current = () => { setFinding(true); view.current?.openSearch({ mode: "find" }); }; return () => { find.current = undefined; }; }, [find]);
@@ -79,7 +81,7 @@ export default function ChangesReview({ source, changes, earlier, versionOf, see
         try {
           const [before, after] = await Promise.all([side(source, path, was, kind === "added"), side(source, path, undefined, kind === "deleted")]);
           result = before.text === undefined || after.text === undefined ? { key, note: `${before.size ? formatBytes(before.size) + " to " : ""}${formatBytes(after.size)}. Not text that can be compared.`, sides: { path, before: before.file, after: after.file } }
-            : { key, diff: parseDiffFromFile({ name: path, contents: before.text, cacheKey: `${path}:${key}:a` }, { name: path, contents: after.text, cacheKey: `${path}:${key}:b` }) };
+            : { key, diff: parseDiffFromFile({ name: path, contents: before.text, cacheKey: `${path}:${key}:a` }, { name: path, contents: after.text, lang: longLineLanguage(before.text, after.text), cacheKey: `${path}:${key}:b` }) };
         } catch { result = { key, note: "This change could not be read." }; }
         if (current) setDiffs(all => new Map(all).set(path, result));
       }
@@ -102,6 +104,8 @@ export default function ChangesReview({ source, changes, earlier, versionOf, see
     items.push(read.diff ? { id: path, type: "diff", fileDiff: read.diff, collapsed: shut, version } : { id: path, type: "file", file: { name: `${path}.txt`, contents: read.note ?? "" }, annotations: compared(path)?.Compare ? [{ lineNumber: 1 }] : undefined, collapsed: shut, version });
   }
 
+  useEffect(() => { if (finding) openLongLines(view.current); }, [finding, diffs]);
+
   const went = useRef<string>(undefined), scrolling = useRef(0);
   const there = items.some(item => item.id === active);
   useEffect(() => {
@@ -115,11 +119,11 @@ export default function ChangesReview({ source, changes, earlier, versionOf, see
   return <>
     <FileControls>
       {!finding && <>
-        <Button variant="ghost" size="icon-sm" aria-label="Find in changes" title="Find in changes" onClick={() => find.current?.()}><Search aria-hidden /></Button>{wrapButton}
+        <FindAndWrap label="Find in changes" onFind={() => find.current?.()} wrap={wrap} onWrap={onWrap} />
         <Button variant="ghost" size="icon-sm" className="@max-[900px]/files:hidden" aria-pressed={split} aria-label="Side by side" title="Side by side" onClick={() => { setSplit(!split); try { localStorage.setItem(SPLIT, split ? "0" : "1"); } catch { /* Kept until the page closes. */ } }}><Columns2 aria-hidden /></Button></>}
     </FileControls>
     <CodeView ref={view} items={items} disableWorkerPool className="files-code h-full overflow-auto outline-hidden" style={codeStyle}
-      options={{ theme: CODE_THEME, unsafeCSS: CODE_RULES, diffStyle: split ? "split" : "unified", lineDiffType: "word-alt", diffIndicators: "bars", overflow: wrap ? "wrap" : "scroll", hunkSeparators: "line-info", disableFileHeader: single, stickyHeaders: true,
+      options={{ ...longLineOptions, theme: CODE_THEME, unsafeCSS: CODE_RULES, diffStyle: split ? "split" : "unified", lineDiffType: "word-alt", diffIndicators: "bars", overflow: wrap ? "wrap" : "scroll", hunkSeparators: "line-info", disableFileHeader: single, stickyHeaders: true,
         itemMetrics: { lineHeight: LINE, diffHeaderHeight: HEAD }, layout: { paddingTop: 0, paddingBottom: 80, gap: 0 }, searchOptions: { disableShortcuts: true }, onSearchStateChange: state => setFinding(Boolean(state)) }}
       renderSearchPanel={(search, inputRef) => <Finder search={search} inputRef={inputRef} host={controls} />}
       renderAnnotation={(...[, , item]) => { const { sides, Compare } = compared(item.id) ?? {}; return sides && Compare ? <Suspense><Compare {...sides} /></Suspense> : null; }}

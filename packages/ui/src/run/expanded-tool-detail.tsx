@@ -81,14 +81,18 @@ export const ExpandedToolDetail = memo(({ part }: ExpandedToolDetailProps) => {
     <div className="tangle-tool-detail space-y-3">
       {inputStr && <section>
         <h4>Input</h4>
-        <CodeBlock code={inputStr} language={typeof input === "object" ? "json" : undefined} />
+        <CodeBlock wrap code={inputStr} language={typeof input === "object" ? "json" : undefined} />
       </section>}
       {outputStr && <section>
         {!reading && <h4>Output</h4>}
-        <CodeBlock code={outputStr} filename={reading && !embedded ? meta.targetPath : undefined} language={language} />
+        <CodeBlock wrap={!reading} code={outputStr} filename={reading && !embedded ? meta.targetPath : undefined} language={language} />
       </section>}
       {reading && status === "completed" && !outputStr && <p>No file content returned.</p>}
       {error && <pre className="whitespace-pre-wrap break-words text-[var(--surface-danger-text)]">{error}</pre>}
+      {meta.toolName && <section>
+        <h4>Tool</h4>
+        <code className="break-all font-mono">{meta.toolName}</code>
+      </section>}
       {!embedded && (status === "pending" || status === "running") && (
         <div className="flex items-center gap-2 text-muted-foreground">
           <RunStatusIcon status="running" aria-hidden className="size-4" /> Running…

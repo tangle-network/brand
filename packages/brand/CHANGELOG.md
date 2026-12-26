@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.31.44
+
+### Patch Changes
+
+- 44376b8: Waiting runs are grey in a run bar, as the word "Waiting" and its hourglass are, instead of amber. `--run-mix-waiting` keeps its lightness, so it stays apart from the darker `--run-mix-cancelled` and from every other part, also for people who see colours differently.
+
+## 1.31.43
+
+### Patch Changes
+
+- 299c74a: The corner scale is set once, on `:root`, so one line on `:root` after `tokens.css` keeps a site's old corners. In 1.31.42 that line also had to name the theme: `:root, [data-theme="website"], .dark { --radius-control: 10px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-cover: 20px; }`. A drawing that must stay exactly as it was also keeps its `--transcript-font-size`. No corner changes.
+
+## 1.31.42
+
+### Patch Changes
+
+- c692fdd: One corner scale: tag 4px, control 8px, card 12px, dialog 16px and pill, in px so a corner is the same in every app. Buttons and fields without a corner of their own go from 10 to 8 pixels; they read `--radius-control`. `rounded-lg` goes from 10 to 12, `rounded-sm` from 6 to 4, and `--radius-cover` (20) and `--radius-sheet` (24) become 16. A site that must stay as it was sets the old numbers on `:root` after `tokens.css`: `--radius-control: 10px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-cover: 20px`.
+  
+  `rounded-sm` is a tag, `rounded-md` a control, `rounded-lg` and `rounded-xl` a card and `rounded-2xl` a dialog. Alert dialogs are dialogs, and so are the message box's panels on a phone (28 before). `foundation.css` no longer sets its own corners.
+
+## 1.31.41
+
+### Patch Changes
+
+- ede2179: A panel that slides in from an edge has round inner corners and a soft edge, with no line down its side. It stays square where it meets the screen, and on a phone when it covers the whole width.
+  
+  Native radios, checkboxes and sliders are violet instead of the browser's blue.
+
+## 1.31.40
+
+### Patch Changes
+
+- debd6d0: No more strips down one side of a thing. A quotation is indented and quieter, a file ticket is plain paper, and the running line and printed output in a code example stand on a fill. An app can refuse new strips in its own build with `sideStrips` from `@tangle-network/brand/side-strips`.
+
+## 1.31.39
+
+### Patch Changes
+
+- c1b878a: A chat reads at 16px instead of 18. Only an app that wants to keep 18px needs a line in its styles: `body { --transcript-font-size: var(--font-size-lg); }`.
+
 ## 1.31.38
 
 ### Patch Changes

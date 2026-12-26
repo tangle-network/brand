@@ -23,7 +23,7 @@ import {
 } from "./agent-timeline";
 import { HandOverCard, handOverOf } from "./hand-over";
 import { InlineThinkingItem } from "../run/inline-thinking-item";
-import { getToolDisplayMetadata, isDesktopTool } from "../utils/tool-display";
+import { getToolDisplayMetadata, isDesktopTool, normalizeToolName } from "../utils/tool-display";
 import { extractOpenUISchema } from "../openui/schema";
 import {
   OpenUIArtifactRenderer,
@@ -91,7 +91,7 @@ function createdAtFromMessage(message: SessionMessage) {
 }
 
 function mapToolPartToTimelineType(part: ToolPart) {
-  const name = part.tool.toLowerCase().replace(/^tool:/, "");
+  const name = normalizeToolName(part.tool);
 
   switch (name) {
     case "bash":
@@ -109,6 +109,7 @@ function mapToolPartToTimelineType(part: ToolPart) {
       return "read" as const;
     case "edit":
     case "patch":
+    case "apply_patch":
     case "sed":
       return "edit" as const;
     case "glob":

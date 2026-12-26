@@ -29,7 +29,7 @@ export const ixControl = "hover:border-[var(--ix-hover-border)]";
 export const ixControlAfter = "";
 
 /**
- * A filled surface (an outline button, an interactive card): the state layer laid over its own fill as an image, so
+ * A filled surface (an outline or secondary button, an interactive card): the state layer laid over its own fill as an image, so
  * the fill stays and the hover is the same step on any plane.
  */
 export const ixFillLayer =
@@ -60,12 +60,12 @@ export const ixSelected =
 
 /**
  * Underline tab: the label is the muted ink at rest and the primary ink when
- * hovered or selected, over a state layer on hover. No tinted box. The selected
- * label is also heavier, by a stroke that leaves its width alone. The selected
+ * hovered or selected. No fill: the tab has no shape of its own to hold one. The
+ * selected label is also heavier, by a stroke that leaves its width alone. The selected
  * bar is `ixTabBar`, drawn under the label alone.
  */
 export const ixTabUnderline =
-  "hover:bg-[var(--state-hover)] hover:text-foreground " +
+  "hover:text-foreground " +
   "data-[state=active]:text-foreground data-[state=active]:[-webkit-text-stroke:.35px_currentColor] aria-checked:text-foreground";
 
 /**
