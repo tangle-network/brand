@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.31.45
+
+### Patch Changes
+
+- a7d850f: `ChatSidebar` takes `framed`: Disco's sidebar, with the page as one rounded sheet on its plane. It has one text size, one column for icons and faces, no edge line and no scrollbar, and a list that goes on under the edge fades into it. Folding it moves only its edge, and `mark` stands on the button that opens it again. An app that leaves `framed` out looks as before. New `SettingsPage`, `SettingsPanel` and `SettingsLink` draw an app's settings as one column of soft panels, with a page for each subject.
+
+## 1.31.44
+
+### Patch Changes
+
+- 44376b8: Waiting runs are grey in a run bar, as the word "Waiting" and its hourglass are, instead of amber. `--run-mix-waiting` keeps its lightness, so it stays apart from the darker `--run-mix-cancelled` and from every other part, also for people who see colours differently.
+
+## 1.31.43
+
+### Patch Changes
+
+- 299c74a: The corner scale is set once, on `:root`, so one line on `:root` after `tokens.css` keeps a site's old corners. In 1.31.42 that line also had to name the theme: `:root, [data-theme="website"], .dark { --radius-control: 10px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-cover: 20px; }`. A drawing that must stay exactly as it was also keeps its `--transcript-font-size`. No corner changes.
+
 ## 1.31.42
 
 ### Patch Changes

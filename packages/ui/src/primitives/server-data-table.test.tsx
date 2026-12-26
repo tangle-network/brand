@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -37,6 +37,22 @@ describe("ServerDataTable", () => {
     expect(asked).toHaveBeenCalledTimes(1);
     expect(asked).toHaveBeenLastCalledWith({ page: 3, pageSize: 25, filters: {} });
     expect(screen.getByText("51–60 of 60")).toBeInTheDocument();
+  });
+
+  it("turns full pages without a total, and leads back from an empty one", async () => {
+    const { asked, user } = setup({ pageSize: 2 }, { total: null });
+    expect(screen.getByText("1–2")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Next →" }));
+    expect(screen.getByText("3–4")).toBeInTheDocument();
+    cleanup();
+
+    const end = setup({ page: 3, pageSize: 2 }, { total: null, rows: [] });
+    expect(screen.getByText("No more results")).toBeInTheDocument();
+    await end.user.click(screen.getByRole("button", { name: "Next →" }));
+    expect(end.asked).not.toHaveBeenCalled();
+    await end.user.click(screen.getByRole("button", { name: "← Prev" }));
+    expect(end.asked).toHaveBeenLastCalledWith({ page: 2, pageSize: 2, filters: {} });
+    expect(asked).toHaveBeenCalledTimes(1);
   });
 
   it("sorts descending, ascending, then not at all, from the first page, and keeps the rows in the server's order", async () => {

@@ -28,7 +28,10 @@ describe("TaskList", () => {
     expect(screen.getByText("Low")).toBeInTheDocument();
   });
 
-  it("leaves cancelled tasks out of the done count", () => {
+  it("leaves cancelled and skipped tasks out of the done count, each by its own name", () => {
+    render(<TaskList items={[...items, { id: "4", title: "Film the phone", status: "skipped" }]} />);
+    expect(screen.getByText("Skipped")).toBeInTheDocument();
+    expect(screen.getByText("1 of 3 done")).toBeInTheDocument();
     expect(taskProgress([...items, { id: "4", title: "Skip", status: "cancelled" }])).toEqual({ done: 1, total: 3 });
     expect(showsTaskPriority([{ id: "a", title: "a", status: "pending" }])).toBe(false);
   });

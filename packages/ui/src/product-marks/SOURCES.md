@@ -39,6 +39,7 @@ Use these marks to identify the named product. Product names and trademarks belo
 | Featherless | [featherless.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/featherless-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Figma | [figma.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | Fireworks | [fireworks.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/fireworks-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| Freepi | [icon.svg](https://freepi.ai/icon.svg) | Official site icon¹ |
 | Gemini CLI | [Gemini mark](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/gemini-color.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | GitHub | [github.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | GitHub Copilot | [Copilot Octicon](https://github.com/primer/octicons/blob/main/icons/copilot-24.svg) | [MIT](https://github.com/primer/octicons/blob/main/LICENSE) |
@@ -108,6 +109,7 @@ Use these marks to identify the named product. Product names and trademarks belo
 | WhatsApp | [whatsapp.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | X | [x.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | xAI | [xai.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/xai.svg) | [MIT](./LobeHub-LICENSE.txt) |
+| You.com | [icon.svg](https://you.com/icon.svg) | Official site icon¹ |
 | YouTube | [youtube.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |
 | Z.ai | [zai.svg](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/zai.svg) | [MIT](./LobeHub-LICENSE.txt) |
 | Zapier | [zapier.svg](https://github.com/tangle-network/tangle-website/blob/56ecebf7fe07e7bea045746f7ee1c67b1bd45d1e/src/data/hub-marks.json) | CC0-1.0 collection² |

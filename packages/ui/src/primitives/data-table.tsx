@@ -419,7 +419,7 @@ export interface DataTableStatusProps extends Omit<React.HTMLAttributes<HTMLSpan
   children?: React.ReactNode;
 }
 
-/** A state as its own glyph and ink beside its word: Running, Done, Failed, Stopped and Waiting never share a mark. */
+/** A state as its own glyph and ink beside its word: Running, Done, Failed, Stopped, Skipped and Waiting never share a mark. */
 const DataTableStatus = React.forwardRef<HTMLSpanElement, DataTableStatusProps>(({ status, children, className, ...props }, ref) => {
   const key = runStatus(status);
   const { label, icon: Icon } = statusMeta(key);

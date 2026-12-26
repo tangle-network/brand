@@ -5,6 +5,7 @@ import { Button } from "./button";
 import { DataTable, type DataTableColumn, type DataTableProps } from "./data-table";
 import { Input } from "./input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
+import { cn } from "../lib/utils";
 
 /**
  * `DataTable` for a list the server pages, sorts and filters. The caller holds one query, reads the rows it names and
@@ -42,8 +43,11 @@ export interface ServerDataTableColumn<Row> extends Omit<DataTableColumn<Row>, "
 
 export interface ServerDataTableProps<Row> extends Omit<DataTableProps<Row>, "columns" | "toolbar" | "pager"> {
   columns: ReadonlyArray<ServerDataTableColumn<Row>>;
-  /** How many rows the query matches on the server, across every page. */
-  total: number;
+  /**
+   * How many rows the query matches on the server, across every page. Pass `null` while the count is still being read:
+   * the rows show at once, and Next works as long as the page is full.
+   */
+  total: number | null;
   query: DataTableQuery;
   onQueryChange: (next: DataTableQuery) => void;
   pageSizes?: readonly number[];
@@ -56,7 +60,7 @@ const PAGE_SIZES = [10, 25, 50, 100];
 export function ServerDataTable<Row>({
   columns, total, query, onQueryChange, pageSizes = PAGE_SIZES, error, empty, actions, ...table
 }: ServerDataTableProps<Row>) {
-  const { sort, filters } = query;
+  const { page, pageSize, sort, filters } = query;
   const active = Object.keys(filters).length;
   // Any change but a page turn starts again at the first page.
   const change = (next: Partial<DataTableQuery>) => onQueryChange({ ...query, page: 1, ...next });
@@ -65,6 +69,15 @@ export function ServerDataTable<Row>({
     const { [key]: _, ...rest } = filters;
     change({ filters: value ? { ...rest, [key]: value } : rest });
   };
+  // Once a table has waited for its count, its page line keeps room for it, so nothing moves when it arrives.
+  const late = React.useRef(false);
+  if (total === null) late.current = true;
+  const held = table.rows.length;
+  const full = held >= pageSize;
+  // A page with room left ends the list, so its rows say the count before the server does.
+  const count = total ?? (!table.loading && !full && (held > 0 || page <= 1) ? (Math.max(1, page) - 1) * pageSize + held : null);
+  // A full page can be the last one. Then Next leads past the end, where there is only the way back.
+  const past = late.current && !table.loading && !error && held === 0 && page > 1 && (count === null || (page - 1) * pageSize >= count);
   const nextSort = (key: string): DataTableQuery["sort"] =>
     sort?.key !== key ? { key, direction: "desc" } : sort.direction === "desc" ? { key, direction: "asc" } : undefined;
   const controls = (kind: "text" | "choice") =>
@@ -107,7 +120,7 @@ export function ServerDataTable<Row>({
         ) : undefined
       }
       empty={
-        table.loading ? empty : error ?? (active > 0 ? (
+        table.loading ? empty : error ?? (past ? <span className="text-muted-foreground">There is nothing more to show.</span> : active > 0 ? (
           <div className="flex flex-col items-center gap-2 text-muted-foreground">
             <span>No results match these filters.</span>
             <Button type="button" variant="bare" className="text-[var(--accent-text)] text-sm underline hover:no-underline" onClick={clear}>
@@ -116,28 +129,39 @@ export function ServerDataTable<Row>({
           </div>
         ) : empty)
       }
-      pager={<Pager query={query} total={total} loading={table.loading ?? false} pageSizes={pageSizes} change={change} />}
+      pager={<Pager query={query} count={count} full={full} past={past} late={late.current} loading={table.loading ?? false} pageSizes={pageSizes} change={change} />}
     />
   );
 }
 
-function Pager({ query: { page, pageSize }, total, loading, pageSizes, change }: {
+function Pager({ query: { page, pageSize }, count, full, past, late, loading, pageSizes, change }: {
   query: DataTableQuery;
-  total: number;
+  /** Null while nobody knows it. */
+  count: number | null;
+  full: boolean;
+  past: boolean;
+  late: boolean;
   loading: boolean;
   pageSizes: readonly number[];
   change: (next: Partial<DataTableQuery>) => void;
 }) {
-  const last = Math.max(1, Math.ceil(total / pageSize));
-  const current = Math.min(Math.max(1, page), last);
+  const last = count === null ? null : Math.max(1, Math.ceil(count / pageSize));
+  const current = Math.min(Math.max(1, page), past ? page : last ?? page);
   const from = ((current - 1) * pageSize + 1).toLocaleString();
-  const to = Math.min(current * pageSize, total).toLocaleString();
+  const to = Math.min(current * pageSize, count ?? Infinity).toLocaleString();
   // The query moves before its rows arrive, so the line keeps describing the rows on screen until they do.
   const shown = React.useRef("0 results");
-  if (!loading) shown.current = total === 0 ? "0 results" : `${from}–${to} of ${total.toLocaleString()}`;
+  if (!loading) {
+    if (past) shown.current = "No more results";
+    else if (count === 0) shown.current = "0 results";
+    else if (count !== null) shown.current = `${from}–${to} of ${count.toLocaleString()}`;
+    else if (full) shown.current = `${from}–${to}`;
+  }
+  // Room for the count and for the last page to join: each as long as what this page shows, and never less than thousands need.
+  const room = (text: string, least: number) => late ? { "--room": `${Math.max(least, text.length)}ch` } as React.CSSProperties : undefined;
   // A turn that cannot be taken stays focusable, so the last page does not drop the keyboard.
   const turn = (target: number, label: string) => {
-    const disabled = loading || target < 1 || target > last;
+    const disabled = loading || target < 1 || (target > current && (last === null ? !full : target > last));
     return (
       <Button type="button" variant="secondary" size="sm" className="aria-disabled:opacity-40" aria-disabled={disabled}
         onClick={() => { if (!disabled) change({ page: target }); }}>
@@ -147,8 +171,9 @@ function Pager({ query: { page, pageSize }, total, loading, pageSizes, change }:
   };
   return (
     <>
-      <div role="status" aria-live="polite">{shown.current}</div>
-      <div className="flex items-center gap-2">
+      {/* On a phone the count and the page size share the first line, and the turns have the second to themselves. */}
+      <div role="status" aria-live="polite" className={cn("@max-[26rem]/tangle-data-table:grow @max-[26rem]/tangle-data-table:basis-[calc(100%-8.5rem)]", late && "tabular-nums @min-[26rem]/tangle-data-table:min-w-(--room)")} style={room(`${from}–${to} of ${to}`, 20)}>{shown.current}</div>
+      <div className="flex items-center gap-2 @max-[26rem]/tangle-data-table:contents">
         <span className="flex items-center gap-1">
           Rows
           <Select value={String(pageSize)} onValueChange={(value) => change({ pageSize: Number(value) })}>
@@ -158,8 +183,8 @@ function Pager({ query: { page, pageSize }, total, loading, pageSizes, change }:
             </SelectContent>
           </Select>
         </span>
-        {turn(current - 1, "← Prev")}
-        <span>{current} / {last}</span>
+        {turn(last === null ? current - 1 : Math.min(current - 1, last), "← Prev")}
+        <span className={cn("@max-[26rem]/tangle-data-table:min-w-0 @max-[26rem]/tangle-data-table:flex-1 @max-[26rem]/tangle-data-table:whitespace-nowrap @max-[26rem]/tangle-data-table:text-center", late && "text-center tabular-nums @min-[26rem]/tangle-data-table:min-w-(--room)")} style={room(`${current} / ${current}`, 8)}>{last === null || past ? current : <>{current} / {last}</>}</span>
         {turn(current + 1, "Next →")}
       </div>
     </>

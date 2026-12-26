@@ -1,9 +1,11 @@
-import { ArrowDown, ArrowUp, MoreHorizontal, Search, WrapText, X } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { ArrowDown, ArrowUp, Check, MoreHorizontal, Search, WrapText, X } from "lucide-react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../primitives/button";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../primitives/dropdown-menu";
 import { Input } from "../../primitives/input";
+import { cn } from "../../lib/utils";
+import { TakeItems, useCopied } from "./take-file";
 
 type Hear = { current: (() => void) | undefined };
 /** The place in the bar for the open file's own buttons, and how the bar's keys reach the reader. */
@@ -41,6 +43,72 @@ export function FileBar({ host, children }: { host: HTMLElement | null; children
 export function FileControls({ children }: { children: ReactNode }) {
   const { controls } = useContext(BarContext);
   return controls ? createPortal(children, controls) : null;
+}
+
+interface Action { label: string; icon: ReactNode; act: () => void; /** Its button gives way only when folding the views was not enough. */ last?: boolean }
+/** The actions a reader puts on its file. `folds` says that a full bar has a menu for them. */
+export const ActionsContext = createContext<{ put: (action: Action) => () => void; folds: boolean } | undefined>(undefined);
+/** What gives way in a bar that has no room for the open file's whole name, and the menu that takes its place. */
+export const FOLDS = "[[data-full]_&]:hidden", FOLDED = "hidden [[data-full]_&]:flex", FOLDS_LAST = "[[data-full=most]_&]:hidden";
+const seen = (element: Element | null | undefined) => Boolean(element?.getClientRects().length);
+
+/** Gives the keyboard to the chosen view when the button that had it has gone from the bar. */
+export function keepKeyboard(bar: Element | null | undefined) {
+  for (const element of bar?.querySelectorAll<HTMLElement>("[aria-label=View] [aria-checked=true], [data-views]") ?? []) if (seen(element)) { element.focus({ preventScroll: true }); return; }
+}
+
+/**
+ * Marks the bar `data-full` while the open file's name would be cut beside the views and the reader's actions, or they
+ * would not fit. It asks the bar itself, so it holds in any type, for any name and beside any button. When that is not
+ * enough, as on a phone, `most` moves finding and taking the file into the menu of the views too. Where folding would
+ * not give the name more room, everything stays.
+ */
+export function useFull(bar: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const row = bar.current;
+    if (!row) return;
+    const measure = () => {
+      const held = document.activeElement, had = row.contains(held) && seen(held);
+      row.removeAttribute("data-full");
+      const name = row.querySelector("[aria-selected=true] [data-name], [data-open] [data-name]");
+      const room = name?.clientWidth ?? 0, cut = Boolean(name) && name!.scrollWidth > room, over = row.scrollWidth > row.clientWidth;
+      if (cut || over) {
+        row.setAttribute("data-full", "");
+        if (!over && name!.clientWidth <= room) row.removeAttribute("data-full");
+        else if (name && name.scrollWidth > name.clientWidth) {
+          const folded = name.clientWidth;
+          row.setAttribute("data-full", "most");
+          if (name.clientWidth <= folded) row.setAttribute("data-full", "");
+        }
+      }
+      if (had && !seen(held)) keepKeyboard(row);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const size = new ResizeObserver(measure), words = new MutationObserver(measure);
+    size.observe(row);
+    words.observe(row, { childList: true, subtree: true, characterData: true, attributeFilter: ["aria-selected"] });
+    document.fonts?.addEventListener("loadingdone", measure);
+    return () => { size.disconnect(); words.disconnect(); document.fonts?.removeEventListener("loadingdone", measure); };
+  }, [bar]);
+}
+
+/** Something a person does now and then with the open file, such as going to a chapter. It is a button in the bar, and a line of the menu with the views where the name needs the room. */
+export function FileAction({ label, icon, onSelect }: { label: string; icon: ReactNode; onSelect: () => void }) {
+  const { put, folds } = useContext(ActionsContext) ?? {}, latest = useRef(onSelect);
+  latest.current = onSelect;
+  useEffect(() => put?.({ label, icon, act: () => latest.current() }), [put, label]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <FileControls><Button variant="ghost" size="icon-sm" data-yields className={folds ? FOLDS : undefined} aria-label={label} title={label} onClick={onSelect}>{icon}</Button></FileControls>;
+}
+
+/** The actions of one file, and where they are kept. */
+export function useActions(folds: boolean) {
+  const [actions, setActions] = useState<readonly Action[]>([]);
+  const put = useCallback((action: Action) => {
+    setActions(all => [...all, action]);
+    return () => setActions(all => all.filter(other => other !== action));
+  }, []);
+  return { actions, host: useMemo(() => ({ put, folds }), [put, folds]) };
 }
 
 /** Find in this file: the same box for a short file and for one of a gigabyte. */
@@ -91,15 +159,19 @@ export function FindAndWrap({ label = "Find in this file", onFind, wrap, onWrap,
   /** While there is something to discard. */
   onDiscard?: () => void;
 }) {
+  const copied = useCopied(), { put, folds } = useContext(ActionsContext) ?? {}, latest = useRef(onFind);
+  latest.current = onFind;
+  useEffect(() => put?.({ label, icon: <Search aria-hidden />, act: () => latest.current(), last: true }), [put, label]);
   return <>
-    <Button variant="ghost" size="icon-sm" className={TIGHT} aria-label={label} title={label} onClick={onFind}><Search aria-hidden /></Button>
+    <Button variant="ghost" size="icon-sm" className={cn(TIGHT, folds && FOLDS_LAST)} aria-label={label} title={label} onClick={onFind}><Search aria-hidden /></Button>
     <Button variant="ghost" size="icon-sm" className="@max-[640px]/files:hidden @max-[560px]/bar:hidden" aria-pressed={wrap} aria-label="Wrap long lines" title="Wrap long lines" onClick={onWrap}><WrapText aria-hidden /></Button>
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" className="hidden @min-[641px]/files:@max-[560px]/bar:inline-flex" aria-label="More" title="More"><MoreHorizontal aria-hidden /></Button></DropdownMenuTrigger>
+      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" className="hidden @min-[641px]/files:@max-[560px]/bar:inline-flex" data-more aria-label="More" title="More">{copied ? <Check aria-hidden /> : <MoreHorizontal aria-hidden />}</Button></DropdownMenuTrigger>
       {/* Finding puts the keyboard in its own box. */}
       <DropdownMenuContent align="end" onCloseAutoFocus={event => event.preventDefault()}>
         <DropdownMenuItem onSelect={() => setTimeout(onFind)}>{label}</DropdownMenuItem>
         <DropdownMenuCheckboxItem checked={wrap} onCheckedChange={onWrap}>Wrap long lines</DropdownMenuCheckboxItem>
+        <TakeItems />
         {onDiscard && <DropdownMenuItem onSelect={onDiscard}>Discard</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>

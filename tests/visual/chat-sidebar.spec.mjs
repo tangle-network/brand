@@ -379,3 +379,41 @@ test.describe("Chat sidebar rail on a touch screen", () => {
     expect(await smallTargets(rail)).toEqual([])
   })
 })
+
+for (const phone of [false, true]) {
+  test(`a framed sidebar keeps one column for its icons${phone ? " in the phone's drawer" : " and folds without resizing the page"}`, async ({ page }) => {
+    await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1440, height: 900 })
+    await page.goto("/iframe.html?id=chat-sidebar--framed&viewMode=story")
+    const rail = page.getByRole("complementary")
+    const place = rail.getByRole("button", { name: "Field notebook" })
+    await expect(place).toBeVisible()
+    if (phone) await expect.poll(async () => (await page.getByRole("dialog").boundingBox())?.x).toBe(0)
+    await page.evaluate(() => document.fonts.ready)
+    expect((await place.boundingBox()).height).toBeCloseTo(phone ? 50 : 44, 1)
+    // An icon and a coding agent's picture share a column, so the words beside them start on one line.
+    const words = await Promise.all(["Field notebook", "Claude Code"].map(name =>
+      rail.getByRole("button", { name, exact: true }).locator(".tangle-chat-row-label").boundingBox()))
+    expect(words[0].x).toBeCloseTo(words[1].x, 1)
+    await expect(rail.getByRole("navigation")).toHaveCSS("scrollbar-width", "none")
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(phone ? 390 : 1440)
+    if (phone) return
+
+    // Only the sidebar's edge travels: the page has its final width from the first frame.
+    const widths = page.getByRole("main").evaluate(async main => {
+      const seen = new Set()
+      const end = performance.now() + 500
+      while (performance.now() < end) {
+        await new Promise(requestAnimationFrame)
+        seen.add(Math.round(main.getBoundingClientRect().width))
+      }
+      return [...seen]
+    })
+    await page.getByRole("button", { name: "Collapse sidebar" }).click()
+    expect((await widths).length).toBeLessThanOrEqual(2)
+    await expect.poll(async () => (await rail.boundingBox()).width).toBe(64)
+    await place.hover()
+    await expect(page.getByRole("tooltip")).toHaveText("Field notebook")
+    await page.getByRole("button", { name: "Expand sidebar" }).click()
+    await expect.poll(async () => (await rail.boundingBox()).width).toBeGreaterThanOrEqual(288)
+  })
+}

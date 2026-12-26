@@ -10,7 +10,8 @@ import { cn } from "../../lib/utils";
 import { CODE_RULES, CODE_THEME, LINE, codeStyle, openLongLines } from "./code-theme";
 import { longLineLanguage, longLineOptions } from "./lines";
 import { BarContext, FileControls, FindAndWrap, FindInFile, useWrap } from "./file-controls";
-import { FileIcon, FileName } from "./file-icon";
+import { FileIcon } from "./file-icon";
+import { FileName } from "../file-name";
 import { LONG, type CompareProps, type FileReader } from "./readers";
 import { FileError, OpenBytes, type FileChange, type FileSource } from "./source";
 

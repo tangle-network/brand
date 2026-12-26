@@ -89,6 +89,7 @@ describe("the file that opens first", () => {
     expect(likeliest(entries("src/index.html", "README.md", "zz.ts"))).toBe("README.md");
     expect(likeliest(entries("node_modules/a/README.md", "src/a.ts", "docs/deep/guide.md"))).toBe("src/a.ts");
     expect(likeliest(entries("index.html", "README.md"))).toBe("index.html");
+    expect(likeliest(entries("page/index.html", "README.md", ".gitignore"))).toBe("page/index.html");
     expect(likeliest(entries("a.ts", "b.ts"), { start: "b.ts" })).toBe("b.ts");
     expect(likeliest(entries("a.ts", "README.md"), { writing: "a.ts" })).toBe("a.ts");
     expect(likeliest([])).toBeUndefined();

@@ -7,8 +7,10 @@ import {
 import type { HarnessType } from "@tangle-network/agent-interface/harness";
 import type { ReasoningEffort } from "@tangle-network/agent-interface/profile";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { SegmentedControl } from "../primitives/segmented-control";
 import { Slider } from "../primitives/slider";
 import type { ComposerThinking } from "./composer";
+import { inertAttribute } from "./inert-attribute";
 
 /** What the catalog says about a model's thinking. */
 export interface ThinkingModel extends ModelReasoningCapability {
@@ -123,7 +125,7 @@ export type ThinkingState = ReturnType<typeof useThinking>;
 
 /** The level drawn as bars. Auto and Off light none: neither says how hard the agent thinks. */
 export function ThinkingMeter({ stops, effective }: Pick<ThinkingState, "stops" | "effective">) {
-  const depths = stops.filter(id => !["auto", "none", "off"].includes(id));
+  const depths = stops.filter(id => !["auto", "none", "off"].includes(id.toLowerCase()));
   const level = depths.indexOf(effective ?? "");
   return <span className="tc-meter" aria-hidden>{depths.map((id, index) =>
     <i key={id} data-lit={index <= level} style={{ height: `calc(6px + (var(--tc-bars, 14px) - 6px) * ${index / Math.max(1, depths.length - 1)})` }} />)}</span>;
@@ -156,6 +158,21 @@ export function ThinkingScale({ stops, effective, label, notice, name, choose, d
   </div>;
 }
 
+/** The levels as words on one line. Many of them, or long ones, take the line under the word "Thinking". */
+export function ThinkingLevels({ stops, effective, notice, name, choose, setBy, disabled, id, "aria-describedby": describedBy }: ThinkingState & {
+  /** The mode that sets the thinking for now, such as "Persistent". The levels come back when it is off. */
+  setBy?: string;
+  disabled?: boolean; id?: string; "aria-describedby"?: string;
+}) {
+  if (effective === undefined) return null;
+  return <div className="tc-levels" {...inertAttribute(Boolean(disabled))}>
+    <span aria-hidden>Thinking</span>
+    {setBy ? <strong>Set by {setBy}</strong> : <SegmentedControl id={id} size="lg" aria-label="Thinking" aria-describedby={describedBy} value={effective} onValueChange={choose}
+      options={stops.map(stop => ({ value: stop, label: name(stop) }))} />}
+    <span role="status" className="sr-only">{notice}</span>
+  </div>;
+}
+
 export type ThinkingPickerProps = ThinkingChoice & {
   modelLabel: string;
   disabled?: boolean;
@@ -163,7 +180,12 @@ export type ThinkingPickerProps = ThinkingChoice & {
   "aria-describedby"?: string;
 };
 
-/** The composer's thinking control on its own, for a settings form. */
+/** How hard an agent thinks, in a form: the line the composer's panel has. It is not there for a model without levels. */
+export function ThinkingLine({ modelLabel, disabled, id, "aria-describedby": describedBy, ...thinking }: ThinkingPickerProps) {
+  return <ThinkingLevels {...useThinking(thinking, modelLabel)} disabled={disabled} id={id} aria-describedby={describedBy} />;
+}
+
+/** @deprecated Use {@link ThinkingLine}. */
 export function ThinkingPicker({ modelLabel, disabled, id, "aria-describedby": describedBy, ...thinking }: ThinkingPickerProps) {
   return <ThinkingScale {...useThinking(thinking, modelLabel)} disabled={disabled} id={id} aria-describedby={describedBy} />;
 }

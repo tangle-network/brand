@@ -1,3 +1,93 @@
+## 12.0.71
+
+### Patch Changes
+
+- f6aa0c9: An app can hand the file browser what only it can do: a choice of whose files these are (`picker`), a line under the tree (`foot`), folders read when they are opened (`notes`, `onFolder`), a reader that fetches the file itself (`alone`), a source's own search inside its files (`search`), who wrote a file, to find it by (`by`), and nothing open (`path={null}`).
+
+## 12.0.70
+
+### Patch Changes
+
+- 005374a: Text and code files open again in the file browser. 12.0.69 left out an import that their Find button needs.
+
+## 12.0.69
+
+### Patch Changes
+
+- 998c6b7: A file's reader is fetched together with the file, and code says "Opening" until its first line stands. On a phone a short file name is whole beside every button: finding, copying and downloading move into the menu of the views when the name needs their room.
+
+## 12.0.68
+
+### Patch Changes
+
+- 7b40c7d: The file browser always takes the whole width of the place it is put in, also in a row or a grid.
+
+## 12.0.67
+
+### Patch Changes
+
+- a7d850f: `ChatSidebar` takes `framed`: Disco's sidebar, with the page as one rounded sheet on its plane. It has one text size, one column for icons and faces, no edge line and no scrollbar, and a list that goes on under the edge fades into it. Folding it moves only its edge, and `mark` stands on the button that opens it again. An app that leaves `framed` out looks as before. New `SettingsPage`, `SettingsPanel` and `SettingsLink` draw an app's settings as one column of soft panels, with a page for each subject.
+- 9e67df3: The file browser puts the open file's name before its buttons. Where the name would be cut, the ways to see the file fold into one menu; where there is room they stay in the bar. A reader puts its rarer buttons, such as a table of contents, in the bar with `FileAction`, and they fold with the views. The file list cuts a long name in its middle, as every other place does, and a cut name is measured again when its font arrives.
+
+## 12.0.66
+
+### Patch Changes
+
+- ea7b6e1: A date, a long number or a bold heading in a table file is no longer cut while the table has room. Columns are measured with the letters the table draws, and one that would be cut gets the free width first. A table also follows when the room for it changes.
+
+## 12.0.65
+
+### Patch Changes
+
+- edce4fd: Pointing at a secondary button always moves it one step from its own fill: lighter on dark, darker on light, on any surface. It no longer takes the colour of a selected row, which an app can set to a solid one.
+- ac97f51: `FileName` is exported from `@tangle-network/ui/files`: a file's name in whatever room it has, in any type. It cuts whole letters, always shows dots where some are missing, keeps the end that tells two files apart, and gives up the folder first. Tabs and the file browser use it.
+- 72468fb: With `listAbove`, the list keeps the switch between files and changes, and the way back to the overview.
+- 47b7973: Pointing at an underline tab makes its word stronger and no longer draws a square grey block behind it, in `Tabs` and in the `tabs` style of `SegmentedControl`. A web search result colours its title in the same way, and a row of `FileTree` keeps the corners every row has. Tabs with a filled shape and the ring for the keyboard stay as they are.
+- 614dbfe: Typing in a list of agents, models or programs always reaches the app through `onQuery`, so an app can look for more models on its server: in `ChoicePanel` also from the search over every list, its first letter included. An empty search says that the field was cleared, or that the list opened again. A short list with a choice that only a search shows has a search field.
+- 8e040fa: A switch that is off is a filled grey track with a light knob, without a ring around it. The knob clears 3:1 against its track in every theme, and shows in forced colours.
+
+## 12.0.64
+
+### Patch Changes
+
+- 9f3d0d1: A list of models keeps an app's own groups in the order the app gives them, also when none of a group's models can be used. A choice with `paidBy`, such as "Your plan", says so in the price's place and shows no price.
+- 7a783c3: `ChoicePanel` chooses the agent, the model, its program and how hard it thinks in one small panel over the message box, or a sheet on a phone that stays above the keyboard. `ChoiceField` and `ThinkingLine` are the same row and the same line in a form. Every list of agents, models or programs is `ChoiceList`: a large logo, the name, one line that differs from row to row, and the price. A price can be two numbers, `{ in, out }`. The one in use leads its group, and a search puts names that start with what was typed first. `ComposerControls` and the pickers it holds stay until the apps have moved.
+
+## 12.0.63
+
+### Patch Changes
+
+- bf108c3: You.com and Freepi show their own logos wherever a provider is listed.
+- 913dab2: `FileBrowser` takes `listAbove`: in a narrow column the list stands above the open file, and one button folds it away. Without it a narrow browser shows one of the two at a time, as before. With no file chosen, a finished page in a folder of its own, such as `page/index.html`, opens before the README.
+- 0a272ce: `ServerDataTable` takes `total={null}` while the count is still being read. The rows show at once as "1–25", Next works as long as the page is full, and "of 1,204" joins later without moving anything. A page past the end says so and leads back. On a phone every table keeps both page turns on the screen, also with ten pages or more.
+
+## 12.0.62
+
+### Patch Changes
+
+- 3b53d43: A step still to come reads "Not started" with a dashed circle, and a step a run passed over reads "Skipped" with its own mark, instead of "Unknown". Neither counts as open work, and "Waiting" stays for work held up by a time or an event. A task list names a skipped task "Skipped" instead of "Cancelled".
+
+## 12.0.61
+
+### Patch Changes
+
+- 8a73cb6: Every open file in the file browser can be downloaded, and one that is text can be copied whole. Both stand behind one button in the bar, and in the More menu where the bar is narrow. A `FileBrowser` whose `actions` had a download of its own no longer needs it. `FileView` has them with `take`.
+  
+  A short table fits a phone: its columns are as wide as what is in them. Films and sounds have an icon. The keyboard stays in the browser when its list opens or closes on a phone.
+- e50a3ab: `FileBrowserTree` takes `notes`: a word or two beside a name, such as "In part" for a file or "Reading" for a folder that is read when it is opened.
+
+## 12.0.60
+
+### Patch Changes
+
+- b82c441: A file name too long for the file list keeps its end: "…ders-2023-03.csv" instead of "orders-202… csv". Names that begin the same can be told apart in a narrow list.
+- 1ff7287: A chat table with four columns or more stands a little closer on a phone, so four columns fit a narrow chat without scrolling.
+- b7adaab: The hint in the message box shows its first letter whole. Its left edge was cut by a fraction of a pixel since 12.0.54.
+- e3fb527: A file whose words are still on their way says "Opening" after a short moment instead of leaving the page empty.
+- 28239e5: A step with a long file path keeps the file's name and cuts the folders before it.
+- b13520e: A chat table that is only a few pixels too wide keeps its narrow columns, so it does not scroll far for a little.
+- 3a1c271: A chat table that scrolls sideways keeps its text columns wide enough to read, about 20 characters, so its rows stay low on a phone. A table that fits stays as it is.
+
 ## 12.0.59
 
 ### Patch Changes

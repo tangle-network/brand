@@ -12,6 +12,7 @@ type Fixture = {
   selectionTone?: "warm" | "neutral";
   look?: "spring" | "ink" | "desk" | "lamp";
   statusStyle?: "spring" | "signal";
+  framed?: boolean;
   initialCollapsed?: boolean;
   drawerOpen?: boolean;
   collection?: "standard" | "empty" | "overflow" | "loading" | "error";
@@ -27,7 +28,7 @@ type Fixture = {
   initialTheme?: "dark" | "light";
 };
 const themes = createThemeController();
-function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle = "spring", initialCollapsed = false, singleLine = false,
+function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle = "spring", framed = false, initialCollapsed = false, singleLine = false,
   focusTone = "brand", disclosure = false, rowActions = false, accountOpen = false, moreOpen = false, rowState = "rest", drawerOpen = true, collection = "standard", balance = "positive", initialTheme = "dark" }: Fixture) {
   const [selected, select] = useState("Field observations");
   const [collapsed, setCollapsed] = useState(initialCollapsed);
@@ -70,6 +71,7 @@ function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle =
   }
   return <ChatSidebar look={look} label="Workspace sidebar" collapsed={collapsed} onCollapsedChange={setCollapsed}
     phoneOpen={phoneOpen} onPhoneOpenChange={setPhoneOpen} statusStyle={statusStyle} focusTone={focusTone}
+    framed={framed} mark={<TangleKnot size={28} label=""/>}
     header={<span className="flex items-center gap-2 pl-3 text-[length:var(--font-size-lg,18px)] font-[650] tracking-[-.01em]"><TangleKnot size={24} label=""/>Workspace</span>}
     sections={[
       { ...section("Workspace", [{ id: "new", label: "New chat", primary: true, icon: <Pencil/> },
@@ -98,7 +100,7 @@ function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle =
         detail: "left of $50", percent: balance === "zero" ? 0 : 82.4, summary: balance === "zero" ? "$0 left" : "$41.20 left" }}
       appearance={{ value: theme, onChange: value => { setTheme(value); themes.applyTheme(value); } }}
       {...accountActions(select)} />}>
-    <main id="history" className="m-2 flex min-h-[calc(100%-1rem)] flex-col rounded-2xl bg-[var(--chat-panel)] p-6 sm:p-10">
+    <main id="history" className={`flex flex-col bg-[var(--chat-panel)] p-6 sm:p-10 ${framed ? "min-h-full" : "m-2 min-h-[calc(100%-1rem)] rounded-2xl"}`}>
       <div className="m-auto w-full max-w-xl">
         <p className="mb-3 text-sm text-[var(--chat-muted)]">Field notebook / April survey</p>
         <h1 className="text-3xl font-semibold tracking-tight">{selected}</h1>
@@ -143,6 +145,10 @@ export const NeutralLightPhone: Story = { ...LightPhone, args: { selectionTone: 
 /** A touch phone: the drawer's actions buttons and links are as easy to press as its rows. */
 export const PhoneRowActions: Story = { ...DarkPhone, args: { rowActions: true } };
 export const SingleLine: Story = { args: { singleLine: true, rowActions: true, disclosure: true } };
+
+/** Disco's sidebar, with the page as one rounded sheet beside it. */
+export const Framed: Story = { args: { framed: true } };
+export const FramedFolded: Story = { args: { framed: true, initialCollapsed: true } };
 
 export const Signal: Story = { args: { statusStyle: "signal" } };
 export const Compact: Story = { args: { initialCollapsed: true } };

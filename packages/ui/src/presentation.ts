@@ -24,7 +24,7 @@ export const buttonVariants = cva(
         "destructive-outline":
           `border border-[var(--surface-danger-border)] bg-card hover:bg-[var(--surface-danger-bg)] active:scale-[0.97] text-[var(--surface-danger-text)] ${ixControl}`,
         secondary:
-          `bg-[var(--state-hover)] border border-border text-foreground hover:bg-[var(--state-selected)] active:bg-[var(--state-pressed)] active:scale-[0.97] ${ixControl}`,
+          `bg-[var(--state-hover)] border border-border text-foreground active:scale-[0.97] ${ixFillLayer} ${ixControl}`,
         ghost:
           `hover:text-foreground text-muted-foreground border border-transparent ${ixControlSoft}`,
         link: `text-[var(--accent-text)] underline-offset-4 hover:underline ${ixControlSoft}`,

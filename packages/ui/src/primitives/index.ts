@@ -262,6 +262,9 @@ export type {
   SettingsSectionProps,
 } from "./settings";
 
+export { SettingsLink, SettingsPage, SettingsPanel } from "./settings-page";
+export type { SettingsLinkProps, SettingsPageProps, SettingsPanelProps } from "./settings-page";
+
 export { PageHeader } from "./page-header";
 export type { PageHeaderProps } from "./page-header";
 

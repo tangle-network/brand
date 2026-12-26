@@ -460,6 +460,41 @@ for (const viewport of [DESKTOP, PHONE]) for (const theme of ["light", "dark"]) 
   })
 }
 
+test(`an app's settings are one column of panels that open pages of their own (${theme})`, async ({ page }, testInfo) => {
+  for (const viewport of [DESKTOP, PHONE]) {
+    const phone = viewport === PHONE
+    for (const story of ["index", "detail"]) {
+      const errors = await openStory(page, `primitives-settings-page--${story}`, theme, viewport)
+      await shot(page, testInfo, `settings-page-${story}-${viewport.width}-${theme}.png`, { fullPage: true })
+      const panels = await page.getByRole("region").evaluateAll((nodes) => nodes.map((node) => {
+        const css = getComputedStyle(node), r = node.getBoundingClientRect()
+        return { border: css.borderTopWidth, left: r.left, width: r.width, inset: Number.parseFloat(css.paddingLeft) }
+      }))
+      for (const panel of panels) {
+        expect(panel, "every panel is the same plain sheet").toEqual({ ...panels[0], border: "0px" })
+        expect(panel.width).toBeCloseTo(phone ? 358 : 720, 0)
+      }
+      // Labels, titles and links start on one line: the panel's inset.
+      const edge = panels[0].left + panels[0].inset
+      const starts = await page.getByRole("region").locator("h2, [data-layout] > :first-child, .tangle-settings-link strong, li > :first-child")
+        .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().left))
+      for (const start of starts) expect(start).toBeCloseTo(edge, 0)
+      const lines = await page.locator(".tangle-settings-column").locator("[data-layout], ul, li, .tangle-settings-link")
+        .evaluateAll((nodes) => nodes.filter((node) => getComputedStyle(node).borderTopWidth !== "0px").length)
+      expect(lines, "no row has a dividing line").toBe(0)
+      expect(await smallText(page), "no visible text under 14px").toEqual([])
+      expect(await pageOverflow(page), "no sideways page scroll").toBeLessThanOrEqual(1)
+      expect(errors).toEqual([])
+    }
+    await openStory(page, "primitives-settings-page--index", theme, viewport)
+    const plans = page.getByRole("link", { name: "Coding plans", exact: true })
+    await expect(plans).toHaveAccessibleDescription("Claude")
+    expect((await box(plans)).height).toBeGreaterThanOrEqual(44)
+    await openStory(page, "primitives-settings-page--detail", theme, viewport)
+    await expect(page.getByRole("link", { name: "Settings", exact: true })).toHaveAttribute("href", "#settings")
+  }
+})
+
 test(`server-rendered settings markup sticks below a host's sticky header`, async ({ page }, testInfo) => {
   test.slow()
   const errors = await openStory(page, "primitives-settings--server-rendered-host", theme, DESKTOP)

@@ -29,6 +29,7 @@ export {
   type FileUploader,
 } from "./file-card";
 export { FileList, type FileListProps, type FileListItem } from "./file-list";
+export { FileName, type FileNameProps } from "./file-name";
 export { FileTabs, type FileTabsProps, type FileTabData } from "./file-tabs";
 export { FileArtifactPane, type FileArtifactPaneProps } from "./file-artifact-pane";
 export {
