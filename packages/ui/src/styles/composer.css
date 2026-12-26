@@ -192,8 +192,13 @@
 /* In the settings the row has room for the whole name. The list it opens has the price. */
 .tc-settings .tc-model :is(.tc-choice-price, .tc-choice-paid) { display: none; }
 .tc-choice .tc-choice-price { font-size: calc(var(--font-size-xl, 20px) * var(--sheet-type, 1)); line-height: 1; letter-spacing: -.02em; }
-/* Whose plan pays, in the price's place. A long name of a plan is cut, so the model keeps its room. */
-.tc-choice-paid { max-width: 8.5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; }
+/* Whose plan pays, in the price's place. A long name takes a second line, which a row has room for. */
+.tc-choice-paid { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 8.5em; overflow: hidden; overflow-wrap: anywhere; line-height: 1.4; text-align: end; font-weight: 500; }
+/* Nothing on a phone can be pointed at to read the rest of a cut line, so there the line under a model goes on below. An agent's stays one line. */
+@media (hover: none) {
+  .tc-choice-mark:not([data-kind="agent"]) + .tc-choice-words { max-height: none; }
+  .tc-choice-mark:not([data-kind="agent"]) + .tc-choice-words > .tc-choice-detail { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+}
 /* The lit row is a layer over the shared look of what is chosen, so one row can be both. */
 .tc-choice[data-selected="true"], .tc-panel button.tc-choice:hover { background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
 .tc-choice > svg { color: var(--chat-muted); }
