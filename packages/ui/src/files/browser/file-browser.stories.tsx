@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Download } from "lucide-react";
+import { Download, List } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "../../primitives/button";
 import { Input } from "../../primitives/input";
 import { FileBrowser } from "./file-browser";
 import { FileBrowserTree } from "./file-browser-tree";
-import { FileBar } from "./file-controls";
+import { FileAction, FileBar } from "./file-controls";
 import { FileView } from "./file-view";
 import { gigabyteSource, linuxSource, documentsSource, longPaperSource, longLinesSource, longTableSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
+import type { FileReader } from "./readers";
 import { RowList, type RowListHandle } from "./row-list";
 import { FileError, memorySource, readHttp, type FileEntry, type FileSource } from "./source";
 import { Glance } from "./try-it.fixtures";
@@ -69,6 +70,14 @@ export const ListAboveWithChanges: Story = { render: () => <div className="h-dvh
 const changing = repositorySource("above-changes");
 /** The same column, with something to see before a file is open. */
 export const ListAboveWithOverview: Story = { render: () => <div className="h-dvh w-full max-w-[26rem] bg-card"><FileBrowser listAbove remember={false} title="Routes" overview={<p className="p-6">Four files about one route.</p>} source={{ ...above, id: "above-overview" }} /></div> };
+/** A reader with an action of its own. On a phone it stands in the menu with the views, and the file keeps its name. */
+export const ReaderAction: Story = { render: () => <Over remember={false} start="README.md" readers={[chapters]} make={() => memorySource("reader-action", {
+  "README.md": "# Practices\n\nThree of them.\n", "notes/first.md": "# First\n",
+})} /> };
+const chapters: FileReader = { id: "chapters", label: "Read", reads: ({ path }) => path.endsWith(".md"), Reader: ({ path }) => {
+  const [open, setOpen] = useState(false);
+  return <><FileAction label="Contents" icon={<List aria-hidden />} onSelect={() => setOpen(true)} /><p className="p-6">{open ? "The chapters of " : "The words of "}{path}</p></>;
+} };
 /** Names too long for the bar over a file. */
 export const LongNames: Story = { render: () => <Over remember={false} start="conversations/slow-practices-today.json" make={() => memorySource("long-names", {
   "conversations/slow-practices-today.json": "{\n  \"asked\": \"Which of them helps?\"\n}\n", "README.md": "# Practices\n",

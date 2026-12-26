@@ -44,6 +44,30 @@ export function FileControls({ children }: { children: ReactNode }) {
   return controls ? createPortal(children, controls) : null;
 }
 
+interface Action { label: string; icon: ReactNode; act: () => void }
+/** The actions a reader puts on its file. `folds` says that a narrow bar has a menu for them. */
+export const ActionsContext = createContext<{ put: (action: Action) => () => void; folds: boolean } | undefined>(undefined);
+/** What a narrow bar leaves out, so the file's name keeps its room. */
+export const WIDE = "@max-[640px]/files:hidden @max-[560px]/bar:hidden";
+
+/** Something a person does now and then with the open file, such as going to a chapter. It is a button in the bar, and a line of the menu with the views where the bar is narrow. */
+export function FileAction({ label, icon, onSelect }: { label: string; icon: ReactNode; onSelect: () => void }) {
+  const { put, folds } = useContext(ActionsContext) ?? {}, latest = useRef(onSelect);
+  latest.current = onSelect;
+  useEffect(() => put?.({ label, icon, act: () => latest.current() }), [put, label]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <FileControls><Button variant="ghost" size="icon-sm" data-yields className={folds ? WIDE : undefined} aria-label={label} title={label} onClick={onSelect}>{icon}</Button></FileControls>;
+}
+
+/** The actions of one file, and where they are kept. */
+export function useActions(folds: boolean) {
+  const [actions, setActions] = useState<readonly Action[]>([]);
+  const put = useCallback((action: Action) => {
+    setActions(all => [...all, action]);
+    return () => setActions(all => all.filter(other => other !== action));
+  }, []);
+  return { actions, host: useMemo(() => ({ put, folds }), [put, folds]) };
+}
+
 /** Find in this file: the same box for a short file and for one of a gigabyte. */
 export function FindInFile({ words, onWords, count, at, busy, onNext, onPrevious, onClose, inputRef, boxRef }: {
   words: string; onWords: (words: string) => void; count: number; at?: number;

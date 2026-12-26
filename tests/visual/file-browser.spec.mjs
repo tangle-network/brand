@@ -599,6 +599,37 @@ test("the list above a file keeps the way to the changes and back to the overvie
   }
 })
 
+test("a phone keeps a short name whole, and a reader's own action stands with the views", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  const page = await context.newPage()
+  await page.goto("/iframe.html?id=files-file-browser--reader-action&viewMode=story&globals=theme:dark")
+  // A touch screen's buttons, as wide as an app may make them.
+  await page.addStyleTag({ content: "[data-files] button { min-width: 48px }" })
+  const contents = page.getByRole("button", { name: "Contents" }), view = page.getByRole("button", { name: "View: Read" })
+  await expect(page.getByText("The words of README.md")).toBeVisible()
+  await expect(contents).toBeHidden()
+  await expect(page.locator("[data-files] [title='README.md']").last()).toBeVisible()
+  await expect(page.locator("[data-files] [data-cut]")).toHaveCount(0)
+  await page.screenshot({ path: "test-results/take-above-action-390.png" })
+  await view.tap()
+  await expect(page.getByRole("menuitemradio", { name: "Read" })).toHaveAttribute("aria-checked", "true")
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: "test-results/take-above-action-menu-390.png" })
+  await page.getByRole("menuitem", { name: "Contents" }).tap()
+  await expect(page.getByText("The chapters of README.md")).toBeVisible()
+  await view.tap()
+  await page.getByRole("menuitemradio", { name: "Source" }).tap()
+  await expect(page.getByText("Three of them.")).toBeVisible()
+  // Another way to see the file has no chapters.
+  await page.getByRole("button", { name: "View: Source" }).tap()
+  await expect(page.getByRole("menuitem", { name: "Contents" })).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.getByRole("radio", { name: "Read" }).click()
+  await expect(contents).toBeVisible()
+  await context.close()
+})
+
 test("a name too long for its bar shows dots where letters are missing", async ({ page }) => {
   for (const width of [320, 390, 700]) {
     await open(page, "long-names", { width })

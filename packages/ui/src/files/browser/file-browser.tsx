@@ -161,7 +161,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
           {side && (switcher || words)}
           {side && <span className="flex-1" />}{side && finder}{folder}{!side && finder}{!side && switcher}
         </div>}
-        {narrow && !one && <div className={cn(row, "min-w-0 flex-1 px-1.5")}>
+        {narrow && !one && <div className={cn(row, "min-w-0 flex-1 pl-1.5", bare && "pr-1.5")}>
           {bare ? <>{switcher || words}<span className="flex-1" />{finder}{!browsing && <Button variant="ghost" size="icon-sm" aria-label="All files" onClick={() => { setBrowsing(true); root.current?.focus({ preventScroll: true }); }}><PanelLeft aria-hidden /></Button>}{browsing && (active || reviewing || overview) && <Button variant="ghost" size="icon-sm" aria-label="Close the tree" onClick={() => { setBrowsing(false); root.current?.focus({ preventScroll: true }); }}><X aria-hidden /></Button>}</>
             : above ? <>{folder}{!side && finder}{reviewing ? points : name || !(side && head === words) && words}</>
             : <><Button variant="ghost" size="icon-sm" aria-label="All files" onClick={() => { setBrowsing(true); root.current?.focus({ preventScroll: true }); }}><ArrowLeft aria-hidden /></Button>{reviewing ? points : name}</>}
@@ -171,7 +171,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
           : !narrow && (reviewing ? <div className={cn(row, "flex-1 px-2")}>{points}<span className={cn("px-1 whitespace-nowrap text-muted-foreground tabular-nums", !alone && "@max-[900px]/files:hidden")}>{changes.length ? `${passed.size} of ${changes.length} seen` : ""}</span></div>
             : <FileTabs className="h-auto min-w-32 flex-1 self-stretch shadow-none" activeId={active} onSelect={open} onClose={store.close} icon={tab => <FileIcon path={tab.path} />} tabs={tabs.map(path => ({ id: path, path, name: path.slice(path.lastIndexOf("/") + 1), dirty: files.drafts.has(path) }))} />)}
         {/* The open file's own name comes before any button. In a narrow bar an open search takes the place of the others; Save keeps its key. */}
-        <div className={cn(row, "ml-auto px-1.5 @max-[560px]/bar:[&:has([role=search])_:is([aria-label=View],[data-yields])]:hidden @min-[641px]/files:@max-[560px]/bar:[&:has([data-more])_[data-take]]:hidden", narrow && "shrink-0", narrow && bare && "hidden")}>
+        <div className={cn(row, "ml-auto px-1.5 @max-[560px]/bar:[&:has([role=search])_:is([aria-label=View],[data-yields])]:hidden @min-[641px]/files:@max-[560px]/bar:[&:has([data-more])_[data-take]]:hidden", narrow && "shrink-0 pl-0", narrow && bare && "hidden")}>
           {agent}
           <div ref={setControls} className={cn(row, "gap-0.5")} />
           {actions && <span aria-hidden className="mx-1 h-5 w-px bg-border @max-[640px]/files:hidden" />}{actions}
