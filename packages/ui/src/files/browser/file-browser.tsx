@@ -165,7 +165,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
 
   const tree = side && (files.state === "ready" ? (reviewing ? changes : files.entries).length === 0 ? <p className="p-4 text-muted-foreground">{reviewing && files.compared !== "ready" ? "" : reviewing ? "Nothing has changed." : "No files yet."}</p>
     : <FileBrowserTree key={reviewing ? "changes" : "files"} entries={files.entries} changes={reviewing ? changes : undefined} active={reviewing ? reached ?? changes[0]?.path : active} writing={writing?.path} drafts={files.drafts} fresh={fresh} marks={marks} names={names} notes={notes} onFolder={onFolder}
-        expanded={store.expanded} onExpanded={reviewing ? undefined : paths => store.keepExpanded(paths)} onOpen={path => { if (reviewing) { setReviewed(path); setReached(path); setBrowsing(false); } else open(path); }} />
+        expanded={store.expanded ?? (onFolder && unread)} onExpanded={reviewing ? undefined : paths => store.keepExpanded(paths)} onOpen={path => { if (reviewing) { setReviewed(path); setReached(path); setBrowsing(false); } else open(path); }} />
     : null);
   // A few files take only the room of their rows.
   const listed = files.entries.length > 40 ? 9999 : 16 + (coarse() ? 44 : 24) * new Set((reviewing ? changes : files.entries).flatMap(({ path }) => path.split("/").filter(Boolean).map((_, at, parts) => parts.slice(0, at + 1).join("/")))).size;
@@ -217,6 +217,8 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   </BarContext.Provider>;
 }
 
+/** Folders that are read when they are opened start closed, or the first press would close them unread. */
+const unread: readonly string[] = [];
 const coarse = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 const mac = () => typeof navigator !== "undefined" && /Mac|iP/.test(navigator.platform);
 

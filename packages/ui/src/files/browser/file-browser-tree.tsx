@@ -19,7 +19,7 @@ export interface FileBrowserTreeProps {
   notes?: ReadonlyMap<string, string>;
   /** What a folder is called when its own name is not for reading, by its path. The path is still said and shown on pointing. */
   names?: ReadonlyMap<string, string>;
-  /** Open folders from last time. Without them the top folders of a small tree start open, unless `onFolder` reads them. */
+  /** Open folders from last time. Without them the top folders of a small tree start open. */
   expanded?: readonly string[];
   onExpanded?: (paths: readonly string[]) => void;
   /** Every folder open, as while filtering. What the person had open comes back after. */
@@ -118,8 +118,7 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
   const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   const { model } = useFileTree({
     paths, search: false, stickyFolders: true, flattenEmptyDirectories: true, nameTruncationPriority: "end",
-    // A folder that is read when it is opened starts closed, or the first press would close it unread.
-    initialExpansion: changes || (!expanded && !onFolder && paths.length <= 60) ? "open" : "closed", initialExpandedPaths: !changes && expanded ? expanded.map(drawn.show) : undefined,
+    initialExpansion: changes || (!expanded && paths.length <= 60) ? "open" : "closed", initialExpandedPaths: !changes && expanded ? expanded.map(drawn.show) : undefined,
     itemHeight: coarse ? 44 : 24, icons: fileIcons, unsafeCSS: rules,
     renderRowDecoration: ({ item, row }) => {
       const { writing, drafts, fresh, marks, notes, inside, changes, folders, drawn } = now.current;
