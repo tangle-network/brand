@@ -244,7 +244,7 @@ export class FilesStore {
     this.set({
       tabs: next, active: path, guessed, reviewing: false,
       following: following ?? (quietly ? this.snapshot.following : false),
-      ...(line ? { target: { path, line, words } } : {}),
+      ...(line || words ? { target: { path, line: line ?? 1, words } } : {}),
     });
     if (this.byPath.has(path)) this.markSeen(path);
     this.keep();

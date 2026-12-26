@@ -70,7 +70,7 @@ export function Finder({ entries, source, recent, active, onOpen, onClose }: {
   const one = (hit: Hit, i: number) => <div key={i} id={`files-hit-${i}`} role="option" aria-selected={i === at} onMouseMove={() => { if (i !== at) setAt(i); }} onClick={() => go(hit)}
     className={cn("flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 py-1 pointer-coarse:min-h-11", i === at && "bg-[var(--ix-sel-bg)]")}>
     <FileIcon path={hit.path} />
-    <span className="grid min-w-0 flex-1"><FileName path={hit.path} folder />{hit.text && <span className="truncate text-muted-foreground">{hit.line}: {bold(hit.text, words)}</span>}</span>
+    <span className="grid min-w-0 flex-1"><FileName path={hit.path} folder />{hit.text && <span className="truncate text-muted-foreground">{hit.line && `${hit.line}: `}{bold(hit.text, words)}</span>}</span>
     {hit.line && !hit.text && <span className="shrink-0 text-muted-foreground tabular-nums">Line {hit.line.toLocaleString()}</span>}
   </div>;
   return <div className="absolute inset-0 z-20 flex justify-center p-3 pt-12" onPointerDown={event => { if (event.target === event.currentTarget) onClose(); }}>
