@@ -1,3 +1,9 @@
+## 12.0.70
+
+### Patch Changes
+
+- 005374a: Text and code files open again in the file browser. 12.0.69 left out an import that their Find button needs.
+
 ## 12.0.69
 
 ### Patch Changes
