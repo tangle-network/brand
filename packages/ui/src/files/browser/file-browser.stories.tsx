@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Download } from "lucide-react";
+import { Download, List } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "../../primitives/button";
 import { Input } from "../../primitives/input";
 import { FileBrowser } from "./file-browser";
 import { FileBrowserTree } from "./file-browser-tree";
-import { FileBar } from "./file-controls";
+import { FileAction, FileBar } from "./file-controls";
 import { FileView } from "./file-view";
 import { gigabyteSource, linuxSource, documentsSource, longPaperSource, longLinesSource, longTableSource, packSource, playSource, repositorySource } from "./file-browser.fixtures";
+import type { FileReader } from "./readers";
 import { RowList, type RowListHandle } from "./row-list";
 import { FileError, memorySource, readHttp, type FileEntry, type FileSource } from "./source";
 import { Glance } from "./try-it.fixtures";
@@ -81,9 +82,18 @@ export const ListAboveWithChanges: Story = { render: () => <div className="h-dvh
 const changing = repositorySource("above-changes");
 /** The same column, with something to see before a file is open. */
 export const ListAboveWithOverview: Story = { render: () => <div className="h-dvh w-full max-w-[26rem] bg-card"><FileBrowser listAbove remember={false} title="Routes" overview={<p className="p-6">Four files about one route.</p>} source={{ ...above, id: "above-overview" }} /></div> };
+/** A reader with an action of its own. Where the name needs the room it stands in the menu with the views. */
+export const ReaderAction: Story = { render: () => <Over remember={false} start="README.md" readers={[chapters]} make={() => memorySource("reader-action", {
+  "README.md": "# Practices\n\nThree of them.\n", "notes/first.md": "# First\n", "notes/what-people-practise-most-slowly.md": "# Slowly\n",
+})} /> };
+const chapters: FileReader = { id: "chapters", label: "Read", reads: ({ path }) => path.endsWith(".md"), Reader: ({ path }) => {
+  const [open, setOpen] = useState(false);
+  return <><FileAction label="Contents" icon={<List aria-hidden />} onSelect={() => setOpen(true)} /><p className="p-6">{open ? "The chapters of " : "The words of "}{path}</p></>;
+} };
 /** Names too long for the bar over a file. */
 export const LongNames: Story = { render: () => <Over remember={false} start="conversations/slow-practices-today.json" make={() => memorySource("long-names", {
   "conversations/slow-practices-today.json": "{\n  \"asked\": \"Which of them helps?\"\n}\n", "README.md": "# Practices\n",
+  "readings-from-the-northern-station-2023-03.csv": "day,mm\n1,4\n", "readings-from-the-northern-station-2023-06.csv": "day,mm\n1,2\n",
 })} /> };
 
 /** The first part of a file comes at once and the rest a second later, as over a slow line. */
@@ -169,6 +179,10 @@ function Crew() {
 }
 /** What happened to each file, and folders that go by a name instead of an id. */
 export const MarksAndNames: Story = { render: () => <Crew /> };
+
+const alike = ["orders-2023-03.csv", "orders-2023-04.csv", "readings-from-the-northern-station-2023-03.csv", "readings-from-the-northern-station-2023-04.csv", "README.md"];
+/** Names that begin alike, in a narrow list and a wider one. */
+export const NamesAlike: Story = { render: () => <div className="flex h-dvh gap-3 p-2">{["w-40", "w-48"].map(wide => <div key={wide} data-list className={`${wide} shrink-0`}><FileBrowserTree label={wide} entries={alike.map(name => ({ path: `data/${name}` }))} onOpen={() => undefined} /></div>)}</div> };
 
 /** The tree in boxes that have no height of their own: a few files, and many. */
 export const TreesWithoutAHeight: Story = { render: () => <div className="space-y-6 p-4">

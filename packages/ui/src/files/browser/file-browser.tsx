@@ -5,7 +5,7 @@ import { SegmentedControl } from "../../primitives/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../primitives/select";
 import { cn } from "../../lib/utils";
 import { FileTabs } from "../file-tabs";
-import { BarContext, useBar } from "./file-controls";
+import { BarContext, useBar, useFull } from "./file-controls";
 import { FileBrowserTree, type FileBrowserTreeProps } from "./file-browser-tree";
 import { FileIcon } from "./file-icon";
 import { FileName } from "../file-name";
@@ -55,7 +55,8 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   const root = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false), [browse, setBrowsing] = useState<boolean>(), [finding, setFinding] = useState(false);
   const [controls, setControls] = useState<HTMLElement | null>(null);
-  const { bar, press } = useBar(controls);
+  const { bar, press } = useBar(controls), over = useRef<HTMLDivElement>(null);
+  useFull(over);
   const { active, tabs, fresh, reviewing, changes, since, writing, following, folded, wide } = files;
   // A file nobody asked for does not hide the list from someone who came to see it.
   const browsing = browse ?? (files.guessed && !reviewing);
@@ -137,7 +138,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   const folder = (!narrow || above) && <Button variant="ghost" size="icon-sm" aria-label={folded ? "Show the tree" : "Hide the tree"} title={`${folded ? "Show" : "Hide"} the tree (${mac() ? "⌘" : "Ctrl+"}B)`} aria-expanded={!folded} onClick={() => store.fold()}><PanelLeft aria-hidden /></Button>;
   const agent = writing && (following ? <Button variant="ghost" size="sm" aria-pressed onClick={() => store.follow(false)} className="gap-1.5"><Crosshair aria-hidden /><span className="@max-[640px]/files:sr-only @max-[560px]/bar:sr-only">Following</span></Button>
     : <Button variant="ghost" size="sm" onClick={() => store.follow(true)} title={`Writing ${writing.path}`} className="gap-1.5"><Crosshair aria-hidden /><span className="@max-[640px]/files:sr-only @max-[560px]/bar:sr-only">Follow</span></Button>);
-  const name = active && <span className="flex min-w-0 flex-1 items-center gap-2 px-1"><FileIcon path={active} /><span className="min-w-0 font-medium"><FileName path={active} /></span></span>;
+  const name = active && <span data-open className="flex min-w-0 flex-1 items-center gap-2 px-1"><FileIcon path={active} /><span className="min-w-0 font-medium"><FileName path={active} /></span></span>;
   const words = overview ? <Button variant="ghost" size="sm" className="min-w-0 font-medium" aria-current={active === undefined || undefined} onClick={() => { store.leave(); setBrowsing(false); }}><span className="truncate">{title ?? "Files"}</span></Button>
     : <span className="min-w-0 truncate px-2 font-medium">{title ?? (only ? "Changes" : "Files")}</span>;
   const row = "flex min-w-0 items-center gap-1";
@@ -156,12 +157,12 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
       style={{ "--files-side": "var(--surface-chrome)", "--files-paper": "hsl(var(--card))", ...style } as CSSProperties} onKeyDown={keys}>
       {above && side && head && <div className={cn(row, "h-11 shrink-0 px-1.5 pointer-coarse:h-13")}>{head}<span className="flex-1" />{finder}</div>}
       {above && tree && <div className="relative shrink-0 border-b border-border" style={{ height: `min(36%, ${listed}px)` }}>{tree}{!head && <span className="absolute top-1 right-1.5 z-10 bg-[var(--files-side)]">{finder}</span>}</div>}
-      <div className="flex h-11 shrink-0 items-stretch border-b border-border pointer-coarse:h-13">
+      <div ref={over} className="flex h-11 shrink-0 items-stretch border-b border-border pointer-coarse:h-13">
         {!one && !narrow && <div className={cn(row, "shrink-0 px-1.5", side && "border-r border-border")} style={side ? { width: wide } : undefined}>
           {side && (switcher || words)}
           {side && <span className="flex-1" />}{side && finder}{folder}{!side && finder}{!side && switcher}
         </div>}
-        {narrow && !one && <div className={cn(row, "min-w-0 flex-1 px-1.5")}>
+        {narrow && !one && <div className={cn(row, "min-w-0 flex-1 pl-1.5", bare && "pr-1.5")}>
           {bare ? <>{switcher || words}<span className="flex-1" />{finder}{!browsing && <Button variant="ghost" size="icon-sm" aria-label="All files" onClick={() => { setBrowsing(true); root.current?.focus({ preventScroll: true }); }}><PanelLeft aria-hidden /></Button>}{browsing && (active || reviewing || overview) && <Button variant="ghost" size="icon-sm" aria-label="Close the tree" onClick={() => { setBrowsing(false); root.current?.focus({ preventScroll: true }); }}><X aria-hidden /></Button>}</>
             : above ? <>{folder}{!side && finder}{reviewing ? points : name || !(side && head === words) && words}</>
             : <><Button variant="ghost" size="icon-sm" aria-label="All files" onClick={() => { setBrowsing(true); root.current?.focus({ preventScroll: true }); }}><ArrowLeft aria-hidden /></Button>{reviewing ? points : name}</>}
@@ -171,7 +172,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
           : !narrow && (reviewing ? <div className={cn(row, "flex-1 px-2")}>{points}<span className={cn("px-1 whitespace-nowrap text-muted-foreground tabular-nums", !alone && "@max-[900px]/files:hidden")}>{changes.length ? `${passed.size} of ${changes.length} seen` : ""}</span></div>
             : <FileTabs className="h-auto min-w-32 flex-1 self-stretch shadow-none" activeId={active} onSelect={open} onClose={store.close} icon={tab => <FileIcon path={tab.path} />} tabs={tabs.map(path => ({ id: path, path, name: path.slice(path.lastIndexOf("/") + 1), dirty: files.drafts.has(path) }))} />)}
         {/* The open file's own name comes before any button. In a narrow bar an open search takes the place of the others; Save keeps its key. */}
-        <div className={cn(row, "ml-auto px-1.5 @max-[560px]/bar:[&:has([role=search])_:is([aria-label=View],[data-yields])]:hidden @min-[641px]/files:@max-[560px]/bar:[&:has([data-more])_[data-take]]:hidden", narrow && "shrink-0", narrow && bare && "hidden")}>
+        <div className={cn(row, "ml-auto px-1.5 @max-[560px]/bar:[&:has([role=search])_:is([aria-label=View],[data-yields])]:hidden @min-[641px]/files:@max-[560px]/bar:[&:has([data-more])_[data-take]]:hidden", narrow && "shrink-0 pl-0", narrow && bare && "hidden")}>
           {agent}
           <div ref={setControls} className={cn(row, "gap-0.5")} />
           {actions && <span aria-hidden className="mx-1 h-5 w-px bg-border @max-[640px]/files:hidden" />}{actions}

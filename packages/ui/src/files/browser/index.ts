@@ -3,7 +3,7 @@ export { FileBrowserTree, type FileBrowserTreeProps } from "./file-browser-tree"
 export { FileView, type FileViewProps } from "./file-view";
 export { filesInside, folderFiles, jsonPack, withFolders, zipFolder, type FolderFile, type Held } from "./folders";
 export { zipFiles } from "./zip";
-export { FileBar, FileControls } from "./file-controls";
+export { FileAction, FileBar, FileControls } from "./file-controls";
 export { RowList, type RowListHandle } from "./row-list";
 export { longLineLanguage, longLineOptions } from "./lines";
 export { fileReaders, type CompareProps, type FileReader, type ReaderProps } from "./readers";
