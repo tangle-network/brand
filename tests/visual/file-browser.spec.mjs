@@ -627,6 +627,13 @@ test("a phone keeps a short name whole, and a reader's own action stands with th
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.getByRole("radio", { name: "Read" }).click()
   await expect(contents).toBeVisible()
+  // Beside the tree, in an app with larger type.
+  await page.setViewportSize({ width: 960, height: 755 })
+  await page.addStyleTag({ content: "html { font-size: 19px }" })
+  await expect(view).toBeVisible()
+  await expect(contents).toBeHidden()
+  await expect(page.locator("[data-files] [data-cut]")).toHaveCount(0)
+  await page.screenshot({ path: "test-results/take-above-action-960.png" })
   await context.close()
 })
 

@@ -115,7 +115,7 @@ export function FileView({ source, path, version, readers, only, target, tail, p
     {labels.length > 1 && <FileControls>
       <SegmentedControl className={`order-first ${WIDE}`} size="sm" aria-label="View" value={label!} onValueChange={pick} options={labels.map(value => ({ value, label: value }))} />
       <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" data-yields aria-label={`View: ${label}`} className="order-first hidden gap-1 px-2 @max-[640px]/files:flex @max-[560px]/bar:flex">{label}<ChevronDown aria-hidden className="text-muted-foreground" /></Button></DropdownMenuTrigger>
+        <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" data-yields aria-label={`View: ${label}`} className="order-first hidden gap-1 px-2 @max-[640px]/files:flex @max-[35rem]/bar:flex">{label}<ChevronDown aria-hidden className="text-muted-foreground" /></Button></DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuRadioGroup value={label} onValueChange={pick}>{labels.map(value => <DropdownMenuRadioItem key={value} value={value}>{value}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>
           {/* An action may open a sheet, which takes the keyboard once the menu has given it back. */}

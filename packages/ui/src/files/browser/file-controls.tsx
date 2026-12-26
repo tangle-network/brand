@@ -47,8 +47,8 @@ export function FileControls({ children }: { children: ReactNode }) {
 interface Action { label: string; icon: ReactNode; act: () => void }
 /** The actions a reader puts on its file. `folds` says that a narrow bar has a menu for them. */
 export const ActionsContext = createContext<{ put: (action: Action) => () => void; folds: boolean } | undefined>(undefined);
-/** What a narrow bar leaves out, so the file's name keeps its room. */
-export const WIDE = "@max-[640px]/files:hidden @max-[560px]/bar:hidden";
+/** What a narrow bar leaves out, so the file's name keeps its room. An app with larger type has less of it. */
+export const WIDE = "@max-[640px]/files:hidden @max-[35rem]/bar:hidden";
 
 /** Something a person does now and then with the open file, such as going to a chapter. It is a button in the bar, and a line of the menu with the views where the bar is narrow. */
 export function FileAction({ label, icon, onSelect }: { label: string; icon: ReactNode; onSelect: () => void }) {
