@@ -140,6 +140,9 @@ describe("a row's price", () => {
     expect(read(priced("$0.04/image"))).toEqual({ price: "$0.04", line: "xAI" });
     expect(read(priced({ in: 2, out: 6 }, "On your plan")).line).toBe("On your plan");
   });
+  it("shows no price where the person's own plan pays, whatever the plan is called", () => {
+    expect(read({ ...priced({ in: 2, out: 6 }), paidBy: "Your Claude Max 20x plan" })).toEqual({ price: undefined, line: "xAI" });
+  });
 });
 
 it("opens the same list from a form, and an entry that opens something is never the value", async () => {

@@ -29,6 +29,8 @@ export interface ComposerChoice {
   makerLabel?: string;
   /** Both numbers of a model paid by the token, or an amount with its own unit, such as "$0.04/image". */
   price?: string | ChoicePrice;
+  /** Whose plan or key pays for it, such as "Your Claude plan". It stands in the price's place, and no price is shown. */
+  paidBy?: string;
   /** Host-formatted leaving date, e.g. "23 Dec". */
   leaving?: string;
   value: string;
@@ -77,7 +79,7 @@ export function detailOf(choice: ComposerChoice, kind: ChoiceKind) {
   if (choice.trouble) return choice.trouble;
   if (choice.leaving) return `Leaving ${choice.leaving}`;
   if (choice.description || kind !== "model" || choice.value === "") return choice.description;
-  if (typeof choice.price === "object" && choice.price.out) return `${choiceDollars(choice.price.out)} for answers`;
+  if (!choice.paidBy && typeof choice.price === "object" && choice.price.out) return `${choiceDollars(choice.price.out)} for answers`;
   const maker = productMarkLabel(choice.makerLabel ?? choice.provider ?? modelMaker(choice.value));
   return maker === choice.value ? undefined : maker;
 }
@@ -88,9 +90,14 @@ export function Price({ price }: { price: string | ChoicePrice }) {
     return <span className="tc-choice-price" title={`${read} for what it reads${price.out ? ` and ${choiceDollars(price.out)} for what it writes` : ""}, per million tokens. That is about 750,000 words.`}>
       {read}<span className="sr-only"> for reading</span></span>;
   }
-  // Words in a price's place, such as whose plan pays, read as words.
-  const unit = price.indexOf("/"), words = !/\d/.test(price);
-  return <span className="tc-choice-price" data-words={words || undefined}>{unit < 0 ? price : <>{price.slice(0, unit)}<small>{price.slice(unit)}</small></>}</span>;
+  const unit = price.indexOf("/");
+  return <span className="tc-choice-price">{unit < 0 ? price : <>{price.slice(0, unit)}<small>{price.slice(unit)}</small></>}</span>;
+}
+
+/** What stands at the end of a row: whose plan pays, or else the price. */
+function RowCost({ choice }: { choice: ComposerChoice }) {
+  if (choice.paidBy) return <span className="tc-choice-paid" title={choice.paidBy}>{choice.paidBy}</span>;
+  return choice.price ? <Price price={choice.price} /> : null;
 }
 
 /** The logo and the two lines every row has, in a list or closed over one. */
@@ -110,7 +117,7 @@ const usableFirst = (choices: readonly ComposerChoice[]) => [...choices].sort((a
 
 /** A line that does not fit says the rest in its tooltip. One that fits has none. */
 function nameCutText(event: PointerEvent<HTMLElement>) {
-  const line = (event.target as Element).closest<HTMLElement>(".tc-choice-name, .tc-choice-detail");
+  const line = (event.target as Element).closest<HTMLElement>(".tc-choice-name, .tc-choice-detail, .tc-choice-paid");
   if (line) line.title = line.scrollWidth > line.clientWidth || line.scrollHeight > line.clientHeight + 4 ? line.textContent ?? "" : "";
 }
 
@@ -268,7 +275,7 @@ export function ChoiceRows({ kind, sections, find = nouns[kind].find, searchable
               <div id={idOf(item)} className={cn("tc-choice", ixSelected)} data-choice={choice.value} aria-checked={chosen}
                 data-trouble={choice.trouble || (choice.disabled && choice.description) ? "" : undefined} aria-posinset={position} aria-setsize={count}>
                 <ChoiceWords choice={choice} kind={section!.kind} />
-                {choice.price && <Price price={choice.price} />}
+                <RowCost choice={choice} />
               </div>
             </Command.Item>;
           }} />
@@ -520,7 +527,7 @@ function ChoiceControl({
   const button = trigger ?? <button type="button" id={id} disabled={disabled} className={shape} aria-label={name} aria-labelledby={labelledBy} data-trouble={trouble}
     aria-describedby={[describedBy, (field || ariaLabel || labelledBy) && chosenId].filter(Boolean).join(" ") || undefined}>
     {shown.moves > 0 && <i key={shown.moves} className="tc-moved" aria-hidden />}{words}
-    {field ? <>{selected?.price && <Price price={selected.price} />}<ChevronDown size={18} aria-hidden /></> : <ChevronRight size={16} aria-hidden />}
+    {field ? <>{selected && <RowCost choice={selected} />}<ChevronDown size={18} aria-hidden /></> : <ChevronRight size={16} aria-hidden />}
   </button>;
   const passEscape = (event: Event) => {
     if (open && inner) { event.preventDefault(); return setInner(false); }
