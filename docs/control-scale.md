@@ -72,7 +72,12 @@ Settings compose four primitives from `@tangle-network/ui/primitives`, all at th
 
 `SettingsRow value={...}` displays read-only data in a foreground 14px span; `mono` applies only to that span. A supplied `value`, including `0`, `""`, `false`, `null` or `undefined`, keeps the value span. Mixed React content stays intact, and `children` still renders after the value for an action or control. Values align right in wide cards, including `stacked` rows; compact value rows use the existing bounded inline columns. Below 34rem values stack below the label, aligned left, even in `compact`; rows without `value` keep their existing layout and control/message wiring. Product formatters, loading states and fallback values stay with the caller.
 
-Rows and lists respond to their card's width, not the viewport's. `PageShell measure="settings"` frames the page: a 13rem section column beside a 48rem article from 60rem of frame width, and a 56px tab strip below that.
+Rows and lists respond to their card's width, not the viewport's.
+
+An app's own settings use `SettingsPage`: one 45rem column on the page's plane, with a title and one soft panel for each subject.
+The first page holds what people change most, and a `SettingsLink` in a `SettingsPanel` opens each of the others. A page under it takes `back`, the link to the first page.
+Inside it a `SettingsSection` is a panel too: no border, rows flush to the panel's inset, and each control or value under its label.
+`PageShell measure="settings"` is the other frame, for settings that sit beside something else, such as a project's: a 13rem section column beside a 48rem article from 60rem of frame width, and a 56px tab strip below that.
 
 ## Utilities
 
