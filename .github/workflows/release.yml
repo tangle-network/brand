@@ -118,6 +118,10 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # `pnpm typecheck` without its build of brand, which the step above has just done.
+      - name: Check the types
+        run: pnpm -r exec tsc --noEmit
+
       - name: Admit the release versions
         uses: tangle-network/agent-runtime/.github/actions/admit-release@18749b731dc159cd20adf44b3c50188b4e233a65
         with:
