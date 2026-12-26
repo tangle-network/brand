@@ -1,3 +1,10 @@
+## 12.0.64
+
+### Patch Changes
+
+- 9f3d0d1: A list of models keeps an app's own groups in the order the app gives them, also when none of a group's models can be used. A choice with `paidBy`, such as "Your plan", says so in the price's place and shows no price.
+- 7a783c3: `ChoicePanel` chooses the agent, the model, its program and how hard it thinks in one small panel over the message box, or a sheet on a phone that stays above the keyboard. `ChoiceField` and `ThinkingLine` are the same row and the same line in a form. Every list of agents, models or programs is `ChoiceList`: a large logo, the name, one line that differs from row to row, and the price. A price can be two numbers, `{ in, out }`. The one in use leads its group, and a search puts names that start with what was typed first. `ComposerControls` and the pickers it holds stay until the apps have moved.
+
 ## 12.0.63
 
 ### Patch Changes
