@@ -186,6 +186,7 @@
 .tangle-data-status[data-run-status="done"] { --tangle-dt-status: var(--run-pass); }
 .tangle-data-status[data-run-status="failed"] { --tangle-dt-status: var(--run-fail); }
 .tangle-data-status[data-run-status="needs-you"] { --tangle-dt-status: var(--text-primary); }
+.tangle-data-status:is([data-run-status="not-started"], [data-run-status="skipped"]) { --tangle-dt-status: var(--text-dim); }
 .tangle-data-status[data-run-status="running"] > svg { animation: tangle-breathe var(--motion-ambient, 2s) infinite; }
 @media (prefers-reduced-motion: reduce) { .tangle-data-status > svg { animation: none !important; } }
 
