@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, Check, MoreHorizontal, Search, WrapText, X } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../primitives/button";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../primitives/dropdown-menu";
@@ -45,17 +45,53 @@ export function FileControls({ children }: { children: ReactNode }) {
 }
 
 interface Action { label: string; icon: ReactNode; act: () => void }
-/** The actions a reader puts on its file. `folds` says that a narrow bar has a menu for them. */
+/** The actions a reader puts on its file. `folds` says that a full bar has a menu for them. */
 export const ActionsContext = createContext<{ put: (action: Action) => () => void; folds: boolean } | undefined>(undefined);
-/** What a narrow bar leaves out, so the file's name keeps its room. An app with larger type has less of it. */
-export const WIDE = "@max-[640px]/files:hidden @max-[35rem]/bar:hidden";
+/** What gives way in a bar that has no room for the open file's whole name, and the menu that takes its place. */
+export const FOLDS = "[[data-full]_&]:hidden", FOLDED = "hidden [[data-full]_&]:flex";
+const seen = (element: Element | null | undefined) => Boolean(element?.getClientRects().length);
 
-/** Something a person does now and then with the open file, such as going to a chapter. It is a button in the bar, and a line of the menu with the views where the bar is narrow. */
+/** Gives the keyboard to the chosen view when the button that had it has gone from the bar. */
+export function keepKeyboard(bar: Element | null | undefined) {
+  for (const element of bar?.querySelectorAll<HTMLElement>("[aria-label=View] [aria-checked=true], [data-views]") ?? []) if (seen(element)) { element.focus({ preventScroll: true }); return; }
+}
+
+/**
+ * Marks the bar `data-full` while the open file's name would be cut beside the views and the reader's actions, or they
+ * would not fit. It asks the bar itself, so it holds in any type, for any name and beside any button. Where folding
+ * would not give the name more room, everything stays.
+ */
+export function useFull(bar: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const row = bar.current;
+    if (!row) return;
+    const measure = () => {
+      const held = document.activeElement, had = row.contains(held) && seen(held);
+      row.removeAttribute("data-full");
+      const name = row.querySelector("[aria-selected=true] [data-name], [data-open] [data-name]");
+      const room = name?.clientWidth ?? 0, cut = Boolean(name) && name!.scrollWidth > room, over = row.scrollWidth > row.clientWidth;
+      if (cut || over) {
+        row.setAttribute("data-full", "");
+        if (!over && name!.clientWidth <= room) row.removeAttribute("data-full");
+      }
+      if (had && !seen(held)) keepKeyboard(row);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const size = new ResizeObserver(measure), words = new MutationObserver(measure);
+    size.observe(row);
+    words.observe(row, { childList: true, subtree: true, characterData: true, attributeFilter: ["aria-selected"] });
+    document.fonts?.addEventListener("loadingdone", measure);
+    return () => { size.disconnect(); words.disconnect(); document.fonts?.removeEventListener("loadingdone", measure); };
+  }, [bar]);
+}
+
+/** Something a person does now and then with the open file, such as going to a chapter. It is a button in the bar, and a line of the menu with the views where the name needs the room. */
 export function FileAction({ label, icon, onSelect }: { label: string; icon: ReactNode; onSelect: () => void }) {
   const { put, folds } = useContext(ActionsContext) ?? {}, latest = useRef(onSelect);
   latest.current = onSelect;
   useEffect(() => put?.({ label, icon, act: () => latest.current() }), [put, label]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <FileControls><Button variant="ghost" size="icon-sm" data-yields className={folds ? WIDE : undefined} aria-label={label} title={label} onClick={onSelect}>{icon}</Button></FileControls>;
+  return <FileControls><Button variant="ghost" size="icon-sm" data-yields className={folds ? FOLDS : undefined} aria-label={label} title={label} onClick={onSelect}>{icon}</Button></FileControls>;
 }
 
 /** The actions of one file, and where they are kept. */

@@ -70,9 +70,9 @@ export const ListAboveWithChanges: Story = { render: () => <div className="h-dvh
 const changing = repositorySource("above-changes");
 /** The same column, with something to see before a file is open. */
 export const ListAboveWithOverview: Story = { render: () => <div className="h-dvh w-full max-w-[26rem] bg-card"><FileBrowser listAbove remember={false} title="Routes" overview={<p className="p-6">Four files about one route.</p>} source={{ ...above, id: "above-overview" }} /></div> };
-/** A reader with an action of its own. On a phone it stands in the menu with the views, and the file keeps its name. */
+/** A reader with an action of its own. Where the name needs the room it stands in the menu with the views. */
 export const ReaderAction: Story = { render: () => <Over remember={false} start="README.md" readers={[chapters]} make={() => memorySource("reader-action", {
-  "README.md": "# Practices\n\nThree of them.\n", "notes/first.md": "# First\n",
+  "README.md": "# Practices\n\nThree of them.\n", "notes/first.md": "# First\n", "notes/what-people-practise-most-slowly.md": "# Slowly\n",
 })} /> };
 const chapters: FileReader = { id: "chapters", label: "Read", reads: ({ path }) => path.endsWith(".md"), Reader: ({ path }) => {
   const [open, setOpen] = useState(false);

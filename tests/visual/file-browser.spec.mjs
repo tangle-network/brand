@@ -627,14 +627,55 @@ test("a phone keeps a short name whole, and a reader's own action stands with th
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.getByRole("radio", { name: "Read" }).click()
   await expect(contents).toBeVisible()
-  // Beside the tree, in an app with larger type.
-  await page.setViewportSize({ width: 960, height: 755 })
-  await page.addStyleTag({ content: "html { font-size: 19px }" })
-  await expect(view).toBeVisible()
-  await expect(contents).toBeHidden()
-  await expect(page.locator("[data-files] [data-cut]")).toHaveCount(0)
-  await page.screenshot({ path: "test-results/take-above-action-960.png" })
   await context.close()
+})
+
+test("the views fold only where the open file's name needs their room", async ({ page }) => {
+  const switcher = page.getByRole("radiogroup", { name: "View" }), menu = page.getByRole("button", { name: /^View: / }), cut = page.locator("[role=tab][aria-selected=true] [data-cut], [data-open] [data-cut]")
+  const long = "what-people-practise-most-slowly.md"
+  const fits = () => page.evaluate(() => { const bar = document.querySelector("[aria-label=View]").closest("[data-files] > div"); return bar.scrollWidth <= bar.clientWidth })
+  for (const [width, type] of [[1440, 16], [1440, 19], [1288, 19], [960, 19], [800, 19], [390, 16], [390, 19]]) {
+    await open(page, "reader-action", { width })
+    await page.addStyleTag({ content: `html { font-size: ${type}px }` })
+    const at = `${width}-${type}`, tree = async () => { const back = page.getByRole("button", { name: "All files" }); if (await back.isVisible()) await back.click() }
+    // A short name is whole at every width.
+    await expect(page.getByText("The words of README.md")).toBeVisible()
+    await expect(cut).toHaveCount(0)
+    await expect(switcher.or(menu).filter({ visible: true })).toHaveCount(1)
+    expect(await fits(), at).toBe(true)
+    if (width >= 1288) await expect(switcher).toBeVisible()
+    if (width === 390 && type === 19) await expect(menu).toBeVisible()
+    await page.screenshot({ path: `test-results/take-name-short-${at}.png` })
+    // Several files are open, and a long one is read.
+    await tree()
+    await row(page, "notes").click()
+    await row(page, "first.md").click()
+    await tree()
+    await row(page, long).click()
+    await expect(page.getByText(`The words of notes/${long}`)).toBeVisible()
+    await page.screenshot({ path: `test-results/take-name-long-${at}.png` })
+    expect(await fits(), at).toBe(true)
+    // Cut or not, it ends as the file does. The views stay beside a name that would gain nothing.
+    for (const part of await cut.all()) await expect(part).toHaveAttribute("data-cut", /….*\.md$/)
+    if (width === 1440 && type === 16) await expect(switcher).toBeVisible()
+    if (width <= 800) await expect(menu).toBeVisible()
+    if (width >= 800) {
+      await tab(page, "README.md").click()
+      await expect(page.getByText("The words of README.md")).toBeVisible()
+      await expect(cut).toHaveCount(0)
+      await page.screenshot({ path: `test-results/take-name-tabs-${at}.png` })
+    }
+  }
+})
+
+test("the keyboard stays on the views when they fold and come back", async ({ page }) => {
+  await open(page, "reader-action", { width: 1440 })
+  await page.getByRole("radio", { name: "Read" }).focus()
+  await page.setViewportSize({ width: 700, height: 900 })
+  await page.addStyleTag({ content: "html { font-size: 24px }" })
+  await expect(page.getByRole("button", { name: "View: Read" })).toBeFocused()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(page.getByRole("radio", { name: "Read" })).toBeFocused()
 })
 
 test("a name too long for its bar shows dots where letters are missing", async ({ page }) => {

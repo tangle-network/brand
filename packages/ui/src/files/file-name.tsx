@@ -27,7 +27,7 @@ export function shortFolder(folder: string, fits: Fits): string {
 let ruler: CanvasRenderingContext2D | null | undefined;
 
 /** Words in the room they get. A screen reader, a copy and a search still meet all of them. */
-function Cut({ words, short, className }: { words: string; short: (words: string, fits: Fits) => string; className?: string }) {
+function Cut({ words, short, className, ...rest }: { "data-name"?: boolean; words: string; short: (words: string, fits: Fits) => string; className?: string }) {
   const box = useRef<HTMLSpanElement>(null), [shown, setShown] = useState<string>();
   useLayoutEffect(() => {
     const element = box.current;
@@ -48,7 +48,7 @@ function Cut({ words, short, className }: { words: string; short: (words: string
     watcher.observe(element);
     return () => watcher.disconnect();
   }, [words, short]);
-  return <span ref={box} className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden whitespace-pre", className)}>
+  return <span ref={box} {...rest} className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden whitespace-pre", className)}>
     <span className={cn("[grid-area:1/1]", shown !== undefined && "opacity-0")}>{words}</span>
     {shown !== undefined && <span aria-hidden data-cut={shown} className="[grid-area:1/1] before:content-[attr(data-cut)]" />}
   </span>;
@@ -69,6 +69,6 @@ export function FileName({ path, title = path, folder, className, folderClassNam
   const at = path.lastIndexOf("/") + 1, before = folder === "before";
   const above = folder && at > 0 && <Cut words={path.slice(0, before ? at : at - 1)} short={shortFolder} className={cn("shrink-[9999] text-muted-foreground", folderClassName)} />;
   return <span title={title} className={cn("flex min-w-0 items-baseline", !before && "gap-2", className)}>
-    {before && above}<Cut words={path.slice(at)} short={shortName} />{!before && above}
+    {before && above}<Cut data-name words={path.slice(at)} short={shortName} />{!before && above}
   </span>;
 }
