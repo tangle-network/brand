@@ -229,10 +229,11 @@ export function FileBrowserTree({ entries, changes, active, writing, drafts, fre
   }, [model]);
 
   const rowOf = (event: { nativeEvent: Event }) => event.nativeEvent.composedPath().find((node): node is HTMLElement => node instanceof HTMLElement && node.dataset.itemPath !== undefined);
-  return <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden" onMouseOver={names && (event => {
-    const row = rowOf(event);
-    if (row && row.title !== (row.dataset.rowPath ?? "")) row.title = row.dataset.rowPath ?? "";
-  })} onClick={event => {
+  return <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden" onMouseOver={event => {
+    // A name that is cut, or that is not the file's own, says the whole path.
+    const row = rowOf(event), title = row && (row.dataset.rowPath ?? (row.querySelector("[data-short]") ? drawn.real(row.dataset.itemPath!).replace(/\/$/, "") : ""));
+    if (row && row.title !== title) row.title = title!;
+  }} onClick={event => {
     // The open file's own row: on a phone that is the way back to it.
     if (open && rowOf(event)?.dataset.itemPath === open) onOpen(active!);
   }}>

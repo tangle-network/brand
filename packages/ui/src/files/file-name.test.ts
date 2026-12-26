@@ -5,10 +5,14 @@ const upTo = (letters: number) => (words: string) => Array.from(words).length <=
 
 describe("a name with too little room", () => {
   it.each([
-    ["report-on-the-harbour-draft-1.md", 20, "report-o…-draft-1.md"],
+    ["report-on-the-harbour-draft-1.md", 20, "report-…r-draft-1.md"],
     ["report-on-the-harbour-draft-1.md", 13, "r…-draft-1.md"],
     ["report-on-the-harbour-draft-1.md", 9, "r…ft-1.md"],
     ["report-on-the-harbour-draft-1.md", 5, "r….md"],
+    ["orders-2023-03.csv", 17, "ord…s-2023-03.csv"],
+    ["orders-2023-03.csv", 14, "o…-2023-03.csv"],
+    ["orders-2023-04.csv", 12, "o…023-04.csv"],
+    ["map-04.csv", 9, "m…-04.csv"],
     ["agent-runtime.ts", 12, "agent-ru….ts"],
     ["agent-runtime.ts", 2, "a….ts"],
     ["Makefile", 5, "Make…"],

@@ -668,6 +668,25 @@ test("the views fold only where the open file's name needs their room", async ({
   }
 })
 
+test("names that begin alike still differ in a narrow list, and say themselves whole on pointing", async ({ page }) => {
+  for (const width of [1288, 390]) {
+    await open(page, "names-alike", { width })
+    for (const at of [0, 1]) {
+      const list = page.locator("[data-list]").nth(at), names = list.locator("[role=treeitem]:not([data-file-tree-sticky-row]) [data-item-section=content] > [data-truncate-container]")
+      await expect(names).toHaveCount(6)
+      await expect(list.locator("[data-short]").first()).toBeAttached()
+      const shown = await names.evaluateAll(names => names.map(name => name.dataset.short ?? name.textContent))
+      expect(new Set(shown).size, shown.join(" ")).toBe(6)
+      for (const name of ["orders", "readings-from-the-northern-station"]) for (const month of ["03", "04"]) expect(shown.some(words => words[0] === name[0] && words.endsWith(`23-${month}.csv`)), shown.join(" ")).toBe(true)
+      expect(await names.evaluateAll(names => names.every(name => name.getBoundingClientRect().right <= name.closest("[role=treeitem]").getBoundingClientRect().right))).toBe(true)
+    }
+    const long = row(page, "readings-from-the-northern-station-2023-04.csv").first()
+    await long.hover()
+    await expect(long).toHaveAttribute("title", "data/readings-from-the-northern-station-2023-04.csv")
+    await page.screenshot({ path: `test-results/take-name-alike-${width}.png` })
+  }
+})
+
 test("the keyboard stays on the views when they fold and come back", async ({ page }) => {
   await open(page, "reader-action", { width: 1440 })
   await page.getByRole("radio", { name: "Read" }).focus()
@@ -693,7 +712,7 @@ test("a name too long for its bar shows dots where letters are missing", async (
   await open(page, "long-names", { width: 700 })
   const listed = page.getByRole("treeitem").locator("[data-short^=r]")
   await expect(listed).toHaveCount(2)
-  for (const [at, month] of [[0, "03"], [1, "06"]]) await expect(listed.nth(at)).toHaveAttribute("data-short", new RegExp(`^r.*….*2023-${month}\\.csv$`))
+  for (const [at, month] of [[0, "03"], [1, "06"]]) await expect(listed.nth(at)).toHaveAttribute("data-short", new RegExp(`^r.*…-2023-${month}\\.csv$`))
   await page.screenshot({ path: "test-results/take-name-list-700.png" })
   // Wider again, it is whole again.
   await page.setViewportSize({ width: 1440, height: 900 })

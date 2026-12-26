@@ -4,14 +4,15 @@ import { cn } from "../lib/utils";
 type Fits = (words: string) => boolean;
 
 /**
- * A name without the letters it has no room for. A long one keeps its end, because the end tells two files apart: eleven
- * letters, or fewer down to the extension when they do not fit. Its first letter always stays.
+ * A name without the letters it has no room for. The end tells two files apart, so a long name, or one with a number, keeps
+ * its extension and the nine letters before it, and its beginning gives way first. When those do not fit either, they go down
+ * to the extension. The first letter always stays.
  */
 export function shortName(name: string, fits: Fits): string {
   const letters = Array.from(name), dot = name.lastIndexOf("."), kind = dot > 0 ? Array.from(name.slice(dot)).length : 0;
   const least = kind > 11 ? 0 : kind;
   const cut = (start: number, end: number) => `${letters.slice(0, start).join("")}…${letters.slice(letters.length - end).join("")}`;
-  let start = 1, end = letters.length < 18 ? least : 11;
+  let start = 1, end = letters.length < 18 && !/\d/.test(name) ? least : Math.max(least, Math.min(letters.length - 2, Math.max(11, least + 9)));
   while (end > least && !fits(cut(start, end))) end--;
   while (start + end + 1 < letters.length && fits(cut(start + 1, end))) start++;
   return cut(start, end);

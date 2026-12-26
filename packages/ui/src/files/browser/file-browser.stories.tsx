@@ -168,6 +168,10 @@ function Crew() {
 /** What happened to each file, and folders that go by a name instead of an id. */
 export const MarksAndNames: Story = { render: () => <Crew /> };
 
+const alike = ["orders-2023-03.csv", "orders-2023-04.csv", "readings-from-the-northern-station-2023-03.csv", "readings-from-the-northern-station-2023-04.csv", "README.md"];
+/** Names that begin alike, in a narrow list and a wider one. */
+export const NamesAlike: Story = { render: () => <div className="flex h-dvh gap-3 p-2">{["w-40", "w-48"].map(wide => <div key={wide} data-list className={`${wide} shrink-0`}><FileBrowserTree label={wide} entries={alike.map(name => ({ path: `data/${name}` }))} onOpen={() => undefined} /></div>)}</div> };
+
 /** The tree in boxes that have no height of their own: a few files, and many. */
 export const TreesWithoutAHeight: Story = { render: () => <div className="space-y-6 p-4">
   <section aria-label="A few" className="max-w-xs rounded-lg border border-border"><FileBrowserTree entries={crew.map(path => ({ path }))} expanded={["pages/"]} onOpen={() => undefined} label="A few files" /></section>
