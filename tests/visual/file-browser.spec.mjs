@@ -575,6 +575,17 @@ test("in a column the list stands above the file it opened on", async ({ page })
   await page.screenshot({ path: "test-results/take-above-folded-420.png" })
 })
 
+test("a name too long for its bar shows dots where letters are missing", async ({ page }) => {
+  await open(page, "long-names", { width: 320 })
+  const start = page.locator("[title='conversations/slow-practices-of-breathing.json'] .text-ellipsis").first()
+  await expect(start).toBeVisible()
+  await page.screenshot({ path: "test-results/take-above-long-name-320.png" })
+  const [shown, whole, em] = await start.evaluate(part => [part.clientWidth, part.scrollWidth, parseFloat(getComputedStyle(part).fontSize)])
+  expect(whole).toBeGreaterThan(shown)
+  expect(shown).toBeGreaterThan(1.5 * em)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
+
 test("every open file can be copied whole and saved, and a short table fits a phone", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   const code = "def length(stops):\n    return sum(stops)\n"
