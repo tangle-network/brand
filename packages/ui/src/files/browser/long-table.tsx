@@ -7,7 +7,7 @@ import { LongTable } from "./long-rows";
 import { Opening } from "./opening";
 import type { ReaderProps } from "./readers";
 import { RowList, type RowListHandle } from "./row-list";
-import { ruler } from "./rows";
+import { fill, ruler, useFonts } from "./rows";
 import { RowDetail } from "./table-row";
 
 const HEIGHT = 36, STEP = 12, PAGE = 128;
@@ -37,7 +37,7 @@ export default function LongTableReader(props: ReaderProps) {
 function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: LongTable }) {
   const list = useRef<RowListHandle>(null), area = useRef<HTMLDivElement>(null), { find: findKey } = useContext(BarContext);
   const [, draw] = useReducer((n: number) => n + 1, 0), [failed, setFailed] = useState<unknown>();
-  const [side, setSide] = useState({ left: 0, right: STEP * 2 }), [open, setOpen] = useState<{ row: number; cells: string[] }>();
+  const [side, setSide] = useState({ left: 0, right: STEP * 2, wide: 0 }), [open, setOpen] = useState<{ row: number; cells: string[] }>();
   const { columns, done } = table;
 
   // Count on in the background until the file ends or there is enough ahead of the reader.
@@ -126,25 +126,25 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
   }, [counted, goTo]);
 
   // Widths come from what the first rows say, so a column of flags is narrow and a column of notes is not.
-  const sample = pages.current.get(0)?.rows?.length ? pages.current.get(0)!.rows!.slice(0, 60) : undefined, sampled = Boolean(sample);
-  const { usual, numbers, figure } = useMemo(() => {
-    const wide = ruler(area.current), // Figures in a table are all as wide as the widest one.
-      figure = Math.max(...[..."0123456789"].map(digit => wide(digit))), rows = sample ?? [];
+  const sample = pages.current.get(0)?.rows?.length ? pages.current.get(0)!.rows!.slice(0, 60) : undefined, sampled = Boolean(sample), fonts = useFonts();
+  const { usual, needed, numbers, figure, wide } = useMemo(() => {
+    const wide = ruler(area.current), figure = wide("0"), rows = sample ?? []; // Figures in a table are all of one width.
     const numbers = columns.map((_, i) => rows.some(row => row[i]) && rows.every(row => !row[i] || number.test(row[i])));
-    const usual = columns.map((name, i) => {
-      const cells = i < 400 ? rows.map(row => (row[i] ?? "").slice(0, 60)) : ["00000000"], most = Math.max(0, ...cells.map(cell => cell.length));
-      // Every figure in a column of numbers is as wide as the next. Words of one length are not.
-      const widest = numbers[i] ? most * figure : Math.max(0, ...cells.filter(cell => cell.length > most - 2).slice(0, 5).map(cell => wide(cell)));
-      return Math.ceil(Math.min(360, Math.max(64, Math.max(wide(name.slice(0, 60), true), widest) + SPARE)));
-    });
-    return { usual, numbers, figure };
-  }, [columns, sampled]); // eslint-disable-line react-hooks/exhaustive-deps
+    const needed = columns.map((name, i) => Math.ceil(Math.max(64, wide(name, true) + SPARE, ...(i < 400 ? rows.map(row => wide(row[i] ?? "")) : [figure * 8]).map(cell => cell + SPARE))));
+    return { usual: needed.map(width => Math.min(360, width)), needed, numbers, figure, wide };
+  }, [columns, sampled, fonts]); // eslint-disable-line react-hooks/exhaustive-deps
   // Numbers grow down a long table. A number cut short is a different number, so its column grows with it.
-  const longest = useRef<Record<number, number>>({});
-  for (let index = seen.current.from; index < seen.current.to; index++) rowOf(index)?.forEach((cell, i) => { if (numbers[i] && cell.length > (longest.current[i] ?? 0)) longest.current[i] = cell.length; });
-  const widths = usual.map((width, i) => Math.max(width, Math.min(360, Math.ceil((longest.current[i] ?? 0) * figure + SPARE)))), starts = [0];
+  // Words farther down only take room that is free.
+  const longest = useRef<Record<number, number>>({}), widest = useRef<Record<number, number>>({}), room = side.wide;
+  const gutter = Math.ceil(Math.max(3, count.toLocaleString().length) * figure + 28), roomy = usual.reduce((sum, width) => sum + width, gutter) < room;
+  for (let index = seen.current.from; index < seen.current.to; index++) rowOf(index)?.forEach((cell, i) => {
+    if (numbers[i]) { if (cell.length > (longest.current[i] ?? 0)) longest.current[i] = cell.length; }
+    else if (roomy) widest.current[i] = Math.max(widest.current[i] ?? 0, wide(cell));
+  });
+  const least = usual.map((width, i) => Math.max(width, Math.min(360, Math.ceil((longest.current[i] ?? 0) * figure + SPARE))));
+  const widths = fill(least, needed.map((width, i) => Math.max(width, (numbers[i] ? (longest.current[i] ?? 0) * figure : widest.current[i] ?? 0) + SPARE)), room - gutter).map(Math.floor), starts = [0];
   for (const width of widths) starts.push(starts.at(-1)! + width);
-  const gutter = Math.ceil(Math.max(3, count.toLocaleString().length) * figure + 28), total = starts.at(-1)! + gutter;
+  const total = starts.at(-1)! + gutter;
   const places = useRef(starts);
   places.current = starts;
   const placed = useRef(onPlace);
@@ -153,7 +153,7 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
     const starts = places.current, many = starts.length - 1;
     const find = (px: number) => { let low = 0, high = many; while (low < high) { const middle = (low + high) >> 1; if (starts[middle + 1]! <= px) low = middle + 1; else high = middle; } return low; };
     const left = Math.max(0, Math.floor((find(x) - 2) / STEP) * STEP), right = Math.min(many, Math.ceil((find(x + width) + 3) / STEP) * STEP);
-    setSide(now => now.left === left && now.right === right ? now : { left, right });
+    setSide(now => now.left === left && now.right === right && now.wide === width ? now : { left, right, wide: width });
     if (list.current) placed.current(list.current.top() * HEIGHT);
   }, []);
 
