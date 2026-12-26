@@ -44,6 +44,25 @@ test("the keyboard finds a file, words and a line", async ({ page }) => {
   await expect(page.getByRole("search").getByRole("status")).toContainText(/\d+ of \d+/)
 })
 
+test("Up and Down go through the tree and Enter opens the file", async ({ page }) => {
+  await open(page, "repository")
+  const files = page.locator("[data-item-path]:not([data-file-tree-sticky-row]):not([data-item-path$='/'])")
+  await files.first().click()
+  const at = () => page.evaluate(() => { let element = document.activeElement; while (element?.shadowRoot?.activeElement) element = element.shadowRoot.activeElement; return element?.closest("[data-item-path]")?.getAttribute("data-item-path") })
+  const first = await at()
+  expect(first).toBeTruthy()
+  await page.keyboard.press("ArrowDown")
+  const next = await at()
+  expect(next).not.toBe(first)
+  await page.keyboard.press("ArrowUp")
+  expect(await at()).toBe(first)
+  // Down again to the next file, past any folder.
+  let path = first
+  do { await page.keyboard.press("ArrowDown"); path = await at() } while (path?.endsWith("/"))
+  await page.keyboard.press("Enter")
+  await expect(tab(page, path.slice(path.lastIndexOf("/") + 1))).toHaveAttribute("aria-selected", "true")
+})
+
 test("a review goes through every change once", async ({ page }) => {
   await open(page, "repository")
   await page.getByRole("radio", { name: "Changes" }).click()
