@@ -828,3 +828,13 @@ for (const width of [1288, 390]) test(`a table of ${width} pixels cuts nothing w
     if (width > 390) expect(seen.beyond).toBe(0)
   }
 })
+
+test("it fills its parent, whatever the parent is", async ({ page }) => {
+  for (const width of [390, 1288, 1440, 1920]) for (const place of ["block", "row", "column", "grid"]) {
+    await page.setViewportSize({ width, height: 755 })
+    await page.goto(`/iframe.html?id=files-file-browser--places&viewMode=story&place=${place}`)
+    await expect(page.locator("[data-files]")).toBeVisible()
+    const [inside, around] = await page.evaluate(() => ["[data-files]", "[data-place]"].map(at => { const { left, top, width, height } = document.querySelector(at).getBoundingClientRect(); return { left, top, width, height } }))
+    expect(inside, `${place} at ${width}`).toEqual(around)
+  }
+})
