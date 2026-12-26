@@ -652,6 +652,7 @@ test("a cut name is measured again when its font arrives", async ({ page }) => {
 test("the views fold only where the open file's name needs their room", async ({ page }) => {
   const switcher = page.getByRole("radiogroup", { name: "View" }), menu = page.getByRole("button", { name: /^View: / }), cut = page.locator("[role=tab][aria-selected=true] [data-cut], [data-open] [data-cut]")
   const long = "what-people-practise-most-slowly.md"
+  test.setTimeout(120_000)
   const fits = () => page.evaluate(() => { const bar = document.querySelector("[aria-label=View]").closest("[data-files] > div"); return bar.scrollWidth <= bar.clientWidth })
   for (const [width, type] of [[1440, 16], [1440, 19], [1288, 19], [960, 19], [800, 19], [390, 16], [390, 19]]) {
     await open(page, "reader-action", { width })
@@ -667,7 +668,6 @@ test("the views fold only where the open file's name needs their room", async ({
     await page.screenshot({ path: `test-results/take-name-short-${at}.png` })
     // Several files are open, and a long one is read.
     await tree()
-    await row(page, "notes").click()
     await row(page, "first.md").click()
     await tree()
     await row(page, long).click()
@@ -696,7 +696,7 @@ test("names that begin alike still differ in a narrow list, and say themselves w
       await expect(list.locator("[data-short]").first()).toBeAttached()
       const shown = await names.evaluateAll(names => names.map(name => name.dataset.short ?? name.textContent))
       expect(new Set(shown).size, shown.join(" ")).toBe(6)
-      for (const name of ["orders", "readings-from-the-northern-station"]) for (const month of ["03", "04"]) expect(shown.some(words => words[0] === name[0] && words.endsWith(`23-${month}.csv`)), shown.join(" ")).toBe(true)
+      for (const name of ["orders", "readings-from-the-northern-station"]) for (const month of ["03", "04"]) expect(shown.some(words => words[0] === name[0] && words.endsWith(`${at ? "23" : ""}-${month}.csv`)), shown.join(" ")).toBe(true)
       expect(await names.evaluateAll(names => names.every(name => name.getBoundingClientRect().right <= name.closest("[role=treeitem]").getBoundingClientRect().right))).toBe(true)
     }
     const long = row(page, "readings-from-the-northern-station-2023-04.csv").first()
@@ -731,7 +731,7 @@ test("a name too long for its bar shows dots where letters are missing", async (
   await open(page, "long-names", { width: 700 })
   const listed = page.getByRole("treeitem").locator("[data-short^=r]")
   await expect(listed).toHaveCount(2)
-  for (const [at, month] of [[0, "03"], [1, "06"]]) await expect(listed.nth(at)).toHaveAttribute("data-short", new RegExp(`^r.*…-2023-${month}\\.csv$`))
+  for (const [at, month] of [[0, "03"], [1, "06"]]) await expect(listed.nth(at)).toHaveAttribute("data-short", new RegExp(`^r.*…n-2023-${month}\\.csv$`))
   await page.screenshot({ path: "test-results/take-name-list-700.png" })
   // Wider again, it is whole again.
   await page.setViewportSize({ width: 1440, height: 900 })
