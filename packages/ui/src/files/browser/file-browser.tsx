@@ -153,7 +153,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   const listed = files.entries.length > 40 ? 9999 : 16 + (coarse() ? 44 : 24) * new Set((reviewing ? changes : files.entries).flatMap(({ path }) => path.split("/").filter(Boolean).map((_, at, parts) => parts.slice(0, at + 1).join("/")))).size;
 
   return <BarContext.Provider value={bar}>
-    <div ref={root} tabIndex={-1} data-files className={cn("outline-hidden @container/files relative isolate flex size-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--surface-chrome)] text-[length:var(--type-secondary,15px)] text-foreground [--control-text-sm:var(--type-secondary,15px)]", className)}
+    <div ref={root} tabIndex={-1} data-files className={cn("outline-hidden @container/files relative isolate flex h-full w-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--surface-chrome)] text-[length:var(--type-secondary,15px)] text-foreground [--control-text-sm:var(--type-secondary,15px)]", className)}
       style={{ "--files-side": "var(--surface-chrome)", "--files-paper": "hsl(var(--card))", ...style } as CSSProperties} onKeyDown={keys}>
       {above && side && head && <div className={cn(row, "h-11 shrink-0 px-1.5 pointer-coarse:h-13")}>{head}<span className="flex-1" />{finder}</div>}
       {above && tree && <div className="relative shrink-0 border-b border-border" style={{ height: `min(36%, ${listed}px)` }}>{tree}{!head && <span className="absolute top-1 right-1.5 z-10 bg-[var(--files-side)]">{finder}</span>}</div>}
