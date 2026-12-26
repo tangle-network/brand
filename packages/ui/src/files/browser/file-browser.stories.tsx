@@ -57,6 +57,13 @@ export const SmallWork: Story = { render: () => <Over remember={false} make={() 
   "route.py": "def length(stops):\n    return sum(stops)\n", "uncrossing.webm": new Uint8Array(4), "street.mp3": new Uint8Array(4), "map.png": new Uint8Array(4),
 })} /> };
 
+/** A column beside something else: the list stands above the file it opened on. */
+export const ListAbove: Story = { render: () => <div className="h-dvh w-full max-w-[26rem] bg-card"><FileBrowser listAbove remember={false} start="notes/crossings.md" source={above} /></div> };
+const above = memorySource("above", {
+  "README.md": "# Routes\n\nEvery stop once, then back.\n", "notes/crossings.md": "# Crossings\n\nA route that crosses itself can always be made shorter.\n",
+  "src/route.py": "def length(stops):\n    return sum(stops)\n", "data/routes.csv": "route,km\n1,121.9\n2,118.4\n",
+});
+
 /** The first part of a file comes at once and the rest a second later, as over a slow line. */
 export const SlowRest: Story = { render: () => <Over remember={false} make={() => {
   const lines = (line: (at: number) => string) => Array.from({ length: 9000 }, (_, at) => line(at)).join("\n");
