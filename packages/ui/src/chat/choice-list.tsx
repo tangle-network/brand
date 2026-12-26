@@ -88,8 +88,9 @@ export function Price({ price }: { price: string | ChoicePrice }) {
     return <span className="tc-choice-price" title={`${read} for what it reads${price.out ? ` and ${choiceDollars(price.out)} for what it writes` : ""}, per million tokens. That is about 750,000 words.`}>
       {read}<span className="sr-only"> for reading</span></span>;
   }
-  const unit = price.indexOf("/");
-  return <span className="tc-choice-price">{unit < 0 ? price : <>{price.slice(0, unit)}<small>{price.slice(unit)}</small></>}</span>;
+  // Words in a price's place, such as whose plan pays, read as words.
+  const unit = price.indexOf("/"), words = !/\d/.test(price);
+  return <span className="tc-choice-price" data-words={words || undefined}>{unit < 0 ? price : <>{price.slice(0, unit)}<small>{price.slice(unit)}</small></>}</span>;
 }
 
 /** The logo and the two lines every row has, in a list or closed over one. */
@@ -453,10 +454,12 @@ export const ChoiceField = (props: ChoiceFieldProps) => <ChoiceControl {...props
 /** The control that opens {@link ChoiceList}: beside it on a large screen, as a sheet on a phone.
  *  @deprecated A form uses {@link ChoiceField}, and a composer {@link ChoicePanel}. */
 export function ComposerChoicePicker({ olderModels, options = NONE, groups, appearance = "row", ...rest }: ComposerChoicePickerProps) {
-  // What can be used comes first, and a maker with nothing to offer here goes after the ones that can be used.
-  const sections = useMemo(() => [...groups ?? [], ...byMaker(olderModels ?? [])].filter(group => group.options.length)
-    .map(group => ({ ...group, options: usableFirst(group.options) }))
-    .sort((a, b) => offerable(b.options[0]!) - offerable(a.options[0]!)), [groups, olderModels]);
+  // What can be used comes first in a group. The host's groups keep their place; the makers this list groups itself
+  // go after the others when they have nothing to offer here.
+  const sections = useMemo(() => {
+    const ordered = (list: readonly ComposerChoiceGroup[]) => list.filter(group => group.options.length).map(group => ({ ...group, options: usableFirst(group.options) }));
+    return [...ordered(groups ?? []), ...ordered(byMaker(olderModels ?? [])).sort((a, b) => offerable(b.options[0]!) - offerable(a.options[0]!))];
+  }, [groups, olderModels]);
   const sorted = useMemo(() => usableFirst(options), [options]);
   return <ChoiceControl {...rest} options={sorted} groups={sections} appearance={appearance} />;
 }

@@ -192,6 +192,8 @@
 /* In the settings the row has room for the whole name. The list it opens has the price. */
 .tc-settings .tc-model .tc-choice-price { display: none; }
 .tc-choice .tc-choice-price { font-size: calc(var(--font-size-xl, 20px) * var(--sheet-type, 1)); line-height: 1; letter-spacing: -.02em; }
+/* Words there, such as whose plan pays, are as large as the name and take a second line. */
+.tc-choice .tc-choice-price[data-words] { max-width: 9em; font-size: inherit; font-weight: 500; line-height: 1.4; letter-spacing: 0; white-space: normal; text-align: end; text-wrap: balance; }
 /* The lit row is a layer over the shared look of what is chosen, so one row can be both. */
 .tc-choice[data-selected="true"], .tc-panel button.tc-choice:hover { background-image: linear-gradient(var(--state-hover), var(--state-hover)); }
 .tc-choice > svg { color: var(--chat-muted); }
