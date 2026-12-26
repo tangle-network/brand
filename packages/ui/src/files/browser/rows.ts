@@ -79,14 +79,13 @@ export function useFonts() {
   return times;
 }
 
-/** The columns in `room`. Free width goes to columns that would be cut, those that lack least first, and then to all of them. So
- * nothing is cut before the table is full. `whole` is what a column needs to show everything. */
+/** The columns in `room`. Free width goes to columns that would be cut, those that lack least first, so nothing is cut before the
+ * table is full. `whole` is what a column needs to show everything. */
 export function fill(widths: readonly number[], whole: readonly number[], room: number): readonly number[] {
-  const sum = (all: readonly number[]) => all.reduce((sum, wide) => sum + wide, 0), lack = widths.map((wide, at) => Math.max(0, whole[at]! - wide));
-  let free = room - sum(widths);
+  const lack = widths.map((wide, at) => Math.max(0, whole[at]! - wide));
+  let free = room - widths.reduce((sum, wide) => sum + wide, 0);
   if (!(free > 0)) return widths;
   const wide = [...widths], short = lack.map((_, at) => at).filter(at => lack[at]).sort((a, b) => lack[a]! - lack[b]!);
   short.forEach((at, i) => { const more = Math.min(lack[at]!, free / (short.length - i)); wide[at]! += more; free -= more; });
-  const grow = room / sum(wide);
-  return wide.map(each => each * grow);
+  return wide;
 }

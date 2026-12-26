@@ -133,16 +133,19 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
     const needed = columns.map((name, i) => Math.ceil(Math.max(64, wide(name, true) + SPARE, ...(i < 400 ? rows.map(row => wide(row[i] ?? "")) : [figure * 8]).map(cell => cell + SPARE))));
     return { usual: needed.map(width => Math.min(360, width)), needed, numbers, figure, wide };
   }, [columns, sampled, fonts]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Numbers grow down a long table. A number cut short is a different number, so its column grows with it.
-  // Words farther down only take room that is free.
-  const longest = useRef<Record<number, number>>({}), widest = useRef<Record<number, number>>({}), room = side.wide;
+  // Numbers grow down a long table. A number cut short is a different number, so its column grows with it. Words farther down
+  // only take room that is free. A column moves only when something would be cut otherwise.
+  const grown = useRef<Record<number, number>>({}), room = side.wide;
   const gutter = Math.ceil(Math.max(3, count.toLocaleString().length) * figure + 28), roomy = usual.reduce((sum, width) => sum + width, gutter) < room;
+  const lay = () => fill(usual.map((width, i) => numbers[i] ? Math.max(width, Math.min(360, grown.current[i] ?? 0)) : width), needed.map((width, i) => Math.max(width, grown.current[i] ?? 0)), room - gutter).map(Math.floor);
+  let widths = lay(), more = false;
   for (let index = seen.current.from; index < seen.current.to; index++) rowOf(index)?.forEach((cell, i) => {
-    if (numbers[i]) { if (cell.length > (longest.current[i] ?? 0)) longest.current[i] = cell.length; }
-    else if (roomy) widest.current[i] = Math.max(widest.current[i] ?? 0, wide(cell));
+    if (!numbers[i] && !roomy) return;
+    const need = Math.ceil((numbers[i] ? cell.length * figure : wide(cell)) + SPARE);
+    if (need > widths[i]! && need > (grown.current[i] ?? 0)) { grown.current[i] = need; more = true; }
   });
-  const least = usual.map((width, i) => Math.max(width, Math.min(360, Math.ceil((longest.current[i] ?? 0) * figure + SPARE))));
-  const widths = fill(least, needed.map((width, i) => Math.max(width, (numbers[i] ? (longest.current[i] ?? 0) * figure : widest.current[i] ?? 0) + SPARE)), room - gutter).map(Math.floor), starts = [0];
+  if (more) widths = lay();
+  const starts = [0];
   for (const width of widths) starts.push(starts.at(-1)! + width);
   const total = starts.at(-1)! + gutter;
   const places = useRef(starts);
@@ -207,7 +210,7 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
     {shown.map((_, i) => {
       const at = side.left + i, value = values[i], holds = needle && role === "cell" && value?.toLowerCase().includes(needle);
       return <span key={at} role={role} aria-colindex={at + 2} className={`${cell} leading-[35px] ${numbers[at] ? "text-right" : ""}`} title={value && value.length > 36 ? value.slice(0, 600) : undefined}
-        style={{ width: widths[at], flexGrow: at === columns.length - 1 ? 1 : undefined, background: holds ? paper(here ? 28 : 14) : undefined }}>{value}</span>;
+        style={{ width: widths[at], flexGrow: at === columns.length - 1 && !numbers[at] ? 1 : undefined, background: holds ? paper(here ? 28 : 14) : undefined }}>{value}</span>;
     })}
   </>;
   return <div ref={area} className="flex h-full min-h-0 flex-col tabular-nums" onKeyDown={event => {

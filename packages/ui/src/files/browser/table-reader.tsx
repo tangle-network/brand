@@ -60,13 +60,15 @@ function WholeTable({ file, path, place, onPlace }: ReaderProps) {
       whole: Math.max(28, whole[at]!) + SPARE,
     }));
   }, [rows, tell]);
+  // Words in the last column take the room that is left. A figure stays beside the others, and the room is empty.
+  const rest = columns.at(-1)?.number;
   const search = useCallback((needle: string) => (rows ?? []).slice(1).flatMap((row, line) => { const at = row.findIndex(cell => cell?.toLowerCase().includes(needle)); return at < 0 ? [] : [{ line, at }]; }), [rows]);
   const find = useFind(search), hit = find.hit, view = useRows(body.length, HEIGHT, place, onPlace);
   const fonts = useFonts(), seen = view.wide > 0;
   useLayoutEffect(() => { if (view.box.current) measure(() => ruler(view.box.current)); }, [rows, fonts, seen]); // eslint-disable-line react-hooks/exhaustive-deps
-  const whole = columns.map(column => column.whole), most = Math.min(WIDEST * 9 + SPARE, innerWidth * 0.45), widths = fill(whole.map(wide => Math.min(wide, most)), whole, view.wide);
   useEffect(() => { if (hit) { view.show(hit.line); view.box.current?.querySelectorAll("th")[hit.at]?.scrollIntoView({ block: "nearest", inline: "center" }); } }, [hit]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!rows) return <Opening />;
+  const whole = columns.map(column => column.whole), most = Math.min(WIDEST * 9 + SPARE, innerWidth * 0.45), widths = fill(whole.map(wide => Math.min(wide, most)), whole, view.wide);
   const cell = "truncate border-b border-border px-3 text-left first:left-0 first:pl-4", shown = open === undefined ? undefined : body[open];
   return <div className="flex h-full min-h-0 flex-col">
     <FileControls>{find.on ? <FindInFile {...find.bar} /> : <>
@@ -74,12 +76,13 @@ function WholeTable({ file, path, place, onPlace }: ReaderProps) {
       <Button variant="ghost" size="icon-sm" aria-label="Find in this file" title="Find in this file" onClick={find.open}><Search aria-hidden /></Button></>}</FileControls>
     <div ref={view.box} tabIndex={0} role="region" aria-label={path} className="min-h-0 flex-1 overflow-auto outline-hidden" onScroll={view.onScroll}>
       <table aria-rowcount={body.length + 1} className="min-w-full table-fixed border-separate border-spacing-0 tabular-nums" style={{ width: `${widths.reduce((sum, wide) => sum + wide, 0)}px` }}>
-        <colgroup>{widths.map((wide, at) => <col key={at} style={{ width: `${wide}px` }} />)}</colgroup>
-        <thead><tr style={{ height: HEIGHT }}>{columns.map(({ name, number }, at) => <th key={at} scope="col" title={name} className={`${cell} sticky top-0 z-[1] bg-card font-semibold first:z-[2] ${number ? "text-right!" : ""}`}>{name}</th>)}</tr></thead>
+        <colgroup>{widths.map((wide, at) => <col key={at} style={{ width: at === widths.length - 1 && !rest ? undefined : `${wide}px` }} />)}{rest && <col />}</colgroup>
+        <thead><tr style={{ height: HEIGHT }}>{columns.map(({ name, number }, at) => <th key={at} scope="col" title={name} className={`${cell} sticky top-0 z-[1] bg-card font-semibold first:z-[2] ${number ? "text-right!" : ""}`}>{name}</th>)}{rest && <td aria-hidden className={`${cell} sticky top-0 z-[1] bg-card p-0!`} />}</tr></thead>
         <tbody>
           {view.from > 0 && <tr aria-hidden style={{ height: view.from * HEIGHT }}><td /></tr>}
           {body.slice(view.from, view.to).map((row, i) => { const line = view.from + i; return <tr key={line} aria-rowindex={line + 2} aria-selected={open === line || undefined} style={{ height: HEIGHT }} className="group/row cursor-default" onClick={() => { if (getSelection()?.isCollapsed !== false) setOpen(open === line ? undefined : line); }}>
             {columns.map(({ number }, at) => <td key={at} title={row[at] && row[at].length > WIDEST ? row[at].slice(0, 600) : undefined} className={`${cell} first:sticky ${hit?.line === line && hit.at === at ? "bg-[color-mix(in_srgb,var(--accent-text)_28%,var(--files-paper))]" : open === line ? "bg-[color-mix(in_srgb,var(--accent-text)_14%,var(--files-paper))]" : "bg-card group-hover/row:bg-[color-mix(in_srgb,var(--accent-text)_6%,var(--files-paper))]"} ${number ? "text-right!" : ""}`}>{row[at] ?? ""}</td>)}
+            {rest && <td aria-hidden className={`${cell} p-0! ${open === line ? "bg-[color-mix(in_srgb,var(--accent-text)_14%,var(--files-paper))]" : "bg-card group-hover/row:bg-[color-mix(in_srgb,var(--accent-text)_6%,var(--files-paper))]"}`} />}
           </tr>; })}
           {view.to < body.length && <tr aria-hidden style={{ height: (body.length - view.to) * HEIGHT }}><td /></tr>}
         </tbody>

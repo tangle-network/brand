@@ -671,11 +671,11 @@ test("a folder is read when it is opened, and says so beside its name", async ({
   await expect(row(page, "found.md")).toBeVisible()
 })
 
-for (const width of [1288, 390]) test(`a table of ${width} pixels cuts nothing while it has room, and fills its width`, async ({ page }) => {
+for (const width of [1288, 390]) test(`a table of ${width} pixels cuts nothing while it has room, and keeps a figure beside its name`, async ({ page }) => {
   await open(page, "tables", { width })
   /** What each column has and needs, as drawn. */
   const look = name => page.locator(`:is([role=region], [role=table])[aria-label="${name}"]`).evaluate(box => {
-    const lines = [...box.querySelectorAll("tr, [role=row]")].filter(line => !line.ariaHidden).map(line => [...line.querySelectorAll("th, td, [role=columnheader], [role=cell]")])
+    const lines = [...box.querySelectorAll("tr, [role=row]")].filter(line => !line.ariaHidden).map(line => [...line.querySelectorAll(":is(th, td, [role=columnheader], [role=cell]):not([aria-hidden])")])
     const columns = lines[0].map((head, at) => {
       const needs = lines.map(line => line[at]).filter(cell => cell?.textContent).map(cell => {
         const words = document.createRange(); words.selectNodeContents(cell)
@@ -684,10 +684,10 @@ for (const width of [1288, 390]) test(`a table of ${width} pixels cuts nothing w
       })
       return { name: head.textContent, has: head.getBoundingClientRect().width, needs: Math.max(...needs), cut: lines.some(line => line[at] && line[at].scrollWidth > line[at].clientWidth) }
     })
-    return { columns, cut: columns.filter(column => column.cut).map(column => column.name), gap: box.getBoundingClientRect().right - lines[1].at(-1).getBoundingClientRect().right, beyond: box.scrollWidth - box.clientWidth }
+    return { columns, cut: columns.filter(column => column.cut).map(column => column.name), free: box.getBoundingClientRect().right - lines[0].at(-1).getBoundingClientRect().right, beyond: box.scrollWidth - box.clientWidth }
   })
   const list = async () => { const back = page.getByRole("button", { name: "All files" }); if (await back.isVisible()) await back.click() }
-  for (const name of ["orders.csv", "long-orders.csv", "readings.csv", "notes.csv"]) {
+  for (const name of ["towns.csv", "orders.csv", "long-orders.csv", "readings.csv", "notes.csv"]) {
     await list()
     await row(page, name).click()
     const table = page.locator(`:is([role=region], [role=table])[aria-label="${name}"]`)
@@ -697,10 +697,11 @@ for (const width of [1288, 390]) test(`a table of ${width} pixels cuts nothing w
     const seen = await look(name)
     await page.screenshot({ path: `test-results/columns-${name}-${width}.png` })
     console.log(name, width, JSON.stringify(seen))
-    expect(seen.gap, `${name} reaches the edge`).toBeLessThan(20)
-    // Whoever is cut, no other column keeps more than its own text needs.
-    if (seen.cut.length) for (const column of seen.columns) if (!column.cut) expect(column.has - column.needs, `${name}: ${column.name}`).toBeLessThan(16)
-    if (name.endsWith("orders.csv") && (width > 390 || name === "orders.csv")) expect([seen.cut, seen.beyond]).toEqual([[], 0])
-    if (width > 390) expect(seen.cut).toEqual(name === "notes.csv" ? ["note"] : [])
+    // A column is as wide as its own text, and only the last one takes what is left, if it holds words.
+    const last = seen.columns.at(-1), figure = !name.startsWith("notes") && !name.startsWith("readings")
+    for (const column of seen.columns) if (!column.cut && column.needs > 48 && (figure || column !== last)) expect(column.has - column.needs, `${name}: ${column.name}`).toBeLessThan(16)
+    if (seen.cut.length || !figure) expect(seen.free, `${name} is full`).toBeLessThan(20)
+    if (figure || width > 390) expect(seen.cut).toEqual(name === "notes.csv" ? ["note"] : [])
+    if (width > 390) expect(seen.beyond).toBe(0)
   }
 })
