@@ -575,6 +575,30 @@ test("in a column the list stands above the file it opened on", async ({ page })
   await page.screenshot({ path: "test-results/take-above-folded-420.png" })
 })
 
+test("the list above a file keeps the way to the changes and back to the overview", async ({ page }) => {
+  for (const width of [390, 1288]) {
+    await open(page, "list-above-with-changes", { width })
+    const show = page.getByRole("radiogroup", { name: "Show" })
+    await expect(show).toBeVisible()
+    await page.screenshot({ path: `test-results/take-above-changes-${width}.png` })
+    await show.getByRole("radio", { name: "Changes" }).click()
+    await expect(page.getByRole("combobox", { name: "Compare with" })).toBeVisible()
+    await page.screenshot({ path: `test-results/take-above-review-${width}.png` })
+    await show.getByRole("radio", { name: "Files" }).click()
+    await expect(page.getByRole("combobox", { name: "Compare with" })).toHaveCount(0)
+
+    await open(page, "list-above-with-overview", { width })
+    const overview = page.getByText("Four files about one route.")
+    await expect(overview).toBeVisible()
+    await expect(page.getByRole("button", { name: "Routes" })).toHaveCount(1)
+    await row(page, "crossings.md").click()
+    await expect(page.getByText("can always be made shorter")).toBeVisible()
+    await page.screenshot({ path: `test-results/take-above-overview-${width}.png` })
+    await page.getByRole("button", { name: "Routes" }).click()
+    await expect(overview).toBeVisible()
+  }
+})
+
 test("every open file can be copied whole and saved, and a short table fits a phone", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   const code = "def length(stops):\n    return sum(stops)\n"
