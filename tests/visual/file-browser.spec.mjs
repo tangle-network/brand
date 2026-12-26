@@ -668,6 +668,11 @@ test("an app gives it whose files they are, a wall, folders read later and a rea
     await page.screenshot({ path: `test-results/take-hosted-file-${width}.png` })
     await page.keyboard.press("Control+p")
     await page.getByRole("combobox", { name: /^Find a file/ }).fill("harbour")
+    // A search that missed files says so, whatever it found.
+    await expect(page.getByText("2 files could not be read.")).toBeVisible()
+    await page.getByRole("combobox", { name: /^Find a file/ }).fill("ada")
+    await expect(page.getByRole("option", { name: /routes\.csv.*Ada/ })).toBeVisible()
+    await page.getByRole("combobox", { name: /^Find a file/ }).fill("harbour")
     await page.getByRole("option", { name: /One line about harbour\./ }).click()
     await expect(page.getByText("Read by the app: report.md")).toBeVisible()
     // The app says when nothing is open.

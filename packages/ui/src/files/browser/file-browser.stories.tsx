@@ -103,7 +103,7 @@ const own: FileReader[] = [{ id: "own", label: "Read", alone: true, reads: ({ pa
 function Hosting() {
   const [path, setPath] = useState<string | null>(null), [read, setRead] = useState<ReadonlySet<string>>(new Set()), reads = useRef(0), tell = useRef<(entries: FileEntry[]) => void>(undefined);
   const source = useMemo<FileSource>(() => ({
-    id: "hosted", search: async (words, { tell }) => tell([{ path: "report.md", line: 3, text: `One line about ${words}.` }]), list: async () => [{ path: "report.md" }, { path: "routes.csv" }, { path: "notes/" }],
+    id: "hosted", search: async (words, { tell }) => { tell([{ path: "report.md", line: 3, text: `One line about ${words}.` }]); return "2 files could not be read."; }, list: async () => [{ path: "report.md" }, { path: "routes.csv", by: "Ada" }, { path: "notes/" }],
     read: async () => { reads.current++; document.documentElement.dataset.reads = String(reads.current); const bytes = new TextEncoder().encode("route,km\n1,121\n"); return { bytes, size: bytes.length }; },
     watch: hear => { tell.current = entries => hear({ type: "changed", entries }); return () => { tell.current = undefined; }; },
   }), []);

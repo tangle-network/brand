@@ -9,6 +9,8 @@ export interface FileEntry {
   size?: number;
   /** Anything that changes when the content does: a checksum, a commit, a time. Without it nothing can be marked as changed. */
   version?: string;
+  /** Who wrote it. The finder finds a file by this name too. */
+  by?: string;
   /** Can be read and not written, whatever its source allows, as a file inside another file. */
   fixed?: boolean;
 }
@@ -53,8 +55,8 @@ export interface FileSource {
   /** Up to `to - from` bytes. A source that can only send a whole file may return more, starting at byte 0. */
   read(path: string, options: ReadOptions): Promise<FileRange>;
   watch?(tell: (event: FileEvent) => void): () => void;
-  /** Its own way to look for words inside the files. Without one each short text file is read for them, and with `false` files are only found by name, where reading them all would ask too much. */
-  search?: false | ((words: string, options: { signal: AbortSignal; tell: (hits: readonly FileHit[]) => void }) => Promise<void>);
+  /** Its own way to look for words inside the files. Without one each short text file is read for them, and with `false` files are only found by name, where reading them all would ask too much. It may end with a sentence for the person, such as how many files it could not read. */
+  search?: false | ((words: string, options: { signal: AbortSignal; tell: (hits: readonly FileHit[]) => void }) => Promise<string | void>);
   /** Looks inside a file that may hold others. When it does, they take its place in the list, under its path. `withFolders` adds this to any source. */
   enter?(path: string, file?: OpenBytes): Promise<boolean>;
   /** Where the whole file downloads from. Films and sound play from here instead of being read first. */
