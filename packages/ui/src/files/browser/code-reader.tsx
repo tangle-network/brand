@@ -3,7 +3,7 @@ import { Editor, type EditorFactory } from "@pierre/diffs/edit";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../primitives/button";
-import { CODE_RULES, CODE_THEME, LINE, codeStyle, editingTheme, openLongLines } from "./code-theme";
+import { CODE_RULES, CODE_THEME, LINE, codeStyle, drawingOf, editingTheme, openLongLines } from "./code-theme";
 import { longLineLanguage, longLineOptions } from "./lines";
 import { troubleOf } from "./source";
 import { BarContext, FileControls, FindAndWrap, FindInFile, GoToLine, TIGHT, useWrap } from "./file-controls";
@@ -36,7 +36,7 @@ export default function CodeReader({ file, path, target, place, onPlace, onLines
     // Nobody's words are replaced while they type, and the words just saved are already here.
     if (text !== undefined && (held || saved.current === file)) return;
     let current = true;
-    file.text().then(words => { if (current) { version.current++; setText(words); } }, (error: unknown) => { if (current) setFailed(error); });
+    Promise.all([file.text(), drawingOf(path)]).then(([words]) => { if (current) { version.current++; setText(words); } }, (error: unknown) => { if (current) setFailed(error); });
     return () => { current = false; };
   }, [file, held]); // eslint-disable-line react-hooks/exhaustive-deps
   if (failed) throw failed;

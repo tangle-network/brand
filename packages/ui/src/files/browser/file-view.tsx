@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "../../primitives/button";
 import { SegmentedControl } from "../../primitives/segmented-control";
@@ -7,8 +7,8 @@ import { formatBytes } from "../../utils/format";
 import { FileIcon } from "./file-icon";
 import { ActionsContext, FileControls, FOLDED, FOLDS, keepKeyboard, useActions } from "./file-controls";
 import { Asked, Opening } from "./opening";
-import { fileReaders, readersFor, type FileReader, type ReaderProps } from "./readers";
-import { TakeButton, TakeFile } from "./take-file";
+import { fetchReader, fileReaders, readersFor, type FileReader, type ReaderProps } from "./readers";
+import { TakeButton, TakeFile, TakeItems, useCopied } from "./take-file";
 import { FileError, OpenBytes, saveFile, troubleOf, type FileSource, type FileTrouble } from "./source";
 
 const SAY: Record<FileTrouble, string> = {
@@ -46,6 +46,9 @@ function Unread({ file, path, source }: Pick<ReaderProps, "file" | "path" | "sou
   </div>;
 }
 
+/** The end of the button for the views. Its menu may have copied the file. */
+const Fold = () => useCopied() ? <Check aria-hidden /> : <ChevronDown aria-hidden className="text-muted-foreground" />;
+
 export interface FileViewProps {
   source: FileSource;
   path: string;
@@ -77,6 +80,7 @@ export function FileView({ source, path, version, readers, only, target, tail, p
   const [picked, setPicked] = useState<{ path: string; label: string }>();
   useEffect(() => {
     let current = true;
+    fetchReader(path, readers);
     OpenBytes.open(source, path).then(async file => {
       const binary = await file.binary();
       if (onFolder && await onFolder(path, file).catch(() => false)) { file.close(); return; }
@@ -106,24 +110,28 @@ export function FileView({ source, path, version, readers, only, target, tail, p
   const pick = (next: string) => setPicked({ path, label: next });
   // Choosing a file, another way to see it, or to try again starts the wait anew.
   const began = useMemo(() => Date.now(), [path, picked, again]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { actions, host } = useActions(labels.length > 1), views = useRef<HTMLButtonElement>(null);
+  const { actions, host } = useActions(labels.length > 1), views = useRef<HTMLButtonElement>(null), [most, setMost] = useState(false);
   if (trouble) return <Trouble trouble={trouble} retry={retry} />;
   if (!ready) return <Asked.Provider value={began}><Opening /></Asked.Provider>;
   const shown = extra && label === extra.label ? extra.children : way ? <Suspense fallback={<Opening />}><way.Reader key={key} file={ready.file} path={path} source={source} target={target} tail={tail} place={places?.get(key) ?? 0} onPlace={top => places?.set(key, top)} onLines={onLines} edit={edit} onOpen={onOpen ?? (() => undefined)} /></Suspense>
       : <Unread file={ready.file} path={path} source={source} />;
   return <Asked.Provider value={began}><Guard key={`${path}:${again}`} version={version} retry={retry}>
-    {labels.length > 1 && <FileControls>
-      <SegmentedControl className={`order-first ${FOLDS}`} size="sm" aria-label="View" value={label!} onValueChange={pick} options={labels.map(value => ({ value, label: value }))} />
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" ref={views} data-yields data-views aria-label={`View: ${label}`} className={`order-first gap-1 px-2 ${FOLDED}`}>{label}<ChevronDown aria-hidden className="text-muted-foreground" /></Button></DropdownMenuTrigger>
-        {/* The chosen view may need less room, and then the switch is back in place of this button. */}
-        <DropdownMenuContent align="end" onCloseAutoFocus={event => { if (views.current?.getClientRects().length) return; event.preventDefault(); keepKeyboard(views.current?.parentElement); }}>
-          <DropdownMenuRadioGroup value={label} onValueChange={pick}>{labels.map(value => <DropdownMenuRadioItem key={value} value={value}>{value}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>
-          {/* An action may open a sheet, which takes the keyboard once the menu has given it back. */}
-          {actions.map(({ label, icon, act }) => <DropdownMenuItem key={label} onSelect={() => setTimeout(act)} className="[&_svg]:size-4">{icon}{label}</DropdownMenuItem>)}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </FileControls>}
-    <ActionsContext.Provider value={host}>{take && way ? <TakeFile source={source} path={path} file={ready.file} text={!ready.binary} draft={edit?.draft}><FileControls><TakeButton /></FileControls>{shown}</TakeFile> : shown}</ActionsContext.Provider>
+    <ActionsContext.Provider value={host}><TakeFile source={source} path={path} file={ready.file} text={!ready.binary} draft={edit?.draft} off={!take || !way}>
+      <FileControls><TakeButton /></FileControls>
+      {labels.length > 1 && <FileControls>
+        <SegmentedControl className={`order-first ${FOLDS}`} size="sm" aria-label="View" value={label!} onValueChange={pick} options={labels.map(value => ({ value, label: value }))} />
+        <DropdownMenu modal={false} onOpenChange={open => { if (open) setMost(views.current?.closest("[data-full]")?.getAttribute("data-full") === "most"); }}>
+          <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" ref={views} data-yields data-views aria-label={`View: ${label}`} className={`order-first gap-1 px-2 ${FOLDED}`}>{label}<Fold /></Button></DropdownMenuTrigger>
+          {/* The chosen view may need less room, and then the switch is back in place of this button. */}
+          <DropdownMenuContent align="end" onCloseAutoFocus={event => { if (views.current?.getClientRects().length) return; event.preventDefault(); keepKeyboard(views.current?.parentElement); }}>
+            <DropdownMenuRadioGroup value={label} onValueChange={pick}>{labels.map(value => <DropdownMenuRadioItem key={value} value={value}>{value}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>
+            {/* An action may open a sheet, which takes the keyboard once the menu has given it back. */}
+            {actions.filter(action => most || !action.last).map(({ label, icon, act }) => <DropdownMenuItem key={label} onSelect={() => setTimeout(act)} className="[&_svg]:size-4">{icon}{label}</DropdownMenuItem>)}
+            {most && <TakeItems />}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </FileControls>}
+      {shown}
+    </TakeFile></ActionsContext.Provider>
   </Guard></Asked.Provider>;
 }

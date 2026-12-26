@@ -44,11 +44,11 @@ export function FileControls({ children }: { children: ReactNode }) {
   return controls ? createPortal(children, controls) : null;
 }
 
-interface Action { label: string; icon: ReactNode; act: () => void }
+interface Action { label: string; icon: ReactNode; act: () => void; /** Its button gives way only when folding the views was not enough. */ last?: boolean }
 /** The actions a reader puts on its file. `folds` says that a full bar has a menu for them. */
 export const ActionsContext = createContext<{ put: (action: Action) => () => void; folds: boolean } | undefined>(undefined);
 /** What gives way in a bar that has no room for the open file's whole name, and the menu that takes its place. */
-export const FOLDS = "[[data-full]_&]:hidden", FOLDED = "hidden [[data-full]_&]:flex";
+export const FOLDS = "[[data-full]_&]:hidden", FOLDED = "hidden [[data-full]_&]:flex", FOLDS_LAST = "[[data-full=most]_&]:hidden";
 const seen = (element: Element | null | undefined) => Boolean(element?.getClientRects().length);
 
 /** Gives the keyboard to the chosen view when the button that had it has gone from the bar. */
@@ -58,8 +58,9 @@ export function keepKeyboard(bar: Element | null | undefined) {
 
 /**
  * Marks the bar `data-full` while the open file's name would be cut beside the views and the reader's actions, or they
- * would not fit. It asks the bar itself, so it holds in any type, for any name and beside any button. Where folding
- * would not give the name more room, everything stays.
+ * would not fit. It asks the bar itself, so it holds in any type, for any name and beside any button. When that is not
+ * enough, as on a phone, `most` moves finding and taking the file into the menu of the views too. Where folding would
+ * not give the name more room, everything stays.
  */
 export function useFull(bar: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
@@ -73,6 +74,11 @@ export function useFull(bar: RefObject<HTMLElement | null>) {
       if (cut || over) {
         row.setAttribute("data-full", "");
         if (!over && name!.clientWidth <= room) row.removeAttribute("data-full");
+        else if (name && name.scrollWidth > name.clientWidth) {
+          const folded = name.clientWidth;
+          row.setAttribute("data-full", "most");
+          if (name.clientWidth <= folded) row.setAttribute("data-full", "");
+        }
       }
       if (had && !seen(held)) keepKeyboard(row);
     };
@@ -152,9 +158,11 @@ export function FindAndWrap({ label = "Find in this file", onFind, wrap, onWrap,
   /** While there is something to discard. */
   onDiscard?: () => void;
 }) {
-  const copied = useCopied();
+  const copied = useCopied(), { put, folds } = useContext(ActionsContext) ?? {}, latest = useRef(onFind);
+  latest.current = onFind;
+  useEffect(() => put?.({ label, icon: <Search aria-hidden />, act: () => latest.current(), last: true }), [put, label]);
   return <>
-    <Button variant="ghost" size="icon-sm" className={TIGHT} aria-label={label} title={label} onClick={onFind}><Search aria-hidden /></Button>
+    <Button variant="ghost" size="icon-sm" className={cn(TIGHT, folds && FOLDS_LAST)} aria-label={label} title={label} onClick={onFind}><Search aria-hidden /></Button>
     <Button variant="ghost" size="icon-sm" className="@max-[640px]/files:hidden @max-[560px]/bar:hidden" aria-pressed={wrap} aria-label="Wrap long lines" title="Wrap long lines" onClick={onWrap}><WrapText aria-hidden /></Button>
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" className="hidden @min-[641px]/files:@max-[560px]/bar:inline-flex" data-more aria-label="More" title="More">{copied ? <Check aria-hidden /> : <MoreHorizontal aria-hidden />}</Button></DropdownMenuTrigger>

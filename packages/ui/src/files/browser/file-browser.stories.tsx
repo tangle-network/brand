@@ -97,6 +97,9 @@ const chapters: FileReader = { id: "chapters", label: "Read", reads: ({ path }) 
   const [open, setOpen] = useState(false);
   return <><FileAction label="Contents" icon={<List aria-hidden />} onSelect={() => setOpen(true)} /><p className="p-6">{open ? "The chapters of " : "The words of "}{path}</p></>;
 } };
+/** Every button at once over one short name: two ways to see the file, finding, taking it, and one of the app's own. */
+export const EveryButton: Story = { render: () => <Over remember={false} start="index.html" actions={<Button variant="ghost" size="icon-sm" data-yields aria-label="Download all"><Download aria-hidden /></Button>}
+  make={() => memorySource("every-button", { "index.html": "<!doctype html>\n<title>Hello</title>\n", "README.md": "# Hello\n" })} /> };
 /** Names too long for the bar over a file. */
 export const LongNames: Story = { render: () => <Over remember={false} start="conversations/slow-practices-today.json" make={() => memorySource("long-names", {
   "conversations/slow-practices-today.json": "{\n  \"asked\": \"Which of them helps?\"\n}\n", "README.md": "# Practices\n",
