@@ -42,6 +42,8 @@ export interface FileReader {
   label: string;
   reads: (file: { path: string; size: number; binary: boolean }) => boolean;
   Reader: ComponentType<ReaderProps> | LazyExoticComponent<ComponentType<ReaderProps>>;
+  /** It fetches the file itself, by its path, so nothing is read here first. Then only readers of this kind are offered, and the host has its own way to take the file. */
+  alone?: boolean;
   /** Begins fetching what draws it, so it comes together with the file and not after it. */
   fetch?: () => Promise<unknown>;
   /** Draws two versions of this kind against each other in a review. Without it the review gives both sizes. */

@@ -630,6 +630,33 @@ test("a phone keeps a short name whole, and a reader's own action stands with th
   await context.close()
 })
 
+test("an app gives it whose files they are, a wall, folders read later and a reader of its own", async ({ page }) => {
+  for (const width of [1288, 390]) {
+    await open(page, "hosted", { width })
+    const wall = page.getByText("A wall of three files."), whose = page.getByRole("button", { name: "Ada’s files" }), full = page.getByRole("button", { name: "Full screen" })
+    await expect(wall).toBeVisible()
+    await expect(whose).toBeVisible()
+    await expect(full).toBeVisible()
+    await page.screenshot({ path: `test-results/take-hosted-wall-${width}.png` })
+    if (width === 390) await page.getByRole("button", { name: "All files" }).click()
+    await expect(page.getByText("Her computer is gone.")).toBeVisible()
+    await page.getByRole("treeitem", { name: /^notes/ }).click()
+    await row(page, "first.md").click()
+    await expect(page.getByText("Read by the app: notes/first.md")).toBeVisible()
+    // It fetches for itself, so nothing was read here.
+    expect(await page.evaluate(() => document.documentElement.dataset.reads)).toBeUndefined()
+    await expect(page.getByRole("button", { name: "Copy or download" })).toHaveCount(0)
+    await page.screenshot({ path: `test-results/take-hosted-file-${width}.png` })
+    // The app says when nothing is open.
+    await page.getByRole("button", { name: "Back", exact: true }).evaluate(button => button.click())
+    await expect(wall).toBeVisible()
+    if (width === 390) await page.getByRole("button", { name: "All files" }).click()
+    await row(page, "routes.csv").click()
+    await expect(page.getByText("121")).toBeVisible()
+    if (width === 1288) { await page.getByRole("button", { name: "Overview" }).click(); await expect(wall).toBeVisible() }
+  }
+})
+
 test("a phone keeps a short name whole beside every button there can be", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ["clipboard-read", "clipboard-write"] })
   const page = await context.newPage()

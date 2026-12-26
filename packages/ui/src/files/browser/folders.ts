@@ -160,7 +160,7 @@ export function withFolders(outer: FileSource, kinds: readonly FolderFile[] = fo
   };
   // Named one by one, since a source may be a class whose methods a copy would leave behind.
   return {
-    id: outer.id, versions: outer.versions, recalls: outer.recalls, enter,
+    id: outer.id, versions: outer.versions, recalls: outer.recalls, searches: outer.searches, enter,
     ...(outer.changes && { changes: (...ask: Parameters<NonNullable<FileSource["changes"]>>) => outer.changes!(...ask) }),
     ...(outer.write && { write: (...ask: Parameters<NonNullable<FileSource["write"]>>) => outer.write!(...ask) }),
     list: async options => (await outer.list(options)).flatMap(entry => folders.get(entry.path)?.entries ?? [entry]),

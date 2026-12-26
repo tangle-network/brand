@@ -1,4 +1,4 @@
-import { ArrowLeft, Crosshair, PanelLeft, Search, X } from "lucide-react";
+import { ArrowLeft, Crosshair, LayoutGrid, PanelLeft, Search, X } from "lucide-react";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../../primitives/button";
 import { SegmentedControl } from "../../primitives/segmented-control";
@@ -33,6 +33,13 @@ export interface FileBrowserProps extends Omit<FilesOptions, "overview"> {
   names?: FileBrowserTreeProps["names"];
   /** Whose files these are, over the tree. */
   title?: ReactNode;
+  /** A choice of whose files these are, in the place of the title. With an overview, the button before it goes back there. */
+  picker?: ReactNode;
+  /** A word beside a name in the tree, and what to do when a folder is opened: for a source that lists a folder, as `folder/`, before it reads it. */
+  notes?: FileBrowserTreeProps["notes"];
+  onFolder?: FileBrowserTreeProps["onFolder"];
+  /** What stands under the tree. */
+  foot?: ReactNode;
   /** What stands where a file would before one is open: a wall of pictures, a summary. The title goes back to it. */
   overview?: ReactNode;
   /** The page's own buttons, at the end of the bar. */
@@ -49,7 +56,7 @@ export interface FileBrowserProps extends Omit<FilesOptions, "overview"> {
 }
 
 /** Files, from anywhere, of any size: a tree, tabs, a reader for each kind, and one review of every change. */
-export function FileBrowser({ source: given, folders = folderFiles, show = "all", readers, marks, names, title, overview, actions, onLines, page, findKey = "p", listAbove, className, style, ...options }: FileBrowserProps) {
+export function FileBrowser({ source: given, folders = folderFiles, show = "all", readers, marks, names, notes, onFolder, title, picker, foot, overview, actions, onLines, page, findKey = "p", listAbove, className, style, ...options }: FileBrowserProps) {
   const source = useMemo(() => show === "all" ? withFolders(given, folders) : given, [given, folders, show]);
   const files = useFiles(source, { ...options, overview: Boolean(overview), reviewing: show === "changes" }), { store } = files;
   const root = useRef<HTMLDivElement>(null);
@@ -139,14 +146,15 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   const agent = writing && (following ? <Button variant="ghost" size="sm" aria-pressed onClick={() => store.follow(false)} className="gap-1.5"><Crosshair aria-hidden /><span className="@max-[640px]/files:sr-only @max-[560px]/bar:sr-only">Following</span></Button>
     : <Button variant="ghost" size="sm" onClick={() => store.follow(true)} title={`Writing ${writing.path}`} className="gap-1.5"><Crosshair aria-hidden /><span className="@max-[640px]/files:sr-only @max-[560px]/bar:sr-only">Follow</span></Button>);
   const name = active && <span data-open className="flex min-w-0 flex-1 items-center gap-2 px-1"><FileIcon path={active} /><span className="min-w-0 font-medium"><FileName path={active} /></span></span>;
-  const words = overview ? <Button variant="ghost" size="sm" className="min-w-0 font-medium" aria-current={active === undefined || undefined} onClick={() => { store.leave(); setBrowsing(false); }}><span className="truncate">{title ?? "Files"}</span></Button>
+  const words = picker ? <>{overview && <Button variant="ghost" size="icon-sm" aria-label="Overview" title="Overview" aria-current={active === undefined || undefined} onClick={() => { store.leave(); setBrowsing(false); }}><LayoutGrid aria-hidden /></Button>}<div className="min-w-0">{picker}</div></>
+    : overview ? <Button variant="ghost" size="sm" className="min-w-0 font-medium" aria-current={active === undefined || undefined} onClick={() => { store.leave(); setBrowsing(false); }}><span className="truncate">{title ?? "Files"}</span></Button>
     : <span className="min-w-0 truncate px-2 font-medium">{title ?? (only ? "Changes" : "Files")}</span>;
   const row = "flex min-w-0 items-center gap-1";
   /** What the list above a file is headed by: the way to the changes, or back to the overview. */
-  const head = switcher || (overview ? words : undefined);
+  const head = switcher || (overview || picker ? words : undefined);
 
   const tree = side && (files.state === "ready" ? (reviewing ? changes : files.entries).length === 0 ? <p className="p-4 text-muted-foreground">{reviewing && files.compared !== "ready" ? "" : reviewing ? "Nothing has changed." : "No files yet."}</p>
-    : <FileBrowserTree key={reviewing ? "changes" : "files"} entries={files.entries} changes={reviewing ? changes : undefined} active={reviewing ? reached ?? changes[0]?.path : active} writing={writing?.path} drafts={files.drafts} fresh={fresh} marks={marks} names={names}
+    : <FileBrowserTree key={reviewing ? "changes" : "files"} entries={files.entries} changes={reviewing ? changes : undefined} active={reviewing ? reached ?? changes[0]?.path : active} writing={writing?.path} drafts={files.drafts} fresh={fresh} marks={marks} names={names} notes={notes} onFolder={onFolder}
         expanded={store.expanded} onExpanded={reviewing ? undefined : paths => store.keepExpanded(paths)} onOpen={path => { if (reviewing) { setReviewed(path); setReached(path); setBrowsing(false); } else open(path); }} />
     : null);
   // A few files take only the room of their rows.
@@ -160,7 +168,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
       <div ref={over} className="flex h-11 shrink-0 items-stretch border-b border-border pointer-coarse:h-13">
         {!one && !narrow && <div className={cn(row, "shrink-0 px-1.5", side && "border-r border-border")} style={side ? { width: wide } : undefined}>
           {side && (switcher || words)}
-          {side && <span className="flex-1" />}{side && finder}{folder}{!side && finder}{!side && switcher}
+          {side && <span className="flex-1" />}{side && finder}{folder}{!side && finder}{!side && (switcher || picker && words)}
         </div>}
         {narrow && !one && <div className={cn(row, "min-w-0 flex-1 pl-1.5", bare && "pr-1.5")}>
           {bare ? <>{switcher || words}<span className="flex-1" />{finder}{!browsing && <Button variant="ghost" size="icon-sm" aria-label="All files" onClick={() => { setBrowsing(true); root.current?.focus({ preventScroll: true }); }}><PanelLeft aria-hidden /></Button>}{browsing && (active || reviewing || overview) && <Button variant="ghost" size="icon-sm" aria-label="Close the tree" onClick={() => { setBrowsing(false); root.current?.focus({ preventScroll: true }); }}><X aria-hidden /></Button>}</>
@@ -172,7 +180,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
           : !narrow && (reviewing ? <div className={cn(row, "flex-1 px-2")}>{points}<span className={cn("px-1 whitespace-nowrap text-muted-foreground tabular-nums", !alone && "@max-[900px]/files:hidden")}>{changes.length ? `${passed.size} of ${changes.length} seen` : ""}</span></div>
             : <FileTabs className="h-auto min-w-32 flex-1 self-stretch shadow-none" activeId={active} onSelect={open} onClose={store.close} icon={tab => <FileIcon path={tab.path} />} tabs={tabs.map(path => ({ id: path, path, name: path.slice(path.lastIndexOf("/") + 1), dirty: files.drafts.has(path) }))} />)}
         {/* The open file's own name comes before any button. In a narrow bar an open search takes the place of the others; Save keeps its key. */}
-        <div className={cn(row, "ml-auto px-1.5 @max-[560px]/bar:[&:has([role=search])_:is([aria-label=View],[data-yields])]:hidden @min-[641px]/files:@max-[560px]/bar:[&:has([data-more])_[data-take]]:hidden", narrow && "shrink-0 pl-0", narrow && bare && "hidden")}>
+        <div className={cn(row, "ml-auto px-1.5 @max-[560px]/bar:[&:has([role=search])_:is([aria-label=View],[data-yields])]:hidden @min-[641px]/files:@max-[560px]/bar:[&:has([data-more])_[data-take]]:hidden", narrow && "shrink-0 pl-0", narrow && bare && (browsing || !actions) && "hidden")}>
           {agent}
           <div ref={setControls} className={cn(row, "gap-0.5")} />
           {actions && <span aria-hidden className="mx-1 h-5 w-px bg-border @max-[640px]/files:hidden" />}{actions}
@@ -180,8 +188,9 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
       </div>
       {!files.online && <p role="status" className="shrink-0 border-b border-border px-4 py-2">The connection is gone. What you have open is the last copy.</p>}
       <div className="flex min-h-0 flex-1">
-        {side && !above && <div className={cn("relative min-h-0 shrink-0", narrow ? "w-full" : "border-r border-border")} style={narrow ? undefined : { width: wide }}>
-          {tree}
+        {side && !above && <div className={cn("relative flex min-h-0 shrink-0 flex-col", narrow ? "w-full" : "border-r border-border")} style={narrow ? undefined : { width: wide }}>
+          <div className="min-h-0 flex-1">{tree}</div>
+          {foot}
           {!narrow && <Resize wide={wide} onWide={store.widen} />}
         </div>}
         <div className={cn("min-h-0 min-w-0 flex-1 bg-card", narrow && side && !above && "hidden")} onWheelCapture={stay} onPointerDownCapture={stay}>

@@ -50,6 +50,8 @@ export interface FileSource {
   /** Up to `to - from` bytes. A source that can only send a whole file may return more, starting at byte 0. */
   read(path: string, options: ReadOptions): Promise<FileRange>;
   watch?(tell: (event: FileEvent) => void): () => void;
+  /** False where reading every file to look for words would ask too much, as of a computer at work. Files are then found by name. */
+  searches?: false;
   /** Looks inside a file that may hold others. When it does, they take its place in the list, under its path. `withFolders` adds this to any source. */
   enter?(path: string, file?: OpenBytes): Promise<boolean>;
   /** Where the whole file downloads from. Films and sound play from here instead of being read first. */
@@ -146,6 +148,13 @@ export class OpenBytes {
 
   /** A source that sent the whole file, or a file shorter than the first read. */
   private whole?: Uint8Array;
+
+  /** Nothing yet, for a reader that fetches the file itself. */
+  static unread(source: FileSource, path: string, size = 0): OpenBytes {
+    const file = new OpenBytes(source, path);
+    file.size = size;
+    return file;
+  }
 
   close() { this.stop.abort(); this.blocks.clear(); }
 

@@ -40,7 +40,7 @@ export function Finder({ entries, source, recent, active, onOpen, onClose }: {
   }, [entries, words, line, active, recent]);
   useEffect(() => {
     setAt(0);
-    if (words.length < 3 || line) { setInside({ of: words, hits: [], done: true }); return; }
+    if (words.length < 3 || line || source.searches === false) { setInside({ of: words, hits: [], done: true }); return; }
     const stop = new AbortController(), needle = words.toLowerCase();
     setInside({ of: words, hits: [], done: false });
     const wait = setTimeout(async () => {
@@ -78,7 +78,7 @@ export function Finder({ entries, source, recent, active, onOpen, onClose }: {
         else if (event.key === "Enter") { event.preventDefault(); go(chosen); }
         else if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onClose(); }
       }}>
-      <input autoFocus role="combobox" aria-expanded aria-controls="files-hits" aria-activedescendant={chosen ? `files-hit-${Math.min(at, rows.length - 1)}` : undefined} aria-label="Find a file, words inside files, or a line" placeholder="File name, words inside files, or :line" value={typed} onChange={event => setTyped(event.target.value)}
+      <input autoFocus role="combobox" aria-expanded aria-controls="files-hits" aria-activedescendant={chosen ? `files-hit-${Math.min(at, rows.length - 1)}` : undefined} aria-label="Find a file, words inside files, or a line" placeholder={source.searches === false ? "File name" : "File name, words inside files, or :line"} value={typed} onChange={event => setTyped(event.target.value)}
         className="h-12 shrink-0 bg-transparent px-4 text-[length:var(--type-secondary,15px)] outline-hidden placeholder:text-muted-foreground" />
       <div ref={list} id="files-hits" role="listbox" aria-label="Files" className="min-h-0 overflow-auto border-t border-border p-1.5 empty:hidden">
         {files.map(one)}

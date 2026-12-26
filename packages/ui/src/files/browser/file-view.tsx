@@ -76,10 +76,16 @@ export interface FileViewProps {
 /** One file, read by whatever reads its kind. It works alone, in a chat or a card, and as the page of a browser. */
 export function FileView({ source, path, version, readers, only, target, tail, places, onLines, onOpen, onFolder, edit, extra, take }: FileViewProps) {
   const [open, setOpen] = useState<{ file: OpenBytes; binary: boolean; path: string }>(), [trouble, setTrouble] = useState<FileTrouble>(), [again, setAgain] = useState(0);
-  const reading = useRef<OpenBytes>(undefined);
+  const reading = useRef<OpenBytes>(undefined), alone = (reader: FileReader) => Boolean(reader.alone) && reader.reads({ path, size: 0, binary: false });
   const [picked, setPicked] = useState<{ path: string; label: string }>();
   useEffect(() => {
     let current = true;
+    if (readers?.some(alone)) {
+      reading.current?.close();
+      setTrouble(undefined);
+      setOpen({ file: OpenBytes.unread(source, path), binary: false, path });
+      return;
+    }
     fetchReader(path, readers);
     OpenBytes.open(source, path).then(async file => {
       const binary = await file.binary();
@@ -100,7 +106,7 @@ export function FileView({ source, path, version, readers, only, target, tail, p
   useEffect(() => () => reading.current?.close(), []);
   const retry = useCallback(() => { setTrouble(undefined); setAgain(n => n + 1); }, []);
   const ready = open?.path === path ? open : undefined;
-  const ways = useMemo(() => ready ? readersFor({ path, size: ready.file.size, binary: ready.binary }, [...readers ?? [], ...fileReaders]).filter(way => !only || way.label === only) : [], [ready, path, readers, only]);
+  const ways = useMemo(() => ready ? readersFor({ path, size: ready.file.size, binary: ready.binary }, readers?.some(alone) ? readers.filter(alone) : [...readers ?? [], ...fileReaders]).filter(way => !only || way.label === only) : [], [ready, path, readers, only]);
   const labels = [...ways.map(way => way.label), ...extra ? [extra.label] : []];
   // A line can only be shown where there are lines.
   const asked = picked?.path === path && labels.includes(picked.label) ? picked.label : extra?.first ? extra.label : target || edit?.draft !== undefined ? ways.find(way => way.label === "Source")?.label : undefined;
@@ -116,7 +122,7 @@ export function FileView({ source, path, version, readers, only, target, tail, p
   const shown = extra && label === extra.label ? extra.children : way ? <Suspense fallback={<Opening />}><way.Reader key={key} file={ready.file} path={path} source={source} target={target} tail={tail} place={places?.get(key) ?? 0} onPlace={top => places?.set(key, top)} onLines={onLines} edit={edit} onOpen={onOpen ?? (() => undefined)} /></Suspense>
       : <Unread file={ready.file} path={path} source={source} />;
   return <Asked.Provider value={began}><Guard key={`${path}:${again}`} version={version} retry={retry}>
-    <ActionsContext.Provider value={host}><TakeFile source={source} path={path} file={ready.file} text={!ready.binary} draft={edit?.draft} off={!take || !way}>
+    <ActionsContext.Provider value={host}><TakeFile source={source} path={path} file={ready.file} text={!ready.binary} draft={edit?.draft} off={!take || !way || way.alone}>
       <FileControls><TakeButton /></FileControls>
       {labels.length > 1 && <FileControls>
         <SegmentedControl className={`order-first ${FOLDS}`} size="sm" aria-label="View" value={label!} onValueChange={pick} options={labels.map(value => ({ value, label: value }))} />

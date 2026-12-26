@@ -97,6 +97,21 @@ const chapters: FileReader = { id: "chapters", label: "Read", reads: ({ path }) 
   const [open, setOpen] = useState(false);
   return <><FileAction label="Contents" icon={<List aria-hidden />} onSelect={() => setOpen(true)} /><p className="p-6">{open ? "The chapters of " : "The words of "}{path}</p></>;
 } };
+/** An app with a place of its own around the files: whose they are, a wall of them, folders read when they are opened, and a reader that fetches for itself. */
+export const Hosted: Story = { render: () => <Hosting /> };
+const own: FileReader[] = [{ id: "own", label: "Read", alone: true, reads: ({ path }) => path.endsWith(".md"), Reader: ({ path }) => <p className="p-6">Read by the app: {path}</p> }];
+function Hosting() {
+  const [path, setPath] = useState<string | null>(null), [read, setRead] = useState<ReadonlySet<string>>(new Set()), reads = useRef(0), tell = useRef<(entries: FileEntry[]) => void>(undefined);
+  const source = useMemo<FileSource>(() => ({
+    id: "hosted", searches: false, list: async () => [{ path: "report.md" }, { path: "routes.csv" }, { path: "notes/" }],
+    read: async () => { reads.current++; document.documentElement.dataset.reads = String(reads.current); const bytes = new TextEncoder().encode("route,km\n1,121\n"); return { bytes, size: bytes.length }; },
+    watch: hear => { tell.current = entries => hear({ type: "changed", entries }); return () => { tell.current = undefined; }; },
+  }), []);
+  return <Page><FileBrowser source={source} readers={own} folders={[]} remember={false} path={path} onOpen={next => setPath(next ?? null)} notes={new Map(read.has("notes") ? [] : [["notes", "Not read"]])}
+    onFolder={(folder, open) => { if (!open || read.has(folder)) return; setRead(new Set([...read, folder])); tell.current?.([{ path: "notes/first.md" }]); }}
+    picker={<Button variant="ghost" size="sm">Ada’s files</Button>} foot={<p className="shrink-0 px-4 py-2 text-muted-foreground">Her computer is gone.</p>} actions={<Button variant="ghost" size="icon-sm" aria-label="Full screen"><List aria-hidden /></Button>}
+    overview={<p className="p-6">A wall of three files.</p>} /><button type="button" className="sr-only" onClick={() => setPath(null)}>Back</button></Page>;
+}
 /** Every button at once over one short name: two ways to see the file, finding, taking it, and one of the app's own. */
 export const EveryButton: Story = { render: () => <Over remember={false} start="index.html" actions={<Button variant="ghost" size="icon-sm" data-yields aria-label="Download all"><Download aria-hidden /></Button>}
   make={() => memorySource("every-button", { "index.html": "<!doctype html>\n<title>Hello</title>\n", "README.md": "# Hello\n" })} /> };

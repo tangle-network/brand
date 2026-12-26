@@ -44,8 +44,8 @@ interface Kept {
 }
 
 export interface FilesOptions {
-  /** The file to open. Changing it opens the new one. */
-  path?: string;
+  /** The file to open. Changing it opens the new one, and `null` closes it for the overview. */
+  path?: string | null;
   /** Opens first when this person has no files open here. */
   start?: string;
   /** Opens on the host's own overview instead of a file. */
@@ -165,7 +165,7 @@ export class FilesStore {
       this.keep({ seen: {} });
       const asked = this.options.path;
       const chosen = first
-        ? asked && (this.byPath.has(asked) ? asked : undefined) || (this.kept.active && this.byPath.has(this.kept.active) ? this.kept.active : undefined) || (this.options.overview ? undefined : kept[0])
+        ? asked === null ? undefined : asked && (this.byPath.has(asked) ? asked : undefined) || (this.kept.active && this.byPath.has(this.kept.active) ? this.kept.active : undefined) || (this.options.overview ? undefined : kept[0])
         : this.snapshot.active;
       const next = chosen ?? (first && !this.options.overview ? likeliest(entries, { start: this.options.start, writing: this.snapshot.writing?.path, fresh: this.snapshot.fresh }) : undefined);
       if (this.options.reviewing) this.review(true);
@@ -269,7 +269,7 @@ export class FilesStore {
   };
 
   /** Back to the overview. The tabs stay. */
-  leave = () => { this.set({ active: undefined, guessed: false, reviewing: false, following: false }); this.options.onOpen?.(undefined); this.keep(); };
+  leave = ({ quietly = false } = {}) => { this.set({ active: undefined, guessed: false, reviewing: false, following: false }); if (!quietly) this.options.onOpen?.(undefined); this.keep(); };
 
   close = (path: string) => {
     const { tabs, active } = this.snapshot, at = tabs.indexOf(path);
@@ -366,6 +366,6 @@ export function useFiles(source: FileSource, options: FilesOptions = {}): Files 
     return () => window.removeEventListener("beforeunload", ask);
   }, [unsaved]);
   const { path } = options, ready = snapshot.state === "ready";
-  useEffect(() => { if (path !== undefined && ready && path !== store.snapshot.active) store.open(path, { quietly: true }); }, [store, path, ready]);
+  useEffect(() => { if (path === undefined || !ready || path === (store.snapshot.active ?? null)) return; if (path === null) store.leave({ quietly: true }); else store.open(path, { quietly: true }); }, [store, path, ready]);
   return useMemo(() => ({ ...snapshot, store }), [snapshot, store]);
 }
