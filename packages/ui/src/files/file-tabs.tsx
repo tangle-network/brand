@@ -9,6 +9,7 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { FileIcon } from "./browser/file-icon";
+import { FileName } from "./file-name";
 import { focusRingInset } from "../lib/focus";
 import { controlMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
@@ -52,14 +53,6 @@ function folderHints(tabs: readonly FileTabData[]): Map<string, string> {
     });
   }
   return hints;
-}
-
-/** A long name keeps its extension and the characters before it after the ellipsis. */
-function splitName(name: string): [string, string] {
-  if (name.length <= 18) return [name, ""];
-  const dot = name.lastIndexOf(".");
-  const keep = Math.min(Math.max((dot > 0 ? name.length - dot : 0) + 6, 8), 12);
-  return [name.slice(0, -keep), name.slice(-keep)];
 }
 
 export function FileTabs({ tabs, activeId, onSelect, onClose, icon, label = "Open files", className }: FileTabsProps) {
@@ -118,7 +111,6 @@ export function FileTabs({ tabs, activeId, onSelect, onClose, icon, label = "Ope
         // reads as tabs rather than loose words.
         const divided = !isActive && tabs[index + 1] !== undefined && tabs[index + 1]!.id !== activeId;
         const hint = hints.get(tab.id);
-        const [head, tail] = splitName(tab.name);
 
         return (
           <div
@@ -143,10 +135,7 @@ export function FileTabs({ tabs, activeId, onSelect, onClose, icon, label = "Ope
               className={cn("flex h-full min-w-0 items-center gap-1.5 rounded-t-lg pl-3", onClose ? "pr-1" : "pr-3", focusRingInset)}
             >
               {icon ? icon(tab) : <FileIcon path={tab.name} />}
-              <span className="flex min-w-0">
-                <span className="overflow-hidden text-ellipsis whitespace-pre">{head}</span>
-                {tail && <span className="shrink-0 whitespace-pre">{tail}</span>}
-              </span>
+              <FileName path={tab.name} title={tab.path} />
               {hint && <span className="min-w-0 truncate text-muted-foreground">· {hint}</span>}
               {tab.dirty && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[var(--accent-text)]" />}
             </button>

@@ -1,28 +1,29 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, ComponentProps, MouseEvent, ReactNode } from "react";
 import { ArrowUp, ChevronDown, FileText, Paperclip, Plus, X } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger,
 } from "../primitives/dropdown-menu";
-import { ProductMark, modelMaker, modelName } from "../primitives/product-mark";
+import { ProductMark } from "../primitives/product-mark";
 import { Textarea } from "../primitives/input";
 import { usePhone } from "../hooks/use-phone";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../primitives/sheet";
 import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
 import { SegmentedControl } from "../primitives/segmented-control";
-import { Switch } from "../primitives/switch";
 import { Wire } from "../story/run/wire";
 import { inertAttribute } from "./inert-attribute";
 import type { HarnessType } from "@tangle-network/agent-interface/harness";
 import { ChoiceMark, CloseAround, ComposerChoicePicker, type ComposerChoice, type ComposerChoicePickerProps } from "./choice-list";
-import { type ThinkingModel, ThinkingMeter, ThinkingScale, useThinking } from "./thinking";
+import { AnswerControl, ModeRow, TwoRows } from "./choice-panel";
+import { type ThinkingModel, ThinkingScale, useThinking } from "./thinking";
 
 export {
-  ChoiceList, ComposerChoicePicker, ComposerModelPicker,
-  type ChoiceListProps, type ComposerChoice, type ComposerChoiceGroup, type ComposerChoicePickerProps, type ComposerModelPickerProps,
+  ChoiceField, ChoiceList, ComposerChoicePicker, ComposerModelPicker,
+  type ChoiceFieldProps, type ChoiceKind, type ChoiceListProps, type ChoicePrice, type ComposerChoice, type ComposerChoiceGroup, type ComposerChoicePickerProps, type ComposerModelPickerProps,
 } from "./choice-list";
+export { ChoicePanel, type ChoicePanelProps, type PanelChoices } from "./choice-panel";
 
 // The pointer press is CSS-driven. Start the release at activation, including keyboard activation.
 function popControl(event: MouseEvent<HTMLElement>) {
@@ -90,9 +91,6 @@ export interface ComposerMode {
   setsThinking?: boolean;
 }
 
-/** Inside a composer with two rows, the button for who answers shows logos in place of the model's name. */
-const TwoRows = createContext(false);
-
 const legacyStops = ["off", "low", "medium", "high", "xhigh"] as const;
 /** @deprecated Pass `thinking`, which names the levels the agent and model take. */
 export const composerEffortLabels = ["Off", "Low", "Medium", "High", "Extra high"] as const;
@@ -145,6 +143,7 @@ export interface ComposerControlsProps {
   estimate?: ReactNode;
 }
 
+/** @deprecated Use {@link ChoicePanel}. */
 export function ComposerAgentTiles({ agents, value, onChange, onNew }: {
   agents: readonly Omit<ComposerChoice, "disabled">[];
   value: string;
@@ -157,18 +156,7 @@ export function ComposerAgentTiles({ agents, value, onChange, onNew }: {
   </div>;
 }
 
-function ModeRow({ label, description, on, onChange, agent }: ComposerMode) {
-  const id = useId();
-  const text = <span className="tc-option-title"><span id={id}>{label}</span><small id={`${id}-does`}>{description}</small></span>;
-  if (agent) return <button type="button" className="tc-model tc-mode" aria-label={`${label} on ${agent.label}`} aria-describedby={`${id}-does`}
-    onClick={() => onChange(true)}>
-    {text}<span className="tc-mode-agent"><ChoiceMark choice={agent} kind="agent" />{agent.label}</span>
-  </button>;
-  return <label className="tc-model tc-mode">
-    {text}<Switch checked={on} onCheckedChange={onChange} aria-labelledby={id} aria-describedby={`${id}-does`} />
-  </label>;
-}
-
+/** @deprecated Use {@link ChoicePanel}. */
 export function ComposerControls({
   agent, modelLabel, modelProvider, modelIcon, settingsSummary, effortPicker, effortLabel, effort, thinking,
   agentPicker, modelPicker, harness, runsOnPicker, modes = [], estimate, onEffortChange,
@@ -183,35 +171,9 @@ export function ComposerControls({
   const setsThinking = running.find(mode => mode.setsThinking);
   const currentEffort = effortPicker === null ? undefined : effortLabel ?? (own ? undefined : state.label);
   const panelLabel = agent && currentEffort ? "Agent, model and thinking" : "Session settings";
-  const summaryId = useId();
-  const effortId = useId();
-  const joined = useContext(TwoRows);
-  const runsOn = joined ? harness?.options?.find(option => option.value === harness.value) : undefined;
-  const shownModel = modelName(modelLabel);
-  const maker = joined && Boolean(modelIcon || modelProvider);
-  const triggerName = [agent && `Agent ${agent.label}`, modelLabel && `model ${modelLabel}`, runsOn && `runs on ${runsOn.label}`,
-    currentEffort && !setsThinking && `thinking ${currentEffort}`, ...running.map(mode => mode.label)].filter(Boolean).join(", ");
-  const trigger = <button type="button" className="tc-control" aria-label={settingsSummary == null ? triggerName : undefined}
-    title={[agent?.label, modelLabel, runsOn?.label, currentEffort && !setsThinking && `${currentEffort} thinking`].filter(Boolean).join(" · ")}
-    aria-labelledby={settingsSummary != null ? [summaryId, currentEffort && effortId].filter(Boolean).join(" ") : undefined}>
-    {joined && <span className="tc-joined">
-      {agent && <ChoiceMark choice={agent} kind="agent" />}
-      {maker && <ChoiceMark choice={{ value: modelLabel, label: modelLabel, provider: modelProvider, icon: modelIcon }} kind="model" />}
-      {runsOn && <ChoiceMark choice={runsOn} kind="agent" />}
-    </span>}
-    {settingsSummary != null ? <span id={summaryId}>{settingsSummary}</span> : joined ? <>
-      <strong>{agent?.label ?? shownModel}</strong>
-      {agent && !maker && modelLabel && <span className="tc-model-name">{shownModel}</span>}
-    </> : <>
-      {agent && <span className="tc-agent-name"><ChoiceMark choice={agent} kind="agent" /><strong>{agent.label}</strong></span>}
-      {!agent && <ProductMark name={modelProvider ?? modelMaker(modelLabel)} size={24} decorative />}
-      <span className="tc-model-name">{shownModel}</span>
-    </>}
-    {setsThinking ? null : !own && state.label ? <><ThinkingMeter {...state} />
-      <span className="sr-only" id={effortId}>{currentEffort}</span></> : currentEffort && <span id={effortId}>{currentEffort}</span>}
-    {running.map(mode => <span key={mode.id} className="tc-running-mode">{mode.label}</span>)}
-    <ChevronDown size={16} aria-hidden />
-  </button>;
+  const trigger = <AnswerControl agent={agent} modelLabel={modelLabel} modelProvider={modelProvider} modelIcon={modelIcon}
+    runsOn={harness?.options?.find(option => option.value === harness.value)} summary={settingsSummary} meter={own ? undefined : state}
+    level={setsThinking ? undefined : currentEffort} running={running} />;
   const reasoning = own ? effortPicker : (thinking || effort !== undefined) &&
     <ThinkingScale {...state} estimate={estimate} disabled={!thinking && !onEffortChange} setBy={setsThinking?.label} />;
   const content = <CloseAround.Provider value={() => setOpen(false)}>{agentPicker}{modelPicker}{runsOnPicker ?? (harness && <ComposerChoicePicker {...harness} kind="agent" />)}{reasoning}

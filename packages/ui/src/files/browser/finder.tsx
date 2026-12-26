@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../../lib/utils";
-import { FileIcon, FileName } from "./file-icon";
+import { FileIcon } from "./file-icon";
+import { FileName } from "../file-name";
 import { LONG } from "./readers";
 import { OpenBytes, type FileEntry, type FileSource } from "./source";
 
