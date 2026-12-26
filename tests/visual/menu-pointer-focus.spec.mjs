@@ -94,8 +94,9 @@ for (const theme of ["light", "dark"]) for (const [width, height] of [[1440, 900
       }
       const scrolled = () => box.evaluate((node) => Math.round(node.scrollTop))
       const rect = await box.evaluate((node) => node.getBoundingClientRect().toJSON())
-      expect(rect.top, `${surface.open}: top`).toBeGreaterThanOrEqual(0)
-      expect(rect.bottom, `${surface.open}: bottom`).toBeLessThanOrEqual(height)
+      // The end of a motion can leave an edge a hundredth of a pixel off.
+      expect(Math.round(rect.top), `${surface.open}: top`).toBeGreaterThanOrEqual(0)
+      expect(Math.round(rect.bottom), `${surface.open}: bottom`).toBeLessThanOrEqual(height)
       expect(await scrolled(), `${surface.open} opens at its top`).toBe(0)
       const places = await Promise.all(stay.map((part) => part.evaluate((node) => Math.round(node.getBoundingClientRect().top))))
       await check("open")
