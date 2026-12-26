@@ -141,6 +141,8 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   const words = overview ? <Button variant="ghost" size="sm" className="min-w-0 font-medium" aria-current={active === undefined || undefined} onClick={() => { store.leave(); setBrowsing(false); }}><span className="truncate">{title ?? "Files"}</span></Button>
     : <span className="min-w-0 truncate px-2 font-medium">{title ?? (only ? "Changes" : "Files")}</span>;
   const row = "flex min-w-0 items-center gap-1";
+  /** What the list above a file is headed by: the way to the changes, or back to the overview. */
+  const head = switcher || (overview ? words : undefined);
 
   const tree = side && (files.state === "ready" ? (reviewing ? changes : files.entries).length === 0 ? <p className="p-4 text-muted-foreground">{reviewing && files.compared !== "ready" ? "" : reviewing ? "Nothing has changed." : "No files yet."}</p>
     : <FileBrowserTree key={reviewing ? "changes" : "files"} entries={files.entries} changes={reviewing ? changes : undefined} active={reviewing ? reached ?? changes[0]?.path : active} writing={writing?.path} drafts={files.drafts} fresh={fresh} marks={marks} names={names}
@@ -152,7 +154,8 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   return <BarContext.Provider value={bar}>
     <div ref={root} tabIndex={-1} data-files className={cn("outline-hidden @container/files relative isolate flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--surface-chrome)] text-[length:var(--type-secondary,15px)] text-foreground [--control-text-sm:var(--type-secondary,15px)]", className)}
       style={{ "--files-side": "var(--surface-chrome)", "--files-paper": "hsl(var(--card))", ...style } as CSSProperties} onKeyDown={keys}>
-      {above && tree && <div className="relative shrink-0 border-b border-border" style={{ height: `min(36%, ${listed}px)` }}>{tree}<span className="absolute top-1 right-1.5 z-10 bg-[var(--files-side)]">{finder}</span></div>}
+      {above && side && head && <div className={cn(row, "h-11 shrink-0 px-1.5 pointer-coarse:h-13")}>{head}<span className="flex-1" />{finder}</div>}
+      {above && tree && <div className="relative shrink-0 border-b border-border" style={{ height: `min(36%, ${listed}px)` }}>{tree}{!head && <span className="absolute top-1 right-1.5 z-10 bg-[var(--files-side)]">{finder}</span>}</div>}
       <div className="flex h-11 shrink-0 items-stretch border-b border-border pointer-coarse:h-13">
         {!one && !narrow && <div className={cn(row, "shrink-0 px-1.5", side && "border-r border-border")} style={side ? { width: wide } : undefined}>
           {side && (switcher || words)}
@@ -160,7 +163,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
         </div>}
         {narrow && !one && <div className={cn(row, "min-w-0 flex-1 px-1.5")}>
           {bare ? <>{switcher || words}<span className="flex-1" />{finder}{!browsing && <Button variant="ghost" size="icon-sm" aria-label="All files" onClick={() => { setBrowsing(true); root.current?.focus({ preventScroll: true }); }}><PanelLeft aria-hidden /></Button>}{browsing && (active || reviewing || overview) && <Button variant="ghost" size="icon-sm" aria-label="Close the tree" onClick={() => { setBrowsing(false); root.current?.focus({ preventScroll: true }); }}><X aria-hidden /></Button>}</>
-            : above ? <>{folder}{!side && finder}{reviewing ? points : name || words}</>
+            : above ? <>{folder}{!side && finder}{reviewing ? points : name || !(side && head === words) && words}</>
             : <><Button variant="ghost" size="icon-sm" aria-label="All files" onClick={() => { setBrowsing(true); root.current?.focus({ preventScroll: true }); }}><ArrowLeft aria-hidden /></Button>{reviewing ? points : name}</>}
         </div>}
         <div className={cn("flex min-w-0 items-stretch @container/bar", narrow && !one ? "contents" : "flex-1")}>
