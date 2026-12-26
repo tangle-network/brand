@@ -46,6 +46,8 @@ export interface ProductArtwork {
   category: "agent" | "maker" | "app";
   src: string;
   mono?: boolean;
+  /** The logo's own colours are too dark to see on a dark page, below 3:1 for most of it. It takes the text colour there. */
+  inkOnDark?: boolean;
   /** The artwork has its own ground out to the edge, so its corners are rounded by this much. */
   plate?: "24%" | "33%";
   /** The only official icon is the whole word, which is too small to read below 40px. ArtworkMark draws the first letter there. */
@@ -61,7 +63,7 @@ export const appArtwork: readonly ProductArtwork[] = [
   { id: "calendly", label: "Calendly", category: "app", src: calendlyArt, color: "#006bff" },
   { id: "clickup", label: "ClickUp", category: "app", src: clickupArt, color: "#6647f0" },
   { id: "cloudflare", label: "Cloudflare", category: "app", src: cloudflareArt, color: "#f78100" },
-  { id: "datadog", label: "Datadog", category: "app", src: datadogArt, color: "#632ca6" },
+  { id: "datadog", label: "Datadog", category: "app", src: datadogArt, inkOnDark: true, color: "#632ca6" },
   { id: "discord", label: "Discord", category: "app", src: discordArt, color: "#5865f2" },
   { id: "dropbox", label: "Dropbox", category: "app", src: dropboxArt, color: "#0061fe" },
   { id: "email", label: "Email", category: "app", src: emailArt, mono: true },
@@ -87,7 +89,7 @@ export const appArtwork: readonly ProductArtwork[] = [
   { id: "stripe", label: "Stripe", category: "app", src: stripeArt, color: "#533afd" },
   { id: "supabase", label: "Supabase", category: "app", src: supabaseArt, color: "#3ecf8e" },
   { id: "telegram", label: "Telegram", category: "app", src: telegramArt, color: "#2aabee" },
-  { id: "trello", label: "Trello", category: "app", src: trelloArt, color: "#1558bc" },
+  { id: "trello", label: "Trello", category: "app", src: trelloArt, inkOnDark: true, color: "#1558bc" },
   { id: "twilio", label: "Twilio", category: "app", src: twilioArt, color: "#f22f46" },
   { id: "typeform", label: "Typeform", category: "app", src: typeformArt, mono: true },
   { id: "vercel", label: "Vercel", category: "app", src: vercelArt, mono: true, color: "ink" },
