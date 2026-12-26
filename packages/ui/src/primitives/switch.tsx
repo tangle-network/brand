@@ -33,7 +33,7 @@ const Switch = React.forwardRef<
   >
     <SwitchPrimitives.Thumb
       className={cn(
-        "pointer-events-none block h-4 w-4 rounded-full shadow-lg ring-0 transition-[translate,background-color] data-[state=checked]:translate-x-4 data-[state=checked]:bg-card data-[state=unchecked]:translate-x-0 data-[state=unchecked]:bg-[light-dark(hsl(var(--hsl-card)),color-mix(in_srgb,hsl(var(--hsl-foreground))_25%,hsl(var(--hsl-muted-foreground))))] forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none",
+        "pointer-events-none block h-4 w-4 rounded-full shadow-lg ring-0 transition-[translate,background-color] data-[state=checked]:translate-x-4 data-[state=checked]:bg-card data-[state=unchecked]:translate-x-0 data-[state=unchecked]:bg-[light-dark(hsl(var(--hsl-card)),color-mix(in_srgb,hsl(var(--hsl-foreground))_25%,hsl(var(--hsl-muted-foreground))))] forced-colors:bg-[CanvasText]! forced-colors:forced-color-adjust-none",
       )}
     />
   </SwitchPrimitives.Root>
