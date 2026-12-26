@@ -141,7 +141,7 @@ function Grid({ table, file, path, place, onPlace }: ReaderProps & { table: Long
   let widths = lay(), more = false;
   for (let index = seen.current.from; index < seen.current.to; index++) rowOf(index)?.forEach((cell, i) => {
     if (!numbers[i] && !roomy) return;
-    const need = Math.ceil((numbers[i] ? cell.length * figure : wide(cell)) + SPARE);
+    const need = Math.ceil(wide(cell) + SPARE);
     if (need > widths[i]! && need > (grown.current[i] ?? 0)) { grown.current[i] = need; more = true; }
   });
   if (more) widths = lay();
