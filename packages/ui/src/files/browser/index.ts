@@ -8,4 +8,4 @@ export { RowList, type RowListHandle } from "./row-list";
 export { longLineLanguage, longLineOptions } from "./lines";
 export { fileReaders, type CompareProps, type FileReader, type ReaderProps } from "./readers";
 export { FilesStore, SINCE_SEEN, likeliest, useFiles, type Files, type FilesOptions } from "./store";
-export { FileError, OpenBytes, memorySource, readHttp, saveFile, type FileChange, type FileEntry, type FileEvent, type FileRange, type FileSource, type FileTrouble, type ReadOptions } from "./source";
+export { FileError, OpenBytes, memorySource, readHttp, saveFile, type FileChange, type FileEntry, type FileEvent, type FileHit, type FileRange, type FileSource, type FileTrouble, type ReadOptions } from "./source";

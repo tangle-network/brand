@@ -167,7 +167,7 @@ export class FilesStore {
       const chosen = first
         ? asked === null ? undefined : asked && (this.byPath.has(asked) ? asked : undefined) || (this.kept.active && this.byPath.has(this.kept.active) ? this.kept.active : undefined) || (this.options.overview ? undefined : kept[0])
         : this.snapshot.active;
-      const next = chosen ?? (first && !this.options.overview ? likeliest(entries, { start: this.options.start, writing: this.snapshot.writing?.path, fresh: this.snapshot.fresh }) : undefined);
+      const next = chosen ?? (first && asked !== null && !this.options.overview ? likeliest(entries, { start: this.options.start, writing: this.snapshot.writing?.path, fresh: this.snapshot.fresh }) : undefined);
       if (this.options.reviewing) this.review(true);
       else if (next) this.open(next, { quietly: true, guessed: next !== chosen ? next !== this.options.start : this.snapshot.guessed });
       if (this.snapshot.since && !this.options.reviewing) void this.compare(this.snapshot.since);

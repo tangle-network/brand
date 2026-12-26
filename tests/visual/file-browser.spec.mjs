@@ -647,6 +647,10 @@ test("an app gives it whose files they are, a wall, folders read later and a rea
     expect(await page.evaluate(() => document.documentElement.dataset.reads)).toBeUndefined()
     await expect(page.getByRole("button", { name: "Copy or download" })).toHaveCount(0)
     await page.screenshot({ path: `test-results/take-hosted-file-${width}.png` })
+    await page.keyboard.press("Control+p")
+    await page.getByRole("combobox", { name: /^Find a file/ }).fill("harbour")
+    await page.getByRole("option", { name: /One line about harbour\./ }).click()
+    await expect(page.getByText("Read by the app: report.md")).toBeVisible()
     // The app says when nothing is open.
     await page.getByRole("button", { name: "Back", exact: true }).evaluate(button => button.click())
     await expect(wall).toBeVisible()

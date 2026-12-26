@@ -35,6 +35,9 @@ export interface ReadOptions {
   signal?: AbortSignal;
 }
 
+/** Where the finder found some words, and the line they stand in. */
+export interface FileHit { path: string; line?: number; text?: string }
+
 export type FileEvent =
   /** Files that are new or different, and paths that are gone. With none, only the comparison is read again, as after a commit. */
   | { type: "changed"; entries: readonly FileEntry[]; removed?: readonly string[] }
@@ -50,8 +53,8 @@ export interface FileSource {
   /** Up to `to - from` bytes. A source that can only send a whole file may return more, starting at byte 0. */
   read(path: string, options: ReadOptions): Promise<FileRange>;
   watch?(tell: (event: FileEvent) => void): () => void;
-  /** False where reading every file to look for words would ask too much, as of a computer at work. Files are then found by name. */
-  searches?: false;
+  /** Its own way to look for words inside the files. Without one each short text file is read for them, and with `false` files are only found by name, where reading them all would ask too much. */
+  search?: false | ((words: string, options: { signal: AbortSignal; tell: (hits: readonly FileHit[]) => void }) => Promise<void>);
   /** Looks inside a file that may hold others. When it does, they take its place in the list, under its path. `withFolders` adds this to any source. */
   enter?(path: string, file?: OpenBytes): Promise<boolean>;
   /** Where the whole file downloads from. Films and sound play from here instead of being read first. */

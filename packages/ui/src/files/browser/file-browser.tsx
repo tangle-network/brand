@@ -66,9 +66,11 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   useFull(over);
   const { active, tabs, fresh, reviewing, changes, since, writing, following, folded, wide } = files;
   // A file nobody asked for does not hide the list from someone who came to see it.
-  const browsing = browse ?? (files.guessed && !reviewing);
+  const browsing = browse ?? (!reviewing && (files.guessed || files.state === "ready" && active === undefined && !overview));
+  /** The overview says why there is nothing, and has the place of the tree too. */
+  const nothing = Boolean(overview) && files.state === "ready" && !files.entries.length;
   const one = show === "file", only = show === "changes", compares = Boolean(source.changes) && !one;
-  const above = Boolean(listAbove) && narrow && !one, side = !one && (narrow && !above ? browsing : !folded);
+  const above = Boolean(listAbove) && narrow && !one, side = !one && !nothing && (narrow && !above ? browsing : !folded);
   /** On a phone, the bar stands over the tree or the overview rather than over a file. */
   const bare = !above && (browsing || !active && !reviewing);
 
@@ -94,6 +96,14 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
   const earlier = useCallback((path: string) => store.earlier(path, since), [store, since]), versionOf = useCallback((path: string) => store.byPath.get(path)?.version, [store, files.entries]);
   const [reviewed, setReviewed] = useState<string>(), [reached, setReached] = useState<string>();
   const review = (on: boolean) => { store.review(on); setReviewed(undefined); setReached(undefined); };
+
+  // A folder that was open the last time is read as soon as it is listed.
+  const asked = useRef(new Set<string>()), read = useRef(onFolder);
+  read.current = onFolder;
+  useEffect(() => {
+    const expanded = new Set(read.current && store.expanded);
+    for (const { path } of files.entries) if (path.endsWith("/") && expanded.has(path) && !asked.current.has(path)) { asked.current.add(path); read.current?.(path.slice(0, -1), true); }
+  }, [store, files.entries]);
 
   // The open file's own changes: against the chosen point, or since this person last read it.
   const entry = active === undefined ? undefined : store.byPath.get(active);
@@ -141,12 +151,12 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
     <SelectTrigger size="sm" aria-label="Compare with" className="w-auto min-w-0 max-w-64 gap-1.5 border-transparent bg-transparent text-[length:inherit] font-medium hover:bg-[var(--ix-hover-bg)]"><SelectValue /></SelectTrigger>
     <SelectContent>{(source.versions ?? []).map(({ id, label }) => <SelectItem key={id} value={id}>{label}</SelectItem>)}{source.recalls !== false && <SelectItem value={SINCE_SEEN}>Since you last looked</SelectItem>}</SelectContent>
   </Select>);
-  const finder = <Button variant="ghost" size="icon-sm" aria-label="Find a file" title={`Find a file (${mac() ? "⌘" : "Ctrl+"}${findKey.toUpperCase()})`} onClick={() => setFinding(true)}><Search aria-hidden /></Button>;
-  const folder = (!narrow || above) && <Button variant="ghost" size="icon-sm" aria-label={folded ? "Show the tree" : "Hide the tree"} title={`${folded ? "Show" : "Hide"} the tree (${mac() ? "⌘" : "Ctrl+"}B)`} aria-expanded={!folded} onClick={() => store.fold()}><PanelLeft aria-hidden /></Button>;
+  const finder = !nothing && <Button variant="ghost" size="icon-sm" aria-label="Find a file" title={`Find a file (${mac() ? "⌘" : "Ctrl+"}${findKey.toUpperCase()})`} onClick={() => setFinding(true)}><Search aria-hidden /></Button>;
+  const folder = !nothing && (!narrow || above) && <Button variant="ghost" size="icon-sm" aria-label={folded ? "Show the tree" : "Hide the tree"} title={`${folded ? "Show" : "Hide"} the tree (${mac() ? "⌘" : "Ctrl+"}B)`} aria-expanded={!folded} onClick={() => store.fold()}><PanelLeft aria-hidden /></Button>;
   const agent = writing && (following ? <Button variant="ghost" size="sm" aria-pressed onClick={() => store.follow(false)} className="gap-1.5"><Crosshair aria-hidden /><span className="@max-[640px]/files:sr-only @max-[560px]/bar:sr-only">Following</span></Button>
     : <Button variant="ghost" size="sm" onClick={() => store.follow(true)} title={`Writing ${writing.path}`} className="gap-1.5"><Crosshair aria-hidden /><span className="@max-[640px]/files:sr-only @max-[560px]/bar:sr-only">Follow</span></Button>);
   const name = active && <span data-open className="flex min-w-0 flex-1 items-center gap-2 px-1"><FileIcon path={active} /><span className="min-w-0 font-medium"><FileName path={active} /></span></span>;
-  const words = picker ? <>{overview && <Button variant="ghost" size="icon-sm" aria-label="Overview" title="Overview" aria-current={active === undefined || undefined} onClick={() => { store.leave(); setBrowsing(false); }}><LayoutGrid aria-hidden /></Button>}<div className="min-w-0">{picker}</div></>
+  const words = picker ? <>{overview && !nothing && <Button variant="ghost" size="icon-sm" aria-label="Overview" title="Overview" aria-current={active === undefined || undefined} onClick={() => { store.leave(); setBrowsing(false); }}><LayoutGrid aria-hidden /></Button>}<div className="min-w-0">{picker}</div></>
     : overview ? <Button variant="ghost" size="sm" className="min-w-0 font-medium" aria-current={active === undefined || undefined} onClick={() => { store.leave(); setBrowsing(false); }}><span className="truncate">{title ?? "Files"}</span></Button>
     : <span className="min-w-0 truncate px-2 font-medium">{title ?? (only ? "Changes" : "Files")}</span>;
   const row = "flex min-w-0 items-center gap-1";
@@ -171,7 +181,7 @@ export function FileBrowser({ source: given, folders = folderFiles, show = "all"
           {side && <span className="flex-1" />}{side && finder}{folder}{!side && finder}{!side && (switcher || picker && words)}
         </div>}
         {narrow && !one && <div className={cn(row, "min-w-0 flex-1 pl-1.5", bare && "pr-1.5")}>
-          {bare ? <>{switcher || words}<span className="flex-1" />{finder}{!browsing && <Button variant="ghost" size="icon-sm" aria-label="All files" onClick={() => { setBrowsing(true); root.current?.focus({ preventScroll: true }); }}><PanelLeft aria-hidden /></Button>}{browsing && (active || reviewing || overview) && <Button variant="ghost" size="icon-sm" aria-label="Close the tree" onClick={() => { setBrowsing(false); root.current?.focus({ preventScroll: true }); }}><X aria-hidden /></Button>}</>
+          {bare ? <>{switcher || words}<span className="flex-1" />{finder}{!browsing && !nothing && <Button variant="ghost" size="icon-sm" aria-label="All files" onClick={() => { setBrowsing(true); root.current?.focus({ preventScroll: true }); }}><PanelLeft aria-hidden /></Button>}{browsing && (active || reviewing || overview) && <Button variant="ghost" size="icon-sm" aria-label="Close the tree" onClick={() => { setBrowsing(false); root.current?.focus({ preventScroll: true }); }}><X aria-hidden /></Button>}</>
             : above ? <>{folder}{!side && finder}{reviewing ? points : name || !(side && head === words) && words}</>
             : <><Button variant="ghost" size="icon-sm" aria-label="All files" onClick={() => { setBrowsing(true); root.current?.focus({ preventScroll: true }); }}><ArrowLeft aria-hidden /></Button>{reviewing ? points : name}</>}
         </div>}

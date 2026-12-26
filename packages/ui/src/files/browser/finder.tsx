@@ -3,7 +3,7 @@ import { cn } from "../../lib/utils";
 import { FileIcon } from "./file-icon";
 import { FileName } from "../file-name";
 import { LONG } from "./readers";
-import { OpenBytes, type FileEntry, type FileSource } from "./source";
+import { OpenBytes, type FileEntry, type FileHit as Hit, type FileSource } from "./source";
 
 /** How well a path matches letters typed in order. Lower is better, and undefined does not match. The file's own name counts most. */
 export function matchPath(path: string, words: string): number | undefined {
@@ -23,8 +23,6 @@ export function matchPath(path: string, words: string): number | undefined {
   return 100 + gaps + low.length / 100;
 }
 
-interface Hit { path: string; line?: number; text?: string }
-
 /** One box for a file's name, words inside files, and a line: `store:120`. */
 export function Finder({ entries, source, recent, active, onOpen, onClose }: {
   entries: readonly FileEntry[]; source: FileSource; recent: readonly string[]; active?: string;
@@ -40,10 +38,15 @@ export function Finder({ entries, source, recent, active, onOpen, onClose }: {
   }, [entries, words, line, active, recent]);
   useEffect(() => {
     setAt(0);
-    if (words.length < 3 || line || source.searches === false) { setInside({ of: words, hits: [], done: true }); return; }
+    if (words.length < 3 || line || source.search === false) { setInside({ of: words, hits: [], done: true }); return; }
     const stop = new AbortController(), needle = words.toLowerCase();
     setInside({ of: words, hits: [], done: false });
     const wait = setTimeout(async () => {
+      if (source.search) {
+        await source.search(words, { signal: stop.signal, tell: hits => { if (!stop.signal.aborted) setInside(now => ({ ...now, hits: [...now.hits, ...hits].slice(0, 60) })); } }).catch(() => undefined);
+        if (!stop.signal.aborted) setInside(now => ({ ...now, done: true }));
+        return;
+      }
       const hits: Hit[] = [], queue = entries.filter(entry => !entry.path.endsWith("/") && (entry.size ?? 0) <= LONG && !/\.(png|jpe?g|webp|gif|mp4|webm|zip|gz|woff2?|pdf|ico)$/i.test(entry.path)).slice(0, 3000);
       const work = async () => {
         for (let next = queue.shift(); next && !stop.signal.aborted && hits.length < 60; next = queue.shift()) {
@@ -78,7 +81,7 @@ export function Finder({ entries, source, recent, active, onOpen, onClose }: {
         else if (event.key === "Enter") { event.preventDefault(); go(chosen); }
         else if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onClose(); }
       }}>
-      <input autoFocus role="combobox" aria-expanded aria-controls="files-hits" aria-activedescendant={chosen ? `files-hit-${Math.min(at, rows.length - 1)}` : undefined} aria-label="Find a file, words inside files, or a line" placeholder={source.searches === false ? "File name" : "File name, words inside files, or :line"} value={typed} onChange={event => setTyped(event.target.value)}
+      <input autoFocus role="combobox" aria-expanded aria-controls="files-hits" aria-activedescendant={chosen ? `files-hit-${Math.min(at, rows.length - 1)}` : undefined} aria-label="Find a file, words inside files, or a line" placeholder={source.search === false ? "File name" : "File name, words inside files, or :line"} value={typed} onChange={event => setTyped(event.target.value)}
         className="h-12 shrink-0 bg-transparent px-4 text-[length:var(--type-secondary,15px)] outline-hidden placeholder:text-muted-foreground" />
       <div ref={list} id="files-hits" role="listbox" aria-label="Files" className="min-h-0 overflow-auto border-t border-border p-1.5 empty:hidden">
         {files.map(one)}
