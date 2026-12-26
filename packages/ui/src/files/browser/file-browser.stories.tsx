@@ -64,6 +64,16 @@ const above = memorySource("above", {
   "src/route.py": "def length(stops):\n    return sum(stops)\n", "data/routes.csv": "route,km\n1,121.9\n2,118.4\n",
 });
 
+/** The same column, with changes to go through. */
+export const ListAboveWithChanges: Story = { render: () => <div className="h-dvh w-full max-w-[26rem] bg-card"><FileBrowser listAbove remember={false} readers={readers} source={changing} /></div> };
+const changing = repositorySource("above-changes");
+/** The same column, with something to see before a file is open. */
+export const ListAboveWithOverview: Story = { render: () => <div className="h-dvh w-full max-w-[26rem] bg-card"><FileBrowser listAbove remember={false} title="Routes" overview={<p className="p-6">Four files about one route.</p>} source={{ ...above, id: "above-overview" }} /></div> };
+/** Names too long for the bar over a file. */
+export const LongNames: Story = { render: () => <Over remember={false} start="conversations/slow-practices-today.json" make={() => memorySource("long-names", {
+  "conversations/slow-practices-today.json": "{\n  \"asked\": \"Which of them helps?\"\n}\n", "README.md": "# Practices\n",
+})} /> };
+
 /** The first part of a file comes at once and the rest a second later, as over a slow line. */
 export const SlowRest: Story = { render: () => <Over remember={false} make={() => {
   const lines = (line: (at: number) => string) => Array.from({ length: 9000 }, (_, at) => line(at)).join("\n");
