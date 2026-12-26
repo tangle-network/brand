@@ -211,7 +211,7 @@ export function ChoiceRows({ kind, sections, find = nouns[kind].find, searchable
     }
     return { rows, count, usable };
   }, [sections, all, words, query]);
-  const searchable = search ?? (kind === "model" || all.length >= SEARCHED_FROM);
+  const searchable = search ?? (kind === "model" || all.length >= SEARCHED_FROM || all.some(({ choice }) => choice.searchOnly));
   const failed = error != null;
   // It opens at the choice in use, or at the top when that one cannot be used and another is wanted.
   const inUse = typed ? undefined : sections.find(section => section.options.some(choice => choice.value === section.inUse));
@@ -347,7 +347,8 @@ export interface ChoiceListProps {
   aside?: ReactNode;
   /** The list stands in the place of what opened it, and this returns there. */
   onBack?: () => void;
-  /** What the search field holds, for a host whose server knows more rows than it sent. */
+  /** What the search field holds, for a host whose server knows more rows than it sent. The last one counts: an answer to an
+   *  earlier one is out of date. An empty one says that the field was cleared, or that the list opened again. */
   onQuery?: (query: string) => void;
 }
 
@@ -365,6 +366,22 @@ export function useSections(kind: ChoiceKind, { value, options = NONE, groups = 
   change.current = onChange;
   return useMemo((): ChoiceSection[] => [{ key: "", options }, ...groups].map(group => ({ ...group, kind, inUse: value,
     onChoose: choice => choice.onOpen ? choice.onOpen() : change.current(choice.value) })), [options, groups, kind, value]);
+}
+
+const KINDS = ["agent", "model", "program"] as const;
+/** Tells each list's host what its search field holds, once for each change. A list that is not named has an empty one. */
+export function useAsk(hosts: Partial<Record<ChoiceKind, ChoiceListProps["onQuery"]>>) {
+  const now = useRef(hosts);
+  now.current = hosts;
+  const held = useRef<Partial<Record<ChoiceKind, string>>>({});
+  return useRef((query: string, kinds: readonly ChoiceKind[] = KINDS) => {
+    for (const kind of KINDS) {
+      const next = kinds.includes(kind) ? query : "";
+      if ((held.current[kind] ?? "") === next) continue;
+      held.current[kind] = next;
+      now.current[kind]?.(next);
+    }
+  }).current;
 }
 
 const GAP = 8;
@@ -478,7 +495,9 @@ function ChoiceControl({
   const { value, options = NONE, groups = NONE, onChange, ...rows } = list;
   const sections = useSections(kind, { value, options, groups, onChange });
   const programs = useSections("program", program ?? NO_PROGRAM);
+  const ask = useAsk({ program: program?.onQuery, [kind]: rows.onQuery });
   const [inner, setInner] = useState(false);
+  const turn = (to: boolean) => { ask(""); setInner(to); };
   const body = useRef<HTMLDivElement>(null);
   const phone = usePhone("(max-width: 560px)");
   const closeAround = useContext(CloseAround);
@@ -494,6 +513,7 @@ function ChoiceControl({
     if (next) {
       setLocked(document.body.hasAttribute("data-scroll-locked"));
       setContainer(anchor.current?.closest<HTMLElement>("dialog[open]") ?? null);
+      ask("");
     }
     setWanted(next);
     setInner(false);
@@ -530,14 +550,14 @@ function ChoiceControl({
     {field ? <>{selected && <RowCost choice={selected} />}<ChevronDown size={18} aria-hidden /></> : <ChevronRight size={16} aria-hidden />}
   </button>;
   const passEscape = (event: Event) => {
-    if (open && inner) { event.preventDefault(); return setInner(false); }
+    if (open && inner) { event.preventDefault(); return turn(false); }
     if (open || !closeAround) return;
     event.preventDefault();
     closeAround();
   };
   const content = <div className="contents" ref={body}>{inner && program
-    ? <ChoiceRows key="program" kind="program" sections={programs} note={program.note} onBack={() => setInner(false)} onDone={() => change(false)} />
-    : <ChoiceRows key={kind} {...rows} aside={rows.aside ?? programAside(program, () => setInner(true))} kind={kind} sections={sections} onDone={() => change(false)} />}</div>;
+    ? <ChoiceRows key="program" kind="program" sections={programs} note={program.note} onQuery={query => ask(query, ["program"])} onBack={() => turn(false)} onDone={() => change(false)} />
+    : <ChoiceRows key={kind} {...rows} onQuery={query => ask(query, [kind])} aside={rows.aside ?? programAside(program, () => turn(true))} kind={kind} sections={sections} onDone={() => change(false)} />}</div>;
   if (phone) return <Sheet open={open} onOpenChange={change}>
     <SheetTrigger asChild ref={anchor}>{button}</SheetTrigger>
     {/* Focus stays off the search on a phone: its keyboard would cover the rows. */}
