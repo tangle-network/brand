@@ -630,6 +630,45 @@ test("a phone keeps a short name whole, and a reader's own action stands with th
   await context.close()
 })
 
+test("a phone keeps a short name whole beside every button there can be", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ["clipboard-read", "clipboard-write"] })
+  const page = await context.newPage()
+  await page.goto("/iframe.html?id=files-file-browser--every-button&viewMode=story&globals=theme:dark")
+  await page.addStyleTag({ content: "[data-files] button { min-width: 48px }" })
+  const view = page.getByRole("button", { name: /^View: / }), find = page.getByRole("button", { name: "Find in this file" })
+  await view.tap()
+  await page.getByRole("menuitemradio", { name: "Source" }).tap()
+  await expect(page.getByText("<!doctype html>")).toBeVisible()
+  await expect(page.locator("[data-files] [data-open] [data-cut]")).toHaveCount(0)
+  await expect(find).toBeHidden()
+  await expect(page.getByRole("button", { name: "Copy or download" })).toBeHidden()
+  await page.screenshot({ path: "test-results/take-every-button-390.png" })
+  await view.tap()
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: "test-results/take-every-button-menu-390.png" })
+  await page.getByRole("menuitem", { name: "Copy all" }).tap()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("<title>Hello</title>")
+  await view.tap()
+  await page.getByRole("menuitem", { name: "Find in this file" }).tap()
+  await page.getByRole("textbox", { name: "Find in this file" }).fill("Hello")
+  await expect(page.getByRole("search").getByText("1 of 1")).toBeVisible()
+  // With room for them they stand in the bar, and not in a menu.
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.getByRole("button", { name: "Close find" }).click()
+  await expect(find).toBeVisible()
+  await expect(view).toBeHidden()
+  await context.close()
+})
+
+test("code comes with a word until its first line stands", async ({ page }) => {
+  await page.route(/engine-javascript|shiki/i, async route => { await new Promise(done => setTimeout(done, 1500)); await route.continue() })
+  await open(page, "small-work")
+  await row(page, "route.py").click()
+  await expect(page.getByText("Opening", { exact: true })).toBeVisible()
+  await expect(page.getByText("def length(stops):")).toBeVisible()
+  await expect(page.getByText("Opening", { exact: true })).toHaveCount(0)
+})
+
 test("a cut name is measured again when its font arrives", async ({ page }) => {
   let arrive
   const held = new Promise(done => { arrive = done })

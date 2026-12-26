@@ -1,4 +1,4 @@
-import { getResolvedOrResolveTheme, registerCustomCSSVariableTheme, registerCustomTheme } from "@pierre/diffs";
+import { getFiletypeFromFileName, getResolvedOrResolveTheme, preloadHighlighter, registerCustomCSSVariableTheme, registerCustomTheme } from "@pierre/diffs";
 import type { CodeViewHandle } from "@pierre/diffs/react";
 import type { CSSProperties } from "react";
 import { LINE_PART } from "./lines";
@@ -16,6 +16,13 @@ const COLOURS = {
   "token-punctuation": "var(--code-dim)", "token-inserted": "var(--surface-success-text)", "token-deleted": "var(--surface-danger-text)",
 };
 registerCustomCSSVariableTheme(NAME, COLOURS);
+const fetchDrawing = (langs: Parameters<typeof preloadHighlighter>[0]["langs"]) => preloadHighlighter({ themes: [NAME], langs }).catch(() => { /* The view asks again, and says what went wrong. */ });
+const drawing = fetchDrawing([]);
+/** What draws the lines. Until it is here there are none, not even plain ones, so it is fetched together with the reader. The colours of the language start on their way too, and nobody waits for them. */
+export function drawingOf(path: string) {
+  void fetchDrawing([getFiletypeFromFileName(path)]);
+  return drawing;
+}
 
 const plain = new Set<string>();
 /** The same colours as plain values. The editor colours a line again as it is typed and cannot follow variables there, so a page asks for this when editing starts or its theme changes. */
