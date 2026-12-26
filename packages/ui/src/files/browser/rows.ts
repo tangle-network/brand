@@ -27,3 +27,11 @@ export function useFind<T>(search: (needle: string) => T[]) {
   return { on, open: () => setOn(true), needle, hit: hits[index] as T | undefined,
     bar: { inputRef: input, words, onWords: (next: string) => { setWords(next); setAt(0); }, count: hits.length, at: index, onNext: () => go(1), onPrevious: () => go(-1), onClose: () => { setOn(false); setWords(""); } } };
 }
+
+/** How wide each text is in this table's own letters. */
+export function ruler(area: HTMLElement | null) {
+  const style = area && getComputedStyle(area), font = style ? `${style.fontSize} ${style.fontFamily}` : "15px sans-serif";
+  // Changing a brush's letters is slow, and a table can have a thousand columns.
+  const [plain, bold] = ["", "600 "].map(weight => { const brush = document.createElement("canvas").getContext("2d"); if (brush) brush.font = weight + font; return brush; });
+  return (text: string, strong?: boolean) => (strong ? bold : plain)?.measureText(text).width ?? text.length * 9;
+}

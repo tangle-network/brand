@@ -7,6 +7,7 @@ import { LongTable } from "./long-rows";
 import { Opening } from "./opening";
 import type { ReaderProps } from "./readers";
 import { RowList, type RowListHandle } from "./row-list";
+import { ruler } from "./rows";
 import { RowDetail } from "./table-row";
 
 const HEIGHT = 36, STEP = 12, PAGE = 128;
@@ -30,14 +31,6 @@ export default function LongTableReader(props: ReaderProps) {
   }, [file, path]);
   if (failed) throw failed;
   return table ? <Grid key={path} table={table} {...props} /> : <Opening />;
-}
-
-/** How wide each text is in this table's own letters. */
-function ruler(area: HTMLElement | null) {
-  const style = area && getComputedStyle(area), font = style ? `${style.fontSize} ${style.fontFamily}` : "15px sans-serif";
-  // Changing a brush's letters is slow, and a table can have a thousand columns.
-  const [plain, bold] = ["", "600 "].map(weight => { const brush = document.createElement("canvas").getContext("2d"); if (brush) brush.font = weight + font; return brush; });
-  return (text: string, strong?: boolean) => (strong ? bold : plain)?.measureText(text).width ?? text.length * 9;
 }
 
 /** Only the cells near the screen exist. */

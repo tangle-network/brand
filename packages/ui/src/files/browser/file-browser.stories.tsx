@@ -51,6 +51,12 @@ export const Served: Story = { render: () => <Over remember={false} make={() => 
   return { id: "served", list: async () => [{ path: "served.log" }], read: (_path, options) => readHttp(url, options) };
 }} /> };
 
+/** What a post may carry: a short table, code, a film, a sound and a picture. */
+export const SmallWork: Story = { render: () => <Over remember={false} make={() => memorySource("small-work", {
+  "routes.csv": "route,before km,after km\n1,412.6,121.9\n2,388.1,118.4\n3,401.7,127.3\n4,395.0,116.2\n5,420.8,124.7\n6,379.5,119.8\n",
+  "route.py": "def length(stops):\n    return sum(stops)\n", "uncrossing.webm": new Uint8Array(4), "street.mp3": new Uint8Array(4), "map.png": new Uint8Array(4),
+})} /> };
+
 /** The first part of a file comes at once and the rest a second later, as over a slow line. */
 export const SlowRest: Story = { render: () => <Over remember={false} make={() => {
   const lines = (line: (at: number) => string) => Array.from({ length: 9000 }, (_, at) => line(at)).join("\n");
@@ -103,6 +109,23 @@ function InItsOwnBar() {
 /** A page with a bar of its own, and one way to read the file. */
 export const OneFileInItsOwnBar: Story = { render: () => <InItsOwnBar /> };
 
+/** Folders that are read when they are opened. `late` never answers the first time. */
+export const FoldersReadLater: Story = { render: () => <Later /> };
+function Later() {
+  const inside: Record<string, string[]> = { data: ["data/readings.csv", "data/raw/"], "data/raw": ["data/raw/july.csv"], late: ["late/found.md"] };
+  const [read, setRead] = useState<Record<string, string[]>>({}), [notes, setNotes] = useState<ReadonlyMap<string, string>>(new Map([["brief.md", "In part"]])), tried = useRef(new Set<string>());
+  const entries = useMemo(() => {
+    const list = (paths: string[]): string[] => paths.flatMap(path => path.endsWith("/") && read[path.slice(0, -1)] ? list(read[path.slice(0, -1)]!) : [path]);
+    return list(["brief.md", "data/", "late/"]).map(path => ({ path }));
+  }, [read]);
+  const note = (path: string, word?: string) => setNotes(notes => { const next = new Map(notes); if (word) next.set(path, word); else next.delete(path); return next; });
+  const [open, setOpen] = useState<string>();
+  return <div className="h-dvh w-72 bg-card"><FileBrowserTree label="Folders" entries={entries} notes={notes} active={open} onOpen={setOpen} expanded={[]} onFolder={(path, opened) => {
+    if (!opened || read[path]) return;
+    note(path, "Reading");
+    setTimeout(() => { if (path === "late" && !tried.current.has(path)) { tried.current.add(path); note(path, "Open again"); } else { note(path); setRead(read => ({ ...read, [path]: inside[path]! })); } }, 300);
+  }} /></div>;
+}
 export const TreeAlone: Story = { render: () => <Alone /> };
 
 const crew = ["agents/7f3a91c2/src/parse.ts", "agents/7f3a91c2/src/parse.test.ts", "agents/7f3a91c2/notes.md", "agents/b04e6d18/web/table.tsx", "agents/b04e6d18/web/old-table.tsx", "agents/c9921f05/plan/", "agents/c9921f05/plan/outline.md", "pages/Findings.md", "pages/2026-05-03-how-readers-move-between-tables-and-notes.md", "pages/Sources.md"];
