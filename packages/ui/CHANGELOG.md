@@ -1,3 +1,10 @@
+## 12.0.72
+
+### Patch Changes
+
+- 33c7392: Logos that were too dark to see on a dark page show there in the text colour: Fireworks, Qwen, Cohere, DeepInfra, Datadog and Trello. On a light page they keep their own colours.
+- 85cf366: In a list of models, the name of the plan that pays takes a second line before it is cut. On a phone the line under a model does too.
+
 ## 12.0.71
 
 ### Patch Changes
