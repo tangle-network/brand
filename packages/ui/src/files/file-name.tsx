@@ -46,10 +46,11 @@ function Cut({ words, short, className, ...rest }: { "data-name"?: boolean; word
     if (!element) return;
     const measure = () => { const fits = fitsIn(element); setShown(fits && short(words, fits)); };
     measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const watcher = new ResizeObserver(measure);
-    watcher.observe(element);
-    return () => watcher.disconnect();
+    // A font that arrives late changes the letters and not the box.
+    document.fonts?.addEventListener("loadingdone", measure);
+    const watcher = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
+    watcher?.observe(element);
+    return () => { watcher?.disconnect(); document.fonts?.removeEventListener("loadingdone", measure); };
   }, [words, short]);
   return <span ref={box} {...rest} className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden whitespace-pre", className)}>
     <span className={cn("[grid-area:1/1]", shown !== undefined && "opacity-0")}>{words}</span>

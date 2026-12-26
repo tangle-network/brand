@@ -630,6 +630,25 @@ test("a phone keeps a short name whole, and a reader's own action stands with th
   await context.close()
 })
 
+test("a cut name is measured again when its font arrives", async ({ page }) => {
+  let arrive
+  const held = new Promise(done => { arrive = done })
+  await page.route("**/late-name.woff2", async route => { await held; await route.fulfill({ path: "node_modules/@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2", contentType: "font/woff2" }) })
+  await open(page, "long-names", { width: 390 })
+  const cut = page.locator("[title='conversations/slow-practices-today.json'] [data-cut]").last(), size = () => cut.evaluate(cut => { const { width, height } = cut.parentElement.getBoundingClientRect(); return [width, height] })
+  await expect(cut).toBeAttached()
+  await page.addStyleTag({ content: "@font-face { font-family: Late; src: url(/late-name.woff2) } [title='conversations/slow-practices-today.json'] { font: 400 15px/20px Late, sans-serif }" })
+  await page.setViewportSize({ width: 380, height: 900 })
+  await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe("loading")
+  await page.waitForTimeout(200)
+  const before = await cut.getAttribute("data-cut"), box = await size()
+  arrive()
+  await expect(cut).not.toHaveAttribute("data-cut", before)
+  expect(await cut.evaluate(cut => cut.scrollWidth <= cut.clientWidth)).toBe(true)
+  // Only the letters changed, so nothing but the font says it.
+  expect(await size()).toEqual(box)
+})
+
 test("the views fold only where the open file's name needs their room", async ({ page }) => {
   const switcher = page.getByRole("radiogroup", { name: "View" }), menu = page.getByRole("button", { name: /^View: / }), cut = page.locator("[role=tab][aria-selected=true] [data-cut], [data-open] [data-cut]")
   const long = "what-people-practise-most-slowly.md"
