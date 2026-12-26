@@ -169,11 +169,11 @@ function Pager({ query: { page, pageSize }, count, full, past, late, loading, pa
   };
   return (
     <>
-      <div role="status" aria-live="polite" className={late ? "min-w-[20ch] tabular-nums" : undefined}>{shown.current}</div>
-      <div className={cn("flex items-center gap-2", late && "@max-[28rem]/tangle-data-table:w-full @max-[28rem]/tangle-data-table:flex-wrap")}>
-        <span className={cn("flex items-center gap-1", late && "@max-[22rem]/tangle-data-table:w-full")}>
-          {/* On a phone the turns need the room, and the control has its own name. */}
-          {late ? <span className="@max-[28rem]/tangle-data-table:hidden">Rows</span> : "Rows"}
+      {/* On a phone the count and the page size share the first line, and the turns have the second to themselves. */}
+      <div role="status" aria-live="polite" className={cn("@max-[26rem]/tangle-data-table:grow @max-[26rem]/tangle-data-table:basis-[calc(100%-8.5rem)]", late && "tabular-nums @min-[26rem]/tangle-data-table:min-w-[20ch]")}>{shown.current}</div>
+      <div className="flex items-center gap-2 @max-[26rem]/tangle-data-table:contents">
+        <span className="flex items-center gap-1">
+          Rows
           <Select value={String(pageSize)} onValueChange={(value) => change({ pageSize: Number(value) })}>
             <SelectTrigger size="compact" aria-label="Rows per page" className="w-[4.5rem]"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -182,7 +182,7 @@ function Pager({ query: { page, pageSize }, count, full, past, late, loading, pa
           </Select>
         </span>
         {turn(last === null ? current - 1 : Math.min(current - 1, last), "← Prev")}
-        <span className={late ? "min-w-[8ch] text-center tabular-nums @max-[28rem]/tangle-data-table:min-w-0 @max-[28rem]/tangle-data-table:flex-1" : undefined}>{last === null || past ? current : <>{current} / {last}</>}</span>
+        <span className={cn("@max-[26rem]/tangle-data-table:min-w-0 @max-[26rem]/tangle-data-table:flex-1 @max-[26rem]/tangle-data-table:text-center", late && "text-center tabular-nums @min-[26rem]/tangle-data-table:min-w-[8ch]")}>{last === null || past ? current : <>{current} / {last}</>}</span>
         {turn(current + 1, "Next →")}
       </div>
     </>
