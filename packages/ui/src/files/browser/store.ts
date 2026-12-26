@@ -67,7 +67,8 @@ export function likeliest(entries: readonly FileEntry[], hints: { start?: string
   if (direct) return direct;
   const score = ({ path }: FileEntry) => {
     const name = path.slice(path.lastIndexOf("/") + 1).toLowerCase(), depth = path.split("/").length - 1;
-    const kind = name === "index.html" ? 0 : /^readme(\.|$)/.test(name) ? 1 : /^(answer|report|result|summary)\b.*\.(md|html|pdf)$/.test(name) ? 2
+    // A page that is ready to open often has a folder of its own. In `src` it is still to be built.
+    const kind = /^(page|site|public|dist|build|out|www)\/index\.html$/i.test(path) ? -3 : name === "index.html" ? 0 : /^readme(\.|$)/.test(name) ? 1 : /^(answer|report|result|summary)\b.*\.(md|html|pdf)$/.test(name) ? 2
       : /\.(html?|pdf)$/.test(name) ? 5 : /\.(md|markdown)$/.test(name) ? 6 : /\.(png|jpe?g|webp|mp4)$/.test(name) ? 7 : 9;
     const aside = path.split("/").some(part => part.startsWith(".") || part === "node_modules" || part === "vendor" || part === "fixtures");
     return (aside ? 40 : 0) + depth * 3 + kind - (hints.fresh?.has(path) ? 2 : 0);
