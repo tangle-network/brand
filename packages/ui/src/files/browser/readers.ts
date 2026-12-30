@@ -8,7 +8,7 @@ export interface ReaderProps {
   path: string;
   source: FileSource;
   /** Goes there. A new object each time. */
-  target?: { line: number; words?: string };
+  target?: { line: number; words?: string; /** The search told no line, so the words can be anywhere in the file. */ anywhere?: boolean };
   /** Where this person was in the file, and a way to remember it. */
   place: number;
   onPlace: (top: number) => void;

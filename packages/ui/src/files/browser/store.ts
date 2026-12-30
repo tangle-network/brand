@@ -15,7 +15,7 @@ export interface Snapshot {
   /** Nobody chose the open file yet: the browser did. Where there is room for one thing, the list then stands first. */
   guessed: boolean;
   /** Where to go in it. A new object each time, so asking for the same line twice goes there twice. */
-  target?: { path: string; line: number; words?: string };
+  target?: { path: string; line: number; words?: string; anywhere?: boolean };
   /** The file an agent is writing. */
   writing?: { path: string; line?: number };
   following: boolean;
@@ -244,7 +244,7 @@ export class FilesStore {
     this.set({
       tabs: next, active: path, guessed, reviewing: false,
       following: following ?? (quietly ? this.snapshot.following : false),
-      ...(line || words ? { target: { path, line: line ?? 1, words } } : {}),
+      ...(line || words ? { target: { path, line: line ?? 1, words, anywhere: !line } } : {}),
     });
     if (this.byPath.has(path)) this.markSeen(path);
     this.keep();
