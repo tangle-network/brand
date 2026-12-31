@@ -236,7 +236,7 @@ describe("Canonical surface ladder (the spine: :root, .dark, .light, dark, light
   });
 
   it("orders dark as page, card, field, popover: a field is lighter than what holds it, never lighter than the popover", () => {
-    // Drew, 19 Dec: form elements were the DARKEST thing on a dark page. The page
+    // Form elements must not be the darkest thing on a dark page. The page
     // is darkest, a card is lighter, a field on it lighter again, and a popover
     // is the lightest plane; a field on the top plane steps one plane down.
     const popover = Lof(DARK, "hsl-popover");
