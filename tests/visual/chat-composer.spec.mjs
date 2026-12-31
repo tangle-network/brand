@@ -546,7 +546,7 @@ for (const [width, theme] of [[390, "light"], [360, "dark"], [320, "light"]]) {
       const composer = page.locator(".tc-composer"), field = composer.getByRole("textbox"), send = composer.getByRole("button", { name: "Send message" })
       const height = async () => Math.round((await composer.boundingBox()).height)
       const rests = async () => { await expect(composer).toHaveAttribute("data-expanded", "false"); expect(await height()).toBeLessThanOrEqual(60) }
-      const opens = async () => { await expect(composer).toHaveAttribute("data-expanded", "true"); expect(await height()).toBeGreaterThan(90) }
+      const opens = async after => { await expect(composer, after).toHaveAttribute("data-expanded", "true"); expect(await height()).toBeGreaterThan(90) }
       const outside = () => page.touchscreen.tap(width / 2, 20)
       await expect(field).toBeVisible()
       await rests()
@@ -557,11 +557,13 @@ for (const [width, theme] of [[390, "light"], [360, "dark"], [320, "light"]]) {
       expect(small).toBe(0)
       if (media) { await mkdir(media, { recursive: true }); await page.evaluate(() => document.fonts.ready); await page.screenshot({ path: path.join(media, `one-row-${theme}-${width}.png`) }) }
 
-      // Anywhere between the buttons, not only on the words, and the press opens nothing else.
+      // Anywhere between the buttons, and the press opens nothing else.
       const plus = await composer.getByRole("button", { name: "Add to chat" }).boundingBox(), marks = await who.boundingBox(), box = await composer.boundingBox()
-      for (const x of [plus.x + plus.width + 4, (plus.x + plus.width + marks.x) / 2, marks.x - 4]) {
+      // A browser gives a finger within 10 px of a button to that button.
+      for (const x of [plus.x + plus.width + 12, (plus.x + plus.width + marks.x) / 2, marks.x - 12]) {
+        const under = await page.evaluate(([x, y]) => { const hit = document.elementFromPoint(x, y); return `${hit.tagName} ${hit.className}` }, [x, box.y + 8])
         await page.touchscreen.tap(x, box.y + 8)
-        await opens()
+        await opens(`a press at ${Math.round(x)}, on ${under}`)
         await expect(field).toBeFocused()
         await expect(page.getByRole("dialog")).toHaveCount(0)
         await outside()
