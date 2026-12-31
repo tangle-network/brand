@@ -163,7 +163,7 @@ export const TwoRowsWithText: Story = { args: { ...TwoRows.args, initialDraft: "
 
 /** Turned on with `oneRowWhileEmpty`, for a phone: one row until the words are pressed. */
 export const OneRowWhileEmpty: Story = { args: { ...TwoRowsWithText.args, initialDraft: "", oneRowWhileEmpty: true }, globals: { viewport: { value: "phone" } } };
-export const OneRowWhileWorking: Story = { ...OneRowWhileEmpty, args: { ...OneRowWhileEmpty.args, showcase: false, initiallyWorking: true } };
+export const OneRowWhileWorking: Story = { ...OneRowWhileEmpty, args: { ...OneRowWhileEmpty.args, initiallyWorking: true } };
 
 /** One list for a model or a coding agent, wherever it is chosen. */
 export const ChoiceStates: Story = {

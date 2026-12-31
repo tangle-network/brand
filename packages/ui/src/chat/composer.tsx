@@ -248,12 +248,17 @@ function useBoxInUse(root: () => HTMLElement | null | undefined, on: boolean) {
     };
     const came = (event: FocusEvent) => wake(event.target);
     const down = () => { pressed = true; };
+    // The strips between the words and the buttons belong to the words.
+    const between = ({ target }: Event) => {
+      if (!(target as Element).closest('button, a, input, textarea, [role="status"]')) node.querySelector<HTMLTextAreaElement>(":scope > textarea")?.focus();
+    };
     const up = () => { pressed = false; settle(); };
     // A field with autofocus has the cursor before anything listens.
     wake(page.activeElement);
     const menus = new MutationObserver(settle);
     menus.observe(node, { attributes: true, subtree: true, attributeFilter: ["data-state", "aria-expanded"] });
     node.addEventListener("focusin", came);
+    node.addEventListener("click", between);
     page.addEventListener("focusout", settle);
     page.addEventListener("pointerdown", down, true);
     page.addEventListener("pointerup", up, true);
@@ -262,6 +267,7 @@ function useBoxInUse(root: () => HTMLElement | null | undefined, on: boolean) {
       clearTimeout(later);
       menus.disconnect();
       node.removeEventListener("focusin", came);
+      node.removeEventListener("click", between);
       page.removeEventListener("focusout", settle);
       page.removeEventListener("pointerdown", down, true);
       page.removeEventListener("pointerup", up, true);
