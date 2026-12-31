@@ -528,7 +528,7 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"], [320, "dark"]]) {
       await page.screenshot({ path: path.join(media, `two-rows-rest-${theme}-${width}.png`) })
       await composer.getByRole("button", { name: /^Agent Disco/ }).click()
       await page.getByRole("button", { name: /^Runs on / }).click()
-      await expect(page.getByRole("listbox", { name: "Agents" })).toBeVisible()
+      await expect(page.getByRole("listbox", { name: "The program it works in" })).toBeVisible()
       await page.waitForTimeout(500)
       await page.screenshot({ path: path.join(media, `runs-on-${theme}-${width}.png`) })
       await page.goto(`/iframe.html?id=chat-composer--choice-states&globals=theme:${theme}`)
