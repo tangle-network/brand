@@ -537,3 +537,70 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"], [320, "dark"]]) {
     }
   })
 }
+
+for (const [width, theme] of [[390, "light"], [360, "dark"], [320, "light"]]) {
+  test.describe(`one row while empty at ${width} in ${theme}`, () => {
+    test.use({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true, colorScheme: theme })
+    test("opens on a press in the middle, and rests again when nobody uses it", async ({ page }) => {
+      await page.goto(`/iframe.html?id=chat-composer--one-row-while-empty&globals=theme:${theme}`)
+      const composer = page.locator(".tc-composer"), field = composer.getByRole("textbox"), send = composer.getByRole("button", { name: "Send message" })
+      const height = async () => Math.round((await composer.boundingBox()).height)
+      const rests = async () => { await expect(composer).toHaveAttribute("data-expanded", "false"); expect(await height()).toBeLessThanOrEqual(60) }
+      const opens = async () => { await expect(composer).toHaveAttribute("data-expanded", "true"); expect(await height()).toBeGreaterThan(90) }
+      const outside = () => page.touchscreen.tap(width / 2, 20)
+      await expect(field).toBeVisible()
+      await rests()
+      await expect(send).toHaveCount(0)
+      const who = composer.getByRole("button", { name: /^Agent Keeper of the quarterly harbour survey notes, model DeepSeek V4/ })
+      await expect(mark(who, "deepseek")).toBeVisible()
+      const small = await composer.evaluate(node => [...node.querySelectorAll("button, textarea")].map(item => item.getBoundingClientRect()).filter(box => box.width < 44 || box.height < 44).length)
+      expect(small).toBe(0)
+      if (media) { await mkdir(media, { recursive: true }); await page.evaluate(() => document.fonts.ready); await page.screenshot({ path: path.join(media, `one-row-${theme}-${width}.png`) }) }
+
+      // Anywhere between the buttons, not only on the words, and the press opens nothing else.
+      const plus = await composer.getByRole("button", { name: "Add to chat" }).boundingBox(), marks = await who.boundingBox(), box = await composer.boundingBox()
+      for (const x of [plus.x + plus.width + 4, (plus.x + plus.width + marks.x) / 2, marks.x - 4]) {
+        await page.touchscreen.tap(x, box.y + 8)
+        await opens()
+        await expect(field).toBeFocused()
+        await expect(page.getByRole("dialog")).toHaveCount(0)
+        await outside()
+        await rests()
+      }
+
+      await field.tap()
+      await page.keyboard.type("Which survey first?")
+      await expect(send).toBeEnabled()
+      await outside()
+      await page.waitForTimeout(400)
+      await opens()
+      await field.fill("")
+      await outside()
+      await rests()
+
+      // A menu opened from the row does not move the row, and a file opens the box.
+      await composer.getByRole("button", { name: "Add to chat" }).tap()
+      await page.getByRole("menuitem", { name: /notes.md/ }).tap()
+      await opens()
+      await composer.getByRole("button", { name: "Remove notes.md" }).tap()
+      await outside()
+      await rests()
+
+      // A menu opened from the open box keeps it open.
+      await field.tap()
+      await opens()
+      await who.tap()
+      await expect(page.getByRole("dialog")).toBeVisible()
+      await page.waitForTimeout(400)
+      await opens()
+    })
+    test("keeps Stop in reach while an answer is written", async ({ page }) => {
+      await page.goto(`/iframe.html?id=chat-composer--one-row-while-working&globals=theme:${theme}`)
+      const composer = page.locator(".tc-composer")
+      await expect(composer).toHaveAttribute("data-expanded", "false")
+      await expect(composer.getByRole("status")).toBeVisible()
+      await composer.getByRole("button", { name: "Stop" }).tap()
+      await expect(composer.getByRole("button", { name: "Stop" })).toHaveCount(0)
+    })
+  })
+}

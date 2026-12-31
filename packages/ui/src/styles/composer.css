@@ -321,6 +321,13 @@
 .tc-composer[data-rows="two"] .tc-control > svg { width: 17px; height: 17px; color: var(--chat-muted); }
 .tc-composer[data-rows="two"] .tc-meter { gap: 2.5px; margin-inline: 0; }
 .tc-composer[data-rows="two"] .tc-meter i { width: 3.5px; border-radius: 2px; }
+/* Two rows, resting: the marks and the buttons on one row, and all between them is the words' own to press. */
+.tc-composer[data-rows="two"][data-expanded="false"] { gap: 0; padding: 4px; }
+.tc-composer[data-rows="two"][data-expanded="false"] > textarea { min-height: 48px; padding: 10px 6px; }
+.tc-composer[data-rows="two"][data-expanded="false"] > .tc-toolbar { gap: 0; }
+.tc-composer[data-rows="two"][data-expanded="false"] .tc-control { padding-inline: 6px; }
+/* The marks say who answers. The name is in the button's own name. */
+.tc-composer[data-rows="two"][data-expanded="false"] .tc-joined:not(:empty) ~ :not(.sr-only) { display: none; }
 .tc-joined { display: flex; flex: none; }
 /* The ring between two logos is the box's own colour, so it is painted as the box is: its fill over the page. */
 .tc-joined .tc-choice-mark { --tc-mark: 20px; width: 36px; height: 36px; overflow: hidden; border-radius: 12px; background: var(--chat-panel); color: var(--chat-ink); box-shadow: 0 0 0 2.5px var(--chat-field), 0 0 0 2.5px var(--chat-panel); position: relative; }
@@ -328,7 +335,8 @@
 .tc-joined .tc-choice-mark + .tc-choice-mark { margin-inline-start: -5px; }
 .tc-joined [data-kind="model"] > svg { width: var(--tc-mark); height: var(--tc-mark); }
 @media (max-width: 900px) {
-  .tc-composer[data-rows="two"] { padding: 12px 8px 8px; border-radius: 22px; }
+  .tc-composer[data-rows="two"][data-expanded="true"] { padding: 12px 8px 8px; }
+  .tc-composer[data-rows="two"] { border-radius: 22px; }
 }
 @container chat-composer (max-width: 456px) {
   .tc-composer[data-rows="two"] > .tc-toolbar { gap: 0; }

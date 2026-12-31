@@ -227,6 +227,50 @@ function fitsOneRow(root: HTMLElement, field: HTMLTextAreaElement) {
   return fits;
 }
 
+const OPEN = '[data-state="open"], [aria-expanded="true"]';
+
+/** Whether a box that rests in one row is in use: the cursor came into its words, and is still in the box or in a menu it opened.
+ *  Only the words wake it. A button does not, so nothing moves under a press on one. It rests again a moment after the finger
+ *  is off the screen, because a box that shrinks moves the page, and the press that ended its use still has to land. */
+function useBoxInUse(root: () => HTMLElement | null | undefined, on: boolean) {
+  const [inUse, setInUse] = useState(false);
+  useIsomorphicLayoutEffect(() => {
+    const node = root(), page = node?.ownerDocument;
+    if (!on || !node || !page) return setInUse(false);
+    let pressed = false, later: ReturnType<typeof setTimeout> | undefined;
+    const holds = () => node.contains(page.activeElement) || Boolean(node.querySelector(OPEN));
+    const settle = () => {
+      clearTimeout(later);
+      later = setTimeout(() => { if (!pressed && !holds()) setInUse(false); }, 120);
+    };
+    const wake = (field: EventTarget | null) => {
+      if (field instanceof Element && field.matches("textarea") && field.parentElement === node) setInUse(true);
+    };
+    const came = (event: FocusEvent) => wake(event.target);
+    const down = () => { pressed = true; };
+    const up = () => { pressed = false; settle(); };
+    // A field with autofocus has the cursor before anything listens.
+    wake(page.activeElement);
+    const menus = new MutationObserver(settle);
+    menus.observe(node, { attributes: true, subtree: true, attributeFilter: ["data-state", "aria-expanded"] });
+    node.addEventListener("focusin", came);
+    page.addEventListener("focusout", settle);
+    page.addEventListener("pointerdown", down, true);
+    page.addEventListener("pointerup", up, true);
+    page.addEventListener("pointercancel", up, true);
+    return () => {
+      clearTimeout(later);
+      menus.disconnect();
+      node.removeEventListener("focusin", came);
+      page.removeEventListener("focusout", settle);
+      page.removeEventListener("pointerdown", down, true);
+      page.removeEventListener("pointerup", up, true);
+      page.removeEventListener("pointercancel", up, true);
+    };
+  }, [on]);
+  return inUse;
+}
+
 export interface ComposerFile {
   id: string;
   name: string;
@@ -244,6 +288,9 @@ export interface ChatComposerProps {
   /** The words take the whole width on a row of their own, with larger controls under them, and the button for who
    *  answers shows the logos of the agent, the model's maker and the coding agent. */
   twoRows?: boolean;
+  /** With `twoRows`: one row while the box is empty and nobody uses it, so what stands above it has the room. A press on
+   *  the words opens it. Words, a file, an error or an open menu keep it open. For a phone. It does not change an `editor`. */
+  oneRowWhileEmpty?: boolean;
   variant?: keyof typeof composerLabels;
   context?: ReactNode;
   disabled?: boolean;
@@ -257,8 +304,9 @@ export interface ChatComposerProps {
   onSend: () => void;
   /** Keep application-owned rich editing, mention handling and paste behavior inside this field. */
   editor?: ReactNode;
-  /** Override Send and Stop for an application with steering, dictation or queued sends. */
-  actions?: ReactNode | ((primary: ReactNode) => ReactNode);
+  /** Override Send and Stop for an application with steering, dictation or queued sends. `resting` is true while the box is in
+   *  its one row: leave out what only acts on words. */
+  actions?: ReactNode | ((primary: ReactNode, state: { resting: boolean }) => ReactNode);
   rootProps?: Omit<ComponentProps<"div">, "children">;
   attachMenu?: ReactNode;
   controls?: ReactNode;
@@ -275,7 +323,7 @@ export interface ChatComposerProps {
 }
 
 export function ChatComposer({
-  twoRows = false, variant = "chat", context, disabled = false, error, actionLabel, stopLabel = "Stop", showActionLabel = variant !== "chat", actionTone, value, onValueChange,
+  twoRows = false, oneRowWhileEmpty = false, variant = "chat", context, disabled = false, error, actionLabel, stopLabel = "Stop", showActionLabel = variant !== "chat", actionTone, value, onValueChange,
   onSend, editor, actions, rootProps, attachMenu, controls, files, motion = "spring",
   canSend, attachments, running, placeholder, inputProps,
 }: ChatComposerProps) {
@@ -312,8 +360,12 @@ export function ChatComposer({
     if (toolbar.current) observer.observe(toolbar.current);
     return () => { live = false; observer.disconnect(); };
   }, [twoRows]);
+  const rests = twoRows && oneRowWhileEmpty && !editor;
+  const inUse = useBoxInUse(() => toolbar.current?.parentElement, rests);
+  const resting = rests && !inUse && !value && !showTickets && !context && !error;
   const buttonLabel = running ? stopLabel : actionLabel ?? labels.action;
-  const primary = <button type="button" className="tc-send" data-send-tone={actionTone}
+  // With no words there is nothing to send, so a resting box has no Send. Stop stays.
+  const primary = resting && !running && !ready ? null : <button type="button" className="tc-send" data-send-tone={actionTone}
     disabled={running ? disabled : !ready} aria-label={buttonLabel} title={buttonLabel} onClick={running?.onStop ?? onSend}>
     {running ? <><span className="tc-stop-square" /><WorkOrbit stop /></> : <ArrowUp size={20} strokeWidth={2.2} />}
     {showActionLabel && <span>{buttonLabel}</span>}
@@ -322,7 +374,7 @@ export function ChatComposer({
     rootProps?.onClickCapture?.(event);
     if (!event.defaultPrevented) popControl(event);
   }} className={["tc-composer", rootProps?.className].filter(Boolean).join(" ")}
-    data-variant={variant} data-rows={twoRows ? "two" : undefined} data-expanded={twoRows ? true : editor ? Boolean(value || showTickets) : showTickets || !oneRow} data-motion={motion} data-working={Boolean(running)}>
+    data-variant={variant} data-rows={twoRows ? "two" : undefined} data-expanded={resting ? false : twoRows ? true : editor ? Boolean(value || showTickets) : showTickets || !oneRow} data-motion={motion} data-working={Boolean(running)}>
     {running && motion === "orbit" && <WorkOrbit />}
     {context && <div className="tc-context">{context}</div>}
     {running && <div className="tc-status" role="status">{running.status}</div>}
@@ -341,7 +393,7 @@ export function ChatComposer({
       }} />}
     {attachMenu && <div className="tc-attach" {...inertAttribute(disabled)}>{attachMenu}</div>}
     <div ref={toolbar} className="tc-toolbar" {...inertAttribute(disabled)}><TwoRows.Provider value={twoRows}>{controls}</TwoRows.Provider>
-      {typeof actions === "function" ? actions(primary) : actions ?? primary}
+      {typeof actions === "function" ? actions(primary, { resting }) : actions ?? primary}
     </div>
   </div>;
 }

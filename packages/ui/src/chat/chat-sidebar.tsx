@@ -222,6 +222,9 @@ export interface ChatSidebarProps {
   onPhoneOpenChange(value: boolean): void;
   phoneQuery?: string;
   phoneActions?: ReactNode;
+  /** What waits in the drawer, on the button that opens it on a phone: the number, and in words for a screen reader, such as
+   * "Messages: 2 new". Nothing is drawn at 0. */
+  phoneWaiting?: { count: number; words: string };
   /** Adapter slot for existing routers with lazy or independently managed sections. */
   navigation?: (compact: boolean) => ReactNode;
   drawerPanel?: ReactNode;
@@ -237,7 +240,7 @@ export interface ChatSidebarProps {
 }
 
 export function ChatSidebar({ label, header, account, sections, children, collapsed, onCollapsedChange,
-  phoneOpen, onPhoneOpenChange, look = defaultLook, focusTone = "brand", statusStyle = "spring", phoneActions,
+  phoneOpen, onPhoneOpenChange, look = defaultLook, focusTone = "brand", statusStyle = "spring", phoneActions, phoneWaiting,
   navigation, drawerPanel, mark, framed = false, collapsible = true, railClassName, phoneQuery = "(max-width: 639px)" }: ChatSidebarProps) {
   const subscribe = useCallback((notify: () => void) => {
     const media = window.matchMedia?.(phoneQuery);
@@ -247,6 +250,8 @@ export function ChatSidebar({ label, header, account, sections, children, collap
   const phone = useSyncExternalStore(subscribe, () => !!window.matchMedia?.(phoneQuery).matches, () => false);
   const compact = !phone && collapsed;
   const standing = framed && compact ? mark : undefined;
+  const waitingId = useId();
+  const waiting = phoneWaiting && phoneWaiting.count > 0 ? phoneWaiting : undefined;
   const [flyout, setFlyout] = useState<string | null>(null);
   const destination = useRef<HTMLDivElement>(null);
   const navigating = useRef(false);
@@ -301,7 +306,8 @@ export function ChatSidebar({ label, header, account, sections, children, collap
   return <ChatSidebarLookContext.Provider value={look}><div className="tangle-chat-layout" data-phone={phone}
     data-framed={framed || undefined} data-rail={!framed || phone ? undefined : compact ? "folded" : "open"}>
     {phone ? <Sheet open={phoneOpen} onOpenChange={onPhoneOpenChange}>
-      <div className="tangle-phone-rail-header" {...inertAttribute(phoneOpen)}><SheetTrigger asChild><button type="button" className="tangle-rail-button" aria-label="Open sidebar"><PanelLeft size={20}/></button></SheetTrigger>{!phoneOpen && <>{header}{phoneActions}{accountSlot(true)}</>}</div>
+      <div className="tangle-phone-rail-header" {...inertAttribute(phoneOpen)}><SheetTrigger asChild><button type="button" className="tangle-rail-button" aria-label="Open sidebar" aria-describedby={waiting && waitingId}><PanelLeft size={20}/>{waiting && <>
+        <b className="tangle-rail-count" aria-hidden="true">{waiting.count > 99 ? "99+" : waiting.count}</b><span id={waitingId} hidden>{waiting.words}</span></>}</button></SheetTrigger>{!phoneOpen && <>{header}{phoneActions}{accountSlot(true)}</>}</div>
       <SheetContent side="left" className="tangle-sidebar-drawer" aria-describedby={undefined} hideCloseButton
         onOpenAutoFocus={event => {
           if (!drawerClose.current) return;

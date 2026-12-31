@@ -24,6 +24,12 @@
 .tangle-chat-rail > nav { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
 .tangle-chat-rail > footer { padding-block: 8px max(8px, env(safe-area-inset-bottom)); }
 .tangle-rail-button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--chat-muted); cursor: pointer; }
+.tangle-rail-button:has(> .tangle-rail-count) { position: relative; }
+/* What waits in the drawer, on the corner of the button that opens it. */
+.tangle-rail-count {
+  position: absolute; inset: 0 0 auto auto; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 10px;
+  background: var(--chat-attention); color: var(--chat-rail); font-size: 13px; font-weight: 650; line-height: 20px; text-align: center;
+}
 .tangle-sidebar-entry { display: flex; align-items: center; }
 .tangle-sidebar-entry + .tangle-sidebar-entry { margin-top: 2px; }
 .tangle-sidebar-entry > .tangle-chat-row { flex: 1; }

@@ -161,6 +161,10 @@ export const TwoRows: Story = { args: { showcase: true, openingWork: false, twoR
 export const TwoRowsWithText: Story = { args: { ...TwoRows.args, initialDraft: "Compare the three harbour surveys and tell me which depth readings disagree by more than half a metre.\nStart with the 2024 one.",
   initialAgents: [{ value: "disco", label: "Keeper of the quarterly harbour survey notes" }] } };
 
+/** Turned on with `oneRowWhileEmpty`, for a phone: one row until the words are pressed. */
+export const OneRowWhileEmpty: Story = { args: { ...TwoRowsWithText.args, initialDraft: "", oneRowWhileEmpty: true }, globals: { viewport: { value: "phone" } } };
+export const OneRowWhileWorking: Story = { ...OneRowWhileEmpty, args: { ...OneRowWhileEmpty.args, showcase: false, initiallyWorking: true } };
+
 /** One list for a model or a coding agent, wherever it is chosen. */
 export const ChoiceStates: Story = {
   render: () => <main className="grid min-h-dvh content-start gap-6 bg-[var(--chat-panel)] p-4 text-[color:var(--chat-ink)] lg:grid-cols-3">
