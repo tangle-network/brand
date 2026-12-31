@@ -228,9 +228,11 @@ function fitsOneRow(root: HTMLElement, field: HTMLTextAreaElement) {
 }
 
 const OPEN = '[data-state="open"], [aria-expanded="true"]';
+const PRESSED = "a, button, input, select, textarea, label, [contenteditable]";
 
 /** Whether a box that rests in one row is in use: the cursor came into its words, and is still in the box or in a menu it opened.
- *  Only the words wake it. A button does not, so nothing moves under a press on one. It rests again a moment after the finger
+ *  Only the words wake it. A button does not, so nothing moves under a press on one. The focus a press leaves on Send does not
+ *  hold it either: with the words gone, that button is Stop. It rests again a moment after the finger
  *  is off the screen, because a box that shrinks moves the page, and the press that ended its use still has to land. */
 function useBoxInUse(root: () => HTMLElement | null | undefined, on: boolean) {
   const [inUse, setInUse] = useState(false);
@@ -238,7 +240,10 @@ function useBoxInUse(root: () => HTMLElement | null | undefined, on: boolean) {
     const node = root(), page = node?.ownerDocument;
     if (!on || !node || !page) return setInUse(false);
     let pressed = false, later: ReturnType<typeof setTimeout> | undefined;
-    const holds = () => node.contains(page.activeElement) || Boolean(node.querySelector(OPEN));
+    const holds = () => {
+      const at = page.activeElement;
+      return Boolean(node.querySelector(OPEN)) || (node !== at && node.contains(at) && !at?.matches(".tc-send, :disabled"));
+    };
     const settle = () => {
       clearTimeout(later);
       later = setTimeout(() => { if (!pressed && !holds()) setInUse(false); }, 120);
@@ -247,12 +252,23 @@ function useBoxInUse(root: () => HTMLElement | null | undefined, on: boolean) {
       if (field instanceof Element && field.matches("textarea") && field.parentElement === node) setInUse(true);
     };
     const came = (event: FocusEvent) => wake(event.target);
+    // Android's Back puts the keyboard away and leaves the cursor in the words. The window is then taller and as wide as before.
+    const view = page.defaultView?.visualViewport;
+    let wide = view?.width ?? 0, tall = view?.height ?? 0;
+    const sized = () => {
+      if (!view) return;
+      const field = page.activeElement;
+      const away = view.width === wide && view.height - tall > 120;
+      wide = view.width; tall = view.height;
+      if (away && field instanceof HTMLTextAreaElement && field.parentElement === node && !field.value) field.blur();
+    };
+    view?.addEventListener("resize", sized);
     const down = () => { pressed = true; };
     const up = () => { pressed = false; settle(); };
     // A field with autofocus has the cursor before anything listens.
     wake(page.activeElement);
     const menus = new MutationObserver(settle);
-    menus.observe(node, { attributes: true, subtree: true, attributeFilter: ["data-state", "aria-expanded"] });
+    menus.observe(node, { attributes: true, childList: true, subtree: true, attributeFilter: ["data-state", "aria-expanded", "disabled"] });
     node.addEventListener("focusin", came);
     page.addEventListener("focusout", settle);
     page.addEventListener("pointerdown", down, true);
@@ -261,6 +277,7 @@ function useBoxInUse(root: () => HTMLElement | null | undefined, on: boolean) {
     return () => {
       clearTimeout(later);
       menus.disconnect();
+      view?.removeEventListener("resize", sized);
       node.removeEventListener("focusin", came);
       page.removeEventListener("focusout", settle);
       page.removeEventListener("pointerdown", down, true);
@@ -363,14 +380,32 @@ export function ChatComposer({
   const rests = twoRows && oneRowWhileEmpty && !editor;
   const inUse = useBoxInUse(() => toolbar.current?.parentElement, rests);
   const resting = rests && !inUse && !value && !showTickets && !context && !error;
+  // Stop goes from a box at rest once the answer is written. If it had the focus, a keyboard's goes back to the words. A finger's
+  // goes to the box, so that no keyboard comes up on a phone.
+  const sendHeld = useRef<"words" | "box" | undefined>(undefined);
   const buttonLabel = running ? stopLabel : actionLabel ?? labels.action;
   // With no words there is nothing to send, so a resting box has no Send. Stop stays.
   const primary = resting && !running && !ready ? null : <button type="button" className="tc-send" data-send-tone={actionTone}
+    onPointerDown={() => { sendHeld.current = "box"; }} onFocus={() => { sendHeld.current ??= "words"; }} onBlur={() => { sendHeld.current = undefined; }}
     disabled={running ? disabled : !ready} aria-label={buttonLabel} title={buttonLabel} onClick={running?.onStop ?? onSend}>
     {running ? <><span className="tc-stop-square" /><WorkOrbit stop /></> : <ArrowUp size={20} strokeWidth={2.2} />}
     {showActionLabel && <span>{buttonLabel}</span>}
   </button>;
-  return <div {...rootProps} onClickCapture={event => {
+  useIsomorphicLayoutEffect(() => {
+    if (primary) return;
+    const to = sendHeld.current, node = toolbar.current?.parentElement;
+    sendHeld.current = undefined;
+    // Somebody who went on to something else stays there.
+    if (!to || !node || node.ownerDocument.activeElement !== node.ownerDocument.body) return;
+    const field = to === "words" ? node.querySelector<HTMLTextAreaElement>(":scope > textarea:enabled") : null;
+    (field ?? node).focus({ preventScroll: true });
+  }, [!primary]);
+  return <div {...(rests && { role: "group", "aria-label": labels.editor, tabIndex: -1 })} {...rootProps} onClick={event => {
+    rootProps?.onClick?.(event);
+    // At rest a press beside the words, such as on what the agent is doing, is a press on the words.
+    if (!resting || event.defaultPrevented || !(event.target instanceof Element) || !event.currentTarget.contains(event.target) || event.target.closest(PRESSED)) return;
+    event.currentTarget.querySelector<HTMLTextAreaElement>(":scope > textarea")?.focus({ preventScroll: true });
+  }} onClickCapture={event => {
     rootProps?.onClickCapture?.(event);
     if (!event.defaultPrevented) popControl(event);
   }} className={["tc-composer", rootProps?.className].filter(Boolean).join(" ")}

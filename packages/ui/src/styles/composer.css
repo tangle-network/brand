@@ -323,6 +323,9 @@
 .tc-composer[data-rows="two"] .tc-meter i { width: 3.5px; border-radius: 2px; }
 /* Two rows, resting: the marks and the buttons on one row, and all between them is the words' own to press. */
 .tc-composer[data-rows="two"][data-expanded="false"] { gap: 0; padding: 4px; }
+/* However many buttons there are, the words keep room for a finger, because a press on them opens the box. */
+.tc-composer[data-rows="two"][data-expanded="false"]:has(> textarea) { grid-template-columns: auto minmax(44px, 1fr) minmax(0, auto); }
+.tc-composer[data-rows="two"][data-expanded="false"]:has(> textarea):not(:has(> .tc-attach)) { grid-template-columns: minmax(44px, 1fr) minmax(0, auto); }
 .tc-composer[data-rows="two"][data-expanded="false"] > textarea { min-height: 48px; padding: 10px 6px; }
 .tc-composer[data-rows="two"][data-expanded="false"] > .tc-toolbar { gap: 0; }
 .tc-composer[data-rows="two"][data-expanded="false"] .tc-control { padding-inline: 6px; }
@@ -335,8 +338,7 @@
 .tc-joined .tc-choice-mark + .tc-choice-mark { margin-inline-start: -5px; }
 .tc-joined [data-kind="model"] > svg { width: var(--tc-mark); height: var(--tc-mark); }
 @media (max-width: 900px) {
-  .tc-composer[data-rows="two"][data-expanded="true"] { padding: 12px 8px 8px; }
-  .tc-composer[data-rows="two"] { border-radius: 22px; }
+  .tc-composer[data-rows="two"] { padding: 12px 8px 8px; border-radius: 22px; }
 }
 @container chat-composer (max-width: 456px) {
   .tc-composer[data-rows="two"] > .tc-toolbar { gap: 0; }
@@ -349,9 +351,11 @@
   /* The name needs the room. The level stays in the button's name and tooltip. */
   .tc-composer[data-rows="two"] .tc-control .tc-meter { display: none; }
   .tc-joined .tc-choice-mark + .tc-choice-mark { margin-inline-start: -8px; }
+  .tc-composer[data-rows="two"][data-expanded="false"] .tc-control { padding-inline: 2px; }
 }
 @container chat-composer (max-width: 326px) {
   .tc-composer[data-rows="two"] .tc-joined + strong { display: none; }
+  .tc-composer[data-rows="two"][data-expanded="false"] .tc-joined .tc-choice-mark + .tc-choice-mark { margin-inline-start: -14px; }
 }
 @media (max-width: 560px) {
   .tc-suggestion {

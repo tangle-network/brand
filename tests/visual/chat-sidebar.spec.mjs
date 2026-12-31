@@ -427,8 +427,10 @@ for (const theme of ["light", "dark"]) test.describe(`what waits behind a phone'
       await expect(open).toBeVisible()
     }
     await at(3)
-    await expect(open).toHaveText(/^3/)
+    await expect(open).toHaveText("3")
     await expect(open).toHaveAccessibleDescription("Inbox: 3 new")
+    const said = page.locator(".tangle-phone-rail-header [aria-live=polite]")
+    await expect(said).toHaveText("Inbox: 3 new")
     const box = await open.boundingBox(), count = await open.locator("b").boundingBox()
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
     expect(count.x + count.width).toBeLessThanOrEqual(box.x + box.width + 1)
@@ -438,6 +440,8 @@ for (const theme of ["light", "dark"]) test.describe(`what waits behind a phone'
     await expect(open.locator("b")).toHaveText("99+")
     await at(0)
     await expect(open.locator("b")).toHaveCount(0)
+    // It stands there before anything waits, so the first one is said.
+    await expect(said).toHaveCount(1)
     await expect(open).toHaveAccessibleDescription("")
   })
 })

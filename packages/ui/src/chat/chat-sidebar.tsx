@@ -306,8 +306,10 @@ export function ChatSidebar({ label, header, account, sections, children, collap
   return <ChatSidebarLookContext.Provider value={look}><div className="tangle-chat-layout" data-phone={phone}
     data-framed={framed || undefined} data-rail={!framed || phone ? undefined : compact ? "folded" : "open"}>
     {phone ? <Sheet open={phoneOpen} onOpenChange={onPhoneOpenChange}>
-      <div className="tangle-phone-rail-header" {...inertAttribute(phoneOpen)}><SheetTrigger asChild><button type="button" className="tangle-rail-button" aria-label="Open sidebar" aria-describedby={waiting && waitingId}><PanelLeft size={20}/>{waiting && <>
-        <b className="tangle-rail-count" aria-hidden="true">{waiting.count > 99 ? "99+" : waiting.count}</b><span id={waitingId} hidden>{waiting.words}</span></>}</button></SheetTrigger>{!phoneOpen && <>{header}{phoneActions}{accountSlot(true)}</>}</div>
+      <div className="tangle-phone-rail-header" {...inertAttribute(phoneOpen)}><SheetTrigger asChild><button type="button" className="tangle-rail-button" aria-label="Open sidebar" aria-describedby={waiting && waitingId}><PanelLeft size={20}/>{waiting &&
+        <b className="tangle-rail-count" aria-hidden="true">{waiting.count > 99 ? "99+" : waiting.count}</b>}</button></SheetTrigger>
+        {/* There before the first thing waits, so a screen reader says the first one too. */}
+        {phoneWaiting && <span id={waitingId} className="sr-only" aria-live="polite">{waiting?.words}</span>}{!phoneOpen && <>{header}{phoneActions}{accountSlot(true)}</>}</div>
       <SheetContent side="left" className="tangle-sidebar-drawer" aria-describedby={undefined} hideCloseButton
         onOpenAutoFocus={event => {
           if (!drawerClose.current) return;
