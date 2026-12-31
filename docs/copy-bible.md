@@ -2,7 +2,7 @@
 
 The reader is a developer who has never heard of Tangle, deciding in five seconds whether this does their job. Every heading, subline, button, meta description and example comment on tangle.tools, in the docs and in launches passes one test: **would that developer care?** If the line is about us (our process, our proof, our effort, our architecture) and not about what they get, it fails.
 
-This guide owns every rule about words: voice, headlines, product UI words, vocabulary, rivals, chart labels and the lines Drew rejected. The [post guide](post-bible.md) covers posts. [`@tangle-network/agent-app/copy-quality`](https://github.com/tangle-network/agent-app/tree/main/src/copy-quality) is the enforced word list: it scores a draft before a person reads it.
+This guide owns every rule about words: voice, headlines, product UI words, vocabulary, rivals, chart labels and rejected lines. The [post guide](post-bible.md) covers posts. [`@tangle-network/agent-app/copy-quality`](https://github.com/tangle-network/agent-app/tree/main/src/copy-quality) is the enforced word list: it scores a draft before a person reads it.
 
 ## How the best pages in our market write
 
@@ -59,7 +59,7 @@ Name the task where the reader compares results. Keep the prompt within reach. L
 
 ## Sources, dates and method
 
-A marketing page carries no source, date, version, method or "recorded on production" caption, and a component carries no date, clock or provenance header. Every number on the page is real; its source lives in the run records, the code and the benchmark pages. The one exception is a research-result page, where the citations are the point. (Drew, 14 and 18 Dec 2026.)
+A marketing page carries no source, date, version, method or "recorded on production" caption, and a component carries no date, clock or provenance header. Every number on the page is real; its source lives in the run records, the code and the benchmark pages. The one exception is a research-result page, where the citations are the point.
 
 ## Rivals
 
@@ -95,17 +95,17 @@ One line, under 90 characters, saying what the code cannot: a fact about the pla
 
 ## Rejected lines
 
-The running list of lines and shapes Drew or the market rejected. Add a row when a line is rejected; never reuse one.
+The running list of rejected lines and shapes. Add a row when a line is rejected; never reuse one.
 
 | Rejected | Write instead | Why |
 |---|---|---|
-| Close the laptop. It keeps working. | A computer for every agent. | A plain line saying what it is beats a poetic promise (Drew, 16 Dec 2026). |
-| Give each agent its own machine. | A computer for every agent. | Drew's keep for the home headline (16 and 18 Dec 2026). |
+| Close the laptop. It keeps working. | A computer for every agent. | A plain line saying what it is beats a poetic promise. |
+| Give each agent its own machine. | A computer for every agent. | The home page keeps this headline. |
 | Every example ran on production. | A computer for every agent. | The reader can picture where their code will run; our proof is not their reason. |
-| Recorded on production, Dec 14 · All timings, with p95 (captions under a product picture) | No caption. | A caption about our method reads as hedging and makes a page a lab report (Drew, 14 Dec 2026). |
-| Production test · Rate card · a date or a clock on a component | No header. | Over-labelling makes a component worse (Drew, 18 Dec 2026). |
+| Recorded on production, Dec 14 · All timings, with p95 (captions under a product picture) | No caption. | A caption about our method reads as hedging and makes a page a lab report. |
+| Production test · Rate card · a date or a clock on a component | No header. | Over-labelling makes a component worse. |
 | E2B hobby is 2 vCPU and 4 GB RAM. (a footnote) | Put the machine and storage controls above the amounts. | Readers can change the comparison themselves. |
-| Pick E2B when you want… | Leave it out. | Our page never sends a buyer to a rival (Drew, 23 Nov 2026). |
+| Pick E2B when you want… | Leave it out. | Our page never sends a buyer to a rival. |
 | Pick a job. Copy the file. Run it. | A computer for every agent. It can edit your repo and run the tests. You get a patch to review. | The subline names the work and what the developer gets back. |
 | Run any harness. On any cloud. | Run any coding agent. On any cloud. | Marketing says "coding agent"; "harness" is for product controls and benchmarks. |
 | Installed in every sandbox, keys set. Click one to start it. (under "Every coding agent, installed.") | Click one to start it in a new sandbox. | The subline restated the heading. |
@@ -115,3 +115,4 @@ The running list of lines and shapes Drew or the market rejected. Add a row when
 | Secure and Elastic Infrastructure for Running Your AI-Generated Code (Daytona) | One fact the reader checks. | An adjective stack. |
 | Start Small. Scale Fast. (Replit) | A line only Tangle could say. | Any product could say it. |
 | Agentic Infrastructure (Vercel) | Say what it does. | A category label as a headline. |
+| An empty question in a box or at the end of a page, such as "What would you change?" | Say what to write: "Describe the change…" | The reader should see what to write, not guess. |

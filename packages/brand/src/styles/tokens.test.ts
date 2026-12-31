@@ -106,8 +106,8 @@ describe("canonical ink and surfaces share one faint indigo cast", () => {
     ["light", LIGHT],
   ] as const) {
     it(`${theme}: ink roles take the page's hue at OKLCH chroma 0.004-0.016`, () => {
-      // A hue-0 grey ink beside the indigo planes read as a third neutral (Drew,
-      // 19 Dec). palette.mjs solves every tier at chroma 0.01 in the theme's hue;
+      // A hue-0 grey ink beside the indigo planes reads as a third
+      // neutral. palette.mjs solves every tier at chroma 0.01 in the theme's hue;
       // sRGB rounding moves a channel by one step, hence the band.
       const page = oklch(hexIn(spine, "hsl-background"));
       for (const token of [...inkHslRoles, ...inkHexRoles]) {

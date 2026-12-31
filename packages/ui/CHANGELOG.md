@@ -1,3 +1,9 @@
+## 12.0.73
+
+### Patch Changes
+
+- 463f4bc: A file opened from words an app found in it, with no line, opens on its page and no longer on its source.
+
 ## 12.0.72
 
 ### Patch Changes
