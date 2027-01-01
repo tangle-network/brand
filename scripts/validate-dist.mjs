@@ -78,7 +78,8 @@ const deferredOptionalPeers = Object.values(deferredPeersBySource).flat();
 const eagerOptionalPeers = ["@nanostores/react", "nanostores", "react-router"];
 
 const declaredOptionalPeers = Object.entries(manifest.peerDependenciesMeta ?? {})
-  .filter(([, metadata]) => metadata?.optional === true)
+  // React's types are read by the consumer's compiler; no emitted file imports them.
+  .filter(([name, metadata]) => metadata?.optional === true && !name.startsWith("@types/"))
   .map(([name]) => name);
 const classifiedPeers = new Set([...deferredOptionalPeers, ...eagerOptionalPeers]);
 // Every optional peer must be classified, so that a new one forces the choice
