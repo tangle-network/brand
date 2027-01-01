@@ -1,18 +1,16 @@
 import type { SessionPart } from "../types/parts";
 
-/** Internal transcript chrome, never attributed to a user or model. */
+/** A note the app wrote, never attributed to a user or model. Its words are the whole note: a name would only say what `role="note"` already says. */
 export function SyntheticText({ text }: { text: string }) {
   if (!text.trim()) return null;
   return (
     <div
       role="note"
-      aria-label="Application note"
       data-synthetic-text=""
-      className="min-w-0 rounded-md border border-dashed border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground"
+      className="min-w-0 rounded-md border border-dashed border-border bg-muted/30 px-3 py-2 text-sm break-words whitespace-pre-wrap text-muted-foreground"
     >
-      <div className="mb-1 font-medium">Application note</div>
       {/* Plain React text: receipts are not Markdown or executable OpenUI. */}
-      <div className="break-words whitespace-pre-wrap">{text}</div>
+      {text}
     </div>
   );
 }
@@ -24,7 +22,7 @@ export interface UserTextSegment {
   text: string;
 }
 
-/** Keep the existing joined user bubble, splitting only at application notes. */
+/** Keep the existing joined user bubble, splitting only at the app’s notes. */
 export function userTextSegments(parts: SessionPart[]): UserTextSegment[] {
   const segments: UserTextSegment[] = [];
   let pending: string[] = [];

@@ -37,7 +37,7 @@ describe("user text boundaries", () => {
     expect(userTextSegments([])).toEqual([]);
   });
 
-  it("preserves a single joined bubble when no application note is present", () => {
+  it("preserves a single joined bubble when no app note is present", () => {
     const { container } = render(<UserMessage parts={mixed.slice(0, 2)} />);
     expect(container.querySelectorAll(".bg-primary\\/15")).toHaveLength(1);
     expect(container.querySelector(".whitespace-pre-wrap")?.textContent).toBe("First\nSecond");
@@ -83,10 +83,11 @@ describe("user text boundaries", () => {
     expect(screen.getByText("Compare both samples").compareDocumentPosition(time!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it("renders a visible, named plain-text note and omits blanks", () => {
+  it("announces a note in its own words only and omits blanks", () => {
     const { rerender } = render(<SyntheticText text="No trace captured" />);
-    expect(screen.getByRole("note", { name: "Application note" })).toHaveTextContent("No trace captured");
-    expect(screen.getByText("Application note")).toBeVisible();
+    const note = screen.getByRole("note");
+    expect(note).toHaveTextContent(/^No trace captured$/);
+    expect(note).not.toHaveAccessibleName();
     rerender(<SyntheticText text={" \n "} />);
     expect(screen.queryByRole("note")).not.toBeInTheDocument();
   });
