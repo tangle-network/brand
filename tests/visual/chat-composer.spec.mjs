@@ -528,12 +528,122 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"], [320, "dark"]]) {
       await page.screenshot({ path: path.join(media, `two-rows-rest-${theme}-${width}.png`) })
       await composer.getByRole("button", { name: /^Agent Disco/ }).click()
       await page.getByRole("button", { name: /^Runs on / }).click()
-      await expect(page.getByRole("listbox", { name: "Agents" })).toBeVisible()
+      await expect(page.getByRole("listbox", { name: "The program it works in" })).toBeVisible()
       await page.waitForTimeout(500)
       await page.screenshot({ path: path.join(media, `runs-on-${theme}-${width}.png`) })
       await page.goto(`/iframe.html?id=chat-composer--choice-states&globals=theme:${theme}`)
       await expect(page.getByRole("alert")).toBeVisible()
       await page.screenshot({ path: path.join(media, `choice-states-${theme}-${width}.png`), fullPage: true })
     }
+  })
+}
+
+for (const [width, theme] of [[390, "light"], [360, "dark"], [320, "light"]]) {
+  test.describe(`one row while empty at ${width} in ${theme}`, () => {
+    test.use({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true, colorScheme: theme })
+    test("opens on a press in the middle, and rests again when nobody uses it", async ({ page }) => {
+      await page.goto(`/iframe.html?id=chat-composer--one-row-while-empty&globals=theme:${theme}`)
+      const composer = page.locator(".tc-composer"), field = composer.getByRole("textbox"), send = composer.getByRole("button", { name: "Send message" })
+      const height = async () => Math.round((await composer.boundingBox()).height)
+      const rests = async () => { await expect(composer).toHaveAttribute("data-expanded", "false"); expect(await height()).toBeLessThanOrEqual(60) }
+      const opens = async () => { await expect(composer).toHaveAttribute("data-expanded", "true"); expect(await height()).toBeGreaterThan(90) }
+      const outside = () => page.touchscreen.tap(width / 2, 20)
+      await expect(field).toBeVisible()
+      await rests()
+      await expect(send).toHaveCount(0)
+      const who = composer.getByRole("button", { name: /^Agent Keeper of the quarterly harbour survey notes, model DeepSeek V4/ })
+      await expect(mark(who, "deepseek")).toBeVisible()
+      const small = await composer.evaluate(node => [...node.querySelectorAll("button, textarea")].map(item => item.getBoundingClientRect()).filter(box => box.width < 44 || box.height < 44).length)
+      expect(small).toBe(0)
+      if (media) { await mkdir(media, { recursive: true }); await page.evaluate(() => document.fonts.ready); await page.screenshot({ path: path.join(media, `one-row-${theme}-${width}.png`) }) }
+
+      // Anywhere between the buttons, and the press opens nothing else.
+      const plus = await composer.getByRole("button", { name: "Add to chat" }).boundingBox(), marks = await who.boundingBox(), box = await composer.boundingBox()
+      for (const x of [plus.x + plus.width + 4, (plus.x + plus.width + marks.x) / 2, marks.x - 12]) {
+        await page.touchscreen.tap(x, box.y + 8)
+        await opens()
+        await expect(field).toBeFocused()
+        await expect(page.getByRole("dialog")).toHaveCount(0)
+        await outside()
+        await rests()
+      }
+      // The gap beside the marks belongs to their button: a browser gives a finger there to the button next to it.
+      await page.touchscreen.tap(marks.x - 4, box.y + 8)
+      await expect(page.getByRole("dialog")).toBeVisible()
+      await rests()
+      await page.keyboard.press("Escape")
+      await expect(page.getByRole("dialog")).toHaveCount(0)
+      await outside()
+      await rests()
+
+      await field.tap()
+      await page.keyboard.type("Which survey first?")
+      await expect(send).toBeEnabled()
+      await outside()
+      await page.waitForTimeout(400)
+      await opens()
+      await field.fill("")
+      await outside()
+      await rests()
+
+      // A menu opened from the row does not move the row, and a file opens the box.
+      await composer.getByRole("button", { name: "Add to chat" }).tap()
+      await page.getByRole("menuitem", { name: /notes.md/ }).tap()
+      await opens()
+      await composer.getByRole("button", { name: "Remove notes.md" }).tap()
+      await outside()
+      await rests()
+
+      // A menu opened from the open box keeps it open.
+      await field.tap()
+      await opens()
+      await who.tap()
+      await expect(page.getByRole("dialog")).toBeVisible()
+      await page.waitForTimeout(400)
+      await opens()
+    })
+    test("rests after Send, and keeps the focus in the box when Stop goes", async ({ page }) => {
+      await page.goto(`/iframe.html?id=chat-composer--one-row-while-empty&globals=theme:${theme}`)
+      const composer = page.locator(".tc-composer"), field = composer.getByRole("textbox"), send = composer.getByRole("button", { name: "Send message" }), stop = composer.getByRole("button", { name: "Stop" })
+      const rests = () => expect(composer).toHaveAttribute("data-expanded", "false"), opens = () => expect(composer).toHaveAttribute("data-expanded", "true")
+      await field.tap()
+      await page.keyboard.type("Which survey first?")
+      await send.tap()
+      await expect(stop).toBeVisible()
+      await rests()
+      expect((await field.boundingBox()).width).toBeGreaterThanOrEqual(44)
+      // What the agent is doing stands beside the words, and a press on it opens the box too.
+      await composer.getByRole("status").tap()
+      await opens()
+      await expect(field).toBeFocused()
+      // A phone's Back puts the keyboard away and leaves the cursor in the words.
+      await page.setViewportSize({ width, height: 508 })
+      await opens()
+      await page.setViewportSize({ width, height: 844 })
+      await rests()
+      await stop.tap()
+      await expect(stop).toHaveCount(0)
+      await rests()
+      await expect(composer).toBeFocused()
+
+      // With a keyboard the cursor is back in the words.
+      await field.tap()
+      await page.keyboard.type("And then?")
+      await send.focus()
+      await page.keyboard.press("Enter")
+      await rests()
+      await expect(stop).toBeFocused()
+      await page.keyboard.press("Enter")
+      await expect(field).toBeFocused()
+      await opens()
+    })
+    test("keeps Stop in reach while an answer is written", async ({ page }) => {
+      await page.goto(`/iframe.html?id=chat-composer--one-row-while-working&globals=theme:${theme}`)
+      const composer = page.locator(".tc-composer")
+      await expect(composer).toHaveAttribute("data-expanded", "false")
+      await expect(composer.getByRole("status")).toBeVisible()
+      await composer.getByRole("button", { name: "Stop" }).tap()
+      await expect(composer.getByRole("button", { name: "Stop" })).toHaveCount(0)
+    })
   })
 }

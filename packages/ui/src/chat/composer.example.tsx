@@ -79,11 +79,13 @@ function ProofDraft({ value, onChange, onSend }: { value: string; onChange: (tex
     }} />;
 }
 
-export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialHarness = "opencode", initialThinking = "medium", failFirstUpload = false, started = false, twoRows = false, initialAgents }: {
+export function ComposerExample({ showcase = false, openingWork = !showcase, focusDraft = false, initialModel = glm.value, motion = "spring", layout = "grouped", initialFile = "", initiallyWorking = false, initialDraft = "", controlState = "default", initialHarness = "opencode", initialThinking = "medium", failFirstUpload = false, started = false, twoRows = false, oneRowWhileEmpty = false, initialAgents }: {
   /** The chat has messages, so another agent starts a new chat. */
   started?: boolean;
   /** The words above, larger controls below, and joined logos for who answers. */
   twoRows?: boolean;
+  /** One row while the box is empty and nobody uses it. */
+  oneRowWhileEmpty?: boolean;
   initialModel?: string;
   showcase?: boolean;
   openingWork?: boolean;
@@ -153,7 +155,7 @@ export function ComposerExample({ showcase = false, openingWork = !showcase, foc
       attach(Array.from(event.currentTarget.files ?? [], file => file.name));
       event.currentTarget.value = "";
     }} />
-    <ChatComposer twoRows={twoRows} value={draft} onValueChange={setDraft} inputProps={{ ref: input, autoFocus: focusDraft }} onSend={send}
+    <ChatComposer twoRows={twoRows} oneRowWhileEmpty={oneRowWhileEmpty} value={draft} onValueChange={setDraft} inputProps={{ ref: input, autoFocus: focusDraft }} onSend={send}
       motion={motion} canSend={!failedFile && Boolean(draft.trim() || files.length)}
       error={failedFile ? "Upload failed. Retry or remove the file." : undefined}
       running={working ? { status: showcase ? <>{agent.label} is working <span className="tc-work-detail">reading proof.rs and 3 papers</span>

@@ -23,13 +23,15 @@ type Fixture = {
   singleLine?: boolean;
   /** Each chat gets an actions button and the chat group a link, as products add them. */
   rowActions?: boolean;
+  /** How many things wait in the closed drawer. */
+  waiting?: number;
   rowState?: "rest" | "hover" | "focus" | "disclosure";
   focusTone?: "brand" | "warm";
   initialTheme?: "dark" | "light";
 };
 const themes = createThemeController();
 function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle = "spring", framed = false, initialCollapsed = false, singleLine = false,
-  focusTone = "brand", disclosure = false, rowActions = false, accountOpen = false, moreOpen = false, rowState = "rest", drawerOpen = true, collection = "standard", balance = "positive", initialTheme = "dark" }: Fixture) {
+  focusTone = "brand", disclosure = false, rowActions = false, accountOpen = false, moreOpen = false, rowState = "rest", waiting, drawerOpen = true, collection = "standard", balance = "positive", initialTheme = "dark" }: Fixture) {
   const [selected, select] = useState("Field observations");
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [phoneOpen, setPhoneOpen] = useState(drawerOpen);
@@ -71,6 +73,7 @@ function SidebarExample({ selectionTone = "warm", look = "spring", statusStyle =
   }
   return <ChatSidebar look={look} label="Workspace sidebar" collapsed={collapsed} onCollapsedChange={setCollapsed}
     phoneOpen={phoneOpen} onPhoneOpenChange={setPhoneOpen} statusStyle={statusStyle} focusTone={focusTone}
+    phoneWaiting={waiting === undefined ? undefined : { count: waiting, words: `Inbox: ${waiting} new` }}
     framed={framed} mark={<TangleKnot size={28} label=""/>}
     header={<span className="flex items-center gap-2 pl-3 text-[length:var(--font-size-lg,18px)] font-[650] tracking-[-.01em]"><TangleKnot size={24} label=""/>Workspace</span>}
     sections={[
@@ -153,6 +156,7 @@ export const FramedFolded: Story = { args: { framed: true, initialCollapsed: tru
 export const Signal: Story = { args: { statusStyle: "signal" } };
 export const Compact: Story = { args: { initialCollapsed: true } };
 export const ClosedDrawer: Story = { args: { drawerOpen: false } };
+export const ClosedDrawerWaiting: Story = { ...DarkPhone, args: { drawerOpen: false, waiting: 3 } };
 export const Empty: Story = { args: { collection: "empty" } };
 export const Overflow: Story = { args: { collection: "overflow" } };
 export const WithoutBalance: Story = { args: { accountOpen: true, balance: "omitted" } };

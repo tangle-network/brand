@@ -417,3 +417,31 @@ for (const phone of [false, true]) {
     await expect.poll(async () => (await rail.boundingBox()).width).toBeGreaterThanOrEqual(288)
   })
 }
+
+for (const theme of ["light", "dark"]) test.describe(`what waits behind a phone's menu in ${theme}`, () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: theme })
+  test("is on the button and in its description, and nothing is there at 0", async ({ page }) => {
+    const open = page.getByRole("button", { name: "Open sidebar", exact: true })
+    const at = async waiting => {
+      await page.goto(`/iframe.html?id=chat-sidebar--closed-drawer-waiting&viewMode=story&args=waiting:${waiting}&globals=theme:${theme}`)
+      await expect(open).toBeVisible()
+    }
+    await at(3)
+    await expect(open).toHaveText("3")
+    await expect(open).toHaveAccessibleDescription("Inbox: 3 new")
+    const said = page.locator(".tangle-phone-rail-header [aria-live=polite]")
+    await expect(said).toHaveText("Inbox: 3 new")
+    const box = await open.boundingBox(), count = await open.locator("b").boundingBox()
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+    expect(count.x + count.width).toBeLessThanOrEqual(box.x + box.width + 1)
+    expect(count.y).toBeGreaterThanOrEqual(0)
+    if (media) { await mkdir(media, { recursive: true }); await page.screenshot({ path: path.join(media, `waiting-${theme}.png`) }) }
+    await at(240)
+    await expect(open.locator("b")).toHaveText("99+")
+    await at(0)
+    await expect(open.locator("b")).toHaveCount(0)
+    // It stands there before anything waits, so the first one is said.
+    await expect(said).toHaveCount(1)
+    await expect(open).toHaveAccessibleDescription("")
+  })
+})
