@@ -14,7 +14,7 @@
     "looks:wall": "node scripts/looks-wall.mjs",
     "build": "pnpm -r run --if-present build",
     "dev": "pnpm -r --parallel run --if-present dev",
-    "test": "pnpm --filter @tangle-network/brand build && vitest run --passWithNoTests",
+    "test": "pnpm --filter @tangle-network/brand build && node --test packages/brand/scripts/*.test.mjs && vitest run",
     "test:social": "pnpm --filter @tangle-network/brand build && node tests/integration/social-metadata-http.mjs",
     "test:watch": "vitest",
     "typecheck": "pnpm --filter @tangle-network/brand build && pnpm -r exec tsc --noEmit",
