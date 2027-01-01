@@ -96,7 +96,7 @@ See [`@tangle-network/brand`'s README](https://github.com/tangle-network/brand/b
 
 ### Icons for work
 
-`Sprite` and `spriteFor` are available from `@tangle-network/ui/primitives`. They draw one plain line icon for each kind of file or work. The standard Brand stylesheet includes them. Apps that import individual styles can import `@tangle-network/brand/styles/work-sprites.css`.
+`Sprite` and `spriteFor` are available from `@tangle-network/ui/primitives`. They draw one plain line icon for each kind of file or work. The standard Brand stylesheet includes them. Apps that import individual styles can import `@tangle-network/brand/styles/work-sprites.css`. Do not copy its rules: a copy loads later and wins, so an icon added here, such as `bulb` for reasoning, shows there as a blank page.
 
 ```tsx
 const icon = spriteFor({ filename: "launch-brief.pdf" });
