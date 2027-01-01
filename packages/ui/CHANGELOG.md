@@ -1,3 +1,12 @@
+## 12.0.75
+
+### Patch Changes
+
+- 6121bb2: The chat composer paints its fill over the panel it sits on. An app that loads `@tangle-network/brand/styles/foundation.css` gets a dark composer that stands out from the chat panel and keeps its ring; before, the two were almost the same colour. Foundation no longer styles `[data-testid="composer-card"]`. An app that added its own fill for this can remove it. A composer that sits on something other than the chat panel should set `--chat-panel` to that colour.
+- 0caa782: A note the app writes into a chat (`TextPart.synthetic`) no longer starts with the words "Application note", on screen or in a screen reader. It is still a note with a dashed border, outside every speaker's bubble. Code that finds these notes by that name should use `role="note"` or `[data-synthetic-text]`.
+- ea8b40d: The count on the button that opens the chat drawer grows with the type scale of its page (`--sheet-type`), like the rest of the sidebar. At the normal scale nothing changes.
+- e170dde: A reasoning row in a transcript now has the same fill as the tool rows around it, so in dark mode it no longer looks sunk in a side panel or a dialog. It shows a light bulb; the picture icon stands for image files only. An app with its own `[data-work-sprite]` rules must add one for `bulb`, or remove its copy and use the one in Brand; without it, the row shows a blank page icon. `--transcript-thinking-surface` still sets another colour.
+
 ## 12.0.74
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.31.46
+
+### Patch Changes
+
+- 6121bb2: The chat composer paints its fill over the panel it sits on. An app that loads `@tangle-network/brand/styles/foundation.css` gets a dark composer that stands out from the chat panel and keeps its ring; before, the two were almost the same colour. Foundation no longer styles `[data-testid="composer-card"]`. An app that added its own fill for this can remove it. A composer that sits on something other than the chat panel should set `--chat-panel` to that colour.
+- e170dde: A reasoning row in a transcript now has the same fill as the tool rows around it, so in dark mode it no longer looks sunk in a side panel or a dialog. It shows a light bulb; the picture icon stands for image files only. An app with its own `[data-work-sprite]` rules must add one for `bulb`, or remove its copy and use the one in Brand; without it, the row shows a blank page icon. `--transcript-thinking-surface` still sets another colour.
+
 ## 1.31.45
 
 ### Patch Changes
