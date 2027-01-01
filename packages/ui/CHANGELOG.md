@@ -1,3 +1,9 @@
+## 12.0.74
+
+### Patch Changes
+
+- 058d579: Two options for a phone, both off unless an app asks. `ChatComposer oneRowWhileEmpty` keeps a two-row composer at one row while it is empty and nobody uses it; a press on the words opens it. `ChatSidebar phoneWaiting` puts the number of things that wait on the button that opens the drawer, and says it in words to a screen reader.
+
 ## 12.0.73
 
 ### Patch Changes
