@@ -1,4 +1,5 @@
 @import "../../styles/wire.css";
+@import "../../styles/terminal-screen.css";
 /* The multi-agent run: RunFanout, AgentRunCard, TerminalStage, RunTimeline, RunOutcomes, RunBoard.
    Page surfaces follow the Brand theme tokens; the terminal is always ink and the task ticket always paper. */
 .sr, .sr-fan, .sr-card, .sr-stage, .sr-tl, .sr-out {
@@ -129,18 +130,6 @@
 .sr-stage .mk-term[data-readable] .mk-term-screen { overflow-x: auto; }
 .sr-stage .mk-term-host { width: max-content; transform-origin: 0 0; font-family: var(--sr-mono); color: var(--sr-ink-text); }
 .sr-stage .mk-term-note { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--terminal-foreground); font: 500 calc(15px * var(--sheet-type, 1))/1 var(--sr-mono); }
-.sr-stage .xterm { position: relative; user-select: none; cursor: default; }
-.sr-stage .xterm .xterm-helpers { position: absolute; top: 0; z-index: 5; }
-.sr-stage .xterm .xterm-helper-textarea { position: absolute; left: -9999em; top: 0; width: 0; height: 0; padding: 0; border: 0; margin: 0; opacity: 0; z-index: -5; overflow: hidden; resize: none; }
-.sr-stage .xterm .composition-view { display: none; }
-.sr-stage .xterm .xterm-viewport { position: absolute; inset: 0; overflow: hidden; background: transparent !important; }
-.sr-stage .xterm .xterm-screen { position: relative; }
-.sr-stage .xterm .xterm-screen canvas { position: absolute; left: 0; top: 0; }
-.sr-stage .xterm-char-measure-element { display: inline-block; visibility: hidden; position: absolute; top: 0; left: -9999em; line-height: normal; }
-.sr-stage .xterm :is(.xterm-accessibility, .xterm-message) { position: absolute; inset: 0; z-index: 10; color: transparent; pointer-events: none; }
-.sr-stage .xterm .live-region { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.sr-stage .xterm-scrollable-element > :is(.scrollbar, .shadow) { display: none; }
-.sr-stage .xterm-dim { opacity: 1 !important; }
 @media (max-width: 640px) {
   .sr-stage-h { flex-wrap: wrap; height: auto; min-height: 52px; gap: 8px; padding: 10px 12px; }
   .sr-stage-id, .sr-stage-model { display: none; }

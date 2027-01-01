@@ -1,4 +1,3 @@
-import * as React from "react";
 import { TangleKnot } from "@tangle-network/brand";
 import { focusRing } from "../lib/focus";
 import { cn } from "../lib/utils";

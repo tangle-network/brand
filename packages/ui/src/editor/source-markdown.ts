@@ -552,14 +552,6 @@ export function createBlockMerger(raw: string, canonical: string): (edited: stri
   };
 }
 
-/**
- * Applies the reader's edit (`canonical` to `edited`) to the block's original
- * bytes. Returns null when an edited span cannot be located in the original.
- */
-export function mergeBlockEdit(raw: string, canonical: string, edited: string): string | null {
-  return createBlockMerger(raw, canonical)(edited);
-}
-
 /* ------------------------------------------------------------------------ */
 /* Serialization                                                             */
 /* ------------------------------------------------------------------------ */

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   blockHtml,
   blockMarkdown,
+  createBlockMerger,
   diffText,
-  mergeBlockEdit,
   parseSourceMarkdown,
   serializeSourceMarkdown,
   type SourceBlock,
@@ -11,6 +11,9 @@ import {
   type SourceNode,
 } from "./source-markdown";
 import { KITCHEN_SINK } from "./source-markdown.fixtures";
+
+/** One edit of a block, merged the way the editor merges it. */
+const merge = (raw: string, canonical: string, edited: string) => createBlockMerger(raw, canonical)(edited);
 
 /** The serializer's view of a document nobody edited. */
 function untouched(source: SourceMarkdown): SourceNode[] {
@@ -31,7 +34,7 @@ function editedNode(block: SourceBlock, canonical: string, edited: string): Sour
     unchanged: false,
     sameType: true,
     markdown: () => edited,
-    merge: (text) => mergeBlockEdit(block.raw, canonical, text),
+    merge: (text) => merge(block.raw, canonical, text),
     reparses: () => true,
   };
 }
@@ -88,11 +91,11 @@ describe("parseSourceMarkdown", () => {
   });
 });
 
-describe("mergeBlockEdit", () => {
+describe("createBlockMerger", () => {
   it("keeps escapes the re-serialization would add, outside the edit", () => {
     const raw = "Rename snake_case_name and *keep* it";
     const canonical = "Rename snake\\_case\\_name and *keep* it";
-    expect(mergeBlockEdit(raw, canonical, "Rename snake\\_case\\_name and *keep* it now")).toBe(
+    expect(merge(raw, canonical, "Rename snake\\_case\\_name and *keep* it now")).toBe(
       "Rename snake_case_name and *keep* it now",
     );
   });
@@ -101,37 +104,37 @@ describe("mergeBlockEdit", () => {
     const raw = "* star bullet one\n* star bullet two\n    * nested four-space";
     const canonical = "- star bullet one\n- star bullet two\n  - nested four-space";
     const edited = "- star bullet uno\n- star bullet two\n  - nested four-space";
-    expect(mergeBlockEdit(raw, canonical, edited)).toBe(
+    expect(merge(raw, canonical, edited)).toBe(
       "* star bullet uno\n* star bullet two\n    * nested four-space",
     );
   });
 
   it("keeps a setext heading's underline and underscore emphasis", () => {
-    expect(mergeBlockEdit("Setext heading\n==============", "# Setext heading", "# Setext heading two")).toBe(
+    expect(merge("Setext heading\n==============", "# Setext heading", "# Setext heading two")).toBe(
       "Setext heading two\n==============",
     );
-    expect(mergeBlockEdit("an _emphasised_ word", "an *emphasised* word", "an *emphasised* word, edited")).toBe(
+    expect(merge("an _emphasised_ word", "an *emphasised* word", "an *emphasised* word, edited")).toBe(
       "an _emphasised_ word, edited",
     );
   });
 
   it("keeps a reference link and a backslash hard break the canonical form spells differently", () => {
     expect(
-      mergeBlockEdit(
+      merge(
         "A [ref link][ref] here",
         'A [ref link](https://ref.example "Ref Title") here',
         'A [ref link](https://ref.example "Ref Title") here and there',
       ),
     ).toBe("A [ref link][ref] here and there");
-    expect(mergeBlockEdit("one\\\ntwo", "one  \ntwo", "one!  \ntwo")).toBe("one!\\\ntwo");
+    expect(merge("one\\\ntwo", "one  \ntwo", "one!  \ntwo")).toBe("one!\\\ntwo");
   });
 
   it("deletes the source's own spelling of a deleted span", () => {
-    expect(mergeBlockEdit("keep snake_case drop", "keep snake\\_case drop", "keep drop")).toBe("keep drop");
+    expect(merge("keep snake_case drop", "keep snake\\_case drop", "keep drop")).toBe("keep drop");
   });
 
   it("returns the original bytes when the edit was undone", () => {
-    expect(mergeBlockEdit("* a", "- a", "- a")).toBe("* a");
+    expect(merge("* a", "- a", "- a")).toBe("* a");
   });
 });
 

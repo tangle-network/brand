@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { controlRadius, controlSizes, controlText, fieldLabelText, fieldPresentation, fieldTouchText } from "../lib/control-presentation";
+import { controlRadius, controlText, fieldLabelText, fieldPresentation, fieldTouchText } from "../lib/control-presentation";
 import { focusFieldInvalid } from "../lib/focus";
 import { cn } from "../lib/utils";
 import { descriptionIds, useFieldContext } from "./field-context";

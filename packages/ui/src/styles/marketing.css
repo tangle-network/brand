@@ -1,5 +1,6 @@
 @import "./comparison-table.css";
 @import "./site-frame.css";
+@import "./terminal-screen.css";
 /* Sites that scan just the component entry points still need the shared
    control classes that live outside the primitives directory. */
 @source "../lib/control-presentation.ts";
@@ -56,9 +57,6 @@
 .qs-actions > button { flex: none; }
 .qs-actions > button[title="Copy file"], .qs-actions > button[title="Copied"] { border: 0; background: transparent; width: calc(var(--qs-u) * 1.875); height: calc(var(--qs-u) * 1.875); padding: 0; }
 .qs-actions > button[title="Copy file"] span, .qs-actions > button[title="Copied"] span { display: none; }
-.qs-run-id { margin-left: auto; color: var(--qs-dim); overflow: hidden; text-overflow: ellipsis; }
-.qs-stamp { color: var(--qs-muted); }
-.qs-clock { flex: none; display: inline-flex; align-items: center; height: calc(var(--qs-u) * 1.625); padding: 0 calc(var(--qs-u) * .5625); border-radius: calc(var(--radius-md) * .875); background: color-mix(in srgb, var(--depth-3) 70%, transparent); color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .qs-run { margin-left: auto; gap: calc(var(--qs-u) * .4375); height: calc(var(--qs-u) * 1.875); padding-inline: var(--font-size-xs); border: calc(var(--qs-u) / 16) solid var(--qs-line); border-radius: var(--radius-md); color: var(--text-primary); background: transparent; font: 500 var(--qs-code-size)/1 var(--font-sans); }
 .qs-run > svg { width: calc(var(--qs-u) * .6875); height: calc(var(--qs-u) * .6875); color: var(--accent-text); }
 .qs-panes { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); height: calc(var(--qs-u) * 37.5); }
@@ -94,8 +92,6 @@
 .qs-command-result td { font: 400 var(--font-size-sm)/1.5 var(--font-mono); }
 .qs-command-result td[data-numeric], .qs-command-result th:last-child:not(:first-child) { text-align: end; }
 .qs-command-result pre { white-space: pre-wrap; overflow-wrap: anywhere; font: var(--font-size-sm)/1.6 var(--font-mono); }
-.qs-run-steps { margin: 0 var(--qs-u) var(--qs-u); border-top: 1px solid var(--qs-line); }
-.qs-run-steps summary { cursor: pointer; padding-block: var(--font-size-xs); color: var(--text-secondary); font-size: var(--font-size-sm); }
 .qs-output, .qs-timeline { padding: var(--qs-u); font-size: var(--font-size-sm); line-height: 1.5; }
 .qs-output :is(pre, code) { white-space: pre-wrap !important; overflow-wrap: anywhere; }
 .qs-output pre { background: transparent; }
@@ -183,7 +179,6 @@
 .qs-assessment dl { display: flex; gap: var(--qs-u); }
 .qs-assessment dd { margin: 0; }
 @media (max-width: 900px) {
-  .qs-run-id, .qs-stamp { display: none; }
   .qs-actions .qs-file { flex: 1; }
 }
 @media (max-width: 680px) {
@@ -196,7 +191,6 @@
   .qs-actions > button[title], .qs-run { display: inline-flex; min-width: 2.75rem; min-height: 2.75rem; }
   .qs-run { width: auto; }
   .qs-run-label { display: inline; }
-  .qs-clock { font-size: var(--qs-chrome-size); }
   .qs-receipt { padding: var(--font-size-xs); }
   .qs-receipt .qs-receipt-lead { font-size: var(--font-size-base); white-space: normal; }
   .qs-patch { display: inline-flex; align-items: center; gap: calc(var(--qs-u) * .4375); margin-left: 0; }
@@ -226,7 +220,6 @@
 
 /* ---------- Buttons, install row ---------- */
 .mk-btn { display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--font-size-base) * 0.5); height: calc(var(--font-size-base) * 3); padding: 0 calc(var(--font-size-base) * 1.375); border-radius: var(--radius-control); font: 600 calc(var(--font-size-base) * 1)/1 var(--sans); white-space: nowrap; border: calc(var(--font-size-base) * 0.0625) solid transparent; cursor: pointer; }
-.mk-small { height: calc(var(--font-size-base) * 2.375); padding: 0 calc(var(--font-size-base) * 1); font-size: calc(var(--font-size-base) * 0.90625); border-radius: calc(var(--font-size-base) * 0.5625); }
 .mk-primary { background: var(--btn-primary-bg); color: var(--btn-primary-text); box-shadow: 0 calc(var(--font-size-base) * 0.625) calc(var(--font-size-base) * 1.875) calc(var(--font-size-base) * -0.75) color-mix(in srgb, var(--btn-primary-bg) 80%, transparent); }
 .mk-primary:hover { background: var(--btn-primary-hover); }
 .mk-ghost { border-color: var(--qs-line); color: var(--ink); background: color-mix(in srgb, var(--depth-2) 40%, transparent); }
@@ -345,8 +338,6 @@
 .mk-section:has(.mk-harnesses) h2 { max-width: none; }
 .mk-harnesses { position: relative; }
 .mk-live-slot { position: absolute; right: 0; bottom: calc(100% + var(--font-size-base) * 2.5); }
-.mk-live-slot:has(.live-demo-panel) { position: relative; bottom: auto; margin-bottom: var(--font-size-xl); }
-.mk-live-slot:has(.live-demo-note) { position: relative; bottom: auto; margin-bottom: var(--font-size-xl); }
 .mk-plan-table .mk-rate { position: absolute; top: 0; right: 0; }
 .mk-section:has(.mk-plan-table) .mk-heading { min-height: calc(var(--font-size-base) * 7.5); padding-right: calc(var(--font-size-base) * 25); }
 .mk-credit { margin-bottom: 0; }
@@ -485,19 +476,6 @@
 .mk-term-mark { position: absolute; top: calc(var(--font-size-base) * .125); width: calc(var(--font-size-base) * .625); height: calc(var(--font-size-base) * .625); margin-left: calc(var(--font-size-base) * -.3125); padding: 0; border: calc(var(--font-size-base) / 8) solid var(--depth-1); border-radius: 50%; background: var(--accent-text); cursor: pointer; transition: transform .15s ease; }
 .mk-term-mark:hover, .mk-term-mark:focus-visible { transform: scale(1.4); }
 .mk-term-clock { flex: none; font: calc(var(--font-size-base) * .8125)/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--qs-muted); }
-/* The layout rules from @xterm/xterm's xterm.css that a read-only replay needs. */
-.mk-term .xterm { position: relative; user-select: none; cursor: default; }
-.mk-term .xterm .xterm-helpers { position: absolute; top: 0; z-index: 5; }
-.mk-term .xterm .xterm-helper-textarea { position: absolute; left: -9999em; top: 0; width: 0; height: 0; padding: 0; border: 0; margin: 0; opacity: 0; z-index: -5; overflow: hidden; resize: none; }
-.mk-term .xterm .composition-view { display: none; }
-.mk-term .xterm .xterm-viewport { position: absolute; inset: 0; overflow: hidden; background: transparent !important; }
-.mk-term .xterm .xterm-screen { position: relative; }
-.mk-term .xterm .xterm-screen canvas { position: absolute; left: 0; top: 0; }
-.mk-term .xterm-char-measure-element { display: inline-block; visibility: hidden; position: absolute; top: 0; left: -9999em; line-height: normal; }
-.mk-term .xterm :is(.xterm-accessibility, .xterm-message) { position: absolute; inset: 0; z-index: 10; color: transparent; pointer-events: none; }
-.mk-term .xterm .live-region { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.mk-term .xterm-scrollable-element > :is(.scrollbar, .shadow) { display: none; }
-.mk-term .xterm-dim { opacity: 1 !important; }
 .mk-term .xterm-underline-1 { text-decoration: underline; }
 .mk-term .xterm-strikethrough { text-decoration: line-through; }
 
