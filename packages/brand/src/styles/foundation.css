@@ -122,8 +122,5 @@ html:is(.dark, [data-theme="dark"]) .bg-card[class*="hover:bg-[image:linear-grad
   border-color: var(--field-border);
 }
 
-/* The chat composer may float over the transcript, so it takes the same step as an opaque fill over the page. */
-[data-testid="composer-card"] { background: linear-gradient(var(--field-fill), var(--field-fill)), hsl(var(--background)); }
-
 /* agent-runtime's record view sets its small step on itself (14px); it takes the floor. */
 html .agent-record { --ar-text-s: var(--type-secondary); }
