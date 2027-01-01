@@ -28,7 +28,7 @@
 /* What waits in the drawer, on the corner of the button that opens it. */
 .tangle-rail-count {
   position: absolute; inset: 0 0 auto auto; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 10px;
-  background: var(--chat-attention); color: var(--chat-rail); font-size: 13px; font-weight: 650; line-height: 20px; text-align: center;
+  background: var(--chat-attention); color: var(--chat-rail); font-size: calc(13px * var(--sheet-type, 1)); font-weight: 650; line-height: 20px; text-align: center;
 }
 .tangle-sidebar-entry { display: flex; align-items: center; }
 .tangle-sidebar-entry + .tangle-sidebar-entry { margin-top: 2px; }
