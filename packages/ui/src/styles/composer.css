@@ -304,23 +304,28 @@
   .tc-agent-name:has(+ .tc-model-name) { max-width: none; }
 }
 /* Two rows: the words across the whole box, and one row of large controls under them. The button for who answers
-   joins the logos of the agent, the model's maker and the coding agent, and says the agent's name. */
-.tc-composer[data-rows="two"] { gap: 8px 4px; padding: 14px 12px 10px; }
-.tc-composer[data-rows="two"] > textarea { max-height: min(220px, 30dvh); padding: 0 10px; }
-.tc-composer[data-rows="two"] > textarea, .tc-composer[data-rows="two"] > .tc-editor > [contenteditable="true"] { font-size: var(--type-composer, 20px); }
+   joins the logos of the agent, the model's maker and the coding agent, and says the agent's name.
+   Every measure follows the size of the words (--type-composer): --tc-u is 1px while they are 20px. */
+.tc-composer[data-rows="two"] { --tc-u: calc(var(--type-composer, 20px) / 20); --tc-size: calc(48 * var(--tc-u)); gap: calc(8 * var(--tc-u)) 4px; padding: calc(14 * var(--tc-u)) calc(12 * var(--tc-u)) calc(10 * var(--tc-u)); }
+/* A finger needs 44px however small the words are. */
+@media (pointer: coarse), (max-width: 900px) { .tc-composer[data-rows="two"] { --tc-size: max(44px, calc(48 * var(--tc-u))); } }
+.tc-composer[data-rows="two"] > textarea { min-height: calc(28 * var(--tc-u)); max-height: min(220px, 30dvh); padding: 0 calc(10 * var(--tc-u)); }
+.tc-composer[data-rows="two"] > textarea, .tc-composer[data-rows="two"] > .tc-editor > [contenteditable="true"] { font-size: var(--type-composer, 20px); line-height: calc(28 * var(--tc-u) * var(--sheet-type, 1)); }
 .tc-composer[data-rows="two"] > .tc-toolbar { gap: 4px; }
 .tc-composer[data-rows="two"] > .tc-toolbar > :first-child:not(:last-child) { min-width: 0; margin-inline-end: auto; }
-.tc-composer[data-rows="two"] :is(.tc-plus, .tc-send) { width: 48px; height: 48px; }
+.tc-composer[data-rows="two"] :is(.tc-plus, .tc-send) { width: var(--tc-size); min-width: var(--tc-size); height: var(--tc-size); }
+/* The plus stands under the first letter of the words. */
+.tc-composer[data-rows="two"][data-expanded="true"] .tc-plus { margin-inline-start: calc(7 * var(--tc-u) - (var(--tc-size) - 24 * var(--tc-u)) / 2); }
 /* A host's own button in the row, such as dictation. */
-.tc-composer[data-rows="two"] .tc-tool { display: inline-grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-container, 16px); color: var(--chat-secondary); }
-.tc-composer[data-rows="two"] .tc-tool > svg { width: 25px; height: 25px; }
+.tc-composer[data-rows="two"] .tc-tool { display: inline-grid; flex: none; place-items: center; width: var(--tc-size); height: var(--tc-size); border-radius: var(--radius-container, 16px); color: var(--chat-secondary); }
+.tc-composer[data-rows="two"] .tc-tool > svg { width: calc(25 * var(--tc-u)); height: calc(25 * var(--tc-u)); }
 .tc-composer[data-rows="two"] .tc-tool:hover { background: var(--chat-control-hover); }
 .tc-composer[data-rows="two"] .tc-send:has(> span:not(.tc-stop-square)) { width: auto; }
 .tc-composer[data-rows="two"] .tc-send { margin-inline-start: 4px; }
-.tc-composer[data-rows="two"] .tc-plus > svg { width: 24px; height: 24px; }
-.tc-composer[data-rows="two"] .tc-send > svg:not(.tc-stop-orbit) { width: 26px; height: 26px; }
-.tc-composer[data-rows="two"] .tc-control { --tc-bars: 18px; max-width: 100%; height: 48px; gap: 10px; padding: 0 10px 0 6px; font-size: calc(var(--font-size-sm, 15px) * var(--sheet-type, 1)); }
-.tc-composer[data-rows="two"] .tc-control > svg { width: 17px; height: 17px; color: var(--chat-muted); }
+.tc-composer[data-rows="two"] .tc-plus > svg { width: calc(24 * var(--tc-u)); height: calc(24 * var(--tc-u)); }
+.tc-composer[data-rows="two"] .tc-send > svg:not(.tc-stop-orbit) { width: calc(26 * var(--tc-u)); height: calc(26 * var(--tc-u)); }
+.tc-composer[data-rows="two"] .tc-control { --tc-bars: calc(18 * var(--tc-u)); max-width: 100%; min-width: var(--tc-size); height: var(--tc-size); gap: calc(10 * var(--tc-u)); padding: 0 calc(10 * var(--tc-u)) 0 calc(6 * var(--tc-u)); font-size: calc(var(--font-size-sm, 15px) * var(--sheet-type, 1)); }
+.tc-composer[data-rows="two"] .tc-control > svg { width: max(15px, calc(17 * var(--tc-u))); height: max(15px, calc(17 * var(--tc-u))); color: var(--chat-muted); }
 .tc-composer[data-rows="two"] .tc-meter { gap: 2.5px; margin-inline: 0; }
 .tc-composer[data-rows="two"] .tc-meter i { width: 3.5px; border-radius: 2px; }
 /* Two rows, resting: the marks and the buttons on one row, and all between them is the words' own to press. */
@@ -328,19 +333,19 @@
 /* However many buttons there are, the words keep room for a finger, because a press on them opens the box. */
 .tc-composer[data-rows="two"][data-expanded="false"]:has(> textarea) { grid-template-columns: auto minmax(44px, 1fr) minmax(0, auto); }
 .tc-composer[data-rows="two"][data-expanded="false"]:has(> textarea):not(:has(> .tc-attach)) { grid-template-columns: minmax(44px, 1fr) minmax(0, auto); }
-.tc-composer[data-rows="two"][data-expanded="false"] > textarea { min-height: 48px; padding: 10px 6px; }
+.tc-composer[data-rows="two"][data-expanded="false"] > textarea { min-height: var(--tc-size); padding: calc((var(--tc-size) - 28 * var(--tc-u)) / 2) 6px; }
 .tc-composer[data-rows="two"][data-expanded="false"] > .tc-toolbar { gap: 0; }
 .tc-composer[data-rows="two"][data-expanded="false"] .tc-control { padding-inline: 6px; }
 /* The marks say who answers. The name is in the button's own name. */
 .tc-composer[data-rows="two"][data-expanded="false"] .tc-joined:not(:empty) ~ :not(.sr-only) { display: none; }
 .tc-joined { display: flex; flex: none; }
 /* The ring between two logos is the box's own colour, so it is painted as the box is: its fill over the page. */
-.tc-joined .tc-choice-mark { --tc-mark: 20px; width: 36px; height: 36px; overflow: hidden; border-radius: 12px; background: var(--chat-panel); color: var(--chat-ink); box-shadow: 0 0 0 2.5px var(--chat-field), 0 0 0 2.5px var(--chat-panel); position: relative; }
+.tc-joined .tc-choice-mark { --tc-mark: calc(20 * var(--tc-u, 1px)); width: calc(36 * var(--tc-u, 1px)); height: calc(36 * var(--tc-u, 1px)); overflow: hidden; border-radius: calc(12 * var(--tc-u, 1px)); background: var(--chat-panel); color: var(--chat-ink); box-shadow: 0 0 0 2.5px var(--chat-field), 0 0 0 2.5px var(--chat-panel); position: relative; }
 .tc-joined .tc-choice-mark::after { content: ""; position: absolute; inset: 0; border: 1px solid hsl(var(--border)); border-radius: inherit; }
 .tc-joined .tc-choice-mark + .tc-choice-mark { margin-inline-start: -5px; }
 .tc-joined [data-kind="model"] > svg { width: var(--tc-mark); height: var(--tc-mark); }
 @media (max-width: 900px) {
-  .tc-composer[data-rows="two"] { padding: 12px 8px 8px; border-radius: 22px; }
+  .tc-composer[data-rows="two"] { padding: calc(12 * var(--tc-u)) 8px 8px; border-radius: 22px; }
 }
 @container chat-composer (max-width: 456px) {
   .tc-composer[data-rows="two"] > .tc-toolbar { gap: 0; }
