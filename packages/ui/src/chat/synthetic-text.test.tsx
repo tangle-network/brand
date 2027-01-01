@@ -37,7 +37,7 @@ describe("user text boundaries", () => {
     expect(userTextSegments([])).toEqual([]);
   });
 
-  it("preserves a single joined bubble when no application note is present", () => {
+  it("preserves a single joined bubble when no app note is present", () => {
     const { container } = render(<UserMessage parts={mixed.slice(0, 2)} />);
     expect(container.querySelectorAll(".bg-primary\\/15")).toHaveLength(1);
     expect(container.querySelector(".whitespace-pre-wrap")?.textContent).toBe("First\nSecond");

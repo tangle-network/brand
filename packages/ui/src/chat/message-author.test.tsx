@@ -22,7 +22,7 @@ const segmentedParts: SessionPart[] = [
 // existed. A transcript that names no author must keep that exact markup.
 describe("a transcript without authors", () => {
 
-  it("renders UserMessage actions and application notes as before", () => {
+  it("renders UserMessage actions and app notes as before", () => {
     expect(html(<UserMessage content="Can I break my lease early?" actions={<button type="button">Copy</button>} />)).toMatchInlineSnapshot(`"<div class="flex justify-end"><div class="group flex min-w-0 max-w-[78%] flex-col items-end gap-2"><div class="relative w-full min-w-0 rounded-2xl bg-primary/15 px-4 py-3 text-foreground"><div class="break-words whitespace-pre-wrap tangle-transcript-text text-[length:var(--transcript-font-size)] leading-[var(--transcript-line-height)]">Can I break my lease early?</div></div><div class="flex flex-wrap items-center justify-end gap-1.5 text-sm text-muted-foreground"><button type="button">Copy</button></div></div></div>"`)
     expect(html(<UserMessage parts={segmentedParts} actions={<button type="button">Copy</button>} />)).toMatchInlineSnapshot(`"<div class="space-y-2"><div class="flex justify-end"><div class="group flex min-w-0 max-w-[78%] flex-col items-end gap-2"><div class="relative w-full min-w-0 rounded-2xl bg-primary/15 px-4 py-3 text-foreground"><div class="break-words whitespace-pre-wrap tangle-transcript-text text-[length:var(--transcript-font-size)] leading-[var(--transcript-line-height)]">I signed the lease in March.</div></div></div></div><div role="note" data-synthetic-text="" class="min-w-0 rounded-md border border-dashed border-border bg-muted/30 px-3 py-2 text-sm break-words whitespace-pre-wrap text-muted-foreground">Lease uploaded: lease.pdf</div><div class="flex justify-end"><div class="group flex min-w-0 max-w-[78%] flex-col items-end gap-2"><div class="relative w-full min-w-0 rounded-2xl bg-primary/15 px-4 py-3 text-foreground"><div class="break-words whitespace-pre-wrap tangle-transcript-text text-[length:var(--transcript-font-size)] leading-[var(--transcript-line-height)]">Here it is.</div></div></div></div><div class="flex flex-wrap items-center justify-end gap-1.5 text-sm text-muted-foreground"><button type="button">Copy</button></div></div>"`)
   })
@@ -117,7 +117,7 @@ describe("UserMessage with an author", () => {
     expect(screen.getByText("Maria Lopez")).toBeInTheDocument()
   })
 
-  it("keeps the participant tone on each spoken segment across an application note", () => {
+  it("keeps the participant tone on each spoken segment across an app note", () => {
     const { container } = render(<UserMessage parts={segmentedParts} author={attorney} />)
     const bubbles = Array.from(container.querySelectorAll<HTMLElement>("[data-participant-message]"))
     expect(bubbles).toHaveLength(2)
@@ -126,7 +126,7 @@ describe("UserMessage with an author", () => {
     expect(container.querySelector("[data-synthetic-text]")?.closest("[data-participant-message]")).toBeNull()
   })
 
-  it("names the author once above a message split by application notes", () => {
+  it("names the author once above a message split by app notes", () => {
     const { container } = render(<UserMessage parts={segmentedParts} author={attorney} viewerId={client.id} />)
     expect(screen.getAllByText("Jane Doe")).toHaveLength(1)
     expect(container.querySelectorAll("[data-message-author]")).toHaveLength(1)

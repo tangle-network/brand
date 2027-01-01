@@ -155,7 +155,7 @@ function OtherPersonBubble({ text, timestamp, actions, author, headed, lines }: 
 
 /**
  * User speech retains the inverse-theme bubble and direct-content contract.
- * Application notes interrupt the bubble in source order, outside its attribution.
+ * App notes interrupt the bubble in source order, outside its attribution.
  */
 export const UserMessage = memo(
   ({ message: _message, parts, content, timestamp, actions, author, viewerId, collapsedLines }: UserMessageProps) => {

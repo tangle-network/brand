@@ -36,7 +36,7 @@ function TranscriptNotes({ presentation, state }: Props) {
     <div className="mx-auto w-full max-w-3xl space-y-4 p-4">
       <p className="text-sm text-muted-foreground">Example transcript data. These controls update local story state only.</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" onClick={() => setAppended(true)} disabled={appended}>Append application note</Button>
+        <Button type="button" onClick={() => setAppended(true)} disabled={appended}>Append app note</Button>
         <span role="status">{inspected ? `Inspected ${inspected}` : "No tool selected"}</span>
       </div>
       <ChatContainer
@@ -62,13 +62,13 @@ type Story = StoryObj<typeof TranscriptNotes>;
 
 const checkMixed: NonNullable<Story["play"]> = async ({ canvasElement }) => {
   const notes = canvasElement.querySelectorAll('[role="note"]');
-  if (notes.length !== 2) throw new Error("Expected both retained application notes");
+  if (notes.length !== 2) throw new Error("Expected both retained app notes");
   for (const note of notes) {
     if (note.closest('.bg-foreground, .tangle-prose, [class*="rounded-[26px]"]')) {
-      throw new Error("Application note was attributed to a speaker bubble");
+      throw new Error("App note was attributed to a speaker bubble");
     }
   }
-  const append = Array.from(canvasElement.querySelectorAll("button")).find((button) => button.textContent === "Append application note");
+  const append = Array.from(canvasElement.querySelectorAll("button")).find((button) => button.textContent === "Append app note");
   if (!append) throw new Error("Missing story action");
   append.click();
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
