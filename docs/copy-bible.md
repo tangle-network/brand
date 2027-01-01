@@ -61,9 +61,13 @@ Name the task where the reader compares results. Keep the prompt within reach. L
 
 A marketing page carries no source, date, version, method or "recorded on production" caption, and a component carries no date, clock or provenance header. Every number on the page is real; its source lives in the run records, the code and the benchmark pages. The one exception is a research-result page, where the citations are the point.
 
+## Lead with our best case
+
+Pages, posts, letters, films and READMEs lead with what the reader gets from Tangle, and say it loudly. Every sentence gives a reason to choose us or the proof of one; leave out a line that does neither. When writing a page shows that something is missing, open a product issue the same day and fix the product. Never state a false fact or number, about us or a rival. A number belongs to its own test: never widen it, and never claim a test that was not run. What a reader needs in order not to be harmed stays. On benchmark, comparison and research pages and in posts, what a number rests on stays too: the sample, the dates, the models. A limit a customer must know before they pay or lose data stands in the docs, as a setting with its value.
+
 ## Rivals
 
-Name each provider and show its logo. Compare the same workload, CPU class and count, memory, sandbox disk, durable storage and period. Show every comparable result when inputs change, including a lower rival price. Mark an unavailable match explicitly. Never recommend a rival or explain its plan in a footnote. Keep dated rate sources with the calculation. Put the choices on the face of the price, work out every row from the same inputs in one update, and keep the columns still while digits change.
+Name each provider and show its logo. Compare the same workload, CPU class and count, memory, sandbox disk, durable storage and period. Pick the providers our buyers ask about, say how many there are, and never call the list complete or us the cheapest. A row stays whatever its price. Never recommend a rival or explain its plan in a footnote. Keep dated rate sources with the calculation. Put the choices on the face of the price, work out every row from the same inputs in one update, and keep the columns still while digits change.
 
 Count and price **sandboxes**. Several coding agents can use one sandbox. Use dollars with a unit and enough precision to distinguish small hourly rates. Lead a pricing page with plans, what each includes and the cost of the reader's configuration. Cut countdowns of how many hours a top-up might buy.
 
