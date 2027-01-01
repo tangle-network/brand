@@ -328,7 +328,7 @@
   [data-run-row-duration] { grid-area: 2 / 3; }
 }
 .tangle-thinking-row {
-  --row-fill: var(--transcript-thinking-surface, var(--bg-card));
+  --row-fill: var(--transcript-thinking-surface, var(--chat-field));
   color: var(--transcript-thinking-text, var(--text-primary));
 }
 .tangle-run-row[data-state=open], .tangle-run-row:has(> button:focus-visible) {

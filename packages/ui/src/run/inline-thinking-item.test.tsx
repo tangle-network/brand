@@ -2,6 +2,7 @@ import { act, fireEvent, render, renderHook, screen } from "@testing-library/rea
 import { describe, expect, it, vi } from "vitest";
 import { ChatContainer } from "../chat/chat-container";
 import { useSdkSession } from "../hooks/use-sdk-session";
+import { spriteFor } from "../primitives/sprite";
 import type { ReasoningPart } from "../types/parts";
 import { InlineThinkingItem } from "./inline-thinking-item";
 
@@ -16,6 +17,13 @@ describe("InlineThinkingItem", () => {
     const { container } = render(<InlineThinkingItem part={part(false)} />);
     expect(container.textContent).toContain("Ensuring workspace configuration I need to be cautious");
     expect(container.textContent).not.toContain("**");
+  });
+
+  it("carries a mark that no kind of file uses", () => {
+    const { container } = render(<InlineThinkingItem part={part(false)} />);
+    const mark = container.querySelector<HTMLElement>("[data-work-sprite]")!.dataset.workSprite;
+    const files = ["plot.webp", "report.md", "ledger.csv", "main.ts", "voice.wav", "movie.mp4", "scan.pdf", "run.log", "blob"];
+    expect(files.map(filename => spriteFor({ filename }))).not.toContain(mark);
   });
 
   it("opens while the model thinks, by default", () => {

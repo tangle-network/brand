@@ -185,7 +185,7 @@ Load `@tangle-network/ui/styles/presentation.css` after Brand, then set these pr
 | `--transcript-tool-surface` | `--chat-field` |
 | `--transcript-tool-border` | `--border-subtle` |
 | `--transcript-tool-accent` | `--accent-text` |
-| `--transcript-thinking-surface` | `--bg-card` |
+| `--transcript-thinking-surface` | `--chat-field` |
 | `--transcript-thinking-text` | `--text-primary` |
 | `--transcript-code-surface` | `--bg-card`. Inside a tool, code shares the row’s surface. |
 | `--transcript-code-highlight` | `--accent-text` for the line named by `highlightLine` |
