@@ -241,6 +241,8 @@ Custom URL transforms still pass through ReactMarkdown's safe protocol check.
 
 ## Optional peers
 
+`@types/react` and `@types/react-dom` are optional peers for TypeScript. Install them in your app, and this package's props keep their types under every installer.
+
 `@tiptap/core`, `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extension-collaboration`, `@tiptap/extension-collaboration-caret`, `@hocuspocus/provider` and `yjs` back the `./editor` entry. The entry reaches every one of them through a dynamic `import()`, and gets a loud error that names the missing packages only when it renders an editor. `./editor` splits the cost three ways, so each surface costs only the peers it uses:
 
 | Surface | Peers it needs |

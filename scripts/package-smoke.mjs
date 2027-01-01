@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { build as esbuildBuild } from "esbuild";
 import { build } from "vite";
+import { checkStrictTypes } from "./fixtures/strict-types.mjs";
 import { runUiImportFixtures } from "./fixtures/ui-imports/check.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -413,6 +414,15 @@ export const entries = [${specifiers.map((_, index) => `tsEntry${index}`).join("
     Object.keys(peerOverrides).length === 0 &&
     !process.env.PACKAGE_TARBALL
   ) {
+    checkStrictTypes({
+      consumerDirectory,
+      manifest,
+      source: `import { Button } from "@tangle-network/ui/primitives";
+export const view = <Button onClick={(event) => event.currentTarget.focus()}>Save</Button>;
+`,
+      tsc: join(root, "node_modules", ".bin", "tsc"),
+      workDirectory,
+    });
     await runUiImportFixtures({ root, consumerDirectory, installedDirectory });
   }
 
