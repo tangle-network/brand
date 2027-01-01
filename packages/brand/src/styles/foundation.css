@@ -1,11 +1,13 @@
 /* Foundation: an opt-in surface ladder, type ramp, inset, control and icon scale, and context colours, for an app that
- * imports it after the brand tokens (`import "@tangle-network/brand/styles/foundation.css"`). Disco is its first consumer.
+ * imports it after the brand tokens (`import "@tangle-network/brand/styles/foundation.css"`).
  *
  * The ladder, dark (OKLCH L): page 15.1, rail 18.5, card 21.7, raised 26.6, popover 31.6. A field, a segmented track, an
- * outline button, the composer and a hovered row are their parent plus 7% of the text colour: +6.9 L on the page, +5.2 on
- * a card, +4.9 on a dialog, so they sit lighter than whatever holds them. On light a 6% wash sits darker than its parent
+ * outline button and a hovered row are their parent plus 7% of the text colour: +6.9 L on the page, +5.2 on a card,
+ * +4.9 on a dialog, so they sit lighter than whatever holds them. On light a 6% wash sits darker than its parent
  * (-3.7 on the page, -4.0 on white), which is the light rule. Text keeps 4.78:1 at worst (muted ink on a field in a
- * dialog). The type ramp has one size per role and a 15 px floor; brand's --font-size-* and --text-* steps map onto it.
+ * dialog). The composer can float over a transcript, so UI paints it as the same wash over --chat-panel: +6.0 L on dark,
+ * -4.0 on light. On any other plane, set --chat-panel to that plane's colour. The type ramp has one size per role and
+ * a 15 px floor; brand's --font-size-* and --text-* steps map onto it.
  * Selectors are one step more specific than tokens.css (html plus its scope), so a nested theme scope cannot undo them.
  * On <html> itself the :root in tokens.css is stronger, so load tokens.css in a layer (sandbox-ui/tailwind.css does).
  * docs/surfaces-and-states.md describes the default ladder this file replaces for its consumers. */
