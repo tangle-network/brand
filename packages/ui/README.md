@@ -96,7 +96,7 @@ See [`@tangle-network/brand`'s README](https://github.com/tangle-network/brand/b
 
 ### Icons for work
 
-`Sprite` and `spriteFor` are available from `@tangle-network/ui/primitives`. They draw one plain line icon for each kind of file or work. The standard Brand stylesheet includes them. Apps that import individual styles can import `@tangle-network/brand/styles/work-sprites.css`.
+`Sprite` and `spriteFor` are available from `@tangle-network/ui/primitives`. They draw one plain line icon for each kind of file or work. The standard Brand stylesheet includes them. Apps that import individual styles can import `@tangle-network/brand/styles/work-sprites.css`. Do not copy its rules: a copy loads later and wins, so an icon added here, such as `bulb` for reasoning, shows there as a blank page.
 
 ```tsx
 const icon = spriteFor({ filename: "launch-brief.pdf" });
@@ -185,7 +185,7 @@ Load `@tangle-network/ui/styles/presentation.css` after Brand, then set these pr
 | `--transcript-tool-surface` | `--chat-field` |
 | `--transcript-tool-border` | `--border-subtle` |
 | `--transcript-tool-accent` | `--accent-text` |
-| `--transcript-thinking-surface` | `--bg-card` |
+| `--transcript-thinking-surface` | `--chat-field` |
 | `--transcript-thinking-text` | `--text-primary` |
 | `--transcript-code-surface` | `--bg-card`. Inside a tool, code shares the row’s surface. |
 | `--transcript-code-highlight` | `--accent-text` for the line named by `highlightLine` |

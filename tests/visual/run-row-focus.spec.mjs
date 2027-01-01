@@ -102,6 +102,17 @@ for (const theme of ["dark", "light"]) {
   }
 }
 
+for (const theme of ["dark", "light"]) {
+  test(`a thought sits on the same plane as the tool call below it, ${theme}`, async ({ page }) => {
+    await page.goto(`/iframe.html?id=run-inlinethinkingitem--unified-with-tool-row&viewMode=story&globals=theme:${theme}`)
+    const rows = page.locator("[data-run-row]")
+    await expect(rows).toHaveCount(2)
+    const [thought, tool] = await rows.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor))
+    expect(tool).not.toBe("rgba(0, 0, 0, 0)")
+    expect(thought).toBe(tool)
+  })
+}
+
 test("a phone keeps the folded title and duration inside the row and opens its full title", async ({ page }) => {
   await page.setViewportSize(VIEWPORTS.phone)
   await page.emulateMedia({ reducedMotion: "reduce" })

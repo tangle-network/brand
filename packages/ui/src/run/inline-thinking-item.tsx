@@ -46,7 +46,7 @@ export const InlineThinkingItem = memo(
 
     return (
       <RunRowShell
-        icon={<Sprite name="lamp" size={40} idle={isActive} />}
+        icon={<Sprite name="bulb" size={40} />}
         title={isActive ? <TextShimmer>Thinking…</TextShimmer> : "Reasoning"}
         description={preview}
         status={isActive ? "running" : "idle"}

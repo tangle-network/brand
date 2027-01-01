@@ -2,7 +2,7 @@ import { detectFileFormat, fileExtension, type FileFormat } from "../files/file-
 import { cn } from "../lib/utils";
 
 const icons = ["printer", "keyboard", "terminal", "patchbay", "lamp", "clock",
-  "portal", "cabin", "cabinet", "stack", "toast", "tv"] as const;
+  "portal", "cabin", "cabinet", "stack", "toast", "tv", "bulb"] as const;
 export type SpriteName = (typeof icons)[number];
 
 const work = {
