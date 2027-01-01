@@ -497,6 +497,38 @@ for (const width of [1440, 390]) {
   })
 }
 
+for (const theme of ["dark", "light"]) {
+  test(`steps off its panel, without its ring showing through, when a field is a wash in ${theme}`, async ({ page }) => {
+    await page.goto(`/iframe.html?id=chat-composer--one-line-draft&viewMode=story&globals=theme:${theme}`)
+    const composer = page.locator(".tc-composer")
+    await expect(composer).toBeVisible()
+    await page.addStyleTag({ path: "packages/brand/src/styles/foundation.css" })
+    await composer.evaluate((node, theme) => { node.dataset.testid = "composer-card"; node.closest("main").dataset.theme = theme }, theme)
+    const box = await composer.boundingBox()
+    // Inside the padding, clear of the border, the corners and every button.
+    const points = [[box.x + 40, box.y + 5], [box.x + box.width - 40, box.y + 5], [box.x + box.width / 2, box.y - 60]]
+    const read = async () => {
+      const png = (await page.screenshot({ caret: "hide", animations: "disabled" })).toString("base64")
+      return page.evaluate(async ({ png, points }) => {
+        const image = new Image(); image.src = `data:image/png;base64,${png}`; await image.decode()
+        const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height })
+        const context = canvas.getContext("2d"); context.drawImage(image, 0, 0)
+        return points.map(([x, y]) => [...context.getImageData(Math.round(x), Math.round(y), 1, 1).data.slice(0, 3)])
+      }, { png, points })
+    }
+    const apart = (one, other) => Math.max(...one.map((value, index) => Math.abs(value - other[index])))
+    await page.evaluate(() => document.activeElement?.blur())
+    const [left, right, panel] = await read()
+    expect(apart(left, right)).toBeLessThanOrEqual(1)
+    expect(apart(left, panel)).toBeGreaterThanOrEqual(10)
+    expect(apart(left, panel)).toBeLessThanOrEqual(18)
+    await composer.locator("textarea").focus()
+    const [focusedLeft, focusedRight] = await read()
+    expect(apart(focusedLeft, left)).toBeLessThanOrEqual(1)
+    expect(apart(focusedRight, left)).toBeLessThanOrEqual(1)
+  })
+}
+
 for (const [width, theme] of [[1440, "dark"], [390, "light"], [320, "dark"]]) {
   test(`two rows with joined logos at ${width} in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 })

@@ -15,21 +15,23 @@
   color: var(--chat-ink);
   border: 1.5px solid transparent;
   border-radius: var(--radius-composer, 26px);
-  background: linear-gradient(var(--chat-field), var(--chat-field)) padding-box, var(--composer-rest-ring) border-box;
+  /* A field colour may be a wash. The panel under it keeps the ring and a transcript behind the box out of the fill. */
+  --tc-fill: linear-gradient(var(--chat-field), var(--chat-field)) padding-box, linear-gradient(var(--chat-panel), var(--chat-panel)) padding-box;
+  background: var(--tc-fill), var(--composer-rest-ring) border-box;
 }
 .tc-composer:focus-within {
-  background: linear-gradient(var(--chat-field), var(--chat-field)) padding-box, var(--composer-ring) border-box;
+  background: var(--tc-fill), var(--composer-ring) border-box;
   box-shadow: var(--composer-focus-shadow);
 }
 @property --tc-orbit-angle { syntax: '<angle>'; inherits: false; initial-value: 300deg; }
 .tc-composer[data-working="true"] {
   border-width: 2px; box-shadow: var(--composer-work-shadow);
-  background: linear-gradient(var(--chat-field), var(--chat-field)) padding-box,
+  background: var(--tc-fill),
     conic-gradient(from var(--tc-orbit-angle), transparent 0 48%, var(--composer-ring-a) 66%, var(--composer-pulse) 80%, var(--composer-ring-b) 90%, transparent 99%) border-box,
     var(--composer-rest-ring) border-box;
 }
 .tc-composer[data-working="true"][data-motion="orbit"] {
-  background: linear-gradient(var(--chat-field), var(--chat-field)) padding-box, var(--composer-rest-ring) border-box;
+  background: var(--tc-fill), var(--composer-rest-ring) border-box;
 }
 /* A draft that fits on one line shares one row with the buttons, its line box on their centre line.
    The composer measures the fit and marks the other drafts data-expanded="true": text above, buttons below. */
@@ -468,17 +470,17 @@
   --chat-field: var(--composer-desk-field);
   --tc-desk-glow: color-mix(in oklab, var(--composer-ring-a) 55%, transparent);
   border-radius: 20px;
-  background: linear-gradient(var(--chat-field), var(--chat-field)) padding-box,
+  background: var(--tc-fill),
     linear-gradient(120deg, color-mix(in srgb, var(--composer-ring-a) 85%, var(--chat-field)), color-mix(in srgb, var(--composer-ring-b) 85%, var(--chat-field))) border-box;
   box-shadow: 0 12px 36px -18px var(--tc-desk-glow);
 }
 .tc-composer[data-motion="desk"]:focus-within {
-  border-width: 2px; background: linear-gradient(var(--chat-field), var(--chat-field)) padding-box, linear-gradient(120deg, var(--composer-ring-a), var(--composer-ring-b)) border-box;
+  border-width: 2px; background: var(--tc-fill), linear-gradient(120deg, var(--composer-ring-a), var(--composer-ring-b)) border-box;
   box-shadow: 0 0 0 5px color-mix(in oklab, var(--composer-ring-a) 18%, transparent), 0 14px 44px -12px var(--tc-desk-glow);
 }
 .tc-composer[data-motion="desk"][data-working="true"] {
   --tc-orbit-angle: 40deg;
-  background: linear-gradient(var(--chat-field), var(--chat-field)) padding-box,
+  background: var(--tc-fill),
     conic-gradient(from var(--tc-orbit-angle), var(--composer-ring-b), var(--composer-ring-a) 230deg, var(--composer-desk-pulse) 292deg, var(--on-media) 306deg, var(--composer-desk-pulse) 320deg, var(--composer-ring-b)) border-box;
   box-shadow: 0 0 0 5px color-mix(in oklab, var(--composer-ring-a) 12%, transparent), 0 14px 44px -14px color-mix(in oklab, var(--composer-ring-a) 50%, transparent);
 }
@@ -492,7 +494,7 @@
 .tc-composer[data-motion="lamp"][data-working="true"] {
   --tc-orbit-angle: 0deg;
   --tc-lamp-trace: color-mix(in srgb, var(--composer-lamp-cable) 22%, transparent);
-  background: linear-gradient(var(--chat-field), var(--chat-field)) padding-box,
+  background: var(--tc-fill),
     conic-gradient(from var(--tc-orbit-angle), var(--tc-lamp-trace) 0deg 230deg, var(--composer-lamp-cable) 300deg, var(--composer-lamp-pulse) 340deg, var(--on-media) 352deg, var(--tc-lamp-trace)) border-box;
   box-shadow: 0 18px 48px -26px var(--composer-lamp-down), var(--composer-lamp-edge);
 }
