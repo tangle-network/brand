@@ -69,7 +69,7 @@ Pages, posts, letters, films and READMEs lead with what the reader gets from Tan
 
 Name each provider and show its logo. Compare the same workload, CPU class and count, memory, sandbox disk, durable storage and period. Pick the providers our buyers ask about, say how many there are, and never call the list complete or us the cheapest. A row stays whatever its price. Never recommend a rival or explain its plan in a footnote. Keep dated rate sources with the calculation. Put the choices on the face of the price, work out every row from the same inputs in one update, and keep the columns still while digits change.
 
-Count and price **sandboxes**. Several coding agents can use one sandbox. Use dollars with a unit and enough precision to distinguish small hourly rates. Lead a pricing page with plans, what each includes and the cost of the reader's configuration. Cut countdowns of how many hours a top-up might buy.
+Count and price **sandboxes**. Several coding agents can use one sandbox. Use dollars with a unit and enough precision to distinguish small hourly rates. Lead a pricing page with plans, what each includes and the cost of the reader's configuration. Cut countdowns of how many hours a top-up might buy. The one exception stands beside a pay button: say what the amount buys as “up to” a number of hours, and name what else comes out of it.
 
 ## Product UI words
 
