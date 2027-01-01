@@ -83,10 +83,11 @@ describe("user text boundaries", () => {
     expect(screen.getByText("Compare both samples").compareDocumentPosition(time!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it("renders a visible, named plain-text note and omits blanks", () => {
+  it("announces a note in its own words only and omits blanks", () => {
     const { rerender } = render(<SyntheticText text="No trace captured" />);
-    expect(screen.getByRole("note", { name: "Application note" })).toHaveTextContent("No trace captured");
-    expect(screen.getByText("Application note")).toBeVisible();
+    const note = screen.getByRole("note");
+    expect(note).toHaveTextContent(/^No trace captured$/);
+    expect(note).not.toHaveAccessibleName();
     rerender(<SyntheticText text={" \n "} />);
     expect(screen.queryByRole("note")).not.toBeInTheDocument();
   });

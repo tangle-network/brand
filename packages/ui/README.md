@@ -175,7 +175,7 @@ At 540px of its own width or less the field moves above the controls. At 560px o
 
 ### Transcript text and colours
 
-`TextPart.synthetic: true` marks text the app wrote. `ChatContainer` shows it as an **Application note**, in order, as plain text, and does not count it as an agent’s reply.
+`TextPart.synthetic: true` marks text the app wrote. `ChatContainer` shows it in order as a plain-text note with a dashed border, and does not count it as an agent’s reply. Write it so that it reads on its own: a screen reader announces a note and then these words.
 
 Load `@tangle-network/ui/styles/presentation.css` after Brand, then set these properties on `ChatContainer`, `AgentTimeline` or an ancestor.
 

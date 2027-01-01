@@ -88,7 +88,7 @@ for(const presentation of ['runs','timeline'])test(`packed ChatContainer preserv
  const host=await openHost(),browser=await chromium.launch({headless:true}),page=await browser.newPage()
  try{
   await page.goto(host.url+'/?notes=1&presentation='+presentation)
-  const notes=page.getByRole('note',{name:'Application note'});await notes.first().waitFor();assert.equal(await notes.count(),4)
+  const notes=page.getByRole('note');await notes.first().waitFor();assert.equal(await notes.count(),4)
   const literal=page.getByRole('note').filter({hasText:'<em>literal</em> **not markdown**'});assert.equal(await literal.locator('em,strong').count(),0)
   assert.equal(await page.getByRole('note').filter({hasText:'Same receipt'}).count(),2)
   await (presentation==='timeline'?page.getByRole('status',{name:'Agent is thinking'}):page.getByText('Thinking',{exact:true})).waitFor({state:'visible'})
