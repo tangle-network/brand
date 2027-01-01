@@ -556,6 +556,11 @@ for (const [width, theme] of [[1440, "dark"], [390, "light"], [320, "dark"]]) {
     await page.goto(`/iframe.html?id=chat-composer--two-rows&globals=theme:${theme}`)
     await expect(composer).toBeVisible()
     expect(await read()).toEqual({ rowBelow: true, wide: true, tall: [48], inside: true, apart: true, sideways: 0 })
+    // A host with smaller words gets a smaller box, and a finger keeps its 44px.
+    await composer.evaluate(node => node.style.setProperty("--type-composer", "15px"))
+    expect(await read()).toEqual({ rowBelow: true, wide: true, tall: [width > 900 ? 36 : 44], inside: true, apart: true, sideways: 0 })
+    expect(await composer.locator("textarea").evaluate(node => getComputedStyle(node).lineHeight)).toBe("21px")
+    await composer.evaluate(node => node.style.removeProperty("--type-composer"))
     if (media) {
       await page.screenshot({ path: path.join(media, `two-rows-rest-${theme}-${width}.png`) })
       await composer.getByRole("button", { name: /^Agent Disco/ }).click()
