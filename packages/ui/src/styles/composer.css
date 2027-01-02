@@ -317,8 +317,8 @@
 .tc-composer[data-rows="two"] :is(.tc-plus, .tc-send) { width: var(--tc-size); min-width: var(--tc-size); height: var(--tc-size); }
 /* The plus stands under the first letter of the words. */
 .tc-composer[data-rows="two"][data-expanded="true"] .tc-plus { margin-inline-start: calc(7 * var(--tc-u) - (var(--tc-size) - 24 * var(--tc-u)) / 2); }
-/* A host's own button in the row, such as dictation. */
-.tc-composer[data-rows="two"] .tc-tool { display: inline-grid; flex: none; place-items: center; width: var(--tc-size); height: var(--tc-size); border-radius: var(--radius-container, 16px); color: var(--chat-secondary); }
+/* A host's own button in the row, such as dictation. A Button brings its own least size for a finger, which --tc-size already keeps. */
+.tc-composer[data-rows="two"] .tc-tool { display: inline-grid; flex: none; place-items: center; width: var(--tc-size); min-width: 0; height: var(--tc-size); min-height: 0; border-radius: var(--radius-container, 16px); color: var(--chat-secondary); }
 .tc-composer[data-rows="two"] .tc-tool > svg { width: calc(25 * var(--tc-u)); height: calc(25 * var(--tc-u)); }
 .tc-composer[data-rows="two"] .tc-tool:hover { background: var(--chat-control-hover); }
 .tc-composer[data-rows="two"] .tc-send:has(> span:not(.tc-stop-square)) { width: auto; }
