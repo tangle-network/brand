@@ -253,7 +253,6 @@
     "marked": "^18.1.1",
     "mdast-util-math": "^3.0.0",
     "micromark-extension-math-extended": "^3.2.2",
-    "motion": "14.6.0",
     "react-markdown": "^10.1.0",
     "rehype-katex": "^7.0.1",
     "rehype-sanitize": "^6.0.0",
