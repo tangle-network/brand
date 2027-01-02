@@ -1,3 +1,14 @@
+## 12.0.77
+
+### Patch Changes
+
+- e27af07: The ring between the logos in `ChatComposer` takes the colour of the button while it is hovered or open. It stood out as a lighter outline before.
+- fc2651b: A host's own button in the two-row `ChatComposer`, such as dictation, is as tall as the buttons beside it on a phone too. With smaller words it stayed at 48px next to 44px.
+- 8831e2d: The two-row `ChatComposer` follows the size of its words. Its lines, buttons, icons, logos and spacing were fixed for 20px words, so a host with smaller `--type-composer` text got large controls around small words. They now keep the same proportions at every size. Buttons stay at least 44px for touch and on narrow screens. At 20px only the plus moves, 5px to the left, so that it stands under the first letter.
+  
+  A host's own `editor` in the two-row composer now has the same padding as the plain field: 10px at the sides and none above or below with 20px words. That box is 12px lower than before.
+- 05b9cb2: Dialogs, sheets, popovers and tooltips move on the package's own spring, with the same formula as before, and `motion` is no longer a dependency. Where only these surfaces brought `motion` into an app's file, that file can be about 37 KB smaller after packing.
+
 ## 12.0.76
 
 ### Patch Changes
