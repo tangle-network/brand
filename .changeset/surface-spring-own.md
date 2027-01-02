@@ -2,4 +2,4 @@
 "@tangle-network/ui": patch
 ---
 
-Dialogs, sheets, popovers and tooltips move on the package's own spring, and `motion` is no longer a dependency. The movement is the same. An app that used it for these surfaces only sends about 37 KB less.
+Dialogs, sheets, popovers and tooltips move on the package's own spring, with the same formula as before, and `motion` is no longer a dependency. Where only these surfaces brought `motion` into an app's file, that file can be about 37 KB smaller after packing.

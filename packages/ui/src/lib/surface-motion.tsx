@@ -58,7 +58,7 @@ export const SurfaceMotion = React.forwardRef<HTMLDivElement, SurfaceProps>(
         // Reopen cancels retirement and keeps the same node, place and speed.
         if (closed) {
           if (preference?.matches || seconds <= 0 || style.animationName === "none") setRetired(true);
-          else retirement = setTimeout(() => setRetired(true), seconds * 1000);
+          else retirement = setTimeout(() => { stop.current?.(); setRetired(true); }, seconds * 1000);
         }
         // Missing styles and reduced motion settle synchronously. No semantic
         // transition waits for a JavaScript completion callback.

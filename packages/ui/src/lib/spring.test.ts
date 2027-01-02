@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { settle, springTo, type Moving } from "./spring";
 
-let frames: FrameRequestCallback[] = [];
+let frames: FrameRequestCallback[] = [], clock = 0;
 beforeEach(() => {
   frames = [];
+  clock = 1000;
+  vi.spyOn(performance, "now").mockImplementation(() => clock);
   vi.stubGlobal("requestAnimationFrame", (step: FrameRequestCallback) => frames.push(step));
   vi.stubGlobal("cancelAnimationFrame", (id: number) => { frames[id - 1] = () => {}; });
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 /** Runs what is waiting for the frame at this time. */
 const frame = (at: number) => { const due = frames.splice(0); for (const step of due) step(at); };
 
@@ -27,6 +29,17 @@ it("never passes its target, and rests on it exactly", () => {
   expect(rested).toBe(1);
 });
 
+it("moves in its first frame, and starts over when that frame comes late", () => {
+  const soon: Moving<"x"> = { at: { x: 400 }, speed: { x: 0 } }, late: Moving<"x"> = { at: { x: 400 }, speed: { x: 0 } };
+  springTo(soon, { x: 0 }, 50, () => {});
+  frame(1016);
+  expect(soon.at.x).toBeCloseTo(settle(400, 0, 0, 50, 0.016).at, 9);
+  frames = [];
+  springTo(late, { x: 0 }, 50, () => {});
+  frame(1300);
+  expect(late.at.x).toBe(400);
+});
+
 it("turns around from where it is, at the speed it has", () => {
   const moving: Moving<"x"> = { at: { x: 400 }, speed: { x: 0 } };
   const stop = springTo(moving, { x: 0 }, 60, () => {});
@@ -34,6 +47,7 @@ it("turns around from where it is, at the speed it has", () => {
   const { x } = moving.at, speed = moving.speed.x;
   expect(speed).toBeLessThan(-1000);
   stop();
+  clock = 2000;
   springTo(moving, { x: 400 }, 60, () => {});
   frame(2000);
   expect(moving.at.x).toBeCloseTo(x, 9);
