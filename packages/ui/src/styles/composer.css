@@ -95,8 +95,8 @@
 .tc-plus:disabled { opacity: .5; cursor: default; }
 .tc-control[data-state="open"] { background: var(--chat-menu-hover); }
 /* The ring between two logos takes the colour behind it. */
-.tc-control:hover { --chat-field: var(--chat-control-hover); }
-.tc-control[data-state="open"] { --chat-field: var(--chat-menu-hover); }
+.tc-control:hover { --tc-ring: var(--chat-control-hover); }
+.tc-control[data-state="open"] { --tc-ring: var(--chat-menu-hover); }
 .tc-control { max-width: min(100%, 30rem); gap: 8px; padding: 0 10px 0 6px; font-size: calc(15px * var(--sheet-type, 1)); }
 .tc-control strong, .tc-model-name, .tc-row-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tc-control strong { color: var(--chat-ink); font-weight: 600; }
@@ -343,8 +343,8 @@
 /* The marks say who answers. The name is in the button's own name. */
 .tc-composer[data-rows="two"][data-expanded="false"] .tc-joined:not(:empty) ~ :not(.sr-only) { display: none; }
 .tc-joined { display: flex; flex: none; }
-/* The ring between two logos is the box's own colour, so it is painted as the box is: its fill over the page. */
-.tc-joined .tc-choice-mark { --tc-mark: calc(20 * var(--tc-u, 1px)); width: calc(36 * var(--tc-u, 1px)); height: calc(36 * var(--tc-u, 1px)); overflow: hidden; border-radius: calc(12 * var(--tc-u, 1px)); background: var(--chat-panel); color: var(--chat-ink); box-shadow: 0 0 0 2.5px var(--chat-field), 0 0 0 2.5px var(--chat-panel); position: relative; }
+/* The ring between two logos is the colour behind it, so it is painted as that is: the button's hover over the box's fill over the page. */
+.tc-joined .tc-choice-mark { --tc-mark: calc(20 * var(--tc-u, 1px)); width: calc(36 * var(--tc-u, 1px)); height: calc(36 * var(--tc-u, 1px)); overflow: hidden; border-radius: calc(12 * var(--tc-u, 1px)); background: var(--chat-panel); color: var(--chat-ink); box-shadow: 0 0 0 2.5px var(--tc-ring, transparent), 0 0 0 2.5px var(--chat-field), 0 0 0 2.5px var(--chat-panel); position: relative; }
 .tc-joined .tc-choice-mark::after { content: ""; position: absolute; inset: 0; border: 1px solid hsl(var(--border)); border-radius: inherit; }
 .tc-joined .tc-choice-mark + .tc-choice-mark { margin-inline-start: -5px; }
 .tc-joined [data-kind="model"] > svg { width: var(--tc-mark); height: var(--tc-mark); }
