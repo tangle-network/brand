@@ -594,9 +594,10 @@ for (const [width, theme] of [[390, "light"], [360, "dark"], [320, "light"]]) {
       expect(small).toBe(0)
       if (media) { await mkdir(media, { recursive: true }); await page.evaluate(() => document.fonts.ready); await page.screenshot({ path: path.join(media, `one-row-${theme}-${width}.png`) }) }
 
-      // Anywhere between the buttons, and the press opens nothing else.
+      // Anywhere between the buttons, and the press opens nothing else. A browser gives a press within 10 px of a button to
+      // that button, so the first and the last one stand 12 px clear.
       const plus = await composer.getByRole("button", { name: "Add to chat" }).boundingBox(), marks = await who.boundingBox(), box = await composer.boundingBox()
-      for (const x of [plus.x + plus.width + 4, (plus.x + plus.width + marks.x) / 2, marks.x - 12]) {
+      for (const x of [plus.x + plus.width + 12, (plus.x + plus.width + marks.x) / 2, marks.x - 12]) {
         await page.touchscreen.tap(x, box.y + 8)
         await opens()
         await expect(field).toBeFocused()
