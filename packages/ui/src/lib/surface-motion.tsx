@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
-import { animate, motionValue, styleEffect, type MotionValue } from "motion";
+import { springTo, type Moving } from "./spring";
 
 type Side = "top" | "right" | "bottom" | "left";
 type SurfaceProps = React.HTMLAttributes<HTMLDivElement> & {
@@ -17,8 +17,8 @@ export const SurfaceMotion = React.forwardRef<HTMLDivElement, SurfaceProps>(
   ({ kind, side = "right", asChild, "data-state": state, ...props }, forwardedRef) => {
     const element = React.useRef<HTMLDivElement | null>(null);
     const [retired, setRetired] = React.useState(false);
-    const values = React.useRef<Record<"opacity" | "scale" | "x" | "y", MotionValue<number>> | null>(null);
-    const controls = React.useRef<Array<ReturnType<typeof animate>>>([]);
+    const moving = React.useRef<Moving<"opacity" | "scale" | "x" | "y"> | null>(null);
+    const stop = React.useRef<(() => void) | null>(null);
     const ref = React.useCallback<React.RefCallback<HTMLDivElement>>((node) => {
       element.current = node;
       if (typeof forwardedRef === "function") {
@@ -31,7 +31,6 @@ export const SurfaceMotion = React.forwardRef<HTMLDivElement, SurfaceProps>(
       const node = element.current;
       if (!node) return;
       const preference = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : undefined;
-      let cancelRender: (() => void) | undefined;
       let retirement: ReturnType<typeof setTimeout> | undefined;
       const run = () => {
         clearTimeout(retirement);
@@ -56,7 +55,7 @@ export const SurfaceMotion = React.forwardRef<HTMLDivElement, SurfaceProps>(
         // Radix may retain an exit until animationend. Retire this DOM node at
         // the scoped deadline even when keyframes/events are missing or paused;
         // its null ref lets Radix release presence, focus and modal resources.
-        // Reopen cancels retirement and keeps the same node and Motion values.
+        // Reopen cancels retirement and keeps the same node, place and speed.
         if (closed) {
           if (preference?.matches || seconds <= 0 || style.animationName === "none") setRetired(true);
           else retirement = setTimeout(() => setRetired(true), seconds * 1000);
@@ -64,32 +63,32 @@ export const SurfaceMotion = React.forwardRef<HTMLDivElement, SurfaceProps>(
         // Missing styles and reduced motion settle synchronously. No semantic
         // transition waits for a JavaScript completion callback.
         if (preference?.matches || seconds <= 0 || style.animationName === "none") {
-          controls.current.forEach(control => control.stop());
-          if (values.current) for (const key of ["opacity", "scale", "x", "y"] as const) values.current[key].jump(target[key]);
+          stop.current?.();
+          if (moving.current) moving.current = { at: target, speed: { opacity: 0, scale: 0, x: 0, y: 0 } };
           place(target);
           return;
         }
-        if (!values.current) {
+        if (!moving.current) {
           place(hidden);
-          values.current = { opacity: motionValue(hidden.opacity), scale: motionValue(hidden.scale), x: motionValue(hidden.x), y: motionValue(hidden.y) };
+          moving.current = { at: { ...hidden }, speed: { opacity: 0, scale: 0, x: 0, y: 0 } };
         }
-        cancelRender ??= styleEffect(node, values.current);
         // Critically damped response: <0.01% residual at the role's deadline.
-        // Explicit values keep every channel on the same frame clock, including
-        // opacity, without resampling a compositor animation on reversal.
-        const frequency = 12 / seconds;
-        controls.current = (["opacity", "scale", "x", "y"] as const).map(key => animate(values.current![key], target[key], {
-          type: "spring", stiffness: frequency * frequency, damping: 2 * frequency,
-          restDelta: 0.001, restSpeed: 0.01,
-        }));
+        // Every channel shares one frame clock, including opacity, and a
+        // reversal goes on from where the surface is, at the speed it has.
+        stop.current?.();
+        stop.current = springTo(moving.current, target, 12 / seconds, (at, rests) => {
+          place(at);
+          // At rest in its place it is no longer a layer of its own.
+          if (rests && !closed) node.style.transform = "none";
+        });
       };
       run();
       preference?.addEventListener("change", run);
-      return () => { clearTimeout(retirement); preference?.removeEventListener("change", run); cancelRender?.(); };
+      return () => { clearTimeout(retirement); preference?.removeEventListener("change", run); };
     // Radix Popper temporarily suppresses animation until placement resolves.
     // Start the same retained values when that inline override clears.
     }, [state, kind, side, props.style?.animation]);
-    React.useEffect(() => () => controls.current.forEach(control => control.stop()), []);
+    React.useEffect(() => () => stop.current?.(), []);
     const Component = asChild ? Slot : "div";
     return state === "closed" && retired ? null : <Component {...props} data-state={state} ref={ref} />;
   },
