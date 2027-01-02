@@ -1,0 +1,13 @@
+/* The layout rules from @xterm/xterm's xterm.css that a read-only replay needs: a recording on a site and the run's stage. */
+:is(.mk-term, .sr-stage) .xterm { position: relative; user-select: none; cursor: default; }
+:is(.mk-term, .sr-stage) .xterm .xterm-helpers { position: absolute; top: 0; z-index: 5; }
+:is(.mk-term, .sr-stage) .xterm .xterm-helper-textarea { position: absolute; left: -9999em; top: 0; width: 0; height: 0; padding: 0; border: 0; margin: 0; opacity: 0; z-index: -5; overflow: hidden; resize: none; }
+:is(.mk-term, .sr-stage) .xterm .composition-view { display: none; }
+:is(.mk-term, .sr-stage) .xterm .xterm-viewport { position: absolute; inset: 0; overflow: hidden; background: transparent !important; }
+:is(.mk-term, .sr-stage) .xterm .xterm-screen { position: relative; }
+:is(.mk-term, .sr-stage) .xterm .xterm-screen canvas { position: absolute; left: 0; top: 0; }
+:is(.mk-term, .sr-stage) .xterm-char-measure-element { display: inline-block; visibility: hidden; position: absolute; top: 0; left: -9999em; line-height: normal; }
+:is(.mk-term, .sr-stage) .xterm :is(.xterm-accessibility, .xterm-message) { position: absolute; inset: 0; z-index: 10; color: transparent; pointer-events: none; }
+:is(.mk-term, .sr-stage) .xterm .live-region { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+:is(.mk-term, .sr-stage) .xterm-scrollable-element > :is(.scrollbar, .shadow) { display: none; }
+:is(.mk-term, .sr-stage) .xterm-dim { opacity: 1 !important; }

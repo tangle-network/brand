@@ -1,6 +1,5 @@
 import { Ellipsis } from "lucide-react";
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ClipboardEvent, type CSSProperties } from "react";
-import { Button } from "../../primitives/button";
 import { focusRing } from "../../lib/focus";
 import { cn } from "../../lib/utils";
 import { formatBytes } from "../../utils/format";

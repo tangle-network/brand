@@ -11,7 +11,6 @@ import { ArtifactPane, type ArtifactPaneProps } from "../primitives/artifact-pan
 import {
   CollaboratorsList,
   TiptapEditor,
-  type TiptapEditorProps,
 } from "./tiptap-editor";
 import { EditorProvider } from "./editor-provider";
 import type {
