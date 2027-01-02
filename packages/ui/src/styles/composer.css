@@ -94,6 +94,9 @@
 .tc-plus:hover, .tc-control:hover, .tc-plus[data-state="open"] { background: var(--chat-control-hover); }
 .tc-plus:disabled { opacity: .5; cursor: default; }
 .tc-control[data-state="open"] { background: var(--chat-menu-hover); }
+/* The ring between two logos takes the colour behind it. */
+.tc-control:hover { --chat-field: var(--chat-control-hover); }
+.tc-control[data-state="open"] { --chat-field: var(--chat-menu-hover); }
 .tc-control { max-width: min(100%, 30rem); gap: 8px; padding: 0 10px 0 6px; font-size: calc(15px * var(--sheet-type, 1)); }
 .tc-control strong, .tc-model-name, .tc-row-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tc-control strong { color: var(--chat-ink); font-weight: 600; }
